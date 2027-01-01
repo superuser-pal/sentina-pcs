@@ -33,6 +33,7 @@ export interface Run {
   paths?: string[];
   open?: number;
   places?: string[];
+  notion?: "no-token";
   skill?: string;
   check?: "passed" | "outside" | "unknown";
   saved?: { commit: string; count: number };
@@ -51,8 +52,10 @@ export interface RunLog {
   runs: Run[];
 }
 
+export const UPGRADE_LOCK = "upgrade";
+
 export interface Lock {
-  job: Job;
+  job: Job | typeof UPGRADE_LOCK;
   slot: string;
   pid: number;
   host: string;

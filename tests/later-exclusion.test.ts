@@ -7,6 +7,7 @@ import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import { meeting, note, project, projectPage, snapshot, world } from "./assistant-world.ts";
 import { excludableDecision, INPUT } from "./exclusion-fixture.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
+import { Notion, writtenByLine } from "./notion-page.ts";
 import { brain as behindAPull } from "./pull-fixture.ts";
 import { attentionTexts } from "../src/text/status.ts";
 import { PHRASES } from "../src/text/words.ts";
@@ -128,7 +129,7 @@ test("a published review and an exclusion after it (CC-726): the ids are recorde
 
   await exclude();
   await cleanUp(dir, decision.path);
-  assert.deepEqual(await oldText(dir), ['1 page in Notion may still show text you excluded: say "publish the brain" to put a notice in its place. Your ticks and notes stay.']);
+  assert.deepEqual(await oldText(dir), ['1 page in Notion may still show text you excluded: say "publish the brain" to put a notice in its place, or clear that text in Notion yourself if your agent says it can\'t. Your ticks and notes stay.']);
   const blind = (await run(dir, ["sync", "render", "--preview", "--changed"], AFTER)).json.data;
   assert.deepEqual(blind.skipped.filter((item: { id: string }) => item.id === id), [{ id, reason: "ROW_STATE_REQUIRED", withheld: true }]);
   const rows = await given(dir, { page: PAGE, items: [{ label: "C1", ticked: true, note: "" }, { label: "C2", ticked: false, note: "keep both" }] });
@@ -160,6 +161,21 @@ test("a published review and an exclusion after it (CC-726): the ids are recorde
   assert.ok(!rewritten.includes(NOTICE.en) && !rewritten.includes("95,000"), rewritten);
 });
 
+test("a week run again after an exclusion, before the notice went out, is written whole once: a typed line may repeat what was excluded (CC-769)", async (context) => {
+  const { dir, id, path, exclude } = await week(context);
+  await exclude();
+  await runWeek(dir, snapshot({ as_of: AFTER }), AFTER);
+  const held = async () => (parseFrontmatter(await readText(dir, path)).attributes as { notion_published: Record<string, unknown> }).notion_published["@row_text"];
+  assert.equal(await held(), "excluded");
+  const refused = await run(dir, ["sync", "brief", id], AFTER);
+  assert.deepEqual([refused.json.ok, refused.json.error.code], [false, "USAGE"]);
+  const rows = await given(dir, { page: PAGE, items: [{ label: "C1", ticked: true, note: "" }] });
+  const [item] = (await publishable(dir, AFTER, "--ids", id, "--row-state", rows)).items;
+  assert.ok(typeof item.body === "string" && !item.body.includes("95,000"));
+  await record(dir, id, item.published, AFTER);
+  assert.match(String(await held()), /^sha256:/);
+});
+
 test("a tick's line that names a note excluded after the row was published leaves the row, while the rest of the review is still shown (CC-747)", async (context) => {
   const { dir, id, decision, path, exclude } = await week(context);
   await change(dir, path, (text) => text.replace(/^sources_read: .*(?:\n +.*)*$/m, "sources_read: []").replace(/^generated_from: .*$/m, "generated_from: []").replace(/^\*\*One change you know:\*\* .*\n\n/m, "").replace("Pricing was 95,000.", "A quiet week.").replace(/^(- \[ \] C1 · ).*?( · \[)/m, "$1Fix the price of 95,000$2"));
@@ -167,9 +183,10 @@ test("a tick's line that names a note excluded after the row was published leave
   await change(dir, link, (text) => text.replace(/^target: .*$/m, `target: ${decision.id}`));
   const rows = await given(dir, { page: PAGE, items: [{ label: "C1", ticked: true, note: "" }, { label: "C2", ticked: false, note: "keep both" }] });
   const render = async (at: string) => (await publishable(dir, at, "--ids", id, "--row-state", rows)).items[0];
-  const shown = await render(AFTER);
-  assert.match(shown.body, /C1 · Fix the price of 95,000/);
-  await record(dir, id, shown.published, AFTER);
+  assert.equal((await render(AFTER)).by_line, true);
+  const notion = new Notion(PAGE);
+  await writtenByLine(dir, id, notion, AFTER);
+  assert.match(notion.text(PAGE).join("\n"), /C1 · Fix the price of 95,000/);
   assert.equal(await render("2026-12-11T13:00:00Z"), undefined, "nothing to write while nothing changed");
 
   await exclude();
@@ -212,7 +229,7 @@ test("the catch-up's own pages count the status's list as waiting work, attended
   for (const start of [/^\| \[references\/weekly-ticks\.md\]/, /^1\. \*\*Status\.\*\*/, /^When nothing blocks/, /^ +1c\. \*\*Weekly rows:\*\*/]) assert.match(line(skill, start), /`old_text_in_notion`/, String(start));
   const stop = line(await page("references/unattended.md"), /^1\. \*\*Nothing waiting and nothing failed: stop\.\*\*/);
   assert.match(stop, /So is a page in `brain status`'s `old_text_in_notion`, with `publish: auto` and `notion_token\.path` `agent`/);
-  assert.match(stop, /With `notion_token\.path` `program` it isn't either: no page body is written here, so it waits for a session/);
+  assert.match(stop, /With `notion_token\.path` `program`, only one of `kind` `area` is, which the program writes in step 6: a `weekly` and a `report` there are written whole, so they wait for a session/);
   assert.match(await page("references/weekly-ticks.md"), /each `weekly` in `brain status`'s `old_text_in_notion`, Ready or not/);
 });
 
@@ -276,7 +293,7 @@ test("an Area's read written before an exclusion is left out of the Area's page 
 
 test("the status line of the old text names a phrase that brings brain-sync up, in both languages (CC-726)", async () => {
   const { en, es } = PHRASES.publish_the_brain;
-  assert.equal(attentionTexts.all.es.old_text(1), `1 página de Notion aún puede mostrar texto que excluiste: di «${es}» para poner un aviso en su lugar. Tus marcas y tus notas se quedan.`);
+  assert.equal(attentionTexts.all.es.old_text(1), `1 página de Notion aún puede mostrar texto que excluiste: di «${es}» para poner un aviso en su lugar, o borra tú ese texto en Notion si tu agente te dice que no puede. Tus marcas y tus notas se quedan.`);
   assert.match(attentionTexts.all.es.old_text(3), /^3 páginas de Notion aún pueden mostrar /);
   assert.match(attentionTexts.all.en.old_text(3), /^3 pages in Notion may still show /);
   const skill = await readFile(new URL("../brain/brain-sync/SKILL.md", import.meta.url), "utf8");

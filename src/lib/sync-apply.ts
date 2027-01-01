@@ -10,6 +10,10 @@ import { assertStagedValid, stageNotes } from "./note-new.ts";
 import { writeCorrections, type PlannedCorrection } from "./notion-corrections.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import { hasReportShape, reportLinks } from "./report-body.ts";
+import type { EditsSwitch } from "./edits-switch.ts";
+import { withRecordsLock } from "./records-lock.ts";
+import { TAKEN_IN_PATH } from "./taken-in.ts";
+import { heldOnlyByTheNote, notCompared, saveEdits, takeEdits, withTheNotesValue, type EditsReply } from "./taken-edits.ts";
 import type { Outcome, PlanRun, SavePlanRun } from "./sync-pull.ts";
 import { isReport, publishedContentHash, wordingDocument, type SyncPlan } from "./sync.ts";
 import { formatDate, formatTimestamp, normalizeTimestamp } from "./time.ts";
@@ -59,9 +63,13 @@ export function parseVerified(input: unknown): Verified[] {
 export interface ApplyRequest {
   plan: SyncPlan;
   id: string;
+  readFrom: string;
+  compared: readonly string[];
   now: Date;
   recordOnly: boolean;
   skipConflicted: boolean;
+  takeEdits: boolean;
+  edits: EditsSwitch;
   dryRun: boolean;
   verified: readonly Verified[];
   hold: readonly string[];
@@ -69,7 +77,7 @@ export interface ApplyRequest {
   save: SavePlanRun;
 }
 
-const adoptable = (plan: SyncPlan): AcceptedWording[] => plan.wording_waiting.flatMap((row) => row.adopt === undefined ? [] : [row.adopt]);
+const adoptable = (plan: SyncPlan): AcceptedWording[] => [...plan.wording_waiting, ...plan.wording_held].flatMap((row) => row.adopt === undefined ? [] : [row.adopt]);
 const imported = (outcome: Outcome | undefined): boolean => outcome?.result === "applied" || outcome?.result === "already";
 
 export function checkWordingArguments(plan: SyncPlan, verified: readonly Verified[], hold: readonly string[], items: Readonly<Record<string, Outcome>>): void {
@@ -111,7 +119,7 @@ export async function applyBoundPlan(workspace: Workspace, request: ApplyRequest
   const { plan, now, dryRun } = request;
   const run: PlanRun = request.resumed !== undefined
     ? structuredClone(request.resumed)
-    : { id: request.id, options: { record_only: request.recordOnly, skip_conflicted: request.skipConflicted }, started: formatTimestamp(now), finished: null, items: {}, notes: hashesOf(workspace, namedNotes(plan)) };
+    : { id: request.id, options: { record_only: request.recordOnly, skip_conflicted: request.skipConflicted, ...(request.takeEdits ? { take_edits: true as const } : {}) }, started: formatTimestamp(now), finished: null, items: {}, notes: hashesOf(workspace, namedNotes(plan)) };
   checkWordingArguments(plan, request.verified, request.hold, run.items);
   const earlier = new Set(Object.entries(run.items).filter(([, outcome]) => outcome.result !== "failed").map(([key]) => key));
   const settled = new Set(earlier);
@@ -125,8 +133,19 @@ export async function applyBoundPlan(workspace: Workspace, request: ApplyRequest
   const save = async () => { if (!dryRun) await request.save(run); };
   await save();
 
-  const results: Record<ExecutedList, Map<string, Item>> = { create: new Map(), updates: new Map(), corrections: new Map(), withdrawn: new Map(), tracked_tasks: new Map(), orphans: new Map(), accepted_wording: new Map() };
+  let edits: EditsReply | null = null;
   const changedPaths = new Set<string>();
+  if (request.takeEdits && request.edits.on && plan.edits?.on === true) {
+    const withValues = { ...plan, corrections: plan.corrections.map((item) => withheldValue(workspace, item, run.notes) ?? item) };
+    const took = await withRecordsLock(workspace.root, TAKEN_IN_PATH, () => takeEdits(workspace, { plan: withValues, now, dryRun, resumed: request.resumed !== undefined, update: (item) => applyUpdate(workspace, item).result === "applied" }));
+    edits = took.edits;
+    for (const path of took.written) changedPaths.add(path);
+    if (!dryRun) recordHashes(workspace, run, took.written, undefined);
+    for (const [key, outcome] of took.outcomes) if (!settled.has(key)) { run.items[key] = outcome; settled.add(key); }
+    await save();
+  }
+
+  const results: Record<ExecutedList, Map<string, Item>> = { create: new Map(), updates: new Map(), corrections: new Map(), withdrawn: new Map(), tracked_tasks: new Map(), orphans: new Map(), accepted_wording: new Map() };
   for (const step of stepsOf(workspace, request, run, conflicts)) {
     if (settled.has(step.key)) {
       results[step.list].set(step.key, { ...step.head, ...run.items[step.key], changed: [], ...(earlier.has(step.key) ? { earlier: true } : {}) });
@@ -142,9 +161,35 @@ export async function applyBoundPlan(workspace: Workspace, request: ApplyRequest
     results[step.list].set(step.key, { ...step.head, ...shown });
     await save();
   }
+  if (!dryRun) await keepQueue(workspace, request, run);
   run.finished = formatTimestamp(now);
   await save();
-  return { ...reply(workspace, request, results, conflicts), changed: [...changedPaths] };
+  const { data, failed } = reply(workspace, request, results, conflicts);
+  return { data: { ...data, ...(request.takeEdits ? { edits } : {}) }, failed, changed: [...changedPaths] };
+}
+
+function withheldValue(workspace: Workspace, item: PlannedCorrection, hashes: Readonly<Record<string, string>>): PlannedCorrection | undefined {
+  if (!heldOnlyByTheNote(item)) return item;
+  const note = workspace.get(item.target);
+  return note === undefined || bytesOnDisk(workspace, note) !== hashes[note.id] ? undefined : withTheNotesValue(workspace, item);
+}
+
+function keepQueue({ root }: Workspace, request: ApplyRequest, run: PlanRun): Promise<boolean> {
+  const { plan, takeEdits: attended, edits } = request;
+  const outcomeOf = ({ target, field }: PlannedCorrection): Outcome | undefined => run.items[`corrections/${target}/${field}`];
+  return saveEdits(root, ({ queued, edits_from: from }) => {
+    if (!edits.on) return { queued: attended ? [] : queued, from: undefined };
+    const left = notCompared(plan);
+    if (plan.edits?.first === true && from?.asked !== true && (from?.on === undefined || Date.parse(request.readFrom) > Date.parse(from.on))) {
+      const unread = [...left, ...plan.corrections.filter((item) => outcomeOf(item)?.proposal === undefined).map(({ target, property }) => `${target} ${property}`)];
+      return { queued: [], from: { ...(from?.on === undefined ? {} : { on: from.on }), asked: true, ...(unread.length === 0 ? {} : { unread }) } };
+    }
+    const compared = new Set(request.compared);
+    const unread = (from?.unread ?? []).filter((one) => left.includes(one) || !compared.has(one.slice(0, one.indexOf(" "))));
+    const kept = from === undefined ? undefined : { ...(from.on === undefined ? {} : { on: from.on }), ...(from.asked === undefined ? {} : { asked: from.asked }), ...(unread.length === 0 ? {} : { unread }) };
+    const waits = plan.corrections.filter((item) => item.fresh === true && from?.asked === true && (item.proposal === undefined || queued.includes(item.proposal))).flatMap((item) => outcomeOf(item)?.proposal ?? []);
+    return { queued: attended ? [] : [...queued, ...waits], from: kept };
+  });
 }
 
 function refuseAKnowledgeWrite(workspace: Workspace, steps: readonly Step[], request: ApplyRequest, run: PlanRun): void {
@@ -210,7 +255,12 @@ function stepsOf(workspace: Workspace, request: ApplyRequest, run: PlanRun, conf
     ...plan.corrections.map((item): Step => ({
       key: `corrections/${item.target}/${item.field}`, list: "corrections", head: { target: item.target, field: item.field }, ...row(conflicts.ids.has(item.target)),
       already: () => waitingProposal(workspace, (a) => correctionHeld(a, item)),
-      run: () => { const out = writeCorrections(workspace, [item], [], request.now); return { ...(out.corrections[0] as Ran), log: out.log }; },
+      run: () => {
+        const known = withheldValue(workspace, item, run.notes);
+        if (known === undefined) return { result: "skipped", reason: "BASELINE_CHANGED", changed: [] };
+        const out = writeCorrections(workspace, [known], [], request.now);
+        return { ...(out.corrections[0] as Ran), log: out.log };
+      },
     })),
     ...plan.withdrawn.map((item): Step => ({
       key: `withdrawn/${item.proposal}`, list: "withdrawn", head: { proposal: item.proposal, reason: item.reason },
@@ -298,7 +348,7 @@ function waitingProposal(workspace: Workspace, holds: (attributes: Item) => bool
 
 function correctionHeld(a: Item, item: PlannedCorrection): boolean {
   return a.kind === "notion_correction" && a.target === item.target && a.field === item.field && a.observed_at === item.observed_at
-    && isDeepStrictEqual(a.after ?? null, item.value ?? null) && isDeepStrictEqual(a.notion_value ?? null, item.notion_value ?? null);
+    && (heldOnlyByTheNote(item) || isDeepStrictEqual(a.before, item.before)) && isDeepStrictEqual(a.after ?? null, item.value ?? null) && isDeepStrictEqual(a.notion_value ?? null, item.notion_value ?? null);
 }
 
 function trackedTaskHeld(a: Item, item: PlannedTrackedTask): boolean {
@@ -360,11 +410,13 @@ function relationOrder(creates: readonly SyncPlan["create"][number][]): { order:
   return { order, stuck, cyclic: new Set(stuck.filter((index) => reaches(index, index, new Set()))) };
 }
 
+const SUMMARY_IF_ANY = new Set(["taken"]);
 const SUMMARY_RESULTS = ["applied", "already", "closed", "recorded", "awaiting_notion", "written", "updated", "withdrawn", "skipped", "failed"] as const;
 
 export function summarize(items: readonly Item[]): Record<string, number> {
   const result: Record<string, number> = Object.fromEntries(SUMMARY_RESULTS.map((name) => [name, 0]));
   for (const item of items) if (typeof item.result === "string" && Object.hasOwn(result, item.result)) result[item.result]! += 1;
+  for (const name of SUMMARY_IF_ANY) { const count = items.filter((item) => item.result === name).length; if (count > 0) result[name] = count; }
   return result;
 }
 

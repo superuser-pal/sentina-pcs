@@ -41,7 +41,7 @@ export interface RunChanges {
   failed_places: string[] | null;
 }
 
-const RUN_KEYS = ["id", "job", "slot", "started", "ended", "outcome", "reason", "nothing", "open", "places"] as const;
+const RUN_KEYS = ["id", "job", "slot", "started", "ended", "outcome", "reason", "nothing", "open", "places", "notion"] as const;
 const SHOWN_WHOLE_NEVER = new Set(["source"]);
 const CLEANUP_TRAILER = /^Cleanup: (prp-[0-9a-z]{8})$/m;
 
@@ -259,6 +259,7 @@ export function runChangesLines(changes: RunChanges): string[] {
   const jobs: Readonly<Record<string, string>> = say.jobs;
   const reason = typeof run.reason === "string" ? ` (${run.reason})` : "";
   const lines = [say.run(jobs[String(run.job)] ?? String(run.job), String(run.slot).slice(0, 16).replace("T", " "), String(run.id), String(run.outcome), reason)];
+  if (run.notion === "no-token") lines.push(say.no_token);
   if (changes.git === "unreadable") lines.push(say.git_unreadable);
   const section = (heading: string, items: string[]) => { if (items.length > 0) lines.push(`${heading}:`, ...items.map((item) => `  - ${item}`)); };
   const notes = changes.notes ?? [];

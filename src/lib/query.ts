@@ -4,7 +4,6 @@ import { basename, join, resolve } from "node:path";
 import { bm25Scores } from "./bm25.ts";
 import { reportFreshness, type Freshness } from "./report-freshness.ts";
 import { markerInReach } from "./brain-marker.ts";
-import type { CarriedText } from "./carried-text.ts";
 import { isCjkTerm, withCjkNgrams } from "./cjk.ts";
 import { BrainError } from "./errors.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
@@ -19,7 +18,6 @@ export type QueryType = SearchedKind["kind"];
 const SEARCHED = SEARCHABLE_KINDS.filter((entry): entry is SearchedKind => entry.query !== "never");
 export const QUERY_TYPES: readonly QueryType[] = SEARCHED.map(({ kind }) => kind);
 const DEFAULT_TYPES: ReadonlySet<QueryType> = new Set(SEARCHED.filter(({ query }) => query === "by-default").map(({ kind }) => kind));
-export const SERVER_TYPES: ReadonlySet<QueryType> = new Set(SEARCHED.filter(({ server }) => server).map(({ kind }) => kind));
 
 export const QUERY_STOPWORDS: ReadonlySet<string> = new Set([
   "a", "an", "and", "are", "as", "at", "be", "by", "did", "do", "does", "for", "from", "has", "have", "how", "in", "is", "it", "of", "on", "or", "that", "the", "this", "to", "was", "we", "what", "when", "where", "which", "who", "why", "will", "with",
@@ -35,7 +33,6 @@ export interface QueryContext {
 export interface QuerySnippet {
   line: number;
   text: string;
-  whole?: string;
 }
 
 export interface QueryCandidate {
@@ -383,7 +380,7 @@ export function searchCandidates(
   types: ReadonlySet<string>,
   context: QueryContext,
   eligible: (note: Note) => Note | null,
-  snippetsFor: { first: number; carry?: CarriedText } = { first: 50 },
+  snippetsFor = 50,
   language: SearchLanguage = ENGLISH,
 ): { candidates: QueryCandidate[]; unresolved: Unresolved | null } {
   const searched = notes
@@ -428,7 +425,7 @@ export function searchCandidates(
   const ordered = belowSuperseders(ranked);
   const candidates = ordered.map((candidate, rank) => {
     const note = byId.get(candidate.id)!;
-    const shown = rank < snippetsFor.first ? { ...candidate, snippets: searchSnippets(note, terms, groups, { norm, whole }, snippetsFor.carry) } : candidate;
+    const shown = rank < snippetsFor ? { ...candidate, snippets: searchSnippets(note, terms, groups, { norm, whole }) } : candidate;
     const confidence = note.type === "memory" ? note.attributes.confidence : undefined;
     return typeof confidence === "string" && CONFIDENCE.has(confidence) ? { ...shown, confidence } : shown;
   });
@@ -483,12 +480,7 @@ function unresolvedSubjects(searched: readonly Note[], byId: ReadonlyMap<string,
 
 interface Matching { norm: (term: string) => string; whole: (term: string) => boolean }
 
-function searchSnippets(note: Note, terms: readonly string[], groups: readonly (readonly string[])[], by: Matching, carry?: CarriedText): QuerySnippet[] {
-  const given = (text: string, cut: (text: string) => string): Omit<QuerySnippet, "line"> => {
-    if (carry === undefined) return { text: cut(text) };
-    const whole = carry(text, note.path);
-    return { text: cut(whole), whole };
-  };
+function searchSnippets(note: Note, terms: readonly string[], groups: readonly (readonly string[])[], by: Matching): QuerySnippet[] {
   const lineTerms = (text: string) => queryTerms(text).map(by.norm);
   const hitWords = (words: readonly string[]) => terms.some((term) => matches(words, term, by.whole));
   const offset = note.raw.slice(0, note.raw.length - note.body.length).split(/\r?\n/).length;
@@ -503,7 +495,7 @@ function searchSnippets(note: Note, terms: readonly string[], groups: readonly (
       if (typeof value === "object" && value !== null) continue;
       if (!hitWords(lineTerms(`${name} ${String(value)}`))) continue;
       const at = raw.findIndex((line, index) => index > factsAt && index < blockEnd && new RegExp(`^\\s+${name.replace(/[^\w]/g, "\\$&")}:`).test(line));
-      facts.push({ line: (at === -1 ? factsAt : at) + 1, ...given(`facts.${name}: ${String(value)}`, (fact) => fact.slice(0, 200)) });
+      facts.push({ line: (at === -1 ? factsAt : at) + 1, text: `facts.${name}: ${String(value)}`.slice(0, 200) });
     }
   }
   const lines = note.body.split(/\r?\n/).flatMap((text, index) => {
@@ -513,7 +505,7 @@ function searchSnippets(note: Note, terms: readonly string[], groups: readonly (
   }).sort((a, b) => b.items - a.items || a.index - b.index);
   const factCount = Math.min(facts.length, lines.length > 0 ? 2 : 3);
   const body = lines.slice(0, 3 - factCount).sort((a, b) => a.index - b.index);
-  return [...facts.slice(0, factCount), ...body.map(({ index, text }) => ({ line: offset + index, ...given(text.trim(), (line) => around(line, terms, by)) }))];
+  return [...facts.slice(0, factCount), ...body.map(({ index, text }) => ({ line: offset + index, text: around(text.trim(), terms, by) }))];
 }
 
 function around(text: string, terms: readonly string[], by: Matching): string {

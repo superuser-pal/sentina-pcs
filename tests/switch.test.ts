@@ -24,7 +24,6 @@ const SWITCHES: Array<[string, string]> = [
   ["slack", "Slack"],
   ["teams", "Microsoft Teams"],
   ["calendar", "Google Calendar"],
-  ["claude-desktop", "Claude Desktop"],
   ["database:clients", "the connected database clients"],
 ];
 
@@ -38,11 +37,10 @@ test("a new brain lists every switch off (cli.md §5.44)", async (context) => {
     { name: "slack", label: "Slack", state: "off" },
     { name: "teams", label: "Microsoft Teams", state: "off" },
     { name: "calendar", label: "Google Calendar", state: "off" },
-    { name: "claude-desktop", label: "Claude Desktop", state: "off" },
   ]);
-  assert.equal((await brain(["switch", "--brain", target], root)).stdout, "off Gmail\noff Google Drive\noff Slack\noff Microsoft Teams\noff Google Calendar\noff Claude Desktop\n");
+  assert.equal((await brain(["switch", "--brain", target], root)).stdout, "off Gmail\noff Google Drive\noff Slack\noff Microsoft Teams\noff Google Calendar\n");
   await brain(["switch", "on", "gmail", "--brain", target, "--json"], root);
-  assert.equal((await brain(["switch", "--brain", target], root)).stdout, "on Gmail\noff Google Drive\noff Slack\noff Microsoft Teams\noff Google Calendar\noff Claude Desktop\n");
+  assert.equal((await brain(["switch", "--brain", target], root)).stdout, "on Gmail\noff Google Drive\noff Slack\noff Microsoft Teams\noff Google Calendar\n");
 });
 
 for (const [name, label] of SWITCHES) {

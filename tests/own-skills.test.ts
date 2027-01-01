@@ -109,7 +109,7 @@ test("your version across an upgrade that changed the product's: both folders st
   assert.deepEqual([(await status(w.a)).state, (await status(w.a)).yours], ["pinned", [{ name: "brain-apply", baseline: "1.0.0", behind: false, unattended: false }]]);
 
   const upgrade = await upgrades(w);
-  assert.deepEqual(upgrade.json.data.skills.yours, [{ name: "brain-apply", baseline: "1.0.0", to: "1.1.0", changed: ["SKILL.md"] }]);
+  assert.deepEqual(upgrade.json.data.skills.yours, [{ name: "brain-apply", baseline: "1.0.0", to: "1.1.0", changed: ["SKILL.md"], replaced_by: null }]);
   assert.ok(!upgrade.json.data.files.some((file: { path: string }) => file.path.includes("brain-apply")));
   assert.equal(upgrade.json.data.lint.errors, 0);
   for (const tree of TREES) assert.equal(await w.read(`${tree}/brain-apply/SKILL.md`), mine);
@@ -214,7 +214,7 @@ test("an edit in a skill the release retires asks; own keeps it as yours alone, 
     assert.equal(existsSync(join(w.brain, ".agents/skills/brain-old/notes.md")), answer === "own");
     if (answer === "product") { assert.equal(answered.json.data.version, null); continue; }
     assert.deepEqual(upgrade.json.data.skills.retired, []);
-    assert.deepEqual(upgrade.json.data.skills.yours, [{ name: "brain-old", baseline: "1.0.0", to: null, changed: null }]);
+    assert.deepEqual(upgrade.json.data.skills.yours, [{ name: "brain-old", baseline: "1.0.0", to: null, changed: null, replaced_by: null }]);
     const changes = await ok(w, ["skills", "changes", "brain-old"]);
     assert.deepEqual([changes.to, changes.files], [null, []]);
     assert.equal((await w.cli(["skills", "looked", "brain-old", "1.1.0"])).json.error.code, "SKILL_VERSION_MOVED");
@@ -617,7 +617,7 @@ test("an upgrade from 0.20.0's own template with an edited skill stops before it
   await git(brain, ["commit", "-q", "-m", "my own version"]);
   const upgraded = await upgrade();
   assert.equal(upgraded.code, 0, upgraded.stdout);
-  assert.deepEqual(upgraded.json.data.skills.yours, [{ name: "brain-catch-up", baseline: snapshot.version, to: "1.16.0", changed: ["SKILL.md"] }]);
+  assert.deepEqual(upgraded.json.data.skills.yours, [{ name: "brain-catch-up", baseline: snapshot.version, to: "1.16.0", changed: ["SKILL.md"], replaced_by: null }]);
   for (const tree of TREES) assert.equal(withoutKeys(await readFile(join(brain, tree, "brain-catch-up/SKILL.md"), "utf8")), mine);
   assert.equal(upgraded.json.data.lint.errors, 0);
 });

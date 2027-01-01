@@ -99,12 +99,12 @@ test("where each thing is has the skill's six words, in the setup page and in th
 test("each reason a setup report can give today has its fix in the setup page", async () => {
   const codes = [...(await read("brain/brain-setup/references/report.md")).matchAll(/^\| `([a-z-]+)` \|/gm)].map((match) => match[1]!);
   const titles = (await read(SETUP)).split("\n").filter((line) => line.startsWith("### ")).join("\n");
-  assert.ok(codes.length > 20);
-  assert.deepEqual(codes.filter((code) => !titles.includes(`\`${code}\``)).sort(), ["schedule-unsupported", "user-stopped"]);
+  assert.ok(codes.length > 10, `${codes.length}`);
+  assert.deepEqual(codes.filter((code) => !titles.includes(`\`${code}\``)).sort(), ["later", "schedule-unsupported", "user-stopped"]);
 });
 
 const SAID = [
-  "set up my brain", "show my settings", "where am I in setup?", "make my private copy", "should I pay for Notion AI?", "check Notion Brain Assistant again",
+  "set up my brain", "show my settings", "where am I in setup?", "make my private copy", "prep my meeting", "write the minutes",
   "what should I bring from this folder", "what did I leave out?", "look at them again", "here is what ChatGPT knows about me",
   "test my plan", "research this", "wait, what?", "give me the text for ChatGPT", "what did my weekly reviews cost?", "upgrade my brain", "hide Plan from my menu", "put Projects first in the menu",
   "make me a Space for my courses", "undo the Space Courses",
@@ -142,7 +142,7 @@ test("the setup page names the old product once, and gives the lines of the move
   const setup = await read(SETUP);
   assert.equal(setup.split(`${PRODUCT} (formerly ${OLD_PRODUCT})`).length, 2);
   const part = section(setup, "### The new name");
-  assert.ok(part.includes(`\n\`\`\`sh\nnpm uninstall -g ${OLD_PACKAGE}\nnpm install -g ${PACKAGE}\nbrain upgrade --brain .\n\`\`\`\n`));
+  assert.ok(part.includes(`\n\`\`\`sh\nnpm uninstall -g ${OLD_PACKAGE}\nnpm install -g ${PACKAGE}@0.25.0\nbrain upgrade --brain .\n\`\`\`\n`));
   for (const seen of ["SKILLS_INCOMPATIBLE", "ETARGET", "EEXIST", "PACKAGE_MOVED"]) assert.match(part, new RegExp(`^\\| \`${seen}\``, "m"));
   assert.ok((await read("scripts/old-package/brain.js")).includes("PACKAGE_MOVED"));
   assert.doesNotMatch(setup, /--force/);

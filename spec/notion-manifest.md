@@ -72,9 +72,9 @@ Every database, property, option, page, view and section has a **key**: lower ca
 | `target` | for a relation, the key of the database it points to |
 | `options` | for `select`, `multi_select` and `status`: the options, in order, each `{ key, labels }` |
 | `owner` | whose value it is (docs/notion-space-design.md §2): `brain` (knowledge the brain maintains), `you` (operational, yours), `system` (bridge plumbing) or `notion` (derived by Notion: a rollup it computes) |
-| `writers` | who may write its value, in this order: `you`, `brain`, `notion_ai` (Notion Brain Assistant, after your yes, 0101 §3), `notion` (Notion computes or fills it: formulas, rollups, timestamps). When and on what condition each may write stays in the design and the contracts |
+| `writers` | who may write its value, in this order: `you`, `brain`, `agent` (your agent, after your yes, 0101 §3; `notion_ai` until 0.25.0), `notion` (Notion computes or fills it: formulas, rollups, timestamps). When and on what condition each may write stays in the design and the contracts |
 | `module` | the module it needs, when it is not its database's |
-| `retired` | the release it left the design in, for a property a pull still reads on an older space (Inbox · Refresh asked, 0.9.1) |
+| `retired` | the release it left the design in, for a property a pull still reads on an older space (Inbox · Refresh asked, 0.9.1), or a button an older space still has, hidden (Inbox · Tidy; Documents · Write, Update and Accept, 0.26.0) |
 | `compare` | the note field `sync plan` compares it with (spec/cli/sync-plan.md, §5.14.1's table): `title`, `summary`, `lifecycle`, `facts`, `facts.<name>`, or a reference field |
 | `keep` | the key under which `sync plan` keeps its value in the note's `notion_fields` (a Notion-owned field, read as a pointer) |
 
@@ -90,7 +90,7 @@ A property in `pull` that has neither `compare` nor `keep` is read for another p
 | `module` | the module the page needs, when it needs one |
 | `retired` | the release that stopped shipping the page: Sort, since 0.26.0 (0193 §2). A space from an older release still has it, hidden |
 | `views` | each `{ key, labels, former?, block?, former_block?, module?, optional?, retired? }`: `labels` is the view's name; `block` the label of the tab or heading it sits in, per language; `optional` `true` for one a space may do without: the menu's view, on Home, each Space and Archive; `former` and `former_block` the names the view and its tab had before (§2), or the published template's own name for a tab (Plan · By goal); `retired` the release that stopped shipping the view there |
-| `sections` | each `{ key, labels, kind, owner, former?, added_by?, pattern? }`: `kind` is `toggle`, `heading` or `callout`; `owner` `brain` (the brain writes its content) or `you`; `added_by` `skill` for one no template holds, which a skill appends where it is needed; `pattern` `true` when the label holds a `<placeholder>` (`Repo tasks · <repo>`) |
+| `sections` | each `{ key, labels, kind, owner, former?, added_by?, pattern?, optional?, retired? }`: `kind` is `toggle`, `heading` or `callout`; `owner` `brain` (the brain writes its content) or `you`; `added_by` `skill` for one no template holds, which a skill appends where it is needed; `pattern` `true` when the label holds a `<placeholder>` (`Repo tasks · <repo>`); `optional` `true` for one that only some pages of the kind hold, never missing (Home's Start here and System, on the top page alone); `retired` the release that stopped shipping it: Home's What did the brain take in?, since 0.26.0 |
 
 A view's filters, sorts and shown properties stay in the views guide: the manifest says which views the product ships, so a view that isn't one of them is known to be yours.
 
@@ -160,7 +160,7 @@ They are honoured, not stopped, because what you wrote is clear; only two column
 
 **Going out** (a filter, a write, a render, a plan, a message's property name): the English label becomes the name the space's schema has or, where no schema is at hand, the label. `Key Facts/<key>` changes only before the slash. A template's section that the brain writes takes its label too.
 
-**A stored value shown to you** outside a note (a context pack, a page of the space) is said with `optionShown`, in the language of the **space**, not of the replies: an English space keeps `Active` in a Spanish sentence (0181 §7). What is stored doesn't change.
+**A stored value shown to you** outside a note (a page of the space) is said with `optionShown`, in the language of the **space**, not of the replies: an English space keeps `Active` in a Spanish sentence (0181 §7). What is stored doesn't change.
 
 **What stops when a name is missing or matches twice:** only what needs it. A property is `ABSENT` in `sync publish` and the rest of the page is written; a missing option holds its property (`NO_OPTION`, spec/cli/sync-publish.md), where Notion would otherwise add an English option; a property the pull asks for is absent from the snapshot and isn't compared.
 

@@ -194,12 +194,23 @@ export function ciWorkflowPassed(tsv) {
   return ciWorkflowState(tsv) === "success";
 }
 
-export function ciWorkflowState(tsv) {
+function newestMainRun(tsv) {
   const runs = tsv.split("\n").filter(Boolean).map((line) => line.split("\t"));
-  const latest = runs.find(([name, event, branch]) => name === "CI" && event === "push" && branch === "main");
+  return runs.find(([name, event, branch]) => name === "CI" && event === "push" && branch === "main");
+}
+
+export function ciWorkflowState(tsv) {
+  const latest = newestMainRun(tsv);
   if (latest === undefined) return "missing";
   if (latest[3] !== "completed") return "pending";
-  return latest[4] === "success" ? "success" : "failure";
+  return ["success", "cancelled"].includes(latest[4]) ? latest[4] : "failure";
+}
+
+export function ciWorkflowProblem(tsv) {
+  const state = ciWorkflowState(tsv);
+  if (state === "success") return undefined;
+  if (state !== "cancelled") return `CI is not green on HEAD (${state})`;
+  return `CI on HEAD was cancelled, and a run cancelled by hand doesn't start again by itself: run it again with gh run rerun ${newestMainRun(tsv)[5]} --failed, and release once it is green. If GitHub says that it is running already, rerun-macos started it: wait for it, and release again`;
 }
 
 export function packageVersion() {

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>{label}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{home}/bin/brain</string>
+    <string>run-due</string>
+    <string>--brain</string>
+    <string>{brain}</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>{brain}</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>{home}/bin:{node}:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StartInterval</key>
+  <integer>900</integer>
+  <key>StandardOutPath</key>
+  <string>{home}/Library/Logs/ultimate-brain/{label}.log</string>
+  <key>StandardErrorPath</key>
+  <string>{home}/Library/Logs/ultimate-brain/{label}.log</string>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>ultimate-brain</key>
+  <string>{&quot;brain&quot;:&quot;{brain}&quot;,&quot;job&quot;:&quot;run-due&quot;,&quot;every&quot;:15,&quot;agent&quot;:&quot;claude&quot;}</string>
+</dict>
+</plist>

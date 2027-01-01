@@ -17,14 +17,14 @@ Before you make anything new, look for the smallest thing that already carries t
 | A "space" for something | an Area, a Domain, a Project or a module. Never a page at the top of the space |
 
 - **Nothing is built for a thing done once.** Do the work, and say a structure can follow if it repeats.
-- Work tracked in a folder is brain-workflow's, as before.
+- Work tracked in a folder is brain-tasks', as before.
 - When the Notion MCP can't make a view or a template, name the step for the user to do.
 
 ## Make a database
 
 1. **Its Area or Project.** When the user named none, ask, and create nothing until there is one. Never make a database or a page at the top of the space.
 2. **Register it first:**
-   `brain database add reading-list --title "Reading list" --app notion --area <area id> --purpose "Books and articles to read" --write no --offered`
+   `brain database add reading-list --title 'Reading list' --app notion --area <area id> --purpose 'Books and articles to read' --write no --offered`
    (`--project <id>` in place of `--area`). `--write` says whether the brain may change its rows: `no` unless the user says yes. `--offered` records the offer you make in step 6: `brain database known` doesn't.
    - `PARENT_NOT_PUBLISHED`: the Area or Project has no page yet. Publish it (brain-sync references/publishing.md), then run the command again.
    - `DATABASE_EXISTS`: it is registered already. Use that entry (`brain database show <name>`).
@@ -49,13 +49,13 @@ For a database you just made, or one of the user's that you first meet in a sess
 |---|---|
 | Connect | the next section. One that isn't registered is first added with its `--id` |
 | Known only, or no | not registered: `brain database add <name> … --id <id> --offered`. Registered: nothing more, it is known already (`brain database known <name>` for one that was connected) |
-| Ignore | `brain database ignore <name>`. Not registered: add `--app notion --id <id> --title "<title>"` |
+| Ignore | `brain database ignore <name>`. Not registered: add `--app notion --id <id> --title '<title>'`, quoted as "A path in a command" of brain-ingest's [ledger.md](../../brain-ingest/references/ledger.md) says |
 
-After known or ignore, run `brain switch off database:<name>`. Commit `brain.json` and run `brain index`. An entry with `offered` is never offered again, and a run without the user never offers. When the user wants an ignored database after all, run `add` with the same name and id and its Area, purpose and write setting, then connect it. A database the user made elsewhere keeps its place.
+Both take its switch away too. Commit `brain.json` and run `brain index`. An entry with `offered` is never offered again, and a run without the user never offers. When the user wants an ignored database after all, run `add` with the same name and id and its Area, purpose and write setting, then connect it. A database the user made elsewhere keeps its place.
 
 ## Connect it: "connect my Reading list database"
 
-1. **Which mode?** **Source:** the rows the user marks come in, each part with their yes. **Reference:** read live when they ask, and nothing is kept.
+1. **Which mode?** **Source:** the rows the user marks come in, each part with their yes. **Reference:** read live when they ask, and nothing is kept: a Notion table goes by brain-query's [your-table.md](../../brain-query/references/your-table.md), which tries it on pasted rows first and names each field.
 2. **Map it,** once, from the data source's properties: `title` (required), and those of `status`, `due`, `project`, `area` and `owner` it has. Source mode also needs `tag`, the mark: a **For the brain** checkbox. When the database has none, offer to add it, and add it through the MCP only after the yes. It is the only property the brain adds here.
 3. **Show the mode, the mapping and the never lines, and ask once.** On the yes:
    `brain database connect clients --mode source --input <file>`, then `brain switch on database:clients`.
@@ -69,22 +69,24 @@ After known or ignore, run `brain switch off database:<name>`. Commit `brain.jso
 
 **In source mode** the marked rows come in as brain-ingest references/pull.md says, at each catch-up.
 
-**"Stop reading my Clients database":** `brain switch off database:clients`, then commit `brain.json`. The mapping stays.
+**"Stop reading my Clients database":** in source mode, `brain switch off database:clients`, then commit `brain.json`. The mapping stays. One read when they ask: `brain database known clients`, as your-table.md says.
 
 ## Correct or remove one
 
-**"Move my Clients database to Personal", "rename it", "the brain may write to it":** after the user's yes, `brain database change clients --area <area id>` (or `--project <id>`, `--title "<title>"`, `--purpose "<text>"`, `--write yes|no`). The mapping, the tag check and the switch stay, and nothing in Notion changes: a new title is the brain's name for it. Commit `brain.json` (`databases: change Clients`), run `brain index`, and commit what it changed. The next pull files its rows under the new Area.
+**"Move my Clients database to Personal", "rename it", "the brain may write to it":** after the user's yes, `brain database change clients --area <area id>` (or `--project <id>`, `--title '<title>'`, `--purpose '<text>'`, `--write yes|no`). The mapping, the tag check and the switch stay, and nothing in Notion changes: a new title is the brain's name for it. Commit `brain.json` (`databases: change Clients`), run `brain index`, and commit what it changed. The next pull files its rows under the new Area.
 
 **"Take my Clients database off the list":** after the yes, `brain database remove clients`. Its switch goes with it. The captures, sources and notes it brought in stay, and nothing in Notion changes. Commit `brain.json` (`databases: remove Clients`), run `brain index`, and commit what it changed. A removed database may be offered again when you next meet it; when the user never wants it offered, use `brain database ignore` instead.
 
 ## Read one in reference mode
 
-When the user asks something it holds ("what stage is Acme in?"):
-1. `brain switch check database:<name>`; off: say its message and stop.
-2. `brain database show <name>`: pass its `read.filter_properties` to the query and read nothing else, in that database only.
-3. Answer and say where it is from: "Your Clients database says Proposal, read now." Keep nothing of it: no source, note, file or log line. It is never a note's evidence, and never stands in for what the brain withholds. What should last becomes a capture, after the user's yes.
+**In Notion:** brain-query's [your-table.md](../../brain-query/references/your-table.md), section 3. To stop, its section 4.
 
-**Notion's `validation_error`:** a mapped property is gone. Say the mapping is out of date, offer to map it again, and read nothing meanwhile. A database that is known only is never read: offer to connect it when the user asks about it.
+**A Google Sheet:** when the user asks something it holds ("what stage is Acme in?"):
+1. `brain switch check database:<name>`; off: say its message and stop.
+2. `brain database show <name>`: read the `read.columns` of that sheet and nothing else.
+3. Answer and say where it is from: "Your Clients sheet says Proposal, read now." Keep nothing of it: no source, note, file or log line. It is never a note's evidence, and never stands in for what the brain withholds. What should last becomes a capture, after the user's yes.
+
+A database that is known only is never read: offer to connect it when the user asks about it.
 
 ## Change a row
 

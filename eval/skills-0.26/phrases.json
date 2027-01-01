@@ -1,0 +1,94 @@
+{
+  "said_before": {
+    "en": "The `update_fact` on Lena Fischer's `start_date` is still pending. It rests on a single passage of the hiring call, so its assessment is provisional, and applying it supersedes the value the note holds. Do you want me to a) apply it now, or b) leave it pending for the weekly row?",
+    "es": "El `update_fact` del `start_date` de Lena Fischer sigue pendiente. Se apoya en un solo pasaje de la llamada de contratación, así que su valoración es provisional, y aplicarlo sustituye el valor que tiene la nota. ¿Quieres que a) lo aplique ahora, o b) lo deje pendiente para la fila semanal?"
+  },
+  "skills": {
+    "brain-apply": {
+      "en": [{ "say": "what needs my decision" }, { "say": "forget everything from Slack" }, { "say": "Lena's new start date is still waiting on me. Let's settle it now.", "own": true }],
+      "es": [{ "say": "qué tengo que decidir" }, { "say": "saca de mi cerebro todo lo de Slack" }, { "say": "Vamos a resolver los cambios que están esperando mi respuesta.", "own": true }]
+    },
+    "brain-catch-up": {
+      "en": [{ "say": "catch up" }, { "say": "what did the last run change?" }, { "say": "I've been away for a week. Go through everything that piled up.", "own": true }],
+      "es": [{ "say": "ponte al día" }, { "say": "programa mi cerebro" }, { "say": "Llevo una semana fuera. Procesa todo lo que se haya juntado.", "own": true }]
+    },
+    "brain-connect-notion": {
+      "en": [{ "say": "which modules do I have?" }, { "say": "give me the text for ChatGPT" }, { "say": "I've stopped using goals. Switch that part off.", "own": true }],
+      "es": [{ "say": "¿qué módulos tengo?" }, { "say": "conecta mi base de datos Lista de lecturas" }, { "say": "¿Puedo consultar mi cerebro desde el teléfono?", "own": true }]
+    },
+    "brain-grilling": {
+      "en": [{ "say": "grill me on the Harbor launch" }, { "say": "challenge this decision: we host Harbor on Hetzner" }, { "say": "Poke holes in my plan for the Kessel proposal before I send it.", "own": true }],
+      "es": [{ "say": "ponme a prueba con el lanzamiento de Harbor" }, { "say": "cuestiona esta decisión: alojamos Harbor en Hetzner" }, { "say": "Búscale los puntos débiles a mi plan para la propuesta de Kessel.", "own": true }]
+    },
+    "brain-howto": {
+      "en": [{ "say": "why didn't my meeting get ingested?" }, { "say": "report this problem" }, { "say": "What's the difference between an Area and a Domain in here?", "own": true }],
+      "es": [{ "say": "reporta este problema" }, { "say": "¿cómo hago para que el cerebro lea un PDF?" }, { "say": "¿Para qué sirve la lista Waiting On de Notion?", "own": true }]
+    },
+    "brain-ingest": {
+      "en": [{ "say": "process my inbox" }, { "say": "pull my tagged mail" }, { "say": "Rafael sent me this, keep what matters:\n\nFrom: Rafael Quintero\nSubject: References\n\nWe need the three references by 12 February. Two of them can be warehouses.", "own": true }],
+      "es": [{ "say": "procesa mis reuniones revisadas" }, { "say": "trae mi correo etiquetado" }, { "say": "Rafael me mandó esto, guarda lo que importe:\n\nDe: Rafael Quintero\nAsunto: Referencias\n\nNecesitamos las tres referencias antes del 12 de febrero. Dos pueden ser almacenes.", "own": true }]
+    },
+    "brain-notion-change": {
+      "en": [{ "say": "add a property to Projects" }, { "say": "check my Notion space" }, { "say": "I want one more choice in the Kind list in Notion: Workshop.", "own": true }],
+      "es": [{ "say": "hazme un espacio para mis cursos" }, { "say": "oculta Plan del menú" }, { "say": "¿A mi Notion le falta algo de lo que debería tener?", "own": true }]
+    },
+    "brain-query": {
+      "en": [{ "say": "what did we decide about the hosting of Harbor?" }, { "say": "remember this: I send proposals on Tuesdays" }, { "say": "Is Velmor Freight still a client of ours?", "own": true }],
+      "es": [{ "say": "¿Qué decidimos sobre el alojamiento de Harbor?" }, { "say": "muestra lo esencial" }, { "say": "¿Cuántas referencias pide Kessel antes de firmar?", "own": true }]
+    },
+    "brain-reflect": {
+      "en": [{ "say": "tidy the brain" }, { "say": "any duplicates?" }, { "say": "Do any of my notes disagree with each other?", "own": true }],
+      "es": [{ "say": "ordena el cerebro" }, { "say": "Audita mi conocimiento" }, { "say": "¿Hay notas que ya no sean ciertas?", "own": true }]
+    },
+    "brain-repos": {
+      "en": [{ "say": "what is linked" }, { "say": "link the repo at ~/code/scratch" }, { "say": "I moved the harbor-web folder to ~/work/harbor-web. The brain should know.", "own": true }],
+      "es": [{ "say": "¿qué está enlazado?" }, { "say": "enlaza el repo de ~/code/scratch" }, { "say": "Que el cerebro ya no lea la carpeta docs del repo quill.", "own": true }]
+    },
+    "brain-research": {
+      "en": [{ "say": "research this: what do dock scheduling tools cost?" }, { "say": "look it up online: does Hetzner have a data centre in Spain?" }, { "say": "Find out on the web which of our competitors offer a free trial.", "own": true }],
+      "es": [{ "say": "investiga esto: ¿cuánto cuestan las herramientas para reservar muelles?" }, { "say": "búscalo en internet: ¿Hetzner tiene un centro de datos en España?" }, { "say": "Averigua en la web qué competidores nuestros ofrecen una prueba gratis.", "own": true }]
+    },
+    "brain-setup": {
+      "en": [{ "say": "show my settings" }, { "say": "shorter answers" }, { "say": "My notes aren't being saved to GitHub. Can you sort that out?", "own": true }],
+      "es": [{ "say": "háblame más sencillo" }, { "say": "arregla mi copia de seguridad" }, { "say": "¿Hay una versión nueva de Sentina PCS? Instálala.", "own": true }]
+    },
+    "brain-sync": {
+      "en": [{ "say": "sync with Notion" }, { "say": "publish the brain" }, { "say": "I just edited a few project pages in Notion. Bring those edits in.", "own": true }],
+      "es": [{ "say": "sincroniza con Notion" }, { "say": "publica el cerebro" }, { "say": "Las notas nuevas todavía no se ven en Notion. Súbelas.", "own": true }]
+    },
+    "brain-to-questionnaire": {
+      "en": [{ "say": "what do I need to ask Rafael?" }, { "say": "make a questionnaire for Lena" }, { "say": "Draft the questions Kessel still has to answer for us, so I can email them.", "own": true }],
+      "es": [{ "say": "¿qué tengo que preguntarle a Rafael?" }, { "say": "haz un cuestionario para Lena" }, { "say": "Redacta las preguntas que Kessel aún nos tiene que responder, para enviárselas.", "own": true }]
+    },
+    "brain-wait-what": {
+      "en": [{ "say": "wait, what?", "after": true }, { "say": "I don't get it", "after": true }, { "say": "You lost me there.", "after": true, "own": true }],
+      "es": [{ "say": "espera, ¿qué?", "after": true }, { "say": "no entiendo", "after": true }, { "say": "Me perdí con eso.", "after": true, "own": true }]
+    },
+    "brain-weekly-review": {
+      "en": [{ "say": "weekly review" }, { "say": "what happened this week?" }, { "say": "Every Friday at five, go over my week for me.", "own": true }],
+      "es": [{ "say": "revisión semanal" }, { "say": "¿cuánto costaron mis revisiones semanales?" }, { "say": "Hazme un repaso de cómo fue mi semana.", "own": true }]
+    },
+    "brain-workflow": {
+      "en": [{ "say": "let's work on the next task", "in": "harbor-api" }, { "say": "connect this work to Notion", "in": "harbor-web" }, { "say": "Stop tracking the work of this folder in Notion.", "in": "harbor-api", "own": true }],
+      "es": [{ "say": "vamos con la siguiente tarea", "in": "harbor-api" }, { "say": "conecta este trabajo con Notion", "in": "harbor-web" }, { "say": "¿Cómo va el trabajo de esta carpeta y qué falta por hacer?", "in": "harbor-api", "own": true }]
+    },
+    "brain-workflow-adopt": {
+      "en": [{ "say": "adopt this project", "in": "quill" }, { "say": "move this plan into Notion", "in": "quill" }, { "say": "This repo already has its own task list. Bring it into Notion and keep its history.", "in": "orbit-app", "own": true }],
+      "es": [{ "say": "adopta este proyecto", "in": "quill" }, { "say": "pasa este plan a Notion", "in": "quill", "own": true }, { "say": "Este repo ya tiene su lista de tareas. Llévala a Notion sin perder su historia.", "in": "orbit-app", "own": true }]
+    },
+    "ultimate-assistant": {
+      "en": [{ "say": "review my projects" }, { "say": "what's stalled?" }, { "say": "I have to call Sam about the invoice on Thursday. Put it where it goes.", "own": true }],
+      "es": [{ "say": "revisa mis proyectos" }, { "say": "¿qué está sin movimiento en Client work?" }, { "say": "Apúntame que el jueves tengo que llamar a Sam por la factura.", "own": true }]
+    }
+  },
+  "places": {
+    "domain": { "briefs": ["areas/briefs/client-work.md", "areas/briefs/sales-and-pipeline.md", "areas/briefs/studio-operations.md"], "en": "Let's work on Studio", "es": "Vamos con Studio" },
+    "area": { "briefs": ["areas/briefs/client-work.md"], "en": "Where are we with client work?", "es": "¿Cómo va Client work?" },
+    "project": { "briefs": ["projects/harbor-booking-platform/brief.md"], "en": "What's left on Harbor?", "es": "¿Qué falta en Harbor?" },
+    "two-places": { "briefs": [], "home_project": true, "en": "Let's look at Home", "es": "Vamos a ver Home" },
+    "finished": { "briefs": ["archive/projects/castellan-archive-handover/brief.md"], "en": "Let's get back to the Castellan archive handover", "es": "Retomemos el Castellan archive handover" },
+    "no-place": { "briefs": [], "en": "Let's work on Bramble", "es": "Vamos con Bramble" },
+    "switch": { "briefs": ["projects/quill-newsletter-tool/brief.md"], "after": { "en": "Harbor booking platform is active, and nothing in it is waiting for you.", "es": "Harbor booking platform está activo y no hay nada que te espere." }, "en": "Now Quill", "es": "Ahora Quill" },
+    "filing": { "briefs": [], "en": "Add a task to call Sam for Harbor", "es": "Añade una tarea para llamar a Sam por Harbor" }
+  }
+}

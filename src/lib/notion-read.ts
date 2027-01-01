@@ -221,6 +221,7 @@ export class Reader {
   private last = -Infinity;
   private first: number | null = null;
   private end = 0;
+  private patienceLeft: number;
 
   private readonly send: NotionSend;
   private readonly timing: ReadTiming;
@@ -228,6 +229,7 @@ export class Reader {
   constructor(send: NotionSend, timing: ReadTiming) {
     this.send = send;
     this.timing = timing;
+    this.patienceLeft = timing.patience;
   }
 
   get ms(): number { return this.first === null ? 0 : Math.round(this.end - this.first); }
@@ -250,17 +252,24 @@ export class Reader {
   }
 
   async write(method: "POST" | "PATCH", path: string, body: unknown): Promise<NotionAnswer | null> {
-    let patience = this.timing.patience;
     for (;;) {
-      const answer = await this.once(method, path, body);
-      if (answer === null || answer.status !== 429) return answer;
-      const wait = (retryAfter(answer.headers) ?? 1) * 1000;
-      if (wait > patience) return answer;
-      patience -= wait;
-      this.retries += 1;
-      this.waited += wait;
-      await this.timing.sleep(wait);
+      const answer = await this.writeOrWait(method, path, body);
+      if (answer !== "waited") return answer;
     }
+  }
+
+  async writeOrWait(method: "POST" | "PATCH", path: string, body: unknown): Promise<NotionAnswer | null | "waited"> {
+    const answer = await this.once(method, path, body);
+    const wait = answer !== null && answer.status === 429 ? (retryAfter(answer.headers) ?? 1) * 1000 : null;
+    if (wait === null || wait > this.patienceLeft) {
+      this.patienceLeft = this.timing.patience;
+      return answer;
+    }
+    this.patienceLeft -= Math.max(wait, 1000);
+    this.retries += 1;
+    this.waited += wait;
+    await this.timing.sleep(wait);
+    return "waited";
   }
 
   async request(method: "GET" | "POST", path: string, body?: unknown): Promise<NotionAnswer | null> {
@@ -312,7 +321,7 @@ export function statusGroups(property: Schema[string] | undefined): Map<string, 
   return out;
 }
 
-export interface OpenSource { source: string; schema: Schema; columns: Schema; controls?: readonly unknown[] }
+export interface OpenSource { source: string; schema: Schema; columns: Schema; controls?: readonly unknown[]; also?: Readonly<Record<string, unknown>> }
 export interface PageCount { pages: number; results: number; windows: number }
 
 export class ReadStopped extends Error {
@@ -341,7 +350,7 @@ export async function openSource(reader: Reader, id: string): Promise<OpenSource
   return { source, schema: (isRecord(properties) ? properties : {}) as Schema, columns: (isRecord(whole) ? whole : {}) as Schema };
 }
 
-export async function readRows(reader: Reader, { source, schema, controls = [] }: OpenSource, asked: string[] | null, shaped: Filter | undefined, onPage: (reply: { results: unknown[] }, answer: NotionAnswer, page: number) => Promise<void> | void): Promise<PageCount> {
+export async function readRows(reader: Reader, { source, schema, controls = [], also = {} }: OpenSource, asked: string[] | null, shaped: Filter | undefined, onPage: (reply: { results: unknown[]; has_more?: unknown }, answer: NotionAnswer, page: number) => Promise<void> | void): Promise<PageCount> {
   const path = staysEnglish(`/data_sources/${source}/query${filterQuery(schema, asked, controls)}`);
   const count: PageCount = { pages: 0, results: 0, windows: 0 };
   for (let from: string | null = null; ;) {
@@ -351,7 +360,7 @@ export async function readRows(reader: Reader, { source, schema, controls = [] }
     let last: string | null = null;
     let status = 0;
     for (let cursor: string | null = null; ;) {
-      const answer = await reader.request("POST", path, { page_size: 100, sorts: BY_CREATION, ...(filter === undefined ? {} : { filter }), ...(cursor === null ? {} : { start_cursor: cursor }) });
+      const answer = await reader.request("POST", path, { page_size: 100, sorts: BY_CREATION, ...also, ...(filter === undefined ? {} : { filter }), ...(cursor === null ? {} : { start_cursor: cursor }) });
       if (!ok(answer) || answer.body === null || !Array.isArray((answer.body as { results?: unknown }).results)) throw new ReadStopped("answer", statusOf(answer), count.pages);
       const reply = answer.body as { results: unknown[]; has_more?: unknown; next_cursor?: unknown };
       count.pages += 1;

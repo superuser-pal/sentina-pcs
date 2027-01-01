@@ -19,7 +19,7 @@ brain config set notion.databases.projects '"2c4e6a80-1b3d-4f50-9a7c-8e6d4b2a0f1
 { "data": { "path": "notion.databases.projects", "previous": "", "value": "2c4e6a80-1b3d-4f50-9a7c-8e6d4b2a0f13" } }
 ```
 
-**`notion.template_version`** (0078, from 0.14.0): the four-digit number of the last Notion migration the user's space includes, as a string (`'"0024"'`; schema §12, [setup.md](../setup.md) §9). Written by brain-connect-notion from the Template version line in the System callout on the space's top page (decision 0085), and by brain-notion-change after it applies a newer migration. Anything but four digits fails the schema (`INPUT_INVALID`).
+**`notion.template_version`** (0078, from 0.14.0): the four-digit number of the last Notion migration the user's space includes, as a string (`'"0024"'`; schema §12, [setup.md](../setup.md) §9). Written by brain-connect-notion from the Template version line in the System callout on the space's top page (decision 0085), and by brain-connect-notion after it applies a newer migration. Anything but four digits fails the schema (`INPUT_INVALID`).
 
 **`settings.weekly.max_usd`** (0.24.0, CC-716), the weekly review's spending limit: a `set` of exactly this path records the amount and changes nothing else, and warns `LIMIT_BELOW_COST` when it is under what a run is known to cost (schedule.md §5.21.13).
 
@@ -32,6 +32,8 @@ brain config set settings.style '{ "preset": "simple" }' --json
 { "data": { "path": "settings.style", "previous": null, "value": { "preset": "simple" },
             "files": [ { "path": "AGENTS.md", "action": "created" } ] } }
 ```
+
+**`notion.shared`** (0.26.0, CC-810): while `settings.notion_edits` is `true`, a `set` or `unset` that makes it `false`, or no longer `false`, also marks `_assistant/taken-in.json`, before `brain.json` is written, so the next plan asks about every edit ([sync-edits.md](sync-edits.md), "The first plan asks"). `files` then has `{ "path": "_assistant/taken-in.json", "action": "updated" }`, and the skill commits both.
 
 **`unset`** (0.16.0, 0096, 0099) removes the key at the path. It is plumbing for the 0.16.0 Notion migration, which removes `notion.databases.review`, `notion.databases.decisions` and `notion.databases.questions` (run with a 0.16.x CLI from 0.22.0, §5.15), and for going back to an earlier version, which removes the keys that version can't read ([skills-delivery.md](../skills-delivery.md) §8.1, CC-663, CC-687); it is not a user setting. The result is validated against brain.schema.json, then written, and `data` = `{ "path", "previous" }`, where `previous` is the removed value. **Idempotent**: a path that does not exist (a key, or an object on the way to it, already absent) is success with `"previous": null` and writes nothing, so a migration step that stopped partway can be run again. `schema_version` cannot be unset (`INPUT_INVALID`). A `settings.style` path rewrites the style block as `set` does.
 

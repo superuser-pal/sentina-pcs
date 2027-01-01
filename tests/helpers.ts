@@ -7,8 +7,9 @@ import type { TestContext } from "node:test";
 import { runCli, type CliIo } from "../src/cli.ts";
 import { AGREED_PATH, baselineNotes, serializeAgreed } from "../src/lib/agreed.ts";
 import { scanNotes } from "../src/lib/notes.ts";
+import { LOCK, serializeLock } from "../src/lib/skills-pin.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
-import { computeIntegrity, serializeManifest, type Manifest } from "../src/lib/skills-snapshot.ts";
+import { computeIntegrity, serializeManifest, validateSnapshot, type Manifest } from "../src/lib/skills-snapshot.ts";
 import { planStructure } from "../src/lib/structure.ts";
 import { indexNotes, loadSuppressions } from "../src/lib/suppressions.ts";
 import { disableGitAutoMaintenance } from "./git-env.ts";
@@ -88,6 +89,11 @@ export async function fixtureCopy(context: TestContext): Promise<string> {
   return brain;
 }
 
+export async function recordVersion(root: string): Promise<void> {
+  const { version } = JSON.parse(await readFile(join(REPO, "package.json"), "utf8")) as { version: string };
+  await writeFile(join(root, LOCK), serializeLock(version, validateSnapshot(join(REPO, ".agents", "skills")).manifest!));
+}
+
 export async function agreeAllNotes(root: string): Promise<void> {
   mkdirSync(join(root, dirname(AGREED_PATH)), { recursive: true });
   await writeFile(join(root, AGREED_PATH), serializeAgreed(baselineNotes((await scanNotes(root)).notes)));
@@ -150,6 +156,12 @@ export async function withoutReviewSections(dir: string): Promise<void> {
   const config = JSON.parse(await readFile(path, "utf8"));
   config.notion.review_sections = false;
   await writeFile(path, `${JSON.stringify(config, null, 2)}\n`);
+}
+
+export async function givePage(dir: string, path: string, page: string): Promise<void> {
+  const file = join(dir, path);
+  const text = await readFile(file, "utf8");
+  await writeFile(file, /^notion: /m.test(text) ? text.replace(/^notion: .*$/m, `notion: ${page}`) : text.replace(/^(id: .*)$/m, `$1\nnotion: ${page}`));
 }
 
 export async function approveNote(dir: string, path: string): Promise<void> {

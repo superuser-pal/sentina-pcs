@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join, posix } from "node:path";
 import { test } from "node:test";
@@ -47,9 +46,7 @@ const TEMPLATE_NAMES: Record<string, string> = {
   "Voice summary": "Resumen de voz",
   "Clean email": "Limpiar correo",
   "Write minutes": "Escribir notas",
-  "Send message to": "Enviar mensaje a",
 };
-const SETTING_IN_ENGLISH = " (**Send message to** si tu Notion está en inglés";
 
 const EXAMPLES: Record<string, string> = {
   "Areas set on tasks: 2": "Áreas puestas en tareas: 2",
@@ -60,6 +57,7 @@ const EXAMPLES: Record<string, string> = {
   "<n> changes not backed up yet (Back up after each run: remind me).": "<n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).",
   'Not run: off-working-branch. The brain is not on its working branch; say "fix my backup" in a session in the brain.': "Not run: off-working-branch. El cerebro no está en su rama de trabajo; di «arregla mi copia de seguridad» en una sesión del cerebro.",
   "Backup fixed: <n> changes backed up.": "Copia de seguridad arreglada: <n> cambios guardados en ella.",
+  "the permission was refused; what I saved stays on this computer": "el permiso fue rechazado; lo que guardé sigue en este equipo",
   "Backup checked: nothing to fix.": "Copia de seguridad revisada: no hay nada que arreglar.",
   ...theProgramSays(),
 };
@@ -150,7 +148,7 @@ for (const file of PAGES) {
     const { en, es } = await lines(file);
     const known = await names();
     located(file, en.flatMap((line, i) => {
-      const there = bold((es[i] ?? "").replace(SETTING_IN_ENGLISH, " (")).map(bare);
+      const there = bold(es[i] ?? "").map(bare);
       const problems = bold(line).length === there.length ? [] : [`${i + 1}: ${bold(line).length} bold texts → ${there.length}`];
       for (const name of bold(line).map(bare)) {
         const labels = known.get(name);
@@ -164,7 +162,7 @@ for (const file of PAGES) {
   test(`each phrase of words.ts that ${file} tells you to say has its fixed Spanish`, async () => {
     const { en, es } = await lines(file);
     const phrases = Object.values(words.PHRASES).filter((phrase) => typeof phrase !== "function");
-    const made = [words.PHRASES.make_my_context_pack("ChatGPT"), words.PHRASES.make_my_context_pack("Claude"), words.PHRASES.undo_clean_up("U1"), words.PHRASES.switch_on("Claude Desktop"),
+    const made = [words.PHRASES.undo_clean_up("U1"),
       words.PHRASES.show_what_changed_in("brain-catch-up"), words.PHRASES.let_skill_run("brain-catch-up"), words.PHRASES.continue_notion_migration("0034"), words.PHRASES.undo_notion_migration("0034"),
       words.PHRASES.do_from_my_weekly_review("A1"), words.PHRASES.change_weekly_limit("4"), words.PHRASES.what_to_ask("Marta"),
       { en: words.PHRASES.grill_me_on("the Atlas launch").en, es: words.PHRASES.grill_me_on("el lanzamiento de Atlas").es }];
@@ -180,27 +178,6 @@ for (const file of PAGES) {
     assert.ok(checked > 30, `${checked} phrases`);
   });
 }
-
-test("each Spanish guide gives the button setting's English name once, where it first names the setting", async () => {
-  for (const file of PAGES) {
-    const text = (await lines(file)).es.join("\n");
-    assert.equal(text.split("Send message to").length, 2, file);
-    assert.equal(text.indexOf(SETTING_IN_ENGLISH), text.indexOf("**Enviar mensaje a**") + "**Enviar mensaje a**".length, file);
-  }
-});
-
-const ASSISTANT_LINE = /^- Answer in the language I write in\..*$/m;
-
-test("both languages' guides give the same line to paste into Notion Brain Assistant's Instructions", async () => {
-  const given = await Promise.all(["guide.md", "es/guide.md"].map(async (file) => ASSISTANT_LINE.exec(await read(`${GUIDES}/${file}`))?.[0]));
-  assert.ok(given[0]);
-  assert.equal(given[1], given[0]);
-});
-
-test("the line to paste is the first rule of Notion Brain Assistant's English Instructions", { skip: !existsSync(join(root, "notion/es/brain-assistant.md")) && "waits for the Spanish Notion Brain Assistant (CC-699)" }, async () => {
-  const line = ASSISTANT_LINE.exec(await read(`${GUIDES}/guide.md`))![0];
-  assert.ok((await read("notion/brain-assistant.md")).includes(`\nRules:\n${line}\n`));
-});
 
 test("the table of names in both languages is the manifest's", async () => {
   const known = await names();
@@ -317,14 +294,13 @@ test("both guides say how to change the language, that a space keeps its own, ho
   assert.match(es, /\*\*Una casilla marcada merece confianza, pero no es una prueba\.\*\*/);
 });
 
-test("updating, uninstalling with npm and the extension's file each say what differs before 0.25.0, in both guides", async () => {
-  for (const [file, update, uninstall, extension] of [
-    ["guide.md", "**To update,**", "`npm uninstall -g sentina-pcs`", "the file has the product's old name"],
-    ["es/guide.md", "**Para actualizar,**", "`npm uninstall -g sentina-pcs`", "el archivo lleva el nombre antiguo del producto"],
+test("updating and uninstalling with npm say what differs before 0.25.0, in both guides", async () => {
+  for (const [file, update, uninstall] of [
+    ["guide.md", "**To update,**", "`npm uninstall -g sentina-pcs`"],
+    ["es/guide.md", "**Para actualizar,**", "`npm uninstall -g sentina-pcs`"],
   ] as const) {
     const line = async (text: string) => (await read(`${GUIDES}/${file}`)).split("\n").find((each) => each.includes(text)) ?? "";
     for (const start of [update, uninstall]) assert.ok((await line(start)).includes(file === "guide.md" ? "docs/setup.md#the-new-name)" : "docs/es/setup.md#el-nombre-nuevo)"), `${file}: ${start}`);
-    assert.ok((await line("`sentina-pcs-<version>.mcpb`")).includes(extension), file);
   }
 });
 
@@ -332,7 +308,7 @@ test("a link to the README or the setup guide opens the page in the guide's lang
   for (const [file, other, says] of [["guide.md", /docs\/es\//, /setup guide[^.]{0,20}\(in English/], ["es/guide.md", /#readme|docs\/setup\.md/, /guía de instalación[^.]{0,20}\(en inglés/]] as const) {
     const text = await read(`${GUIDES}/${file}`);
     const linked = [...text.matchAll(/\]\(([^)]*(?:#readme|README\.md|setup\.md)[^)]*)\)/g)].map((match) => match[1]!);
-    assert.equal(linked.length, 5, file);
+    assert.equal(linked.length, 7, file);
     for (const link of linked) assert.doesNotMatch(link, other, `${file}: ${link}`);
     assert.doesNotMatch(text, says, file);
   }

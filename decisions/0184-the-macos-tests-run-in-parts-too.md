@@ -5,6 +5,7 @@
 **Release:** 0.24.0 (process; CC-722)
 **Amends:** [0179](0179-the-tests-run-in-parts-and-macos-runs-on-main.md) §1 (the suite runs in parts on Linux and Windows only) and §3 (what is started again after a cancel); [0149](0149-merge-ready-waits-for-test-macos-too.md) (`test-macos` runs the suite itself); [0174](0174-test-macos-runs-on-intel-macs-while-arm64-capacity-is-short.md) ("Nothing else about the job changes"; the way back to `macos-latest` is one line)
 **Keeps:** every test on macOS; 0174's Intel runner; 0179 §2, when macOS runs and when a PR needs it; [0176](0176-a-cancelled-duplicate-run-does-not-count-against-a-job-that-passed.md); [0177](0177-a-commit-of-the-task-list-only-keeps-the-tests-that-passed.md); [0073](0073-main-requires-merge-ready.md)'s ruleset; `release.mjs` refusing while `main`'s newest CI run isn't green
+**Amended by:** [0200](0200-a-run-you-cancel-stays-cancelled-and-a-stack-may-land-through-its-top-pr.md) (2027-01-01; 0.26.0): §3: a run that someone cancelled by hand stays cancelled
 
 ## Context
 0179 split the suite on Linux and Windows and left `test-macos` as one job. In the 32 runs that passed on 2026-12-25 and 26, that job took a median of 67 minutes (51 to 83), about 59 of them in `npm test` and 7 in the package test. The same runs ended on Linux and Windows in about 25. A PR that needs macOS, and `main` before a release, waited for that one job. The author accepted the split on 2026-12-26.

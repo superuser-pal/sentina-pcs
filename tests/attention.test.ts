@@ -136,10 +136,7 @@ test("the fingerprint holds the host only for a computer's warning, and attentio
     changedHook: null,
     repos: [],
     tasksStatusNote: null,
-    packs: [],
-    captures: [],
     modules: { orgs: false, documents: true },
-    prerequisites: null,
   };
   const attention = attentionOf(input);
   assert.deepEqual(attention.warnings.map((warning) => [warning.key, warning.acknowledgeable]), [["off-working-branch", false], ["backlog", true]]);

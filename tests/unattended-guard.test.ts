@@ -11,7 +11,7 @@ import { GOVERNING_COMMANDS, WRITING_COMMANDS } from "../src/lib/command-lists.t
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { note, snapshot, world } from "./assistant-world.ts";
 import { committedFixture, tempRepo } from "./fixture-templates.ts";
-import { fixtureCopy, testPackageRoot } from "./helpers.ts";
+import { fixtureCopy, recordVersion, testPackageRoot } from "./helpers.ts";
 import { emptyPlan } from "./pull-fixture.ts";
 import { homeOf, prepare, prose } from "./weekly-world.ts";
 
@@ -101,6 +101,7 @@ test("a new command of the databases registry fails the check until it is a gove
 for (const name of GOVERNING_COMMANDS) {
   test(`while a job runs, brain ${name} is refused and changes nothing`, async (context) => {
     const root = await realpath(await fixtureCopy(context));
+    await recordVersion(root);
     const home = dirname(root);
     const before = await bytesOf(home);
     const given = name === "init" ? [join(home, "new-brain"), ...ARGUMENTS.init!.slice(1)] : [...(ARGUMENTS[name] ?? []), "--brain", root];

@@ -265,36 +265,6 @@ test("a failure after the commit leaves the work committed, and it isn't done ag
   assert.deepEqual([git(dir, "status", "--porcelain"), there(dir, "_journal"), read(dir, CHANGED)], ["", false, "Rewritten.\n"]);
 });
 
-test("a pack that fails says whether the earlier one is back, byte for byte", async (context) => {
-  const dir = await fixtureCopy(context);
-  await mkdir(join(dir, "packs"));
-  const earlier = Buffer.from([0x45, 0xff, 0xfe, 0x0a]);
-  await writeFile(join(dir, "packs/chatgpt.md"), earlier);
-  const answer = (await cli(dir, "pack", "chatgpt")).json.error.details.replace;
-  const pack = () => cli(dir, "pack", "chatgpt", "--replace", answer);
-  let failing = false;
-  const short = (path: string) => path.endsWith("packs/chatgpt-short.md");
-  const first = faults(context, (_call, path) => short(path) ? new Error("no more room") : undefined);
-  const back = (await pack()).json.error;
-  first.stop();
-  assert.deepEqual([back.code, back.message, back.details.outcome], ["INTERNAL", "The write failed and was rolled back: no more room", "restored"]);
-  assert.deepEqual([readFileSync(join(dir, "packs/chatgpt.md")), there(dir, "_journal")], [earlier, false]);
-
-  const second = faults(context, (_call, path) => {
-    if (short(path)) failing = true;
-    return short(path) || (failing && path.endsWith("packs/chatgpt.md")) ? new Error("no more room") : undefined;
-  });
-  const stuck = (await pack()).json.error;
-  second.stop();
-  assert.equal(stuck.code, "RECOVERY_NEEDED");
-  assert.deepEqual([stuck.details.outcome, stuck.details.paths, stuck.details.cause.message], ["not-restored", [{ path: "packs/chatgpt.md", reason: "not-undone" }], "no more room"]);
-  assert.notDeepEqual(readFileSync(join(dir, "packs/chatgpt.md")), earlier);
-  assert.equal((await pack()).json.error.code, "RECOVERY_NEEDED");
-  assert.equal((await cli(dir, "recover")).code, 0);
-  assert.deepEqual([readFileSync(join(dir, "packs/chatgpt.md")), there(dir, "_journal")], [earlier, false]);
-  assert.equal((await pack()).code, 0);
-});
-
 test("a log that can't be written puts the notes back and keeps the lines it had", async (context) => {
   const { dir, earlier, write } = await batch(context);
   await appendLog(dir, new Date(NOW), [{ op: "note-new", id: "-", title: "from another session" }]);

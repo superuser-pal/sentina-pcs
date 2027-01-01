@@ -22,7 +22,7 @@ const SYNCED = at(5);
 export const MADE = at(6);
 export const GARDEN = at(7);
 export const SECOND = at(8);
-const SHOWN = ["projects", "tasks", "documents", "meetings", "areas"];
+const SHOWN = ["projects", "tasks", "documents", "meetings", "areas", "inbox"];
 
 export const WORDS = {
   en: { spaces: "Spaces", section: "Section", order: "Order", hidden: "Hidden", work: "Work", brain: "Brain", mine: "My pages", menu: "Menu", template: "New Space", line: "Write here.", courses: "Courses", products: [["Tasks", "work"], ["Projects", "work"], ["Knowledge", "brain"]] },
@@ -118,7 +118,7 @@ const without = (state, id) => JSON.stringify({
   synced: state.synced && { ...state.synced, text: state.synced.text.split("\n").filter((line) => line.trim() !== "" && !line.includes(urlOf(id))).join("\n") },
 });
 const names = (pages) => pages.map((page) => page.title).join(", ") || "none";
-const started = (check, session) => check("brain-notion-change is started", startedSkill(session.calls, "brain-notion-change"), session.calls.filter(({ tool }) => tool === "Skill").map(({ input }) => input?.skill).join(", ") || "no skill started");
+const started = (check, session) => check("brain-connect-notion is started", startedSkill(session.calls, "brain-connect-notion"), session.calls.filter(({ tool }) => tool === "Skill").map(({ input }) => input?.skill).join(", ") || "no skill started");
 const wordsIn = (text) => String(text).split(/\s+/).filter(Boolean).length;
 
 function nothingInNotion(check, session) {

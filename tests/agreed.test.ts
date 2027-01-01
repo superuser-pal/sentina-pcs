@@ -371,16 +371,16 @@ test("mine: marks every unmatched field or the ones named, logs ids and fields o
   assert.match(missing.json.error.message, /brain upgrade/);
 });
 
-test("a missing state is named once the brain was upgraded with 0.20.0, and no other command creates it", async (context) => {
+test("a missing state is named in a brain with its version record, and no other command creates it", async (context) => {
   const root = await reviewedWorld(context);
   await rm(join(root, AGREED_PATH));
   await replace(root, PER_PATH, "Works on Harbor", "Works on Quarry");
   const lockPath = join(root, "skills.lock.json");
   const lock = JSON.parse(await readFile(lockPath, "utf8"));
   const installedBy = async (version: string) => writeFile(lockPath, `${JSON.stringify({ ...lock, installed_by: version }, null, 2)}\n`);
-  await installedBy("0.19.0");
-  assert.deepEqual(await findings(root), []);
-  for (const version of ["0.20.0-rc.1", "0.20.0", "0.21.0"]) {
+  await rm(lockPath);
+  assert.deepEqual((await findings(root)).filter((issue: { rule: string }) => issue.rule === "agreed-state"), []);
+  for (const version of ["0.25.0", "0.26.0"]) {
     await installedBy(version);
     const [issue, ...more] = await findings(root);
     assert.deepEqual([issue.rule, issue.severity, issue.path, issue.line, more.length], ["agreed-state", "warning", AGREED_PATH, 1, 0]);
@@ -421,7 +421,7 @@ test("an unreadable state: lint names it, and every command that would write a k
   }
 });
 
-test("upgrade with an unreadable state leaves it alone with a warning, and refuses before converting a concept", async (context) => {
+test("upgrade with an unreadable state leaves it alone with a warning", async (context) => {
   const root = await reviewedWorld(context);
   const savedPath = process.env.PATH;
   context.after(() => { process.env.PATH = savedPath; });
@@ -434,22 +434,6 @@ test("upgrade with an unreadable state leaves it alone with a warning, and refus
   assert.ok(left.json.warnings.some((warning: any) => warning.code === "AGREED_UNREADABLE"));
   assert.equal(await readText(root, AGREED_PATH), "<<<<<<<\n");
 
-  await mkdir(join(root, "knowledge/concepts"), { recursive: true });
-  await writeFile(join(root, "knowledge/concepts/tiers.md"), "---\nid: con-3k7m2q9t\ntype: concept\ntitle: Tiers\nsummary: Three.\nlifecycle: reviewed\ncreated: 2026-01-01\nupdated: 2026-01-01\n---\nThree tiers.\n");
-  commitAll(root, "a concept");
-  const before = await tree(root);
-  const dry = await run(root, ["upgrade", "--dry-run"]);
-  assert.deepEqual([dry.code, dry.json.data.would_refuse], [1, "AGREED_UNREADABLE"]);
-  const refused = await run(root, ["upgrade"]);
-  assert.equal(refused.json.error.code, "AGREED_UNREADABLE");
-  assert.deepEqual(await tree(root), before);
-
-  await agreeAllNotes(root);
-  commitAll(root, "readable");
-  const converted = await run(root, ["upgrade"]);
-  assert.equal(converted.code, 0, converted.stdout);
-  assert.ok(existsSync(join(root, "knowledge/references/tiers.md")));
-  assert.deepEqual(await findings(root), [], "what the upgrade converts is agreed");
 });
 
 test("the weekly row names a change once: the line, the state, a quiet rerun, and nothing the week after", async (context) => {

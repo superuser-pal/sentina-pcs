@@ -6,7 +6,6 @@ sources/*
 node_modules/
 coverage/
 dist/
-*.mcpb
 *.pem
 .claude/settings.local.json
 .agents/skills.new/

@@ -43,7 +43,7 @@ brain sync record --input results.json  → stores page ids and what was publish
 - **Where the cut-off comes from.** `cut_off` in the pull record. `sync apply` writes it when the plan it applies ends with no item `skipped` or `failed` (§5.14.3). It copies the plan's `binding.cut_off` (§5.14.2). A plan with a skipped item, a partly applied plan and a plan that is never applied (the weekly review's) leave the earlier `cut_off`, so the next pull reads from that earlier time, which is more.
 - **Its time, `at`.** `sync plan` sets it to the earliest of:
   - the snapshot's `read_from`, minus 10 minutes, at a whole minute. Notion rounds an edit time down to the minute, and the 10 minutes cover a clock on this computer that runs a little fast;
-  - the `last_edited` of each row that gave a conflict, or an `ignored` entry that holds a property back (`NOT_CORRECTABLE`, `UNKNOWN_OPTION`; §5.14.4), at a whole minute. `sync render` holds such a property only while the plan lists it, so that row is read again by every pull until it gives no conflict, and the brain's value never overwrites your edit.
+  - the `last_edited` of each row that gave a conflict, or an `ignored` entry that holds a property back (`NOT_CORRECTABLE`, `UNKNOWN_OPTION`, `FACT_NOT_READ`, `FACT_TWICE`, `LINK_NOT_IN_BRAIN`; §5.14.4), at a whole minute. `sync render` holds such a property only while the plan lists it, so that row is read again by every pull until it gives no conflict, and the brain's value never overwrites your edit.
 - **Which databases it covers, `databases`.** One entry per database the snapshot read, other than `tasks`. `id` is its id in `brain.json` at that pull, compared without dashes and in lower case. `whole` is the `read_from` of its last read in full: this snapshot's when this read was whole, otherwise the earlier entry's.
 - **A database is read whole**, with no cut-off, when any of these holds:
   - there is no readable record, or the record has no `cut_off`: the first pull, a lost or unreadable record, or a record from before 0.22.0;
@@ -63,12 +63,12 @@ brain sync record --input results.json  → stores page ids and what was publish
 | Case | Meaning | Result |
 |---|---|---|
 | N = S | you did not change it | nothing; if B ≠ S, the next render publishes B |
-| N ≠ S, B = S | you changed it | your correction (0023, 0027): a pending `notion_correction`, asked in the session before the brain takes it (0101 §4, §5.14.2) |
+| N ≠ S, B = S | you changed it | your correction (0023, 0027): a pending `notion_correction`, asked in the session before the brain takes it (0101 §4, §5.14.2); with your edits counting, taken in and listed with an undo (0.26.0, 0191, [sync-edits.md](sync-edits.md) §5.14.24) |
 | N ≠ S, B ≠ S, N = B | both arrived at the same value | `updates` sets S = N |
-| N ≠ S, B ≠ S, N ≠ B | you and the brain both changed it | conflict `BOTH_CHANGED` with `property`, N and B; the skill asks you, and `render` holds that property back until then (§5.14.4) |
-| S unknown (never published) | no baseline | if N = B, `updates` sets S = N; otherwise nothing, and the next render publishes B |
+| N ≠ S, B ≠ S, N ≠ B | you and the brain both changed it | a pending `notion_correction` with `before` = B: asked with both values, and held back until the answer (0.26.0, §5.14.24). For Lifecycle, the conflict `BOTH_CHANGED` with `property`, N and B, which `render` holds back while the plan names it (§5.14.4) |
+| S unknown (never published) | no baseline | if N = B, `updates` sets S = N; otherwise nothing, and the next render publishes B. **A note that was only joined with its row (0.26.0) gets its baseline from the first plan,** so what differs is a question (§5.14.23). Key Facts is compared key by key even then (§5.14.2) |
 
-N, S and B are compared in the normalized Notion form of §5.14.1 (B is the brain's value as `render` would publish it: page ids, `{start, end}` dates, select labels); relations compare as sorted lists, Lifecycle compares case-insensitively, and an empty text equals `null`. A relation that links a note with no Notion page yet counts as changed in the brain, so a Notion edit to it is `BOTH_CHANGED`, never a correction that drops the unpublished link. An emptied or unknown Lifecycle is reported before the three-way comparison. Only a correction converts N to the brain's form. Dates of edits play no part, so an edit to one property never affects another.
+N, S and B are compared in the normalized Notion form of §5.14.1 (B is the brain's value as `render` would publish it: page ids, `{start, end}` dates, select labels); relations compare as sorted lists, Lifecycle compares case-insensitively, and an empty text equals `null`. A relation that links a note with no Notion page yet counts as changed in the brain, so a Notion edit to it is one that both sides changed, never a correction that drops the unpublished link. An emptied or unknown Lifecycle is reported before the three-way comparison. Only a correction converts N to the brain's form. Dates of edits play no part, so an edit to one property never affects another.
 
 **What each rule replaces in the skills (0.20.0; written by CC-381).** The rule is in the section named; the skill keeps one line naming the command.
 
@@ -90,10 +90,10 @@ N, S and B are compared in the normalized Notion form of §5.14.1 (B is the brai
 | brain-reflect | `--changed` | as above |
 | brain-weekly-review: the week's row and the Area reads | `--ids` | reads and plans as above and **applies nothing**; unattended with `settings.publish: ask` it publishes nothing, so it needs no pull |
 | brain-weekly-review, "refresh Acme's brief" in a session | `--ids` | as above |
-| brain-workflow: a Document, or the destination of a decision | `--ids` | as above |
-| A Factory's row (brain-workflow, brain-repos, brain-connect-notion's modules) | `--ids` | as above |
-| ultimate-assistant: a new project, and a change to a brain-owned field | `--ids` | as above |
+| brain-tasks: a Document, or the destination of a decision | `--ids` | as above |
+| A Factory's row (brain-tasks, brain-repos, brain-connect-notion's modules) | `--ids` | as above |
+| brain-tasks: a new project, and a change to a brain-owned field | `--ids` | as above |
 | brain-setup's seeding | `--ids` | `--first`, then `--pending` (§5.14.4). A seeding publish that stopped after a page was created pulls instead, so that page is linked and not created twice |
-| brain-notion-change, draft pages to the trash | `--unpublish-drafts` | with the `--plan` of the attended sync it already runs first |
+| brain-connect-notion, draft pages to the trash | `--unpublish-drafts` | with the `--plan` of the attended sync it already runs first |
 
 **A space that isn't in English** (0.24.0, CC-694): the commands above translate its names at the two edges, by [notion-manifest.md](../notion-manifest.md) §7; the order and the rules are the same. The person's lines of these commands follow `settings.language` ([language.md](../language.md)), whatever the space's language.

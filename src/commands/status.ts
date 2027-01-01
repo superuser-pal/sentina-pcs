@@ -6,11 +6,14 @@ import { installLine } from "../lib/install-line.ts";
 import type { Command, Warning } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { worstBackup } from "../lib/backup.ts";
+import { backupLine } from "../lib/private-copy.ts";
 import { branchCheck } from "../lib/branch.ts";
 import { buildIndex } from "../lib/index-builder.ts";
 import { keyLayerSummary } from "../lib/key-layer-summary.ts";
 import { lintBrain } from "../lib/lint.ts";
-import { compareCodePoints, scanNotes } from "../lib/notes.ts";
+import { compareCodePoints, scanNotes, type Note } from "../lib/notes.ts";
+import { openWriteRecord } from "../lib/notion-write.ts";
+import { publishAgainAnswered } from "../lib/orphans.ts";
 import { shownLogLine } from "../lib/proposal-read.ts";
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
 import { isRecord, readJsonInput } from "../lib/input.ts";
@@ -19,6 +22,7 @@ import { expandPath, linkedRepos, workTreeTop } from "../lib/repos.ts";
 import { readLog, unattendedRuns, weeklyRun } from "../lib/runs.ts";
 import { ATTEMPT_PATH, readState, weeklySettings, weeklySnapshotPath } from "../lib/weekly-state.ts";
 import { collectAttention } from "../lib/brain-attention.ts";
+import { storeOfBothTokens } from "../lib/notion-token.ts";
 import { dropFolderFacts, protectedFolder } from "../lib/drop-folder.ts";
 import { scheduleFacts } from "../lib/schedule-status.ts";
 import { setupLine, setupStatus } from "../lib/setup.ts";
@@ -29,7 +33,9 @@ import { normalizeTimestamp } from "../lib/time.ts";
 import { installedProduct } from "../lib/skills.ts";
 import { homeOf, statusSkills, type StatusSkills } from "../lib/skills-pin.ts";
 import { readAgentsMarkdown } from "../lib/structure.ts";
+import { newTexts, type NewText } from "../lib/row-body.ts";
 import { gitContext, lastUpgradeVersion } from "../lib/upgrade-git.ts";
+import { Workspace } from "../lib/workspace.ts";
 import { inLanguage } from "../text/language.ts";
 import { statusTexts } from "../text/status.ts";
 
@@ -38,7 +44,6 @@ const PROPOSAL_STATUSES = ["pending", "approved", "edited", "rejected", "applied
 
 const sendsUnreadable = (): Warning => ({ code: "SENDS_UNREADABLE", message: statusTexts().sends_unreadable });
 const logUnreadable = (path: string): Warning => ({ code: "LOG_UNREADABLE", message: statusTexts().log_unreadable(path), path });
-const capturesUnreadable = (): Warning => ({ code: "CAPTURES_UNREADABLE", message: statusTexts().captures_unreadable });
 
 export const statusCommand: Command = {
   name: "status",
@@ -60,7 +65,7 @@ export const statusCommand: Command = {
       if (note.type === "proposal") {
         const status = note.attributes.status;
         if (typeof status === "string" && status in proposalCounts) proposalCounts[status] += 1;
-      } else if (note.type in noteCounts || note.type === "concept") {
+      } else if (note.type in noteCounts) {
         noteCounts[note.type] = (noteCounts[note.type] ?? 0) + 1;
       }
     }
@@ -109,9 +114,10 @@ export const statusCommand: Command = {
     const home = environment.homeDirectory ?? homedir();
     const skills = statusSkills(brain!.root, installedProduct(), homeOf(environment.env));
     const dropFolder = await dropFolderFacts(brain!.root, home, env);
-    const facts = await scheduleFacts(brain!.root, brain!.config, env, home, now, environment.secureStore, environment.hostname);
+    const store = storeOfBothTokens(brain!.root, brain!.config, env, environment.secureStore);
+    const facts = await scheduleFacts(brain!.root, brain!.config, env, home, now, store, environment.hostname);
     const log = await readLog(brain!.root);
-    const { attention: collected, input } = await collectAttention({ root: brain!.root, config: brain!.config, env, home, now, ...(environment.secureStore === undefined ? {} : { store: environment.secureStore }), ...(environment.hostname === undefined ? {} : { host: environment.hostname }), notes, tasksStatusNote: inLanguage("en", noteOnTasks), skills, branch: branchResult, schedule: facts, dropFolder, log, repos: linked });
+    const { attention: collected, input } = await collectAttention({ root: brain!.root, config: brain!.config, env, home, now, store, ...(environment.hostname === undefined ? {} : { host: environment.hostname }), notes, tasksStatusNote: inLanguage("en", noteOnTasks), skills, branch: branchResult, schedule: facts, dropFolder, log, repos: linked });
     const attention = { ...collected, warnings: collected.warnings.map((item) => item.key === "tasks-status" && taskNote !== null ? { ...item, message: taskNote } : item) };
     const data = {
       schema_version: brain!.config.schema_version,
@@ -139,14 +145,13 @@ export const statusCommand: Command = {
       setup: await setupStatus({ root: brain!.root, config: brain!.config, notes, log, backup: input.backup, home, env, folder: dropFolder }),
       drop_folder: dropFolder === null ? null : { path: dropFolder.path, protected: dropFolder.protected, read: dropFolder.read },
       branch,
-      packs: input.packs,
       key_layer: await keyLayerSummary(brain!, now),
-      captures: { waiting: input.captures?.length ?? null },
       kept_tasks: { orphaned: input.orphanedTasks ?? null },
       briefs_not_written: (input.briefs ?? []).map(({ id, type, title, reason, notion_code }) => ({ id, type, title, reason, notion_code })),
       old_text_in_notion: input.oldTextInNotion ?? [],
+      new_texts: loaded.problems.length > 0 ? [] : await newTextsOf(brain!.root, brain!.config, notes, now),
       notion_token: input.notionToken,
-      backup: input.backup === null ? null : { ...input.backup, worst: worstBackup(attention.warnings) },
+      backup: input.backup === null ? null : { ...input.backup, copy: input.copy ?? null, worst: worstBackup(attention.warnings), line: backupLine(input.backup, input.copy ?? null, branch?.on_working !== false && branch?.working !== null, settings.push) },
       attention,
     };
     const said = statusTexts();
@@ -154,9 +159,14 @@ export const statusCommand: Command = {
     const shown = attention.warnings.slice(0, 3).map((item) => item.message);
     const more = attention.warnings.length > 3 ? [said.more(attention.warnings.length - 3)] : [];
     const first = [setup, ...shown, ...more].filter((line) => line !== null).map((line) => `${line}\n`).join("");
-    return { data, warnings: [...(warning === null ? [] : [{ code: warning.code, message: warning.message }]), ...(input.captures === null ? [capturesUnreadable()] : []), ...(input.orphanedTasks === null ? [sendsUnreadable()] : []), ...log.unreadable.map(logUnreadable)], human: said.summary(first, String(data.owner), notes.length, reportFreshness.map((entry) => said.report(String(notes.find((note) => note.id === entry.id)?.attributes.title ?? entry.id), entry.id, entry.message)).join(""), taskNote) };
+    return { data, warnings: [...(warning === null ? [] : [{ code: warning.code, message: warning.message }]), ...(input.orphanedTasks === null ? [sendsUnreadable()] : []), ...log.unreadable.map(logUnreadable)], human: said.summary(first, String(data.owner), notes.length, reportFreshness.map((entry) => said.report(String(notes.find((note) => note.id === entry.id)?.attributes.title ?? entry.id), entry.id, entry.message)).join(""), taskNote) };
   },
 };
+
+async function newTextsOf(root: string, config: Record<string, unknown>, notes: readonly Note[], now: Date): Promise<NewText[]> {
+  const workspace = Workspace.of({ root, config }, notes);
+  return newTexts(workspace, (await openWriteRecord(root, () => now)).all(), (note, page) => publishAgainAnswered(workspace, note, page), now);
+}
 
 async function goBack(root: string, { state, installed_by: recorded, running }: StatusSkills): Promise<string | null> {
   const unpinned = async () => state === "unpinned" ? lastUpgradeVersion(root, await gitContext(root), running) : null;

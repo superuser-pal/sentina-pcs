@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
-import { brain, fixtureCopy, initCopy } from "./helpers.ts";
+import { brain, fixtureCopy, initCopy, recordVersion } from "./helpers.ts";
 
 const REPO = join(import.meta.dirname, "..");
 const READER = ".claude/agents/brain-reader.md";
@@ -73,6 +73,7 @@ test("init gives a brain the reader; lint flags it edited or missing; upgrade as
 
 test("upgrade refuses a reader's path that is a link or a folder", async (context) => {
   const dir = await fixtureCopy(context);
+  await recordVersion(dir);
   const outside = join(dir, "..", "outside.md");
   await writeFile(outside, "keep me\n");
   await rm(join(dir, READER));

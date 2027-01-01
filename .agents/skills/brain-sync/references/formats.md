@@ -100,7 +100,7 @@ A read that fails for another reason (a timeout, an expired login) passes no row
 
 `sync plan` then gives:
 - `task_areas`: `{ "page_id", "title", "area", "from": "project" | "factory", "property", "payload": { "type": "relation", "value": [ … ], "mode": "if_empty" } }`: the Area its Projects share, or with no Project its Factories'. The catch-up's publish writes each while the Area is still empty (brain-catch-up references/publish.md, "Step 4.1.2b"). Nothing of it is applied by `sync apply` or recorded, and nobody is asked.
-- `task_areas_unset`: `DIFFERENT_AREAS` (named under Check, by title) or `NOT_IN_BRAIN` (not named; a later catch-up reads it again).
+- `task_areas_unset`: `DIFFERENT_AREAS`, `ARCHIVED_AREA` or `NOT_IN_BRAIN`. An attended catch-up asks about them (brain-catch-up references/places.md); an unattended one names the first two under Check, by title, and not the third.
 
 ## Reading the Report rows (SKILL.md step 2)
 
@@ -124,7 +124,7 @@ The `data` object of the `sync plan` reply. Not the whole reply, and never edite
 
 ## Ignored plan items (SKILL.md step 5)
 
-- **Ignored:** e.g. `NOT_CORRECTABLE`. "You changed a decision's Assessment in Notion; that can't be changed by editing. Tell me what's wrong and I'll propose it." `MODULE_OFF` (a row of a module that is off), `RETIRED` (a Full text box from before 0.6.0), `RETIRED_DATABASE` (a row of a database retired in 0.16.0, read before its migration ran) needs no line; when there are any, say once: "The 0.16.0 Notion migration hasn't run yet: say "migrate my Notion space"".
+- **Ignored:** e.g. `NOT_CORRECTABLE`. "You changed a decision's Assessment in Notion; that can't be changed by editing. Tell me what's wrong and I'll propose it." `FACT_NOT_READ`: "Atlas · Key Facts has text I can't read as a fact: 'call Ana'. Write it as Name: value, or move it to the page. I leave Key Facts as it is until then." When the text starts with a fact's name, its value may hold ` · `: "Tell me here what Slogan should be, and I'll change it." `FACT_TWICE`: "Atlas · Key Facts has Budget twice, 80 and 90. Keep one." `MODULE_OFF` (a row of a module that is off), `RETIRED` (a Full text box from before 0.6.0), `RETIRED_DATABASE` (a row of a database retired in 0.16.0, read before its migration ran) needs no line; when there are any, say once: "The 0.16.0 Notion migration hasn't run yet: say "migrate my Notion space"".
 
 ## Record (input to `brain sync record`)
 

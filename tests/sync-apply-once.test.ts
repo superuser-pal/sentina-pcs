@@ -69,7 +69,7 @@ async function stopApply(b: Bench, planPath: string, verified: unknown, stop: (r
   const keep = planRunSaver(opened.root, plan.binding!.snapshot!, pulled, plan.binding!.id);
   let saves = 0;
   await assert.rejects(applyBoundPlan(workspace, {
-    plan, id: plan.binding!.id, now: new Date(NOW), recordOnly: false, skipConflicted: false, dryRun: false, verified: parseVerified(verified), hold: [], resumed,
+    plan, id: plan.binding!.id, readFrom: plan.binding!.read_from!, compared: plan.binding!.compared, now: new Date(NOW), recordOnly: false, skipConflicted: false, takeEdits: false, edits: { on: false, why: "OFF" }, dryRun: false, verified: parseVerified(verified), hold: [], resumed,
     save: async (run) => {
       const stopping = stop(run, saves);
       saves += 1;

@@ -1,8 +1,8 @@
 # Prompt 7 — Spaces and views
 
-Eight short prompts, one per page but for the last, which makes two, so you can place them one at a time. Open each page in Notion, paste its prompt into Notion AI, then tick its **Verify** list. Before: [Prompt 6](06-templates.md). Existing space? Start with [migration 0003](../migrations/0003-look-pass.md).
+Eight short prompts, one per page but for the last, which makes two, so you can place them one at a time. Open each page in Notion, paste its prompt into your agent, then tick its **Verify** list. Before: [Prompt 6](06-templates.md). Existing space? Start with [migration 0003](../migrations/0003-look-pass.md).
 
-Each Space, and Archive, has a narrow left column holding a **Home** button (Notion's home icon, opening the top page) above the navigation, and one tabs block on the right. [Prompt 8](08-navigation.md) makes the Home button with the navigation; if Notion AI can't make it, make it by hand ([../views-guide.md](../views-guide.md) §10): Notion's API can't make a button. Each tab holds a linked view of a database on Brain Data, named by the question it answers; tabs run from now, to later, to done (docs/notion-space-design.md §5). Skills and Guide have no tabs. Navigation between Spaces is [Prompt 8](08-navigation.md), which is optional.
+Each Space, and Archive, has a narrow left column holding a **Home** button (Notion's home icon, opening the top page) above the navigation, and one tabs block on the right. [Prompt 8](08-navigation.md) makes the Home button with the navigation; if your agent can't make it, make it by hand ([../views-guide.md](../views-guide.md) §10): Notion's API can't make a button. Each tab holds a linked view of a database on Brain Data, named by the question it answers; tabs run from now, to later, to done (docs/notion-space-design.md §5). Skills and Guide have no tabs. Navigation between Spaces is [Prompt 8](08-navigation.md), which is optional.
 
 | Order | Page | Prompt |
 |---|---|---|
@@ -20,6 +20,6 @@ There is no Review page since 0.16.0: you decide what the brain proposes in your
 The order is the one to use when time is short: Home and Meetings matter most during ingest. Tasks (7g) is for the Tasks module and Plan (7b) for Planning: skip them if you left those off. The other prompts carry module tags: delete the tagged lines of the modules you didn't choose ([CHECKLIST](../CHECKLIST.md)).
 
 Across all pages:
-- [ ] No database lives outside Brain Data, except Skills (Notion Brain Assistant's skills) on System ([Prompt 9](09-assistant-and-guide.md)).
+- [ ] No database lives outside Brain Data, except Skills on System ([Prompt 9](09-assistant-and-guide.md)).
 - [ ] Brain ID and Last Synced are hidden in every view.
 - [ ] Every view's database title is hidden; the tab label and the view name say what it shows.

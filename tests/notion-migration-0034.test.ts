@@ -89,9 +89,8 @@ test("Part C replaces the Refresh report skill's text: its marks tell the new te
   const migration = await read(MIGRATION);
   const step = migration.slice(migration.indexOf("### C1 · "), migration.indexOf("## The last steps"));
   const [, now, before] = /\*\*Already done\?\*\*.*? holds `([^`]+)`, and doesn't hold `([^`]+)`/.exec(step) ?? [];
-  const assistant = await read("notion/brain-assistant.md");
-  assert.ok(now && assistant.includes(now), "the new text holds the mark");
-  assert.ok(before && !assistant.includes(before), "the old mark is gone");
+  assert.ok(now && before);
+  assert.match(step, /\*\*Migration 0036 leaves this step with nothing to do\.\*\*[^\n]*skip it, whether or not [^\n]* has run/);
   assert.match(step, /\*\*Undo:\*\*/);
   const verify = migration.slice(migration.indexOf("## Verify"));
   for (const mark of [now, before]) assert.ok(verify.includes(`\`${mark}\``), `Verify reads ${mark}`);

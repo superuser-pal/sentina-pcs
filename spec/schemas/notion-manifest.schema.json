@@ -49,7 +49,7 @@
         "target": { "$ref": "#/$defs/key" },
         "options": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/option" } },
         "owner": { "enum": ["brain", "you", "system", "notion"] },
-        "writers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["you", "brain", "notion_ai", "notion"] } },
+        "writers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["you", "brain", "agent", "notion"] } },
         "module": { "$ref": "#/$defs/module" },
         "retired": { "$ref": "#/$defs/release" },
         "compare": { "type": "string", "pattern": "^[a-z][a-z_]*(\\.[a-z][a-z_]*)?$" },
@@ -102,6 +102,8 @@
         "kind": { "enum": ["toggle", "heading", "callout"] },
         "owner": { "enum": ["brain", "you"] },
         "added_by": { "const": "skill" },
+        "optional": { "const": true },
+        "retired": { "$ref": "#/$defs/release" },
         "pattern": { "const": true }
       }
     }

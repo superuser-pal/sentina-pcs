@@ -44,13 +44,11 @@ const PART_4: Readonly<Record<string, readonly string[]>> = {
   A7: ["For the brain", "Voice note", "Domain", "New Space"],
   A8: ["What I want", "Done when", "Before setting Ready", "Highlights", "Commitments", "Ideas to explore", "Attendees linked", "Project linked", "Minutes follow the format", "Minutes checked and corrected", "Write here."],
   A9: ["Open Tasks", "Kanban", "Set to ready"],
-  A11: ["System", "Quick access", "Start here:", "Put shortcuts to your Domains or Areas here: type @ and pick the page."],
-  A14: ["Today", "Check minutes", "Prep", "Weekly review", "Plan check", "Tidy capture", "Voice summary", "Clean email", "Write up", "Refresh report", "Write minutes"],
+  A11: ["System", "Quick access", "Start here:", "For anything else, type @ here and pick the page.", "What your brain knows is in Knowledge."],
+  A14: ["Today", "Prep", "Write minutes"],
   B1: ["Keep as document", "Archive this", "Archive this? It leaves your views. Untick Archived to bring it back.", "Cancel"],
-  B2: ["Tidy capture"],
-  B3: ["Refresh report", "Write up", "Accept"],
   B8: ["New goal"],
-  B9: ["Quick capture", "Ask the brain", "New meeting", "New project", "New task"],
+  B9: ["Quick capture", "New task", "New meeting"],
   B10: ["Home"],
   D1: ["Week of …", "Your week", "Clean-up", "In short", "Highlights", "Done this week", "Actions", "Focus first", "Waiting for you", "Already cleaned", "For you to tick", "Show the change", "Your note:"],
   D2: ["Where it stands", "Timeline", "Decisions in force", "Open questions and risks", "People involved", "Gaps"],
@@ -102,10 +100,10 @@ test("each option whose Spanish differs is changed once, by the agent or by hand
   const expected = new Map(live.flatMap((entry) => entry.properties.filter((property) => property.retired === undefined).flatMap((property) =>
     (property.options ?? []).filter((option) => label(option) !== spanish(option)).map((option) => [`${spanish(entry)} · ${spanish(property)} · ${label(option)}`, spanish(option)] as const))));
   assert.deepEqual([...optionsBy].sort(), [...expected].sort());
-  const buttonsInDatabases = 5 + 2 + 1 + 3;
-  const buttonsOnPages = 5 + 5 + 7;
+  const buttonsInDatabases = 5 + 2;
+  const buttonsOnPages = 5 + 3 + 8;
   const notesTitleAndClicks = 2;
-  assert.ok(LIST.includes(`renames the ${optionsBy.size - before} options, then ${buttonsInDatabases + buttonsOnPages + notesTitleAndClicks} small changes in nine places`));
+  assert.ok(LIST.includes(`the ${optionsBy.size - before} options are renamed in place, then ${buttonsInDatabases + buttonsOnPages + notesTitleAndClicks} small changes in nine places`));
 });
 
 test("a view or tab the template names in its own way is listed once in each place, never with a name that contradicts the manifest there", () => {
@@ -242,9 +240,7 @@ test("a name of the manifest, a skill's name, a button's message and a word the 
   for (const { en, es } of pairs.filter(({ step }) => step === "A1")) if (manifestSpaces.has(en)) assert.equal(es, manifestSpaces.get(en), en);
   const assistant = read("notion/es/brain-assistant.md");
   for (const { es } of pairs.filter(({ step }) => step === "A14")) assert.ok(assistant.includes(`\n### ${es}\n`), es);
-  const messages = [...LIST.matchAll(/```text\n(Ejecuta tu skill .*)\n```/g)].map(([, message]) => message!);
-  assert.equal(messages.length, 3);
-  for (const message of messages) assert.ok(assistant.includes(`| \`${message}\` |`), message);
+  assert.doesNotMatch(LIST, /Ejecuta tu skill/, "no button sends a message to an agent");
 
   const said = (step: string, words: Readonly<Record<string, Word>>, end = ""): void => {
     for (const each of Object.values(words)) {
@@ -265,10 +261,10 @@ test("a name of the manifest, a skill's name, a button's message and a word the 
   for (const step of ["A11", "A12"]) assert.ok(section(step).includes(`«${PHRASES.set_up_my_brain.es}»`), step);
 });
 
-test("Primeros pasos has the eight items of First things first, unticked, and the template version of the published template", () => {
+test("Primeros pasos has the three items of First things first, unticked, and the template version of the published template", () => {
   const items = (text: string): number => [...text.matchAll(/^> - \[ \] \*\*/gm)].length;
-  assert.equal(items(section("A12")), 8);
-  assert.equal(items(read("docs/notion-space-design.md").split("### 10.1 ")[1]!), 8);
+  assert.equal(items(section("A12")), 3);
+  assert.equal(items(read("docs/notion-space-design.md").split("### 10.1 ")[1]!), 3);
   const version = /\| \*\*Template version\*\* \| `(\d{4})` \|/.exec(read("notion/TEMPLATE.md"))![1]!;
   assert.equal(version, notionManifest().template_version);
   assert.ok(LIST.includes(`written for template \`${version}\``));
@@ -281,6 +277,6 @@ test("the menu of the Spanish template is the manifest's Espacios: its view in e
   const boxes = menus.length + 1;
   assert.equal(boxes, 10);
   assert.match(section("A13"), new RegExp(`each of the ten views is named ${spanish(menus[0]!)}, shows the database ${spanish(spaces)}`));
-  assert.match(section("Part A"), /is empty but two: Espacios, whose eight rows are the Spaces themselves [^\n]*, and Skills, with its eleven pages/);
+  assert.match(section("Part A"), /is empty but two: Espacios, whose eight rows are the Spaces themselves [^\n]*, and Skills, with its six pages/);
   assert.doesNotMatch(LIST, /Tier \d nav|Navegación \d/);
 });

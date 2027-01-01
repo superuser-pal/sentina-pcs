@@ -3,24 +3,25 @@ import { BrainError } from "../lib/errors.ts";
 import { atomicWriteFile } from "../lib/fs-safe.ts";
 import { isRecord } from "../lib/input.ts";
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
-import { allowedFingerprints, isGitWorkTree, scanAddedLines, secretFoundError, stagedAddedLines } from "../lib/secret-scan.ts";
+import { allowedFingerprints, isGitWorkTree, onceEach, scanHistory, scanStaged, secretFoundError } from "../lib/secret-scan.ts";
 import { secretScanTexts } from "../text/access.ts";
 
 const FINGERPRINT = /^sha256:[0-9a-f]{64}$/;
 
 const scanCommand: Command = {
   name: "secrets scan",
-  usage: "brain secrets scan [--json]",
-  summary: "Refuse a commit whose staged changes add a key or token.",
-  options: {},
+  usage: "brain secrets scan [--history] [--json]",
+  summary: "Refuse a commit whose staged changes add a key or token; --history reads every commit instead, before the first send to a private copy.",
+  options: { history: "boolean" },
   maxPositionals: 0,
   needsBrain: true,
   allowInvalidBrainConfig: true,
-  async run({ brain }) {
+  async run({ args, brain }) {
     const root = brain!.root;
     if (!(await isGitWorkTree(root))) throw new BrainError("BRAIN_NOT_GIT", secretScanTexts().notGit);
-    const result = scanAddedLines(await stagedAddedLines(root), allowedFingerprints(brain!.config));
-    if (result.findings.length > 0) throw secretFoundError(result.findings);
+    const history = args.options.history === true;
+    const result = await (history ? scanHistory : scanStaged)(root, allowedFingerprints(brain!.config));
+    if (result.findings.length > 0) throw secretFoundError(history ? onceEach(result.findings) : result.findings, history);
     return { data: result, human: "" };
   },
 };

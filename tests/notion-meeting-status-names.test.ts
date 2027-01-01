@@ -26,7 +26,7 @@ test("the database prompt, the formula and the views read New, Ready and Done", 
 
   const home = await read("notion/prompts/07a-home.md");
   assert.doesNotMatch(home, /"To review"/);
-  assert.match(home, /named "Meetings": filter Brain Status is Done; sort Ingested At/);
+  assert.match(home, /named "Meetings to check": filter Brain Status is New and Date is on or before today;/);
 
   const meetings = await read("notion/prompts/07d-meetings.md");
   assert.match(meetings, /Tab "To check"[^\n]*\n +a\. Table, named "Which minutes need review\?": filter Brain Status is New and/);
@@ -55,15 +55,11 @@ test("the minutes prompt says Set Ready to confirm, and the old sentence is stil
   assert.match(format, /Minutes written before 0\.16\.2 end their sentence with "Mark Reviewed to confirm\.": the brain and Check minutes accept it/);
 });
 
-test("Brain Assistant: Today counts New, Check minutes stops on Ready or Done and accepts both sentences, Write minutes is for New", async () => {
+test("Today counts New, and Write minutes is for New", async () => {
   const assistant = await read("notion/brain-assistant.md");
   assert.match(assistant, /4\. Meetings: Brain Status New and Date on or before today\. Show the count\./);
-  assert.match(assistant, /the brain's ingest creates a meeting's Tasks, once, when I set the meeting Ready\./);
-  const check = section(assistant, "### Check minutes\n", "\n### ");
-  assert.match(check, /If Brain Status is Ready or Done: change nothing and tell me\./);
-  assert.ok(check.includes('"All subjects included unless marked Meeting only. Set Ready to confirm." (minutes written before 0.16.2 say "Mark Reviewed to confirm." instead: accept it'));
   const write = section(assistant, "### Write minutes\n", "\n### ");
-  assert.match(write, /while its Brain Status is New/);
+  assert.match(write, /a Brain Status that isn't New: say so and write nothing\./);
 });
 
 test("Skipped is explained once in the views guide", async () => {

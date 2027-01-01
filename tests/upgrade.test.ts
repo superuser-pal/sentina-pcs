@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -8,7 +8,9 @@ import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
 import { OLD_PRODUCT, PRODUCT } from "../src/lib/product-name.ts";
-import { brain, brainOnPath, initCopy } from "./helpers.ts";
+import { computeIntegrity } from "../src/lib/skills-snapshot.ts";
+import { brain, brainOnPath, initCopy, testPackageRoot } from "./helpers.ts";
+import { changedPaths, treeDigest } from "./linked-block-fixture.ts";
 
 const NOW = "2026-12-03T10:22:00Z";
 const START = /<!-- ultimate-brain:rules:start[^>]*-->/;
@@ -28,6 +30,223 @@ async function git(root: string, args: string[]): Promise<string> { return (awai
 async function gitBrain(root: string): Promise<void> {
   await git(root, ["init"]); await git(root, ["config", "user.name", "Test"]); await git(root, ["config", "user.email", "test@example.test"]); await git(root, ["add", "."]); await git(root, ["commit", "-m", "init"]);
 }
+
+async function package026(root: string): Promise<string> {
+  const pkg = join(root, "package");
+  await cp(await testPackageRoot(), pkg, { recursive: true });
+  const packageJson = join(pkg, "package.json");
+  await writeFile(packageJson, JSON.stringify({ ...JSON.parse(await readFile(packageJson, "utf8")), version: "0.26.0" }));
+  const snapshot = join(pkg, ".agents", "skills", "snapshot.json");
+  const manifest = JSON.parse(await readFile(snapshot, "utf8"));
+  await writeFile(snapshot, JSON.stringify({ ...manifest, version: "9.0.0", integrity: computeIntegrity(manifest.skills), cli: ">=0.26.0-0 <0.27.0" }));
+  return pkg;
+}
+
+async function setLanguage(target: string, language: string): Promise<void> {
+  const config = join(target, "brain.json");
+  const value = JSON.parse(await readFile(config, "utf8"));
+  await writeFile(config, JSON.stringify({ ...value, settings: { ...value.settings, language } }));
+}
+
+async function setInstalledBy(target: string, version: string): Promise<void> {
+  const pin = join(target, "skills.lock.json");
+  await writeFile(pin, JSON.stringify({ ...JSON.parse(await readFile(pin, "utf8")), installed_by: version }));
+}
+
+async function loseRecord(target: string, how: "missing" | "damaged"): Promise<void> {
+  const pin = join(target, "skills.lock.json");
+  await (how === "missing" ? rm(pin) : writeFile(pin, "{ \"installed_by\": \"0.25.0\""));
+}
+
+async function commit(target: string, message: string): Promise<void> {
+  await git(target, ["add", "--all"]);
+  await git(target, ["commit", "--allow-empty", "-m", message]);
+}
+
+const TWO_STEPS = { en: /First install sentina-pcs@0\.25\.0 .*Then install sentina-pcs@0\.26\.0/, es: /Primero instala sentina-pcs@0\.25\.0 .*Después instala sentina-pcs@0\.26\.0/ } as const;
+
+async function refusedUnchanged(target: string, pkg: string, installedBy: string | null, args: readonly string[] = ["upgrade"]): Promise<void> {
+  const before = await treeDigest(target);
+  const result = await brain([...args, "--brain", target, "--json"], target, pkg);
+  assert.equal(result.json.error?.code, "BRAIN_VERSION_UNSUPPORTED", result.stdout);
+  assert.equal(result.json.error.details.installed_by, installedBy);
+  const { settings } = JSON.parse(await readFile(join(target, "brain.json"), "utf8"));
+  assert.match(result.json.error.message, TWO_STEPS[(settings?.language ?? "en") as "en" | "es"]);
+  assert.deepEqual(changedPaths(before, await treeDigest(target)), []);
+}
+
+for (const how of ["missing", "damaged"] as const) {
+  test(`a ${how} version record is read from the Git history: 0.25.0 goes on, 0.24.0 and none are refused in both languages`, async (context) => {
+    const { root, target } = await freshBrain(context);
+    const pkg = await package026(root);
+    for (const language of ["en", "es"]) {
+      await setLanguage(target, language);
+      await rm(join(target, ".git"), { recursive: true, force: true });
+      const good = await readFile(join(target, "skills.lock.json"));
+      await loseRecord(target, how);
+      await refusedUnchanged(target, pkg, null);
+      await refusedUnchanged(target, pkg, null, ["upgrade", "--dry-run"]);
+      const status = await brain(["status", "--brain", target, "--json"], root, pkg);
+      assert.deepEqual([status.code, status.json.data?.skills.state], [0, how === "missing" ? "unpinned" : "invalid"], status.stdout);
+      await git(target, ["init"]);
+      await git(target, ["config", "user.name", "Test"]);
+      await git(target, ["config", "user.email", "test@example.test"]);
+      await refusedUnchanged(target, pkg, null);
+      await commit(target, "upgrade: ultimate brain 0.25.0, skills ultimate-brain-skills 1.0.0");
+      await refusedUnchanged(target, pkg, null);
+
+      await writeFile(join(target, "skills.lock.json"), good);
+      await setInstalledBy(target, "0.24.0");
+      await commit(target, "init: ultimate brain (schema v1)");
+      await loseRecord(target, how);
+      await refusedUnchanged(target, pkg, "0.24.0");
+      await refusedUnchanged(target, pkg, "0.24.0", ["status"]);
+      await commit(target, "upgrade: ultimate brain 0.25.0, skills ultimate-brain-skills 1.0.0");
+      await refusedUnchanged(target, pkg, "0.24.0", ["upgrade", "--dry-run"]);
+      await writeFile(join(target, "skills.lock.json"), good);
+    }
+
+    await setInstalledBy(target, "0.25.0");
+    await commit(target, "my own words");
+    await loseRecord(target, how);
+    await commit(target, "notes");
+    const upgraded = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root, pkg);
+    assert.equal(upgraded.code, 0, upgraded.stdout + upgraded.stderr);
+    assert.equal(JSON.parse(await readFile(join(target, "skills.lock.json"), "utf8")).installed_by, "0.26.0");
+  });
+}
+
+test("the end-to-end check's reference brain has its version in its history, so 0.26.0 upgrades it", async (context) => {
+  const { root, target } = await freshBrain(context);
+  const pkg = await package026(root);
+  await rm(join(target, "skills.lock.json"));
+  await git(target, ["init"]);
+  await git(target, ["config", "user.name", "Test"]);
+  await git(target, ["config", "user.email", "test@example.test"]);
+  const { leaveVersionInHistory } = await import(new URL("../eval/e2e/lib/own-skill.mjs", import.meta.url).href) as { leaveVersionInHistory: (world: object) => void };
+  leaveVersionInHistory({ brain: target, skills: join(pkg, ".agents", "skills"), git: (cwd: string, args: string[]) => execFileSync("git", args, { cwd }) });
+  await commit(target, "reference brain");
+  assert.equal(existsSync(join(target, "skills.lock.json")), false);
+  const upgraded = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root, pkg);
+  assert.equal(upgraded.code, 0, upgraded.stdout + upgraded.stderr);
+  assert.equal(JSON.parse(await readFile(join(target, "skills.lock.json"), "utf8")).installed_by, "0.26.0");
+});
+
+test("a lost version record gives the version a reverted upgrade went back to, and a history Git can't read is refused", async (context) => {
+  const { root, target } = await freshBrain(context);
+  const pkg = await package026(root);
+  await setInstalledBy(target, "0.24.0");
+  await gitBrain(target);
+  await setInstalledBy(target, "0.25.0");
+  await commit(target, "upgrade: ultimate brain 0.25.0, skills ultimate-brain-skills 1.0.0");
+  await git(target, ["revert", "--no-edit", "HEAD"]);
+  await loseRecord(target, "missing");
+  await refusedUnchanged(target, pkg, "0.24.0");
+  await git(target, ["checkout", "--", "skills.lock.json"]);
+  await setInstalledBy(target, "0.25.0");
+  await commit(target, "upgrade: ultimate brain 0.25.0, skills ultimate-brain-skills 1.0.0");
+  await loseRecord(target, "missing");
+  await writeFile(join(target, ".git", "HEAD"), "damaged\n");
+  await refusedUnchanged(target, pkg, null);
+});
+
+test("a brain of 0.24.0 is refused before one byte of it changes, with the two steps in its language", async (context) => {
+  const { root, target } = await freshBrain(context);
+  await gitBrain(target);
+  const pkg = await package026(root);
+  await setInstalledBy(target, "0.24.0");
+  for (const language of ["en", "es"]) {
+    await setLanguage(target, language);
+    const before = await treeDigest(target);
+    for (const args of [["status"], ["upgrade", "--dry-run"], ["upgrade"]]) {
+      const result = await brain([...args, "--brain", target, "--json"], root, pkg);
+      assert.equal(result.json.error?.code, "BRAIN_VERSION_UNSUPPORTED", result.stdout);
+      assert.match(result.json.error.message, language === "es" ? /Primero instala/ : /First install/);
+      assert.match(result.json.error.message, /sentina-pcs@0\.25\.0.*brain upgrade.*sentina-pcs@0\.26\.0.*brain upgrade/);
+      assert.deepEqual(changedPaths(before, await treeDigest(target)), [], `${language}: ${args.join(" ")}`);
+    }
+  }
+  await writeFile(join(target, "brain.json"), "{");
+  const before = await treeDigest(target);
+  const damaged = await brain(["upgrade", "--brain", target, "--json"], root, pkg);
+  assert.equal(damaged.json.error?.code, "BRAIN_VERSION_UNSUPPORTED", damaged.stdout);
+  assert.deepEqual(changedPaths(before, await treeDigest(target)), []);
+});
+
+test("a brain of 0.25.0 opens and upgrades, and keeps what the user wrote", async (context) => {
+  const { root, target } = await freshBrain(context);
+  await setInstalledBy(target, "0.25.0");
+  const agents = join(target, "AGENTS.md");
+  const mine = "- Summarise meetings in three bullets";
+  await writeFile(agents, `${(await readFile(agents, "utf8")).replace(START, "<!-- ultimate-brain:rules:start v0 -->")}\n${mine}\n`);
+  await mkdir(join(target, "packs"), { recursive: true });
+  await writeFile(join(target, "packs", "chatgpt.md"), "# My context\n");
+  await gitBrain(target);
+  const pkg = await package026(root);
+  const opened = await brain(["status", "--brain", target, "--json"], root, pkg);
+  assert.equal(opened.json.ok, true, opened.stdout);
+  const upgraded = await brain(["upgrade", "--brain", target, "--json"], root, pkg);
+  assert.equal(upgraded.code, 0, upgraded.stdout);
+  assert.equal(JSON.parse(await readFile(join(target, "skills.lock.json"), "utf8")).installed_by, "0.26.0");
+  const text = await readFile(agents, "utf8");
+  assert.ok(text.includes(mine));
+  assert.doesNotMatch(text, /rules:start v0/);
+  assert.equal(await readFile(join(target, "packs", "chatgpt.md"), "utf8"), "# My context\n");
+  assert.equal(await git(target, ["status", "--short", "--untracked-files=all"]), "");
+});
+
+test("captures of the extension that still wait stop the upgrade in the brain's language, untouched; once they are taken in it goes through", async (context) => {
+  const { root, target } = await freshBrain(context);
+  const drop = join(root, "drop");
+  const queue = join(drop, "claude-desktop");
+  await mkdir(queue, { recursive: true });
+  const agents = join(target, "AGENTS.md");
+  await writeFile(agents, `${(await readFile(agents, "utf8")).replace(START, "<!-- ultimate-brain:rules:start v0 -->")}\nDrop folder: ${drop}\n`);
+  await gitBrain(target);
+  const capture = join(queue, "capture-0123456789abcdef.md");
+  await writeFile(capture, "A synthetic conversation.\n");
+  const refused = async (said: RegExp) => {
+    const before = await treeDigest(root);
+    for (const args of [[], ["--dry-run"]]) {
+      const result = await brain(["upgrade", ...args, "--brain", target, "--json"], root);
+      assert.equal(result.json.error?.code, "DESKTOP_CAPTURES_PENDING", result.stdout);
+      assert.match(result.json.error.message, said);
+    }
+    assert.deepEqual(changedPaths(before, await treeDigest(root)), []);
+  };
+  await refused(/^Claude Desktop captures are still waiting\./);
+  const config = await readFile(join(target, "brain.json"), "utf8");
+  await setLanguage(target, "es");
+  await refused(/^Hay capturas de Claude Desktop pendientes\./);
+  await writeFile(join(target, "brain.json"), config);
+
+  await mkdir(join(drop, "processed"));
+  await rename(capture, join(drop, "processed", "capture-0123456789abcdef.md"));
+  await rm(queue, { recursive: true });
+  await writeFile(queue, "a file where the folder was");
+  await refused(/^The Claude Desktop capture folder could not be read\./);
+  await rm(queue);
+
+  const clear = await brain(["upgrade", "--brain", target, "--json"], root);
+  assert.equal(clear.code, 0, clear.stdout);
+  assert.doesNotMatch(await readFile(agents, "utf8"), /rules:start v0/);
+});
+
+test("the keys that Notion migrations 0005 and 0009 store become today's: references is documents, and concepts goes (0049, 0071)", async (context) => {
+  const { root, target } = await freshBrain(context);
+  const configPath = join(target, "brain.json");
+  const upgradedFrom = async (databases: Record<string, string>) => {
+    const config = JSON.parse(await readFile(configPath, "utf8"));
+    await writeFile(configPath, `${JSON.stringify({ ...config, notion: { ...config.notion, databases } }, null, 2)}\n`);
+    const run = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
+    assert.equal(run.code, 0, run.stdout);
+    return { now: JSON.parse(await readFile(configPath, "utf8")).notion.databases, written: run.json.data.files.some((file: { path: string }) => file.path === "brain.json") };
+  };
+  assert.deepEqual(await upgradedFrom({ projects: "projects-id", references: "refs-id", concepts: "concepts-id", inbox: "inbox-id" }), { now: { projects: "projects-id", documents: "refs-id", inbox: "inbox-id" }, written: true });
+  assert.deepEqual(await upgradedFrom({ documents: "", references: "refs-id" }), { now: { documents: "refs-id" }, written: true });
+  assert.deepEqual(await upgradedFrom({ documents: "docs-id", references: "refs-id" }), { now: { documents: "docs-id" }, written: true });
+  assert.deepEqual(await upgradedFrom({ documents: "docs-id" }), { now: { documents: "docs-id" }, written: false });
+});
 
 test("upgrade restores product-owned files and keeps everything the user wrote", async (context) => {
   const { root, target } = await freshBrain(context);
@@ -233,52 +452,14 @@ test("upgrade cleans settings and warns for invalid settings", async (context) =
   await assert.rejects(readFile(join(target, ".claude/settings.json")));
 });
 
-test("upgrade renames references to documents and writes a modules block with every module on (0048, 0049)", async (context) => {
+test("upgrade warns and leaves an unreadable brain.json alone", async (context) => {
   const { root, target } = await freshBrain(context);
-  const configPath = join(target, "brain.json");
-  const config = JSON.parse(await readFile(configPath, "utf8"));
-  delete config.modules;
-  config.notion.databases = { projects: "projects-id", references: "refs-id", inbox: "inbox-id" };
-  await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`);
-  const run = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
-  assert.equal(run.code, 0, run.stdout);
-  const upgraded = JSON.parse(await readFile(configPath, "utf8"));
-  assert.deepEqual(upgraded.notion.databases, { projects: "projects-id", documents: "refs-id", inbox: "inbox-id" });
-  assert.deepEqual(Object.keys(upgraded), ["schema_version", "owner", "budgets", "settings", "modules", "notion"]);
-  assert.deepEqual(upgraded.modules, { domains: false, orgs: true, documents: true, reports: true, tasks: true, planning: true }, "no Knowledge module since 0.16.0 (0099)");
-
-  upgraded.modules.reports = false;
-  await writeFile(configPath, `${JSON.stringify(upgraded, null, 2)}\n`);
-  const again = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
-  assert.equal(again.json.data.files.some((file: { path: string }) => file.path === "brain.json"), false);
-  assert.equal(JSON.parse(await readFile(configPath, "utf8")).modules.reports, false);
-});
-
-test("upgrade keeps a configured Inbox id, replaces an empty one, and warns for broken brain.json", async (context) => {
-  const { root, target } = await freshBrain(context);
-  const configPath = join(target, "brain.json");
-  const config = JSON.parse(await readFile(configPath, "utf8"));
-  config.notion.databases = { projects: "projects-id", capture_inbox: "capture-id", inbox: "inbox-id" };
-  await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`);
-  const retained = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
-  assert.equal(retained.code, 0, retained.stdout);
-  let upgraded = JSON.parse(await readFile(configPath, "utf8"));
-  assert.deepEqual(Object.keys(upgraded.notion.databases), ["projects", "inbox"]);
-  assert.equal(upgraded.notion.databases.inbox, "inbox-id");
-
-  upgraded.notion.databases.capture_inbox = "capture-id";
-  upgraded.notion.databases.inbox = "";
-  await writeFile(configPath, `${JSON.stringify(upgraded, null, 2)}\n`);
-  const replaced = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
-  assert.equal(replaced.code, 0, replaced.stdout);
-  upgraded = JSON.parse(await readFile(configPath, "utf8"));
-  assert.equal(upgraded.notion.databases.inbox, "capture-id");
-
-  await writeFile(configPath, "{not json\n");
-  const broken = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
-  assert.equal(broken.code, 0, broken.stdout);
-  assert.ok(broken.json.warnings.some((warning: { code: string }) => warning.code === "BRAIN_JSON_UNPARSEABLE"));
-  assert.ok(broken.json.data.files.some((file: { path: string; action: string }) => file.path === "brain.json" && file.action === "skipped"));
+  const config = join(target, "brain.json");
+  await writeFile(config, "{not json\n");
+  const result = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
+  assert.equal(result.code, 0, result.stdout);
+  assert.ok(result.json.warnings.some((warning: { code: string }) => warning.code === "BRAIN_JSON_UNPARSEABLE"));
+  assert.equal(await readFile(config, "utf8"), "{not json\n");
 });
 
 test("upgrade warns PUSH_SKIPPED when no upstream exists", async (context) => {
@@ -470,6 +651,20 @@ test("a new brain has Claude Code's own memory off, and no upgrade asks about it
   assert.equal(JSON.parse(await readFile(join(target, SETTINGS_PATH), "utf8")).autoMemoryEnabled, false);
   const run = (await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root)).json;
   assert.deepEqual([run.data.asks, run.data.files], [[], []]);
+});
+
+test("no upgrade turns edits in Notion on: a brain that never answered stays so, and an answer stays as it is (0191 §7)", async (context) => {
+  const old = await brainWithSettings(context, null);
+  const path = join(old.target, "brain.json");
+  for (const answer of [undefined, false, true]) {
+    const config = JSON.parse(await old.config());
+    if (answer === undefined) delete config.settings.notion_edits;
+    else config.settings.notion_edits = answer;
+    await writeFile(path, `${JSON.stringify(config, null, 2)}\n`);
+    await rm(join(old.target, ".agents/skills/brain-query/SKILL.md"));
+    assert.ok((await old.upgrade()).data.files.length > 0);
+    assert.equal(JSON.parse(await old.config()).settings.notion_edits, answer);
+  }
 });
 
 const claudeMemoryIn = (project: { autoMemoryEnabled?: boolean }, user: { autoMemoryEnabled?: boolean }): boolean => project.autoMemoryEnabled ?? user.autoMemoryEnabled ?? true;

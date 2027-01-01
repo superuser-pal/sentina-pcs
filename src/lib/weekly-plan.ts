@@ -257,7 +257,7 @@ export function computePlan(input: PlanInput): PlanData {
   }
 
   const computed = computeFindings({ snapshot, notes, config, dismissals: input.dismissals, scope: null, exclude: new Set(), limit: Number.MAX_SAFE_INTEGER, numberFrom: 1 });
-  const result = { ...computed, findings: computed.findings.filter(leaves) };
+  const result = { ...computed, findings: computed.findings.filter((finding) => finding.signal !== "no_area" && leaves(finding)) };
   const pendingBy = new Map<string, string>();
   for (const proposal of [...proposals].sort((a, b) => compareCodePoints(a.id, b.id))) {
     if (proposal.attributes.status !== "pending" || hidden.has(proposal.id)) continue;

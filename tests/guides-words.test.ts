@@ -17,9 +17,8 @@ const UNDERSTOOD: Readonly<Record<string, readonly string[]>> = {
     "muestra mi capa clave = ", "show my key layer = ", "revisa mis habilidades = ", "haz mía la habilidad … = ",
   ],
   "brain/brain-connect-notion/references/spanish-space.md": ["(Habilidades in one made before 2026-12-27)"],
-  "brain/brain-setup/references/notion.md": ["`Skills`, `Habilidades` or `Brain Assistant Skills`"],
   "docs/notion-space-design.md": ["whose files and fields say key layer"],
-  "notion/TEMPLATE.md": ["«habilidad» becomes «skill»", "in the Spanish one, «habilidad», nowhere", 'still says "habilidad" keeps working'],
+  "notion/TEMPLATE.md": ["«habilidad» becomes «skill»", "in the Spanish one, «habilidad», nowhere"],
   "notion/migrations/0035-what-your-brain-knows-and-the-plan-sentences.md": [
     "«habilidad» becomes «skill»", "«habilidad» also becomes «skill»", "«habilidades» becomes «skills»", 'still says "habilidad" keeps working', "the word «habilidad»",
     "Code o Codex una habilidad por su nombre", "**Before:** El agente usa las habilidades de", "**Before:** Comprueba las menciones de sus habilidades.", "**Before:** Deja el mensaje como está: el nombre de la habilidad,",

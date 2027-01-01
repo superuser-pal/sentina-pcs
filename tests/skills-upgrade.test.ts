@@ -1,20 +1,23 @@
 import assert from "node:assert/strict";
 import { chmod, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { test, type TestContext } from "node:test";
 
 import { buildManifest, serializeManifest } from "../src/lib/skills-snapshot.ts";
-import { brainOnPath } from "./helpers.ts";
 import { FORK_META, git, initBrain, productRoot, run, SNAPSHOTS, snapshotCopy, temp } from "./skills-fixtures.ts";
 
 const A = join(SNAPSHOTS, "a");
 const B = join(SNAPSHOTS, "b");
 const NOW = "2026-12-04T09:00:00Z";
 const commitAll = async (brain: string, message: string) => { await git(brain, ["add", "--all"]); await git(brain, ["commit", "-q", "-m", message]); };
-const useBrainOnPath = async (context: TestContext, home: string) => {
+const usePassingHookBrain = async (context: TestContext, home: string) => {
   const saved = process.env.PATH;
   context.after(() => { process.env.PATH = saved; });
-  process.env.PATH = (await brainOnPath(home)).PATH;
+  const bin = join(home, "bin");
+  await mkdir(bin, { recursive: true });
+  await writeFile(join(bin, "brain"), "#!/bin/sh\nexit 0\n");
+  await chmod(join(bin, "brain"), 0o755);
+  process.env.PATH = `${bin}${delimiter}${saved ?? ""}`;
 };
 const lockOf = async (brain: string) => JSON.parse(await readFile(join(brain, "skills.lock.json"), "utf8"));
 
@@ -42,7 +45,7 @@ test("upgrade A→B writes changed files, retires brain-old in both trees, moves
   assert.deepEqual(dry.json.data.files, upgrade.json.data.files);
   assert.deepEqual(upgrade.json.data.skills, {
     from: { name: "ultimate-brain-skills", version: "1.0.0" }, to: { name: "ultimate-brain-skills", version: "1.1.0" },
-    retired: ["brain-old"], previous_cli: "0.9.0", competing: [], yours: [],
+    retired: ["brain-old"], previous_cli: "0.9.0", competing: [], yours: [], old_names: [],
   });
   assert.deepEqual(upgrade.json.data.needs_you, []);
   assert.deepEqual(upgrade.json.data.lint, { errors: 0, warnings: 0 });
@@ -133,7 +136,7 @@ test("a history Git can't read is GIT_UNREADABLE, never no previous CLI, and the
 
 test("an unpinned brain gets pinned, and an invalid lock is replaced with SKILLS_LOCK_REPLACED", async (context) => {
   const home = await temp(context);
-  await useBrainOnPath(context, home);
+  await usePassingHookBrain(context, home);
   const product = await productRoot(context, A, "0.9.0");
   const brain = await initBrain(context, product, home);
   await rm(join(brain, "skills.lock.json"));
@@ -187,7 +190,7 @@ test("a failed upgrade restores every file it replaced or removed, lock included
 
 test("rollback: revert the upgrade commit and run a CLI in A's range: pinned, lint exits 0", async (context) => {
   const home = await temp(context);
-  await useBrainOnPath(context, home);
+  await usePassingHookBrain(context, home);
   const productA = await productRoot(context, A, "0.9.0");
   const brain = await initBrain(context, productA, home);
   const upgrade = await run(["upgrade", "--brain", brain, "--now", NOW, "--json"], { product: await productRoot(context, B, "0.9.1"), home });

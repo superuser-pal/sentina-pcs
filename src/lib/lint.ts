@@ -10,7 +10,6 @@ import { comparePrecedence, satisfies } from "./skills-range.ts";
 import { packageSnapshot, type Manifest } from "./skills-snapshot.ts";
 
 import { buildIndex } from "./index-builder.ts";
-import { typeIsOn } from "./modules.ts";
 import { planStructureText, structureBlock, structureStale } from "./structure.ts";
 import { compareCodePoints, type Note, type ScanProblem } from "./notes.ts";
 import { rangesProblem, splitParts } from "./parts.ts";
@@ -23,10 +22,10 @@ import { linkMaps, reportLinksIn } from "./report-body.ts";
 import { reportFreshnessList } from "./report-freshness.ts";
 import { DISMISSALS_PATH, readDismissals } from "./assistant-dismissals.ts";
 import { STATE_PATH as WEEKLY_STATE_PATH, stateFileProblems } from "./weekly-state.ts";
-import { contextFor, eligibleNotes, indexNotes, loadSuppressions, restrictionOf } from "./suppressions.ts";
+import { contextFor, indexNotes, loadSuppressions, restrictionOf } from "./suppressions.ts";
 import { describeErrors, loadSchemas } from "./schemas.ts";
-import { spaceLanguage } from "./space-names.ts";
-import { deriveView, generatedBlockRange, type ViewKind } from "./views.ts";
+import { generatedBlockRange, type ViewKind } from "./views.ts";
+import { viewDeriver, type DeriveFor } from "./views-write.ts";
 import { factoryProblems, orphanWorkflows } from "./factories.ts";
 import { connectedProblems } from "./connected.ts";
 import { databaseProblems, strayDatabaseSwitches } from "./databases.ts";
@@ -87,20 +86,17 @@ const FOLDERS: Readonly<Record<string, RegExp>> = {
   meeting: /^knowledge\/meetings\/\d{4}-\d{2}-\d{2}-[^/]+\.md$/,
   decision: /^knowledge\/decisions\/\d{4}-\d{2}-\d{2}-[^/]+\.md$/,
   question: /^knowledge\/questions\/[^/]+\.md$/,
-  concept: /^knowledge\/concepts\/[^/]+\.md$/,
   reference: /^knowledge\/references\/[^/]+\.md$/,
   source: /^sources\/(notion|files|text|apps)\/\d{4}-\d{2}-\d{2}-[^/]+\.md$/,
   memory: /^memories\/\d{4}\/\d{2}\/\d{4}-\d{2}-\d{2}-[^/]+\.md$/,
   proposal: /^_proposals\/[^/]+\.md$/,
 };
 
-const KNOWLEDGE = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "concept", "reference", "memory"]);
-const UNDATED = new Set(["domain", "area", "goal", "project", "person", "org", "question", "concept", "reference"]);
+const KNOWLEDGE = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "reference", "memory"]);
+const UNDATED = new Set(["domain", "area", "goal", "project", "person", "org", "question", "reference"]);
 const FRESHNESS_WORDS = /\b(currently|now|at the moment|this week|recently|soon)\b/i;
 const HAS_DATE = /\b\d{4}-\d{2}(-\d{2})?\b/;
 const MEMORY_REACH: Readonly<Record<string, string | null>> = { general: null, area: "areas", project: "projects", stack: "stacks" };
-
-const FIRST_WITH_AGREED = "0.20.0-0";
 
 export const AGENTS_MD_WARN_BYTES = 28 * 1024;
 
@@ -136,7 +132,7 @@ function issuesOf(input: LintInput, asWritten: <T>(derive: () => T) => T): Issue
 
   let lineageContext: ReturnType<typeof contextFor> | undefined;
   let reportContext: ReturnType<typeof contextFor> | undefined;
-  let viewNotes: Note[] | undefined;
+  let deriveFor: DeriveFor | undefined;
   const reportMaps = linkMaps(input.notes);
   const byId = new Map<string, Note>();
   const pathsById = new Map<string, string[]>();
@@ -224,7 +220,6 @@ function issuesOf(input: LintInput, asWritten: <T>(derive: () => T) => T): Issue
       }
     }
 
-    if (note.type === "concept") err("concept-retired", lineOfKey(note, "type"), "concepts are learned Documents since 0.9.1; run brain upgrade (0071)");
     if (note.type === "source") {
       const hash = `sha256:${createHash("sha256").update(note.body, "utf8").digest("hex")}`;
       if (a.content_hash !== hash) err("source-hash", lineOfKey(note, "content_hash"), "the body no longer matches content_hash; sources are immutable");
@@ -236,9 +231,8 @@ function issuesOf(input: LintInput, asWritten: <T>(derive: () => T) => T): Issue
       const project = byId.get(String(a.view_kind === "area_brief" ? a.area : a.project));
       const range = generatedBlockRange(note.body);
       if (project?.type === (a.view_kind === "area_brief" ? "area" : "project") && range !== undefined) {
-        viewNotes ??= eligibleNotes(input.notes, loadSuppressions(input.root));
-        const config = typeof input.brainConfig === "object" && input.brainConfig !== null ? input.brainConfig as Record<string, unknown> : {};
-        const derived = asWritten(() => deriveView(project, a.view_kind as ViewKind, viewNotes!, { documents: typeIsOn(config, "reference"), space: spaceLanguage(config) }));
+        deriveFor ??= viewDeriver(input.notes, typeof input.brainConfig === "object" && input.brainConfig !== null ? input.brainConfig as Record<string, unknown> : {}, loadSuppressions(input.root));
+        const { derived } = asWritten(() => deriveFor!(project, a.view_kind as ViewKind));
         const generatedFrom = Array.isArray(a.generated_from) ? a.generated_from : [];
         if (note.body.slice(range.start, range.end) !== derived.generatedBlock || !sameStringList(generatedFrom, derived.generatedFrom)) {
           warn("view-stale", 1, "generated block is out of date; run brain views");
@@ -357,7 +351,7 @@ function issuesOf(input: LintInput, asWritten: <T>(derive: () => T) => T): Issue
     }
     if (note.type === "reference" && typeof a.promoted_from === "string") {
       const from = byId.get(a.promoted_from);
-      const formerConcept = from !== undefined && from.id.startsWith("con-") && (from.type === "concept" || (from.type === "reference" && from.attributes.origin === "learned"));
+      const formerConcept = from !== undefined && from.id.startsWith("con-") && from.type === "reference" && from.attributes.origin === "learned";
       if (from !== undefined && from.type !== "decision" && !formerConcept) err("promoted-from", lineOfKey(note, "promoted_from"), `promoted_from names ${a.promoted_from}, a ${from.type}, not a decision (0049, 0071)`);
     }
     if (note.type === "source" && typeof a.replaces === "string") {
@@ -447,8 +441,7 @@ function lintAgreed(input: LintInput, add: Add): void {
   const file = readAgreed(input.root);
   if (file.kind === "unreadable") add("error", "agreed-state", AGREED_PATH, 1, null, `${file.reason}: finish the merge that left it so, or remove it and run brain upgrade`);
   if (file.kind === "missing") {
-    const lock = readLock(input.root);
-    if (lock.kind === "valid" && comparePrecedence(lock.lock.installed_by, FIRST_WITH_AGREED) >= 0) {
+    if (readLock(input.root).kind === "valid") {
       add("warning", "agreed-state", AGREED_PATH, 1, null, "missing, so no change to a reviewed note is checked: put it back from Git, or run brain upgrade, which takes today's notes as agreed");
     }
   }

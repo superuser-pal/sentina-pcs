@@ -8,6 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 
 import { runCli } from "../src/cli.ts";
+import { processOf } from "../src/commands/schedule.ts";
 import type { SchedulerProcess } from "../src/lib/command.ts";
 import { labelFor } from "../src/lib/schedule.ts";
 import { credentialManager, keychain, tokenItem, tokenProblem, windowsScripts, type SecureStore, type StoreItem, type StoreProcess } from "../src/lib/secure-store.ts";
@@ -817,6 +818,24 @@ test("PowerShell reads the list of refused values as Node does", { skip: process
     const code = await exec("powershell.exe", ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")]).then(() => 0, (error: { code: number }) => error.code);
     assert.equal(code === 0, tokenProblem(value) === null, `exit ${code}`);
   }
+});
+
+test("the scheduled task's PowerShell starts without the module path of the app that starts it (CC-803)", async (context) => {
+  const before = process.env.PSModulePath;
+  context.after(() => { if (before === undefined) delete process.env.PSModulePath; else process.env.PSModulePath = before; });
+  process.env.PSModulePath = join(tmpdir(), "no-modules-here");
+  if (process.platform === "win32") {
+    const { powershell } = processOf({ env: process.env } as Parameters<typeof processOf>[0]);
+    assert.match(await powershell("$ErrorActionPreference = 'Stop'\nConvertTo-Json @('a')\n[Console]::Out.Write($env:PSModulePath -like '*no-modules-here*')"), /"a"[\s\S]*False/);
+    return;
+  }
+  const windows = await realpath(await mkdtemp(join(tmpdir(), "windows-")));
+  context.after(() => rm(windows, { recursive: true, force: true }));
+  const folder = join(windows, "System32", "WindowsPowerShell", "v1.0");
+  await mkdir(folder, { recursive: true });
+  await writeFile(join(folder, "powershell.exe"), "#!/bin/sh\nprintf %s \"${PSModulePath-none}\"\n");
+  await chmod(join(folder, "powershell.exe"), 0o755);
+  assert.equal(await processOf({ env: { SystemRoot: windows } } as unknown as Parameters<typeof processOf>[0]).powershell(""), "none");
 });
 
 async function installerClaude(w: World, platform: "darwin" | "win32" | "linux"): Promise<string> {

@@ -14,7 +14,7 @@ import { codexRunPrompt, limitsFor, runPrompt, TOKEN_UNREADABLE } from "../src/l
 import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { outsideWriteList, takeBaseline } from "../src/lib/write-list.ts";
-import { fixtureCopy, testPackageRoot } from "./helpers.ts";
+import { fixtureCopy, recordVersion, testPackageRoot } from "./helpers.ts";
 import { FAKE } from "./secret-fixtures.ts";
 
 const exec = promisify(execFile);
@@ -1129,7 +1129,7 @@ test("a weekly review that should publish and didn't is never complete, whatever
   const inNotion = "last_synced: 2099-01-01T08:05:00Z\nnotion_published:\n  Name: Week 48\n  \"@content\": sha256:x\n";
   const incomplete = MEASURED_RUN.replace("Run outcome: complete.", "Run outcome: incomplete.");
   const quiet = "Run outcome: nothing. Quiet week: nothing written.";
-  const reportOnly = "wrote this week's report in your brain, but the week's row isn't in Notion; the next catch-up publishes it, or say \"catch up\" to do it now";
+  const reportOnly = "wrote this week's report in your brain, but the week's row isn't in Notion; a catch-up publishes it once it can update your Notion: say \"catch up\" to try now";
   const noReport = "ended without this week's report; say \"weekly review\" to do it now";
   const cases: Array<[string, string, string | null, string, string | undefined, string | undefined, string | null]> = [
     ["the measured run", MEASURED_RUN, weekNote(""), "auto", "not-published", "report", reportOnly],
@@ -1347,6 +1347,11 @@ test("no file of src/ but the agent-start module builds an agent's command line"
 async function pinned(context: TestContext): Promise<World> {
   const w = await world(context);
   for (const [key, value] of [["user.name", "Test"], ["user.email", "test@example.invalid"], ["commit.gpgsign", "false"]]) await git(w.dir, "config", key!, value!);
+  await recordVersion(w.dir);
+  await git(w.dir, "add", "skills.lock.json");
+  await git(w.dir, "commit", "-q", "-m", "the version", "--", "skills.lock.json");
+  await git(w.dir, "rm", "-q", "skills.lock.json");
+  await git(w.dir, "commit", "-q", "-m", "the record lost", "--", "skills.lock.json");
   const upgrade = await cli(w, ["upgrade"]);
   assert.ok(upgrade.json.data?.commit, JSON.stringify(upgrade.json));
   await rm(join(w.dir, ".git", "hooks", "pre-commit"), { force: true });
@@ -1441,7 +1446,7 @@ test("Notion unreachable, or a write left unsettled, earns the retry; an expired
 });
 
 test("a scheduled Codex job with no Notion token the program can use doesn't start, and says why once (CC-552)", async (context) => {
-  const sentence = "A scheduled run in Codex reads Notion with your token. Without it, schedule with Claude Code, or say catch up yourself.";
+  const sentence = "A scheduled run in Codex starts only with a Notion token, and none works on this computer. One in Claude Code starts without it, but may not read your Notion.";
   const agent = fakeAgent({ stdout: "Run outcome: complete. Done.\n" });
   const w = await world(context, { agent: "codex" });
   const withoutToken = { ...w.env, UB_TEST_NOTION_API: "" };
@@ -1455,7 +1460,7 @@ test("a scheduled Codex job with no Notion token the program can use doesn't sta
   const status = (await cli(w, ["status"], { now: iso(2026, 11, 21, 8, 5), env: withoutToken })).json.data;
   const problems = status.attention.warnings.filter((warning: any) => warning.key === "run-problem:catch-up").map((warning: any) => warning.message);
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /^The catch-up at .+ didn't start: a scheduled run in Codex reads Notion with your token\. Without it, schedule with Claude Code, or say catch up yourself\.$/);
+  assert.match(problems[0], /^The catch-up at .+ didn't start: a scheduled run in Codex starts only with a Notion token, and none works on this computer; one in Claude Code starts without it, but may not read your Notion\.$/);
 
   const saved = await world(context, { agent: "codex" });
   const config = JSON.parse(await readFile(join(saved.dir, "brain.json"), "utf8"));

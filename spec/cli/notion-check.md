@@ -8,7 +8,7 @@ brain notion check --input <file|-> [--remove <page>.<tab|view>]... [--json]
 
 **Decisions:** [0142](../../decisions/0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §9 (the brain reports where a live space differs from the manifest); [0167](../../decisions/0167-your-own-changes-to-your-notion-space-and-a-list-before-you-share.md) §1 and §3 (what isn't in the manifest is yours; an upgrade leaves it in place or asks first); [0144](../../decisions/0144-build-first-one-functional-test-on-0-23-0-the-beta-with-1-0-0-s-candidate.md) §7 (a renamed or translated field keeps its key); [0015](../../decisions/0015-notion-access-via-mcp.md) (the CLI calls no Notion).
 
-It compares a **snapshot** of a Notion space's structure with the product's design in [`notion/manifest.json`](../../notion/manifest.json) ([spec/notion-manifest.md](../notion-manifest.md)) and says, for each difference, what it holds back. It reads one file and writes nothing: no Notion call, no file in the brain. Who made the snapshot doesn't matter: the agent through its Notion connection today (brain-notion-change, after a migration or when you say "check my Notion space"), the program with a token once CC-645 reads Notion. A reading command (§4.1), allowed while a job runs.
+It compares a **snapshot** of a Notion space's structure with the product's design in [`notion/manifest.json`](../../notion/manifest.json) ([spec/notion-manifest.md](../notion-manifest.md)) and says, for each difference, what it holds back. It reads one file and writes nothing: no Notion call, no file in the brain. Who made the snapshot doesn't matter: the agent through its Notion connection today (brain-connect-notion, after a migration or when you say "check my Notion space"), the program with a token once CC-645 reads Notion. A reading command (§4.1), allowed while a job runs.
 
 **Language** (0.24.0, [language.md](../language.md)): `lines` and `held` are in the language the user is spoken to in, whatever the space's is; a label is written as the space has it, and a key as the manifest has it. A line about a removal says one of three things in either language: it holds these views of yours, so ask first; what it holds couldn't be read, so ask first; or it holds nothing of yours. The skill reads `removal`, not the line.
 
@@ -36,7 +36,7 @@ It compares a **snapshot** of a Notion space's structure with the product's desi
 | `language` | the label language of the space (manifest §2); absent means the language of the brain's space (`notion.language`), and `en` when it has none. A language the manifest doesn't carry is `INPUT_INVALID` |
 | `databases[]` | each database read: `id` when the connection gave it, `title`, and `properties` |
 | `properties[]` | `name`, `type` (the API's name, manifest §3.2), `id` when the connection gave it, and `options` (their names, in order) for a `select`, `multi_select` or `status` whose options were read; absent means not read |
-| `pages[]` | each product page read, by its manifest key (`page`, manifest §3.3): `views`, each with `name` and `tab` (the tab or heading it sits in; `null` when it sits in none; absent when the connection couldn't say), and `sections`, the labels of its headings, toggles and callouts. `views` or `sections` `null` or absent: the connection couldn't read them. A `page` the manifest doesn't have is `INPUT_INVALID` |
+| `pages[]` | each product page read, by its manifest key (`page`, manifest §3.3): `views`, each with `name` and `tab` (the label of the tab, heading or titled callout it sits in, such as Home's **Quick access**; `null` when it sits in none, as the menu's view, whose box has no title; absent when the connection couldn't say), and `sections`, the labels of its headings, toggles and callouts. `views` or `sections` `null` or absent: the connection couldn't read them. A `page` the manifest doesn't have is `INPUT_INVALID` |
 
 The snapshot holds the ids of a real space, as `brain.json` does. It is read and never kept: the CLI writes none of it, and the manifest never holds an id (manifest §1).
 
@@ -66,9 +66,21 @@ For each property of a database checked, of the module that is on and not retire
 For each page the snapshot holds, of a module that is on (the page's `module`, and its database's module for a template, a database's views or a row's page):
 
 - **Views.** A manifest view is found when a snapshot view has one of its labels and sits in its tab (`tab` is the view's `block` label, or `null` for a view in no tab). A view whose `tab` is absent is matched by name alone, and its tab is **not checked**. No match: the view is **missing**; it holds no write (the brain writes no view). `views` `null` or absent: the page's views are **not checked**. An `optional` view (the menu's, 0.25.0) that is found is the product's, and one that isn't is not reported. A view under a former name, or in a tab under its former name (manifest §3.3), is found as well. A **retired** view (0.26.0) is looked for after the others: found, it is the product's, left from an older release, so it is neither drift nor yours; not found, nothing is said. A second view with the product's name and tab, and any other view, is **yours**.
-- **Sections.** A manifest section is found when a label in `sections` is one of its labels or former labels, a `<placeholder>` matching any text for a `pattern` section. A section a skill appends where it is needed (`added_by: skill`) is never missing. A missing section that the brain writes holds `write`: `projects_template: the section Decision log (key projects_template.decision_log) is missing: writing Decision log is held`. `sections` `null` or absent: not checked. Any other label is yours.
+- **Sections.** A manifest section is found when a label in `sections` is one of its labels or former labels, a `<placeholder>` matching any text for a `pattern` section. A section a skill appends where it is needed (`added_by: skill`) is never missing. Nor is a **retired** one (0.26.0, Home's What did the brain take in?): a space that kept it has the product's section, not one of yours. A missing section that the brain writes holds `write`: `projects_template: the section Decision log (key projects_template.decision_log) is missing: writing Decision log is held`. `sections` `null` or absent: not checked. Any other label is yours.
 
 A product page the snapshot doesn't hold is not checked, unless the page is retired (Sort, 0.26.0): that one is never asked for, and in a snapshot that holds it, its views are the product's.
+
+**Two Homes** (0.26.0, migration 0036 part H). A space may have New Home beside the Home it had, whose layout is the earlier one, kept on purpose. The CLI can't tell which one a snapshot holds, so whoever writes it does:
+
+| The space | The snapshot's `home` |
+|---|---|
+| has New Home: the page whose id is in the record of migration 0036, else the page called New Home (Inicio nuevo) | that page |
+| has the new layout on its top page (its Quick access holds the view Areas) | the top page |
+| has only the Home of before 0.26.0: part H wasn't reached, or the answer was no | none. The check says that the page home wasn't read, which is no difference |
+
+Two uses put the earlier Home there on purpose: a migration that names one of its tabs or views to `--remove`, and part H's first step, which reads only `yours`. The views and headings it then names as missing are the new layout's, and hold no write.
+
+An **optional** section (0.26.0: Home's Start here and System, which only the top page has) is the product's where it is found, and never missing. **Its limit:** a snapshot gives a section only its label, so a callout or toggle of yours on Home with one of these names, or called Domains (the earlier name of Quick access), is taken for the product's and isn't listed as yours. Nothing is changed or removed because of it: no step deletes a section by this list, and part H writes nothing on the Home you have.
 
 #### 5.56.5 The binding: a renamed field keeps its key
 
@@ -84,7 +96,7 @@ The check writes no binding. It gives `binding`: the brain's `notion.properties`
 - `not_checked`: `true` when the snapshot can't show what the tab holds (the page's views not read, or a view in it whose tab wasn't read);
 - `ask`: `true` when `yours` isn't empty or `not_checked` is `true`.
 
-With `ask` `true`, the agent doesn't delete: it names your views and asks first (0167 §1), as brain-notion-change does for any write in Notion's structure. With `ask` `false` the step goes on. *Example*, migration 0031 step 3, "Delete the tabs Areas and Projects": `--remove home.areas --remove home.projects` on a space where you added "My clients" to the Areas tab gives `{ "remove": "home.areas", "yours": ["My clients"], "not_checked": false, "ask": true }` and `{ "remove": "home.projects", "yours": [], "not_checked": false, "ask": false }`.
+With `ask` `true`, the agent doesn't delete: it names your views and asks first (0167 §1), as brain-connect-notion does for any write in Notion's structure. With `ask` `false` the step goes on. *Example*, migration 0031 step 3, "Delete the tabs Areas and Projects": `--remove home.areas --remove home.projects` on a space where you added "My clients" to the Areas tab gives `{ "remove": "home.areas", "yours": ["My clients"], "not_checked": false, "ask": true }` and `{ "remove": "home.projects", "yours": [], "not_checked": false, "ask": false }`.
 
 #### 5.56.7 Output
 

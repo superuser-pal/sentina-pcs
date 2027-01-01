@@ -7,7 +7,7 @@ Two attended paths, on request, outside the weekly limits (decision 0075 §2 and
 The findings the last report couldn't fit. `_weekly/state.json`'s `queued` lists them (`key`, `week`); take the entries of the latest `week`. With none: `Nothing is waiting from the last review.`, and stop.
 
 Sort the keys by stream:
-- **work** (an assistant finding key, such as `task_overdue:notion:…` or `project_stalled:prj-…`): run the ultimate-assistant skill's session for them. Its steps 1 to 5 give the findings (the snapshot, `brain assistant findings`); show only the queued ones by passing every other finding key in `--exclude`, and continue that session as the skill says ("yes 1, 2b", "propose 3", "skip 4 because …", "done").
+- **work** (an assistant finding key, such as `task_overdue:notion:…` or `project_stalled:prj-…`): run the brain-tasks skill's session for them. Its steps 1 to 5 give the findings (the snapshot, `brain assistant findings`); show only the queued ones by passing every other finding key in `--exclude`, and continue that session as the skill says ("yes 1, 2b", "propose 3", "skip 4 because …", "done").
 - **knowledge** (a fingerprint: `contradiction:`, `stale:`, `merge:`, `promotion:`, `theme:`): say `<n> findings about your notes wait: say "tidy the brain" to go through them.` The brain-reflect skill shows them ranked and answers them in this chat.
 - **corrections** (`correction:<claim>`): say `<n> corrections wait: say "weekly review corrections".`
 

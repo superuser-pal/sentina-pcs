@@ -223,7 +223,7 @@ test("release.mjs 0.23.0 reads the candidate's package from npm and the run's re
   const tarball = candidateTarball(`${work}-pkg`, "0.23.0-rc.2");
   t.after(() => rmSync(`${work}-pkg`, { recursive: true, force: true }));
   const log = join(`${work}-pkg`, "npm.log");
-  const { root, env } = skillsRelease(t, { npm: packNpm(tarball.file, log) });
+  const { root, env } = skillsRelease(t, { version: "0.23.0-rc.1", range: ">=0.23.0-0 <0.24.0", npm: packNpm(tarball.file, log) });
   writeFileSync(join(root, "CHANGELOG.md"), "# Changelog\n");
   writeFileSync(join(root, "build/TASKS.md"), "### CX-1 · One · `done` (#1)\n**Release:** 0.23.0\n**Changelog:** One\n");
   command(root, ["commit", "-am", "0.23.0-rc.2"]);

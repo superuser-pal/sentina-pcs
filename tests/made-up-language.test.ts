@@ -24,14 +24,14 @@ const RUNS = [
   "modules", "modules off planning", "modules on planning", "schedule list", "schedule show", "schedule remove catch-up", "run-due", "switch", "switch on gmail", "switch off gmail",
   "database list", "factory list", "repo health", "migration show", "memory review", "audit repos", "audit questions read",
   "recall --list", "recall --search zanzibar", "reflect --candidates", "proposal list --waiting", "proposal list", "proposal backlog",
-  "query --candidates Acme", "query --read dec-7k2m9q4x", "cleanup plan", "weekly corrections list", "weekly checked", "sync tracked", "sync closed", "sync wording", "sync shows dec-7k2m9q4x",
-  "recover", "upgrade --dry-run", "pack chatgpt", "mine dec-7k2m9q4x", "area read area-2m7c4h8n", "source cleanup-plan --page c5000000-0000-4000-8000-000000000001",
+  "query --candidates Acme", "query --read dec-7k2m9q4x", "cleanup plan", "weekly corrections list", "weekly checked", "sync tracked", "sync closed", "sync places", "sync places-fill", "sync wording", "sync shows dec-7k2m9q4x",
+  "recover", "upgrade --dry-run", "mine dec-7k2m9q4x", "area read area-2m7c4h8n", "source cleanup-plan --page c5000000-0000-4000-8000-000000000001",
   "inputs list", "id new area",
 ];
 
 const REFUSALS = {
   "schedule pause": "SCHEDULE_NOT_SET", "schedule resume": "SCHEDULE_NOT_SET", "schedule test": "SCHEDULE_NOT_SET", "schedule sign-in": "SCHEDULE_NOT_SET", "schedule install catch-up --at 07:30 --agent claude --model claude-sonnet-5-5": "AGENT_NOT_FOUND",
-  "switch check claude-desktop": "SWITCH_OFF",
+  "switch check drive": "SWITCH_OFF",
 };
 
 const STAYS: ReadonlyArray<{ of: RegExp; line: RegExp; why: string }> = [
@@ -46,16 +46,16 @@ const NOT_RUN_HERE: Readonly<Record<string, readonly string[]>> = {
   "it takes an input the agent writes, and its area's test reads what it says": [
     "note new", "proposal new", "proposal revise", "proposal settle", "source extract-plan", "source cleanup-propose", "source check", "source extract", "source forget", "minutes check", "minutes row",
     "report new", "report fix", "repo kit check", "repo kit write", "repo new", "question drop", "apply", "assistant findings", "assistant dismiss",
-    "sync snapshot", "sync plan", "sync apply", "sync render", "sync tasks", "sync sends", "sync record", "sync closed-question", "sync closed-record", "weekly corrections done", "weekly mark-checked", "cleanup ticks",
+    "sync snapshot", "sync waiting", "sync plan", "sync apply", "sync render", "sync tasks", "sync sends", "sync record", "sync closed-question", "sync closed-record", "sync places-question", "sync places-record", "sync list", "sync take", "sync added", "weekly corrections done", "weekly mark-checked", "cleanup ticks",
     "workflow new", "workflow set", "workflow resolve", "workflow item put", "workflow item claim", "workflow artifact put", "workflow op state", "workflow reconcile", "workflow adopt preview", "workflow adopt apply", "workflow publish-history",
-    "factory add", "factory set", "factory archive", "factory overview", "area brief", "database add", "database connect", "database ignore", "database change", "database remove", "pull rule", "pull plan", "pull record",
+    "process read", "process approve", "process withdraw", "factory add", "factory set", "factory archive", "factory overview", "area brief", "database add", "database connect", "database ignore", "database change", "database remove", "pull rule", "pull plan", "pull record",
     "inputs close", "inputs finish", "inputs move", "migration record", "notion check", "audit questions write", "log",
   ],
   "it needs something made first, and its area's test makes it": [
     "init", "link", "repo add", "repo changes", "repo record", "repo refresh", "repo show", "repo tasks", "repo unlink", "source full-text", "source diff", "cleanup apply", "cleanup undo", "workflow find", "workflow show", "workflow render", "workflow summary",
-    "factory read", "inputs look", "inputs leave", "inputs text", "database known", "database show", "secrets scan", "secrets allow", "skills own", "skills changes", "skills looked", "skills product", "skills check", "memory retire", "memory keep", "memory review-on", "ack", "schedule dismiss", "status-line on", "status-line off",
+    "sync undo", "sync list-again", "sync edits", "sync edits on", "sync edits off", "factory read", "inputs look", "inputs leave", "inputs text", "database known", "database show", "secrets scan", "secrets allow", "skills own", "skills changes", "skills looked", "skills product", "skills check", "memory retire", "memory keep", "memory review-on", "ack", "schedule dismiss", "status-line on", "status-line off",
   ],
-  "it reaches Notion or this computer's secure store": ["sync pull", "sync publish", "sync brief", "inputs fetch", "weekly snapshot", "schedule token set", "schedule token remove", "notion token set", "notion token remove"],
+  "it reaches Notion or this computer's secure store": ["notion save", "notion compare", "sync pull", "sync publish", "sync brief", "database look", "database read", "inputs fetch", "weekly snapshot", "schedule token set", "schedule token remove", "notion token set", "notion token remove"],
   "it prints data, or English for the agent, the log or the product's author": ["log find", "sync properties", "problem-report", "run-due reply", "inputs key"],
 };
 

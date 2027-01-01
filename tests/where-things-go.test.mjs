@@ -56,6 +56,6 @@ test("the product block holds at most 2,850 words, and the cap fails at 2,851 (0
 
 test("the absorbed lines are gone, so the block says each thing once (0133 §1)", () => {
   for (const gone of ["Know where things go", "Ask when a request reads two ways", "Volatile status (task state, project status, priority) lives in Notion", "and turn your thoughts into tasks, projects and captures"]) assert.ok(!block.includes(gone), gone);
-  assert.match(block, /^\| put what they ask for or settle where it goes \(below\)[^\n]*\| `ultimate-assistant`, in this session \|$/m);
-  assert.match(block, /^\| review the structure of your work: what's overdue, stalled, missing a next step or misplaced \| `ultimate-assistant` \(delegated to the sub-agent: say `report only`\) \|$/m);
+  assert.match(block, /^\| put what they ask for or settle where it goes \(below\)[^\n]*\| `brain-tasks`, in this session \|$/m);
+  assert.match(block, /^\| review the structure of your work: what's overdue, stalled, missing a next step or misplaced \| `brain-tasks` \(delegated to the sub-agent: say `report only`\) \|$/m);
 });

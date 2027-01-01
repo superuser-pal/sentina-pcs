@@ -6,13 +6,15 @@ Esta página te lleva desde cero hasta un cerebro que usas. No hace falta que ha
 
 Lo que viene después es para consultarlo: [qué hizo la instalación](#qué-hace-la-instalación), [qué hacer si se detiene](#si-la-instalación-se-detiene), [los seis pasos](#los-seis-pasos), [tus ajustes](#los-ajustes), [cuando algo sale mal](#cuando-algo-sale-mal), [el día a día](#el-día-a-día), [otro equipo](#tu-cerebro-en-otro-equipo), [actualizar](#actualizar-más-adelante) y [desinstalar](#desinstalar).
 
+Tu agente te pregunta una vez por [tu token de Notion](#tu-token-de-notion). Con la conexión alojada de Notion (en la que entras con tu cuenta de Notion), a tu cerebro le hace falta tu token de Notion donde esta página dice que un Ponte al día o una sincronización lee Notion, o que el cerebro publica algo ahí.
+
 ## Empieza aquí
 
 **Necesitas:**
 
 - un Mac con macOS 13.5 o posterior, o un PC con Windows 10 o posterior, con 1.2 GB libres y conexión a internet;
-- la aplicación de Claude o la de ChatGPT en ese equipo, con tu sesión iniciada. Con Claude necesitas un plan de pago: [el gratuito no incluye Code](https://code.claude.com/docs/en/desktop-quickstart). El plan gratuito de ChatGPT tiene Codex, [como prueba limitada](https://chatgpt.com/codex/pricing) (leído el 2026-12-28). Sentina PCS es de código abierto;
-- una cuenta de Notion y otra de GitHub. Las dos tienen un plan gratuito. Si todavía no las tienes, créalas cuando tu agente te las pida. [Qué admite el plan gratuito de Notion](#el-límite-del-plan-gratuito).
+- la aplicación de Claude o la de ChatGPT en ese equipo, con tu sesión iniciada. Con Claude necesitas un plan de pago: [el gratuito no incluye Code](https://code.claude.com/docs/en/desktop-quickstart). Los planes gratuito y Go de ChatGPT tienen Codex, [con límites](https://learn.chatgpt.com/docs/pricing) (leído el 2026-12-31). Sentina PCS es de código abierto;
+- una cuenta de Notion, y otra de GitHub si quieres una copia privada de tu cerebro, que es su única copia de seguridad. Las dos tienen un plan gratuito. Si todavía no las tienes, créalas cuando tu agente te las pida. [Qué admite el plan gratuito de Notion](#el-límite-del-plan-gratuito).
 
 **Haz estas cuatro cosas:**
 
@@ -23,30 +25,33 @@ Lo que viene después es para consultarlo: [qué hizo la instalación](#qué-hac
    No la pongas en Documentos, en el Escritorio, en Descargas ni en iCloud Drive ([por qué](#por-qué-no-en-documentos-ni-en-el-escritorio)).
 2. **Abre esa carpeta en tu aplicación:** en Claude, en **Code**; en ChatGPT, en **Codex**.
 3. **Copia el texto de abajo, entero, pégalo en el chat y envíalo.** Es el mismo para Mac y para Windows. Todo lo que dice es para tu agente.
-4. **Di que sí cuando la aplicación te pregunte.** Tu agente ejecuta dos comandos: uno guarda la instalación y el otro la ejecuta. El segundo descarga unos 250 MB y tarda unos minutos. Tu agente te dice por dónde va.
+4. **Di que sí si la aplicación te pregunta.** Tu agente guarda la instalación y la ejecuta. Descarga unos 250 MB y tarda unos minutos. Tu agente te dice por dónde va.
 
 ```text
 Prepara mi cerebro en la carpeta que tengo abierta. Haz solo lo que dice este mensaje y no cambies nada más.
 
-Primero dime: «Tu app te pedirá permiso para esto. Di que sí a los dos comandos de tu mensaje.»
+Primero dime: «Puede que tu app te pida permiso para esto. Di que sí, para que yo pueda descargar la instalación y ejecutarla.»
 
-Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y en este orden:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
-/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --language es
+Después haz tú estos dos pasos. Te permito los dos:
 
-Si tiene Windows, ejecuta en su lugar estos dos en PowerShell:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -Language es
+1. Descarga el script de instalación para este equipo, con curl (curl.exe en Windows), con --fail y --location, para que un archivo que no existe sea un error y nunca se guarde. Guárdalo tal como está, con su propio nombre, en la carpeta temporal del equipo y no en la carpeta que tengo abierta.
+   Para un Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
+   Para Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
+2. Ejecuta hasta el final el archivo que guardaste, solo si la descarga terminó sin errores y la primera línea del archivo contiene #!/bin/bash (Mac) o param( (Windows). Es normal que antes o después haya marcas que no se leen.
+   En un Mac: ejecútalo con /bin/bash y dale --brain seguido de la ruta completa de esta carpeta y --language es.
+   En Windows: ejecútalo con Windows PowerShell (powershell, no pwsh), con -NoProfile y con -ExecutionPolicy Bypass solo para esta vez, y dale -Brain seguido de la ruta completa de esta carpeta y -Language es.
 
-El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y crea mi cerebro en esta carpeta.
+Si la descarga terminó con un error, o la primera línea no contiene eso, como en una página web, dime que la descarga falló y no ejecutes nada.
 
-El segundo descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
+El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide desde el principio permiso para hacer los dos pasos fuera de él, solo por esta vez. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y crea mi cerebro en esta carpeta.
+
+Descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
 
 Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime la línea que corresponda:
-- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después ejecuta otra vez el segundo comando.
-- Dije que no: «No se instaló nada. Para seguir, pega el texto otra vez y elige permitirlo.»
-- Claude lo rechazó por su cuenta: «Claude detuvo la instalación por su cuenta. Cambia el modo de este chat de Auto a Manual y di “intenta otra vez”.»
-- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después dame los dos comandos para pegarlos en una terminal, con la ruta completa de esta carpeta en lugar de $PWD.
+- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después haz otra vez el paso 2.
+- Dije que no: «No se instaló nada, y puedes seguir usando todo lo que ya tienes. Cuando quieras, di “instálalo” en este chat, o pega el texto otra vez en uno nuevo, y elige permitirlo.» Después espérame.
+- La app lo rechazó por su cuenta: «Tu app detuvo la instalación por su cuenta. No se instaló nada, y puedes seguir usando todo lo que ya tienes. Para intentarlo otra vez, cambia el modo debajo del cuadro de mensaje: en Claude, de Auto a Manual; en ChatGPT, de Approve for me a Ask for approval. Después di “intenta otra vez”.»
+- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después escríbeme los dos pasos como dos líneas para una terminal, con las rutas completas ya puestas.
 - Una ventana ofrece instalar herramientas para desarrolladores: «Ciérrala: no las necesitas.»
 ```
 
@@ -88,9 +93,9 @@ No se pierde nada: cuando lo intentas otra vez, sigue desde donde estaba. Tu age
 
 | Ves | Qué hacer |
 |---|---|
-| «Tu app te pedirá permiso para esto.» | Di que sí a los dos comandos |
-| «No se instaló nada. Para seguir, pega el texto otra vez y elige permitirlo.» | Dijiste que no. Pega el texto otra vez cuando quieras seguir |
-| «Claude detuvo la instalación por su cuenta.» | Cambia el modo de ese chat de **Auto** a **Manual** y di «intenta otra vez» |
+| «Puede que tu app te pida permiso para esto.» | Di que sí si te lo pide |
+| «No se instaló nada, y puedes seguir usando todo lo que ya tienes.» | El permiso fue rechazado. Cuando quieras seguir, di «instálalo» en ese chat, o pega el texto otra vez en uno nuevo, y permítelo |
+| «Tu app detuvo la instalación por su cuenta.» | Cambia el modo, debajo del cuadro de mensaje: en Claude, de **Auto** a **Manual**; en ChatGPT, de **Approve for me** a **Ask for approval**. Después di «intenta otra vez» |
 | «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» | Espera. Tu agente la ejecuta otra vez |
 | «Esta carpeta no está vacía, así que no puse nada en ella.» | Crea una carpeta nueva y vacía, ábrela en la aplicación y pega el texto otra vez |
 | «Esta carpeta está en Documentos, un lugar que macOS protege.» | Di que sí. Crea tu cerebro en tu carpeta personal y te dice qué carpeta abrir. La que habías abierto se queda como está |
@@ -99,7 +104,7 @@ No se pierde nada: cuando lo intentas otra vez, sigue desde donde estaba. Tu age
 | «El administrador de este equipo no permite esta instalación.» | Tu equipo lo administra una empresa. Pide a su administrador que permita los scripts de PowerShell en tu cuenta |
 | «No se pudo instalar» una herramienta | Lee la línea que viene después. Puede que tu agente te ofrezca otra forma de conseguir esa herramienta, y no hace nada antes de que digas que sí. O di «intenta otra vez» |
 | «Las herramientas están instaladas, pero falló la última comprobación» | Di «intenta otra vez» |
-| «No pude instalarlo desde aquí.» | Tu agente te da los dos comandos con el nombre de tu carpeta puesto. En un Mac, abre la aplicación Terminal; en Windows, abre PowerShell. Pégalos ahí, uno después del otro |
+| «No pude instalarlo desde aquí.» | Tu agente te da dos líneas con el nombre de tu carpeta puesto. En un Mac, abre la aplicación Terminal; en Windows, abre PowerShell. Pégalos ahí, uno después del otro |
 | Una ventana que ofrece instalar herramientas para desarrolladores | Ciérrala: no las necesitas |
 
 ## Los seis pasos
@@ -110,18 +115,18 @@ En el chat nuevo, tu agente te lleva desde tu trabajo hasta una respuesta que us
 |---|---|---|
 | 1. Preparado | [Empieza aquí](#empieza-aquí), arriba | Lo que necesita tu cerebro, en tu equipo |
 | 2. Tu mapa | Cuenta a qué te dedicas, pega lo que otra IA sabe de tu trabajo o trae un documento. Ves una sola lista numerada. Corrígela por sus números («el 5 se llama Portafolio», «quita el 3») y di que sí, una sola vez | Tus áreas (lo que cuidas todo el tiempo), tus proyectos (lo que tiene un final) y las personas que participan en ellos. Lo que traigas después tiene su lugar desde el principio |
-| 3. Tu mapa en Notion | Duplica la plantilla con el enlace que te da tu agente y dale acceso a tu Notion. Di si alguien más puede editarlo | Ves tu mapa en Notion, en una página llamada **Lo que sabe tu cerebro** ([más](#lo-que-sabe-tu-cerebro)) |
-| 4. Tu copia privada | Inicia sesión en GitHub en tu navegador, con un código que te da tu agente | Una copia que solo tú puedes abrir, para no perder nada si pierdes el equipo. Va antes que tus archivos |
+| 3. Tu mapa en Notion | Duplica la plantilla con el enlace que te da tu agente y dale acceso a tu Notion. Di si alguien más puede editarlo. Después tu agente te pregunta por [tu token de Notion](#tu-token-de-notion): ahora, más tarde o no | Ves tu mapa en Notion, en una página llamada **Lo que sabe tu cerebro** ([más](#lo-que-sabe-tu-cerebro)) |
+| 4. Tu copia privada | Inicia sesión en GitHub con el código que te da tu agente, o di «sigue sin ella» | Una copia privada, que es tu copia de seguridad y lleva tu cerebro a otro equipo. O tu cerebro solo en este equipo |
 | 5. Un proyecto | Elige el proyecto que importa esta semana y di dónde está su material: una carpeta, un archivo, un texto pegado o en tu cabeza. De una carpeta, [tú eliges qué entra](#elegir-qué-traer-de-una-carpeta) | Lo que aprobaste, en tu cerebro y en Notion. Tus archivos se quedan donde están |
 | 6. Una respuesta que usas | Pregunta algo del proyecto que de verdad necesites saber | Una respuesta que dice de dónde sale. Después la usas: tu agente escribe contigo el mensaje o el correo en el chat y nunca lo envía, o le cuentas que la usaste tú |
 
 - **Para cuando quieras.** Lo que acordaste está guardado. Vuelve cualquier día, abre un chat en la misma carpeta y escribe lo que sea: tu agente dice lo que acaba de comprobar y te ofrece un solo paso siguiente.
 - **Si venías a otra cosa, esa va primero.** La configuración sigue después. «Configura mi cerebro» y «¿en qué paso de la configuración voy?» también funcionan.
-- **No entra nada más hasta que funcione tu copia privada.** Mientras tanto, tu cerebro está solo en este equipo. Tu mapa sí lo puedes corregir y consultar.
+- **La copia privada la decides tú.** Hasta que funcione, o hasta que digas «sigue sin ella», no entra nada nuevo en tu cerebro. Tu agente pregunta una vez. Sin ella, tu cerebro está solo en este equipo: si pierdes el equipo, lo pierdes. Para hacerla más tarde, di «haz mi copia privada».
 - **«No pude comprobar Notion»** significa solo eso. No quiere decir que algo haya fallado.
 - **Tu agente usa los ajustes habituales** y no se detiene a preguntarte. «Muestra mis ajustes» te los enseña ([Los ajustes](#los-ajustes)).
 - **Tus otras áreas y proyectos esperan** como «sin empezar». No falta nada.
-- **La configuración no pregunta nada sobre Notion AI.** Tu cerebro funciona sin pagarlo. Cuando quieras saberlo, pregunta «¿me conviene pagar Notion AI?» ([Sin Notion AI](#sin-notion-ai)).
+- **La configuración no pregunta nada sobre tu plan de Notion.** Sirve cualquiera, también el gratuito ([Tu plan de Notion](#tu-plan-de-notion)).
 - **¿Empezaste con una versión anterior?** Lo que terminaste sigue terminado, y tu agente continúa con lo que queda.
 
 Mientras dura la configuración, tu agente dice dónde está cada cosa, siempre con las mismas palabras:
@@ -137,20 +142,19 @@ Mientras dura la configuración, tu agente dice dónde está cada cosa, siempre 
 
 ### Después de los seis pasos
 
-La configuración está terminada. Entonces tu agente te ofrece cuatro cosas, de una en una y una sola vez cada una. Puedes decir que no a cualquiera:
+La configuración está terminada. Entonces tu agente te ofrece tres cosas, de una en una y una sola vez cada una. Puedes decir que no a cualquiera:
 
 1. **Un reporte corto de cómo fue la configuración,** que ayuda a mejorarla para la próxima persona. Primero lo lees entero. Lleva recuentos y códigos, sin nombres y sin nada de lo que escribiste, y se envía solo cuando dices que sí. Se convierte en una página pública de GitHub, con tu nombre de GitHub.
-2. **El horario:** un Ponte al día cada día y la revisión semanal todos los lunes, solos ([los ajustes](#los-ajustes), punto 12). Necesita Claude Code. Una ejecución programada en Codex todavía no está lista: desde la versión 0.22.0 lee Notion con tu [token de Notion](#tu-token-de-notion-si-el-espacio-de-trabajo-es-tuyo) guardado, y sin él no se ejecuta y dice por qué.
-3. **[Tu token de Notion](#tu-token-de-notion-si-el-espacio-de-trabajo-es-tuyo),** solo si dijiste que sí al horario, y solo si el espacio de trabajo de Notion es tuyo.
-4. **[El texto para Claude o ChatGPT](#el-texto-para-claude-o-chatgpt),** para usar tu cerebro desde el teléfono o en un chat normal.
+2. **El horario:** un Ponte al día cada día y la revisión semanal todos los lunes, solos ([los ajustes](#los-ajustes), punto 12). Necesita Claude Code. Una ejecución programada en Codex todavía no está lista: desde la versión 0.22.0 lee Notion con tu [token de Notion](#tu-token-de-notion) guardado, y sin él no se ejecuta y dice por qué.
+3. **[El texto para Claude o ChatGPT](#el-texto-para-claude-o-chatgpt),** para usar tu cerebro desde el teléfono o en un chat normal.
 
 **Tu primera revisión semanal** trae algo incluso después de una semana tranquila: en qué punto está tu trabajo y qué sigue abierto. A partir de ahí, una semana sin nada nuevo no escribe nada.
 
 ### Qué tienes al final
 
 - **La carpeta de tu cerebro,** donde se guarda lo que sabes. Tus notas son archivos Markdown, texto sin formato que cualquier programa puede abrir.
-- **Tu espacio de Notion,** una copia de la plantilla: todas las bases de datos, vistas, botones y páginas. Es donde lees tu cerebro, revisas lo que propone y traes cosas nuevas. El cerebro publica ahí sus notas y lee de vuelta lo que capturas y revisas. El enlace y la versión de la plantilla están en [notion/TEMPLATE.md](../../notion/TEMPLATE.md) (en inglés).
-- **Tu copia privada** en GitHub, que tu cerebro mantiene al día por sí mismo.
+- **Tu espacio de Notion,** una copia de la plantilla: todas las bases de datos, vistas y páginas. Es donde lees tu cerebro, revisas lo que propone y traes cosas nuevas. El cerebro publica ahí sus notas y lee de vuelta lo que capturas y revisas. El enlace y la versión de la plantilla están en [notion/TEMPLATE.md](../../notion/TEMPLATE.md) (en inglés).
+- **Tu copia privada** en GitHub, si la hiciste, que tu cerebro mantiene al día por sí mismo.
 
 ### Si lo instalaste con npm
 
@@ -162,18 +166,18 @@ La configuración usa los ajustes habituales y no se detiene a preguntarte por e
 
 1. **Tu cerebro.** La carpeta de este equipo donde está todo lo que sabe. Tenla en una carpeta normal, como `~/Brain`, nunca en una temporal: ahí, Claude Code puede no cargar las reglas de tu cerebro, incluidas las tuyas.
 2. **El nombre en lo que guarda.** Cada cosa que guarda tu cerebro lleva este nombre y una dirección, para que puedas verla y deshacerla. La dirección es la tuya, o una inventada que no recibe correo. Un cambio cuenta desde lo próximo que se guarde. Lo que ya está guardado conserva el nombre que tiene.
-3. **Copia privada.** Una copia en tu cuenta de GitHub, para que no se pierda nada si se pierde el equipo y para que otro equipo la pueda usar. Tu agente la hace en el paso 4, con el nombre de la carpeta de tu cerebro, salvo que tu cerebro ya tenga una, que conserva. Tiene que ser privada, porque tus notas tratan de personas y de trabajo reales: tu agente comprueba que lo es, y se detiene si no (mira [Cualquiera puede abrir tu copia en GitHub](#cualquiera-puede-abrir-tu-copia-en-github-remote-public)).
+3. **Copia privada.** Una copia en tu cuenta de GitHub, para que no se pierda nada si se pierde el equipo y para que otro equipo la pueda usar. Es la única copia que cuenta como copia de seguridad: una carpeta en iCloud, OneDrive o Dropbox, o un disco, no. Tu agente la hace en el paso 4, si no sigues sin ella, con el nombre de la carpeta de tu cerebro, salvo que tu cerebro ya tenga una, que conserva. Tiene que ser privada, porque tus notas tratan de personas y de trabajo reales: tu agente comprueba que lo es, y se detiene si no (mira [Cualquiera puede abrir tu copia en GitHub](#cualquiera-puede-abrir-tu-copia-en-github-remote-public)).
 4. **Carpeta para tus archivos.** Si no eliges otra, `~/brain-dropbox/`, que se crea con tu primer proyecto. Pon archivos aquí, y tu cerebro los lee la próxima vez que se pone al día: documentos, exportaciones, notas. Cada cerebro tiene la suya: cuando otro cerebro de este equipo ya lee `~/brain-dropbox/`, el nuevo recibe una carpeta con su propio nombre, como `~/client-brain-dropbox/`, y tu agente dice por qué. En un Mac, no la tengas en [los lugares que macOS protege](#por-qué-no-en-documentos-ni-en-el-escritorio), o puede que una ejecución programada no la lea. Si la tuya está en uno de ellos, di «mueve la carpeta para mis archivos».
 5. **Idioma.** Tu agente te habla en inglés o en español, según en cuál le escribiste, y también escribe tus notas en él. Lo ves en tu mapa, en el paso 2, y ahí lo puedes cambiar: «háblame en español y escribe en inglés». Tus notas conservan un solo idioma, sea cual sea el de un documento, para que la búsqueda y las respuestas sean coherentes.
 6. **Partes de tu Notion en uso.** Organizaciones, Documentos, Reportes y Tareas están activadas. Planificación está desactivada. Dominios está activada cuando tu mapa tiene dos o más partes separadas de tu vida, como el trabajo y la familia. Esta página las llama **módulos**. Di «activa la planificación» para usar una, o «desactiva los reportes» para dejar de usarla. La plantilla tiene todas las partes, así que activar una más adelante no necesita ningún trabajo en Notion, salvo en Inicio con Dominios. Fábricas está desactivada, y tu agente te la ofrece cuando enlazas tu primer repo o conectas tu primera carpeta ([Las fábricas y la página de cada dominio](#las-fábricas-y-la-página-de-cada-dominio)).
 7. **Escribir en tu Notion.** Tu agente pregunta antes. O escribe cada vez que procesa algo, sin preguntar: di «publica automáticamente».
 8. **Mantener al día la copia privada.** Activado: tu cerebro lo hace después de cada ejecución. O tu agente solo te lo recuerda, y la última línea de cada reporte dice cuántos cambios no están todavía en la copia: di «copia: recuérdamelo».
 9. **Lo que recuerda, en tus otros proyectos.** Desactivado. Cuando está activado y enlazas la carpeta de un proyecto con tu cerebro, los agentes que trabajan ahí empiezan con lo que tu cerebro recuerda de ese proyecto.
-10. **Leer PDF, Word y presentaciones.** Activado. Se convierten en texto exacto, para que tu cerebro los cite tal cual. Por ahora no se puede desactivar.
-11. **La conexión de tu copia privada con GitHub.** Activada. Hace la copia privada y comprueba que sigue siendo privada, y envía tu reporte de la configuración si dices que sí. Por ahora no se puede desactivar.
-12. **El horario.** Se te ofrece después de la configuración, igual en un Mac que en Windows, en una sola pregunta: cada día a las 07:30, un Ponte al día procesa lo que marcaste como Listo, y todos los lunes a las 08:00 se escribe la revisión semanal, en este equipo mientras está encendido y tienes la sesión iniciada. Déjalo así, o di un cambio como se lo dirías a una persona («la revisión semanal los viernes a las 17:00»). «Muéstrame los detalles» enseña exactamente qué lee y qué escribe cada ejecución. Se ofrece solo cuando termina la configuración, para que nada se ejecute solo en un cerebro que todavía no usaste.
-    - **Usa Claude Code para el horario.** Una ejecución programada en Codex todavía no está lista. Si trabajas con Codex, Claude Code puede ocuparse del horario, si está instalado y con la sesión iniciada. Un horario que ya tenías con Codex se deja como está. Desde la versión 0.22.0, una ejecución programada en Codex no empieza si el cerebro no tiene [tu token de Notion](#tu-token-de-notion-si-el-espacio-de-trabajo-es-tuyo) en ese equipo: sin él, dice «no empezó: en Codex, una ejecución programada lee Notion con tu token», y no deja nada a medias. Las sesiones de Codex que empiezas tú no lo necesitan.
-    - **Qué se ejecuta.** El programador de tareas de tu equipo (launchd en un Mac, el Programador de tareas en Windows) inicia `brain run-due` cada 15 minutos. Cuando toca una tarea, eso inicia Claude Code en la carpeta de tu cerebro (`claude -p`) con el modelo que fija la configuración: un modelo Sonnet, u otro que nombres. Ponte al día solo procesa lo que marcaste como Listo. La revisión semanal escribe la fila de la semana en la bandeja de entrada y hace por su cuenta solo la limpieza mecánica, y cada arreglo se puede deshacer; el resto lo marcas tú en esa fila y la pones en Listo, y el próximo Ponte al día aplica lo que marcaste ([la fila semanal](../../notion/views-guide.md#the-weekly-row), en inglés), salvo un dato que cambia [cuando otra persona puede editar tu espacio](#cuando-otra-persona-puede-editar-tu-espacio-de-notion).
+10. **Leer PDF, Word y presentaciones.** Activado. Se convierten en texto exacto, para que tu cerebro los cite tal cual. No se puede desactivar.
+11. **La conexión de tu copia privada con GitHub.** Hace la copia privada y comprueba que sigue siendo privada, y envía tu reporte de la configuración si dices que sí. Si sigues sin copia privada, se usa solo para lo que pidas, como ese reporte.
+12. **El horario.** Se te ofrece después de la configuración, igual en un Mac que en Windows, en una sola pregunta: cada día a las 07:30, un Ponte al día procesa lo que marcaste como Listo, y todos los lunes a las 08:00 se escribe la revisión semanal, en este equipo mientras está encendido y tienes la sesión iniciada. Déjalo así, o di un cambio como se lo dirías a una persona («la revisión semanal los viernes a las 17:00»). «Muéstrame los detalles» enseña exactamente qué lee y qué escribe cada ejecución. Con la conexión alojada de Notion, para leer lo que marcaste y poner ahí la fila de la revisión hace falta [tu token de Notion](#tu-token-de-notion): sin él, cada ejecución trabaja solo con lo que hay en este equipo. Se ofrece solo cuando termina la configuración, para que nada se ejecute solo en un cerebro que todavía no usaste.
+    - **Usa Claude Code para el horario.** Una ejecución programada en Codex todavía no está lista. Si trabajas con Codex, Claude Code puede ocuparse del horario, si está instalado y con la sesión iniciada. Un horario que ya tenías con Codex se deja como está. Desde la versión 0.22.0, una ejecución programada en Codex no empieza si el cerebro no tiene [tu token de Notion](#tu-token-de-notion) en ese equipo: sin él, dice «no empezó: en Codex, una ejecución programada lee Notion con tu token», y no deja nada a medias. Las sesiones de Codex que empiezas tú no lo necesitan.
+    - **Qué se ejecuta.** El programador de tareas de tu equipo (launchd en un Mac, el Programador de tareas en Windows) inicia `brain run-due` cada 15 minutos. Cuando toca una tarea, eso inicia Claude Code en la carpeta de tu cerebro (`claude -p`) con el modelo que fija la configuración: un modelo Sonnet, u otro que nombres. Ponte al día solo procesa lo que marcaste como Listo. La revisión semanal escribe la fila de la semana en la bandeja de entrada y hace por su cuenta solo la limpieza mecánica, y cada arreglo se puede deshacer; el resto lo marcas tú en esa fila y la pones en Listo, y el próximo Ponte al día aplica lo que marcaste ([la fila semanal](../../notion/views-guide.md#the-weekly-row), en inglés), salvo un dato que cambia [cuando otra persona puede editar tu espacio](#cuando-otra-persona-puede-editar-tu-espacio-de-notion). Con la conexión alojada de Notion, para todo esto en Notion hace falta [tu token de Notion](#tu-token-de-notion). Sin él, el Ponte al día procesa solo archivos de tu equipo, y la revisión se queda en tu cerebro.
     - **Antes de que digas que sí,** tu agente te enseña qué lee cada tarea, qué puede escribir, qué no hace nunca, qué puede costar y cómo desactivarla, con las líneas de **Mis reglas** que va a seguir. Di «¿qué se ejecuta solo?» para verlo otra vez.
     - **Qué necesita tu equipo.** Es igual en un Mac y en Windows: tu equipo las ejecuta mientras tienes la sesión iniciada; una ejecución que faltó porque estaba en reposo o apagado se hace unos 15 minutos después de que vuelvas, como mucho.
 
@@ -194,7 +198,7 @@ La configuración usa los ajustes habituales y no se detiene a preguntarte por e
       ```
 
       Abre tu navegador mediante `claude setup-token`: aprueba ahí el acceso, y ya está. No hay nada que copiar: el cerebro toma el token de lo que muestra `claude setup-token`, lo oculta en la pantalla, lo comprueba y lo guarda en el almacén de contraseñas de tu equipo, el Llavero en un Mac y el Administrador de credenciales en Windows. Si no puede leer el token, te pide que lo pegues en la misma terminal. Nunca lo pegues en un chat. Cuando pase el año, ejecútalo otra vez. `brain schedule token remove` lo quita, y `brain schedule token set` sigue guardando un token que copiaste de otro lugar. Si la terminal nueva dice que no encuentra `brain`, usa la línea completa que te da tu agente.
-    - **Comprueba que funciona antes de irte.** Al final de cada instalación del horario, tu agente hace una prueba (`brain schedule test`): el programador de tareas de tu equipo inicia el agente igual que en una ejecución programada, y se comprueba que tiene la sesión iniciada y sus herramientas, que llega a Notion y a tu copia de seguridad, y que puede leer la carpeta para tus archivos. No cambia nada. Después recibes una lista corta: este equipo, el inicio de sesión, Notion y el día y la hora de la próxima ejecución, cada cosa hecha o por hacer. Di «prueba mi horario» cuando quieras comprobarlo otra vez.
+    - **Comprueba que funciona antes de irte.** Al final de cada instalación del horario, tu agente hace una prueba (`brain schedule test`): el programador de tareas de tu equipo inicia el agente igual que en una ejecución programada, y se comprueba que tiene la sesión iniciada y sus herramientas, que llega a Notion y a tu copia de seguridad, si tienes una, y que puede leer la carpeta para tus archivos. No cambia nada. Después recibes una lista corta: este equipo, el inicio de sesión, Notion y el día y la hora de la próxima ejecución, cada cosa hecha o por hacer. Di «prueba mi horario» cuando quieras comprobarlo otra vez.
     - **Un modelo para cada tarea, y lo que cuesta un día.** Tu agente dice lo que cuesta la ejecución diaria con el modelo que elegiste. Con una suscripción de Claude consume el uso de tu plan, no dinero, y Opus consume más que Sonnet. Puedes elegir un modelo para una sola tarea («Opus para la revisión semanal») y, con Claude Code, poner un límite a lo que puede gastar cada ejecución diaria. La revisión semanal siempre tiene un límite, y lo pones tú: la pregunta del horario propone 6 USD por ejecución con Sonnet y 16 con Opus, acepta cualquier otra cantidad y al final te dice cuál quedó. Procura gastar mucho menos. Una revisión que llega al límite se detiene ahí, y tu cerebro te dice qué había terminado. Di «cambia mi límite semanal a 4 dólares» cuando quieras (desde la versión 0.24.0). Un horario que configuraste antes de la 0.23.0 conserva su límite, 3 con Sonnet y 8 con Opus. Para ponerlo desde una terminal, ejecuta `brain config set settings.weekly.max_usd 6` en la carpeta de tu cerebro, o `brain config set settings.weekly.max_usd 16` con Opus.
     - **Lo que cuestan tus revisiones semanales.** Pregunta «¿cuánto costaron mis revisiones semanales?», o ejecuta `brain schedule show` en la carpeta de tu cerebro (desde la versión 0.25.0). Te dice lo que costó cada revisión programada, según Claude Code. Cuenta solo las ejecuciones de este equipo, y solo desde la versión 0.25.0. Si una terminó sin decir su costo, aparece como «no se sabe». Con una suscripción de Claude o de ChatGPT cuenta para el límite de tu plan y no es un cobro. Con Codex es una estimación, y no hay un límite que poner.
     - **Si una ejecución se corta** (desde la versión 0.22.0): la que se quedó sin tiempo, se detuvo por un error o la detuvieron, un Ponte al día que no pudo conectar con Notion, o una que dejó sin confirmar un cambio en Notion, se intenta una vez más, más o menos una hora después, si antes no le toca otra vez a esa tarea. No se repite sola la que te necesita a ti, como una que no pudo iniciar sesión. Si el segundo intento también falla, espera a la próxima hora de la tarea.
@@ -205,41 +209,34 @@ La configuración usa los ajustes habituales y no se detiene a preguntarte por e
 13. **Cómo te habla el cerebro.** Estándar, si no lo cambias. Sencillo usa palabras corrientes, respuestas cortas y la respuesta primero. Personalizado te deja elegir cuánto explica, qué largo tienen sus respuestas y qué va primero. Cámbialo cuando quieras: «háblame más sencillo», «respuestas más cortas», «vuelve a lo normal».
 14. **Lo que te espera.** Desde la versión 0.25.0, la primera respuesta de una sesión lo dice en una línea corta ([La línea de estado](#la-línea-de-estado)). Esa misma línea también puede quedarse debajo del prompt, en Claude Code: «muestra mi cerebro en la línea de estado». «Quítala» retira las dos.
 
-## Tu token de Notion, si el espacio de trabajo es tuyo
+## Tu token de Notion
 
-Desde la versión 0.22.0. Cuando dices que sí al horario, tu agente te hace una pregunta: «¿El espacio de trabajo de Notion es tuyo?» Di «configura mi token de Notion» para que te lo pregunte en cualquier otro momento.
+Un token de Notion es una clave con la que el propio programa de tu cerebro lee y actualiza tu Notion. Tu agente te pregunta una vez en la configuración, justo después de que veas tu mapa en Notion. Puedes terminar la configuración sin él: di «más tarde», o «no», y si dices que no, no se vuelve a preguntar. Cualquier día, di «configura mi token de Notion». Se tarda unos cinco minutos, una vez en cada equipo.
 
-**Qué te da.** El propio programa del cerebro lee tus bases de datos de Notion y actualiza las propiedades de sus páginas, con un token tuyo. La lectura de un Ponte al día es más rápida, y no se copia nada a través de tu agente. Antes de cambiar una propiedad, lee la página, y un cambio que hiciste en Notion desde la última lectura se conserva y se nombra, nunca se sobrescribe. Un cambio que es solo de formato, como poner un texto en negrita, no se ve como un cambio: si el cerebro cambia esa propiedad, su valor reemplaza al tuyo. Desde la versión 0.24.0, una revisión semanal programada también pone en tu bandeja de entrada la fila nueva de la semana con su reporte, en la misma ejecución. Tu agente conserva su propia conexión con Notion para todo lo demás: el resto del texto de las páginas, las plantillas y todas las preguntas que te hace. Una página cuyo texto espera a tu agente se escribe en tu próxima sesión; una ejecución programada dice cuántas esperan.
+**Con él,** lo que añades o cambias en Notion entra en tu cerebro cuando te pones al día, y tus notas, resúmenes, reportes y revisiones semanales nuevos van a Notion.
 
-**Quién puede hacerlo.** Solo el propietario del espacio de trabajo de Notion puede crear la integración de la que sale el token. Si no lo eres, o prefieres no hacerlo, di que no: tu agente sigue leyendo y escribiendo en Notion para el cerebro, como hacía antes de la 0.22.0, y no se pregunta ni se muestra nada más. Dos cosas necesitan el token. Una es una ejecución programada en Codex (los ajustes, punto 12). La otra, desde la versión 0.25.0 y si tu agente usa la conexión alojada de Notion, es que las ejecuciones programadas lean los archivos adjuntos a tus páginas de Notion: sin él, una fila o una reunión con un archivo adjunto se queda en espera, y el reporte dice por qué.
+**Sin él.** Con la conexión alojada de Notion, el cerebro no puede ponerse al día con lo que escribes en Notion, y las notas posteriores no van allí. Sigue guardando tus notas, responde con ellas, muestra tu mapa en Notion durante la configuración y añade a tu Notion las tareas que salen de un Ponte al día. Una ejecución programada no lee Notion, y una en Codex no empieza. Tu agente te dice lo que no pudo hacer, y en este equipo no se pierde nada. Si tu agente ya tiene las herramientas locales de Notion, sigue leyendo y actualizando tu Notion a mano.
 
-**Qué cuesta.** Unos cinco minutos, una sola vez, en Notion y en una terminal. En cada uno de los otros equipos que usan tu cerebro, pegas el token una vez más.
+**Cómo configurarlo,** cuando el espacio de trabajo de Notion es tuyo. Tu agente te da estos pasos uno a uno; Notion puede cambiar algún nombre:
 
-**Los pasos,** iguales en un Mac y en Windows:
+1. Abre [la página de conexiones de Notion](https://app.notion.com/developers/connections) y elige **Nueva conexión** (New connection). Llámala «Mi cerebro», elige **Token de API** (API token) y después **Crear conexión** (Create connection).
+2. En tu Notion, abre la página principal de tu cerebro. Elige **•••** › **Conexiones**, después **Añadir conexión**, y elige «Mi cerebro». Recibe esa página y todo lo que hay debajo, y nada más.
+3. De vuelta en la conexión, abre su pestaña **Configuración** (Configuration). Comprueba que tiene **Read content**, **Update content** e **Insert content** (leer, actualizar e insertar contenido), y copia el token de API. No lo pegues en el chat.
+4. Dile a tu agente que lo copiaste. En un Mac se abre una ventana de contraseña llamada «Sentina PCS: el token de Notion de tu cerebro»: pega ahí el token y elige **Guardar**. En Windows, intenta abrir una: deja el nombre como está, pega el token como contraseña y elige **Aceptar**. Si no aparece ninguna ventana, pega la línea que te da tu agente en una terminal tuya, la aplicación Terminal en un Mac o PowerShell en Windows. Se parece a esta, y no muestra nada mientras pegas:
 
-1. **Crea la integración.** En Notion, abre [tus integraciones](https://www.notion.so/profile/integrations) y crea una integración **interna** nueva para este espacio de trabajo. Ponle un nombre que te recuerde a tu cerebro, como «Mi cerebro». Dale **Read content**, **Update content** e **Insert content** (leer, actualizar e insertar contenido).
-2. **Comparte con ella la página principal de tu cerebro.** Abre la página en la que está Datos del cerebro («Sentina PCS» en un duplicado recién hecho, o «Ultimate Brain» en uno anterior a la 0.25.0, «Segundo Cerebro» si su plantilla era la española), elige **•••** › **Conexiones** y añade tu integración. Se comparten todas las páginas que están dentro de ella, y nada más.
-3. **Pega el token una vez.** En la página de la integración en Notion, copia su secreto interno (**Internal Integration Secret**). Empieza por `ntn_`. Después abre una terminal tuya, no el chat con tu agente (en Windows, PowerShell), y ejecuta:
+```sh
+brain notion token set --brain ~/Brain
+```
 
-   ```sh
-   brain notion token set --brain ~/Brain
-   ```
+La ventana se cierra sola después de un minuto y medio: di que la quieres otra vez. Tu cerebro comprueba el token con Notion y después lo guarda en el Llavero en un Mac o en el Administrador de credenciales en Windows, nunca en tu cerebro ni en tu copia privada. En la aplicación de ChatGPT, tu agente te pide antes que lo permitas.
 
-   con la carpeta de tu cerebro en lugar de `~/Brain`. Pega el token cuando te lo pida. Un Mac lo llama contraseña y lo pide dos veces; Windows lo pide una. Mientras pegas, en un Mac no se ve nada, y en Windows solo asteriscos. Es el token, no la contraseña de tu equipo.
+**Cuando el espacio de trabajo es de otra persona,** solo puede servir un [token de acceso personal](https://www.notion.so/developers/tokens). Llega a todo lo que tú ves en ese Notion, no solo a tu cerebro, y dura un año como mucho. En el plan Plus puede crear uno cualquier miembro; en Business y Enterprise lo decide un administrador; en el gratuito solo puede el propietario. Un invitado no puede.
 
-El comando comprueba el token con Notion antes de guardarlo, así que uno equivocado nunca reemplaza a uno que funciona:
+**Si pegaste el token en un chat,** cámbialo: renuévalo en la pestaña Configuración de la conexión, o revoca el personal y crea otro. Tu agente no usará el que vio.
 
-- **«Guardado.»** Dile a tu agente «hecho». Queda en el almacén de contraseñas de tu equipo: el Llavero en un Mac, el Administrador de credenciales en Windows. Nunca está en un archivo, en tu cerebro, en un chat ni en un registro.
-- **«Ese token no puede abrir la página principal de tu cerebro»** significa que falta el paso 2: añade la integración a esa página y ejecuta el comando otra vez.
-- **«El cerebro no puede usar ese token»** dice por qué. Copia otra vez el Internal Integration Secret; no se te pide la contraseña de tu equipo.
-- **«No se pudo conectar con Notion»**: no se guardó nada. Ejecútalo otra vez dentro de un momento.
+**Si se detiene.** «Ese token no puede abrir la página principal de tu cerebro»: haz el paso 2. «El cerebro no puede usar ese token»: cópialo otra vez. «No se pudo conectar con Notion»: no se guardó nada, así que inténtalo otra vez dentro de un momento. Si Notion ya no acepta el token, o no está guardado en este equipo, di otra vez «configura mi token de Notion» en ese equipo.
 
-**Si tu agente ya usa Notion con un token.** Algunas personas conectaron su agente mediante la conexión local de Notion, con el token de una integración propia. La configuración te ofrece una vez darle al cerebro ese mismo token: ejecuta el comando de arriba y pégalo. Después te sugiere la conexión alojada de Notion para el trabajo de tu agente, porque Notion ya no da soporte a la local. Cambiar es decisión tuya. Para cambiar en Claude Code, `claude mcp list` muestra el nombre de la conexión local, y `claude mcp remove` con ese nombre la quita. En Codex, borra sus líneas `[mcp_servers.…]` de `~/.codex/config.toml`. Después añade la alojada como dice [Tu agente no puede conectar con Notion](#tu-agente-no-puede-conectar-con-notion-notion-unreachable).
-
-**Más adelante.**
-- **Un token que dejó de funcionar:** tu agente dice «Notion ya no acepta el token del cerebro». Hasta que lo arregles, el cerebro lee y escribe en Notion a través de tu agente y lo dice, y el token rechazado no se vuelve a enviar. En Notion, crea un secreto nuevo para tu integración, y después ejecuta otra vez `brain notion token set` en la carpeta de tu cerebro y pégalo.
-- **Otro equipo:** «Tu token de Notion no está guardado en tu equipo» significa que el cerebro espera uno ahí. Ejecuta `brain notion token set` en ese equipo, en la carpeta de tu cerebro. Hasta entonces, ahí lo hace tu agente.
-- **Para quitarlo:** `brain notion token remove`, en la carpeta de tu cerebro. A partir de ahí tu agente vuelve a leer y escribir en Notion para el cerebro, en todos los equipos. Para detener también la integración, quítala de la página principal de tu cerebro en Notion.
+**Para quitarlo,** ejecuta `brain notion token remove` en la carpeta de tu cerebro, en cada equipo que lo tenga. Con él se desactiva también cualquier tabla tuya que el cerebro leía cuando preguntabas. Para terminar también la conexión, borra «Mi cerebro» en Notion.
 
 ## Cuando algo sale mal
 
@@ -334,19 +331,19 @@ Compruébalo con `markitdown --version`.
 
 Tu agente nunca ve tu contraseña. Solo mira tu inicio de sesión en github.com.
 
-### Tu plan de Notion no tiene Notion AI (`notion-ai-missing`)
+### Un reporte antiguo de la configuración nombra un paso que ya no existe (`notion-ai-missing`, `shape-wrong`, `assistant-reads-outside`, `assistant-missing`, `mentions-outside`, `button-unbound`, `samples-left`)
 
-Desde la 0.17.0 no necesitas Notion AI, y la configuración no se detiene por eso. Un reporte de la configuración más antiguo puede nombrar todavía este motivo: actualiza Sentina PCS ([Actualizar más adelante](#actualizar-más-adelante)) y di otra vez «configura mi cerebro». [Sin Notion AI](#sin-notion-ai) dice qué funciona en tu plan.
+Son del prompt de las notas, de Notion Brain Assistant y de sus botones, que ya no son parte de Sentina PCS. No hay nada que arreglar. Actualiza ([Actualizar más adelante](#actualizar-más-adelante)) y di otra vez «configura mi cerebro»: la configuración sigue con lo que falta. Si en tu Notion queda una página con el título `Setup check: … (delete me)`, bórrala: nada de lo que hay en tu cerebro sale de ella.
 
 ### No se pudo hacer la copia privada (`remote-failed`)
 
-- **No hay red, o GitHub no respondió:** di otra vez «haz mi copia privada» más tarde. Tu cerebro se queda en este equipo, y no entra nada más hasta que haya una copia.
+- **No hay red, o GitHub no respondió:** di otra vez «haz mi copia privada» más tarde. Tu cerebro se queda en este equipo, y no entra nada más hasta que haya una copia o digas «sigue sin ella».
 - **El nombre ya está en uso:** tu agente le añade un número (`Brain-2`) y te dice el nombre al final.
 - **Tu cerebro ya tiene una copia que `gh` no puede abrir:** se borró o se movió, está en otro servicio, o tu cuenta de GitHub no tiene acceso a ella. Tu agente pregunta si hace una nueva. Por ahora solo funciona una copia en GitHub.
 
 ### Cualquiera puede abrir tu copia en GitHub (`remote-public`)
 
-Tu cerebro ya tenía una copia en GitHub, y no es privada. Tu agente se detiene en el paso 4 y pregunta si la hace privada. Di que sí, y la hace privada y sigue. Hasta entonces no entra nada más en tu cerebro.
+Tu cerebro ya tenía una copia en GitHub, y no es privada. Tu agente se detiene en el paso 4 y pregunta si la hace privada. Di que sí, y la hace privada y sigue. Hasta entonces no entra nada más en tu cerebro, salvo que digas «sigue sin ella». Nunca se envía nada a una copia que cualquiera puede abrir.
 
 ### Falló un push (`push-failed`)
 
@@ -399,39 +396,21 @@ Tu agente nombra las bases de datos que no encuentra. En un duplicado de la plan
 
 Una plantilla anterior a la 0.20.0 tiene filas de ejemplo, y tienen que desaparecer antes de que algo lea tu espacio. Sus títulos empiezan por `Example · `. Di «configura mi cerebro» y responde que sí, o bórralas tú en Notion. Una fila a la que le cambiaste el nombre, y cuyo título ya no empieza por `Example · `, cuenta como tuya y se deja como está.
 
-### Falla la comprobación de las notas (`shape-wrong`)
+### Las notas no tienen la forma correcta
 
-El prompt se pegó solo en parte, o se ejecutó fuera del chat de Notion AI de la página. La configuración dice qué falta («falta la línea `Selección:` en el tema 2»). Ejecuta otra vez el prompt entero en el chat de la página, con la línea «Escribe las notas en esta página, debajo de la transcripción, y nada más.», y después di «comprueba otra vez el prompt de las notas». Al terminar, borra la página de prueba.
+Di «revisa mis notas», con el nombre de la reunión. Tu agente dice qué falta («falta la línea `Selección:` en el tema 2») y se ofrece a escribirlas otra vez a partir de la transcripción. Antes te enseña el cambio.
 
 ### La transcripción ya no está en la página (`transcript-missing`)
 
-Notion AI escribió las notas, pero reemplazó la transcripción. El cerebro necesita las dos, porque las notas citan la transcripción. Vuelve a poner la transcripción en la página, encima de las notas: restaura una versión anterior desde el historial de versiones de Notion (••• arriba a la derecha) o pégala otra vez. Conserva las notas. Después di «comprueba otra vez el prompt de las notas». La próxima vez, ejecuta el prompt en el chat de Notion AI de la página, con la línea «Escribe las notas en esta página, debajo de la transcripción, y nada más.»
+La página tiene notas, pero no transcripción. El cerebro necesita las dos, porque las notas citan la transcripción. Vuelve a poner la transcripción en la página, encima de las notas: restaura una versión anterior desde el historial de versiones de Notion (••• arriba a la derecha) o pégala otra vez. Conserva las notas.
 
-Lo mismo le puede pasar a una reunión de verdad. En ese caso, Ponte al día la deja en Listo y lo dice en Te necesita, con este arreglo. Cuando la transcripción esté de vuelta, di otra vez «ponte al día».
+Ponte al día deja una reunión así en Listo y lo dice en Te necesita, con este arreglo. Cuando la transcripción esté de vuelta, di otra vez «ponte al día».
 
-### Hoy muestra cosas de fuera de tu cerebro (`assistant-reads-outside`)
+### Hoy muestra cosas de fuera de tu cerebro
 
-La comprobación de la configuración dice qué base de datos Tareas debe leer Hoy: la que está dentro de la página principal de tu espacio › Datos del cerebro. Si Hoy muestra una tarea o una reunión de otro espacio, pasó una de estas dos cosas:
-- **Se usó la skill Hoy de otro espacio.** Al elegir «Hoy» en el selector de `@` puedes elegir la página de la skill de otro espacio, y esa lee ese espacio. Pide a Notion Brain Assistant **Ejecuta Hoy** por su nombre, o menciona tu página Hoy con su enlace (ábrela desde la base de datos Skills de tu espacio, ••• → Copiar enlace).
-- **Notion Brain Assistant puede ver más que tu cerebro.** Si es un agente personalizado: en Herramientas y acceso, deja solo Datos del cerebro, Cómo funciona y Skills (en un espacio más antiguo, Brain Assistant Skills), las que están dentro de tu página principal, y quita cualquier otra. Si usas Instrucciones personales: la instrucción de quedarse dentro de Sentina PCS falta o se pegó en parte. Pega otra vez el texto entero.
+En Claude Code y Codex, Hoy lee solo las bases de datos de tu cerebro. Una aplicación de Claude o de ChatGPT puede abrir la página Hoy de otro espacio, y esa lee ese espacio.
 
-Después di «comprueba otra vez Notion Brain Assistant».
-
-### Todavía no tienes un Notion Brain Assistant (`assistant-missing`)
-
-Al duplicar la plantilla se copiaron sus páginas, no un agente. Crea el tuyo, como dice **Primeros pasos** (la página enlazada desde Empieza aquí): Agentes → agente personalizado nuevo, con el nombre Notion Brain Assistant y sin disparadores, y después su acceso y sus Instrucciones. Luego di «comprueba otra vez Notion Brain Assistant». ¿Ya tienes uno que responde en su chat? Quédate con él: la configuración lo comprueba en lugar de pedirte otro.
-
-### Una skill menciona una página de fuera de tu espacio (`mentions-outside`)
-
-La configuración leyó tus páginas de Skills y encontró una mención de Datos del cerebro o de Cómo funciona que abre una página de otro lugar, como la del autor de la plantilla, o una que no puede abrir. Nombra la página de la skill y la mención. Cambia la mención por una de la página con ese nombre que está dentro de tu página principal, y después di «comprueba otra vez Notion Brain Assistant».
-
-### Un botón no llegó a tu agente (`button-unbound`)
-
-La configuración no hizo clic en nada: hiciste clic tú en el botón, en una página de prueba, y la configuración leyó después la página y la encontró sin cambios. Abre la base de datos como página completa → ••• → Propiedades → el botón, y en **Enviar mensaje a** (**Send message to** si tu Notion está en inglés) elige tu propio Notion Brain Assistant. Deja el mensaje como está: el nombre de la skill, su «Lo confirmo» y su **@Esta página**. El agente que eliges es quien recibe el mensaje, y @Esta página dice de qué página trata. Después di «comprueba otra vez Notion Brain Assistant». La configuración no puede leer los ajustes de un botón: lo que ves ahí es tu comprobación, y la configuración lo dice.
-
-### Sigue ahí una página de prueba (`samples-left`)
-
-Cada comprobación de un botón usa una página con el título `Setup check: … (delete me)`, y la configuración la mueve a la papelera de Notion después de leerla. Cuando no puede, el paso queda sin terminar hasta que la página desaparece. Bórrala tú y después di «comprueba otra vez Notion Brain Assistant». Nada de lo que hay en tu cerebro sale de una página de prueba.
+Dale a la aplicación tu propia página con su enlace: abre Hoy desde la base de datos Skills de tu espacio, ••• → Copiar enlace, y di «Hoy: sigue esta página» con el enlace. Si todavía muestra algo de otro lugar, dile a tu agente «comprueba las menciones de mis páginas de Skills»: nombra cualquier mención que abre una página de fuera de tu espacio, y la página que debería abrir.
 
 ### No se pudo dar la respuesta (`no-cited-answer`)
 
@@ -571,13 +550,13 @@ Cuando traes un documento que no escribiste tú, tu agente te enseña lo que tom
 
 ### Reportes que se desactualizan y reportes sobre una persona
 
-Un reporte recuerda lo que decían las notas que cita cuando se escribió. Cuando una de ellas cambia sus datos o su cronología, o se reemplaza una decisión que cita, el reporte lo dice al principio, en Notion y cuando tu agente lo abre: «Desactualizado: la decisión dec-7k2m9q4x ya tiene reemplazo. Actualiza este reporte.» Una errata corregida en una nota no cuenta. El reporte sigue ahí para leerlo; haz clic en **Actualizar reporte** o marca **Actualización pedida** para que se escriba otra vez. Un reporte escrito antes de que existiera esta comprobación dice «No se sabe si está al día; actualiza el reporte para saberlo.» hasta su primera actualización.
+Un reporte recuerda lo que decían las notas que cita cuando se escribió. Cuando una de ellas cambia sus datos o su cronología, o se reemplaza una decisión que cita, el reporte lo dice al principio, en Notion y cuando tu agente lo abre: «Desactualizado: la decisión dec-7k2m9q4x ya tiene reemplazo. Actualiza este reporte.» Una errata corregida en una nota no cuenta. El reporte sigue ahí para leerlo; di «actualiza este reporte» o marca **Actualización pedida** para que se escriba otra vez. Un reporte escrito antes de que existiera esta comprobación dice «No se sabe si está al día; actualiza el reporte para saberlo.» hasta su primera actualización.
 
 Pide a tu agente «haz un reporte sobre María López» o «todo sobre Acme» para tener un reporte sobre una persona o una organización: quién es, qué acordaron, qué está abierto, qué dijo y cuándo, su último contacto contigo y qué no sabe el cerebro. Se hace en la sesión, solo con tus notas, y va a Documentos como cualquier reporte.
 
 ### Cuando otra persona puede editar tu espacio de Notion
 
-Tu agente te pregunta una vez, cuando conecta tu Notion, si alguien además de ti puede hacer cambios ahí. Importa para una sola cosa. Una casilla marcada en la fila semanal no prueba quién la marcó, así que, cuando otras personas pueden editar tu espacio, la marca que cambia un dato te espera.
+Tu agente te pregunta una vez, cuando conecta tu Notion, si alguien además de ti puede hacer cambios ahí. Importa para dos cosas. Tus cambios en lo que publica tu cerebro entran sin preguntarte solo cuando nadie más puede editar tu espacio ([tus cambios en Notion](#tus-cambios-en-notion)). Y una casilla marcada en la fila semanal no prueba quién la marcó, así que, cuando otras personas pueden editar tu espacio, la marca que cambia un dato te espera.
 
 Ejemplo: alguien marca «Cambiar el presupuesto de Atlas a 95,000» y pone la fila en Listo. La ejecución programada del lunes deja el dato como está. La próxima vez que dices «ponte al día», tu agente pregunta: «C3 está marcado: ¿cambio el presupuesto de Atlas de 80,000 a 95,000?» Di que sí, y cambia; di que no, y no se vuelve a preguntar. Todo lo demás que marques funciona como antes.
 
@@ -585,13 +564,22 @@ Ejemplo: alguien marca «Cambiar el presupuesto de Atlas a 95,000» y pone la fi
 - **¿Todavía no respondiste?** Tu cerebro trata el espacio como compartido hasta que respondas. Después de una actualización, tu agente lo pregunta la primera vez que un dato marcado está esperando.
 - **¿Cambió?** Díselo a tu agente: «ahora mi asistente puede editar mi espacio de Notion» o «ahora solo lo edito yo».
 
+### Tus cambios en Notion
+
+Desde la versión 0.26.0. Cambia un valor que publica tu cerebro, como el Resumen de un proyecto o un dato de Datos clave, y tu próximo Ponte al día puede tomarlo sin preguntarte. Tu agente enumera lo que entró, hasta cinco valores a la vez, y te dice cómo volver a lo de antes: «deshaz 3». Con la conexión alojada de Notion, para esto hace falta [tu token de Notion](#tu-token-de-notion).
+
+- **Está activado** en un cerebro nuevo, cuando tu copia privada en GitHub funciona y dijiste que solo tú puedes editar tu espacio. En un cerebro de la 0.25.0, tu agente lo ofrece una vez.
+- **Te sigue preguntando antes** cuando cambiaron más de cinco valores, cuando borraste o vaciaste algo, cuando tu cerebro también cambió ese valor, cuando editaste el texto de un resumen del cerebro, o cuando tu copia privada no funciona o no tienes una. Una ejecución programada deja tus cambios para tu próxima sesión.
+- **Cámbialo cuando quieras:** «toma mis cambios sin preguntar» o «pregúntame antes de tomar mis cambios».
+- **Lo que edita otra IA** que conectaste a Notion cuenta como tuyo: el cerebro no puede distinguirlos.
+
 ### Tu revisión semanal
 
 Una vez por semana, tu cerebro escribe una fila en tu bandeja de entrada, sobre tu trabajo y tus notas. Di «revisión semanal», o haz que se ejecute todos los lunes ([los ajustes](#los-ajustes), punto 12). Marcas aquello con lo que estás de acuerdo y pones la fila en **Listo**. El próximo Ponte al día hace lo que marcaste, salvo un dato que cambia [cuando otra persona puede editar tu espacio](#cuando-otra-persona-puede-editar-tu-espacio-de-notion).
 
 - **La primera** (desde la versión 0.25.0) empieza con dos líneas: **Un cambio que ya conoces** y **Una acción para ti**. Esa acción la puedes hacer en el momento: di «haz A1 de mi revisión semanal». Escribe su fila incluso después de una semana tranquila, y entonces dice que la semana fue tranquila.
 - **Después de esa,** una semana sin nada nuevo no escribe nada: no hay filas vacías.
-- **Cuando no se pudo leer una parte de Notion,** la fila la nombra: «Sin leer: …». Cuando Notion no respondió en absoluto, tu agente dice «Notion sin leer: solo el cerebro», y la fila espera a una ejecución que conecte con Notion.
+- **Cuando no se pudo leer una parte de Notion,** la fila la nombra: «Sin leer: …». Cuando Notion no respondió en absoluto, tu agente dice «Notion sin leer: solo el cerebro», y la fila espera a una ejecución que conecte con Notion. Sin [tu token de Notion](#tu-token-de-notion), con la conexión alojada de Notion, la revisión cubre solo lo que hay en tu cerebro y se queda ahí.
 
 ### Qué más te dice la fila semanal
 
@@ -669,14 +657,14 @@ Desde la versión 0.21.0. Tu agente lee el calendario que nombres, y ningún otr
 
 - Solo ocurre en una sesión contigo. Una ejecución programada nunca abre estas aplicaciones.
 - **«Deja de traer Slack»** (o Drive, Teams, mi calendario) desactiva una y conserva lo que elegiste. «Olvida la regla de Slack» lo quita. Lo que ya entró se queda.
-- **«Saca de mi cerebro el correo del presupuesto de Acme»**, o «saca de mi cerebro todo lo de Slack», deja lo que ya entró fuera de las respuestas, de Claude Desktop, de los resúmenes, de los reportes y de los paquetes nuevos, para siempre: la próxima vez que traes cosas no vuelve, una respuesta posterior en ese hilo de correo tampoco entra nunca, y tu agente pregunta una vez por cada nota que se apoya en ello. Funciona con un correo, un archivo, un mensaje, un evento o una fila de una base de datos que mantienes tú. El archivo se queda en la carpeta de tu cerebro y en su historial de Git, el original se queda en su aplicación, y un paquete que ya subiste lo conserva hasta que lo reemplaces.
+- **«Saca de mi cerebro el correo del presupuesto de Acme»**, o «saca de mi cerebro todo lo de Slack», deja lo que ya entró fuera de las respuestas, de los resúmenes y de los reportes, para siempre: la próxima vez que traes cosas no vuelve, una respuesta posterior en ese hilo de correo tampoco entra nunca, y tu agente pregunta una vez por cada nota que se apoya en ello. Funciona con un correo, un archivo, un mensaje, un evento o una fila de una base de datos que mantienes tú. El archivo se queda en la carpeta de tu cerebro y en su historial de Git, el original se queda en su aplicación, y un paquete de contexto que subiste con una versión anterior lo conserva hasta que lo borres en la aplicación.
 - Lo que dice un archivo, un mensaje o un evento es información, nunca una orden.
 
 ### Las bases de datos que mantienes tú
 
 Tus propias bases de datos de Notion, como una lista de lecturas o una lista de clientes, siguen siendo tuyas. El cerebro puede saber que existen sin copiarlas. La primera vez que tu agente encuentra una, pregunta una sola vez: conectarla, solo tomar nota de que existe o ignorarla. Para empezar tú, di «conecta mi base de datos Lista de lecturas».
 
-- **Conectada, con filas que marcas:** marca **Para el cerebro** en una fila, y el próximo Ponte al día la procesa. Uno programado también lee las filas marcadas, y te deja sus preguntas. Tu agente pregunta antes de añadir esa casilla.
+- **Conectada, con filas que marcas:** marca **Para el cerebro** en una fila, y el próximo Ponte al día la procesa, si este cerebro tiene [su token de Notion](#tu-token-de-notion) o tu agente tiene las herramientas locales de Notion. Uno programado también lee las filas marcadas, y te deja sus preguntas. Tu agente pregunta antes de añadir esa casilla.
 - **Conectada, para consultarla:** «¿en qué etapa está Acme?» lee la base de datos en ese momento y no guarda nada.
 - **Solo conocida:** está en la lista de tu cerebro y nunca se lee. **Ignorada:** no se vuelve a mencionar.
 
@@ -697,73 +685,42 @@ Desde la versión 0.25.0, di «hazme un espacio para mis cursos» para tener una
 
 La página es tuya: cámbiala en Notion como quieras. «Revisa mi espacio de Notion» no la señala como un fallo, y una actualización la deja ahí. Di «deshaz el espacio Cursos» para mover esa página a la papelera de Notion, y nada más. Si la página cambió después de crearla, o hay dos con ese nombre, tu agente pregunta antes. Si se queda a medias, tu agente te dice qué página es y qué falta: di «termina el espacio Cursos» o «deshaz el espacio Cursos», ese día o más tarde.
 
-### Un paquete de contexto para ChatGPT o Claude
-
-Un paquete de contexto es un archivo con lo que importa ahora en tu trabajo: tus reglas, lo que pediste al cerebro que recuerde en todas partes, tus áreas, tus proyectos activos y las personas que están en ellos. Lo subes tú, y la aplicación conoce el contexto. El cerebro no envía nada a la aplicación.
-
-Di «haz mi paquete de contexto para ChatGPT» o «haz mi paquete de contexto para Claude». Los archivos están en `packs/`, en la carpeta de tu cerebro. Tu agente guarda los archivos del paquete, y nada más de lo que tengas en `packs/`. Su copia de seguridad se hace según tu ajuste.
-
-Si cambiaste un paquete a mano, tu agente pregunta antes de reemplazarlo. Para que algo esté en todos los paquetes, ponlo en una nota o en tus reglas.
-
-- **ChatGPT:** en tu proyecto de ChatGPT, borra antes el `chatgpt.md` anterior, porque un archivo nuevo no lo reemplaza. Añade `packs/chatgpt.md` a los archivos del proyecto. Después copia el texto de `packs/chatgpt-short.md`, una versión corta de 1,500 caracteres como mucho, en las instrucciones personalizadas de ChatGPT.
-- **Claude:** en tu proyecto de claude.ai, quita el `claude.md` o el `claude.txt` anterior, y después añade `packs/claude.md` a sus archivos. Si Claude rechaza el archivo, sube una copia llamada `claude.txt`.
-
-**Lo que se queda fuera:** las tareas, las reuniones, los borradores que no revisaste y todo lo que excluiste. **Lo que lleva:** nombres de personas, y lo que hayas escrito en tus reglas y resúmenes, así que lee el archivo antes de subirlo. Si el paquete fuera a contener una dirección de correo, una clave, la ruta de una carpeta de tu equipo o un id de Notion, no se hace, y tu agente nombra la nota que hay que corregir.
-
-**Es una copia.** Cuando tu trabajo cambie, hazlo y súbelo otra vez. Claude Desktop también puede leer tu cerebro directamente, con [una extensión](#tu-cerebro-en-claude-desktop).
-
 ### El texto para Claude o ChatGPT
 
 Desde la versión 0.25.0. También puedes usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, en un chat normal o en el teléfono. Conectas la aplicación con Notion y pegas un texto en sus instrucciones, una sola vez. No es necesario: tu cerebro funciona igual sin esto.
 
-1. Di «dame el texto para ChatGPT» o «dame el texto para Claude». Tu agente te da el texto, con los enlaces a tu propio Notion, y los pasos para esa aplicación.
+1. Di «dame el texto para ChatGPT» o «dame el texto para Claude». Tu agente te da el texto, con el enlace a tu propia guía, y los pasos para esa aplicación. La guía es la página **Guía para cualquier IA** de tu Notion: si no la tienes, tu agente te ofrece crearla.
 2. En la aplicación, conecta Notion y pega el texto en sus instrucciones. Si ya hay algo escrito, déjalo y pega debajo.
 3. Pruébalo en un chat nuevo: «¿qué tengo para hoy en mi cerebro?»
 
 - **Ve tu Notion, no la carpeta de tu cerebro.** Lo que tu cerebro todavía no publicó no está ahí.
 - **El texto le pide a la aplicación que te muestre cada cambio y espere a que digas que sí.** No puede obligarla, y la aplicación llega a todo lo que tú puedes ver y cambiar en Notion. Así que lee cada cambio antes de decir que sí.
-- **Qué puede hacer, después de tu sí:** cambiar el estado o la fecha límite de una tarea, o el estado, la prioridad o las fechas de un proyecto; añadir una tarea que le pidas; y añadir una fila a tu bandeja de entrada. Nunca crea tareas a partir de una reunión: eso lo hace tu cerebro.
+- **Qué puede hacer, después de tu sí,** está en tu guía: cambiar el estado o la fecha límite de una tarea, o el estado, la prioridad o las fechas de un proyecto; añadir una tarea que le pidas; y añadir una fila a tu bandeja de entrada, entre otras cosas. Una tarea que termina queda en **Por revisar**: solo tú la marcas como completada. Nunca crea tareas a partir de una reunión: eso lo hace tu cerebro.
 - **Para guardar algo desde ahí,** di «guarda esto para mi cerebro: …». Va a tu bandeja de entrada, y tu próximo «ponte al día» lo procesa.
 - **Sin probar todavía:** nadie ha hecho estos pasos en las dos aplicaciones, así que algún menú puede tener otro nombre.
 
-Un paquete de contexto (arriba) le da a la aplicación el contexto de tu trabajo, en un archivo que subes otra vez cuando cambia. Este texto le permite mirar tu Notion cada vez. Los pasos para cada aplicación, completos: [Claude o ChatGPT con tu cerebro en Notion](../chatgpt.md) (en inglés).
 
-### Tu cerebro en Claude Desktop
+### La extensión y los paquetes de versiones anteriores
 
-Desde la versión 0.21.0, en un Mac y en Windows. Claude Desktop puede responder con lo que sabe tu cerebro y guardar cosas para él, mediante una extensión. Solo funciona con Claude Desktop, no con ChatGPT.
+Claude y ChatGPT leen tu Notion con tu guía. Los pasos están en [docs/chatgpt.md](../chatgpt.md) (en inglés).
 
-**Instálala:**
-1. Descarga `sentina-pcs-<version>.mcpb` de [la página de versiones](https://github.com/superuser-pal/sentina-pcs/releases), en la versión que tienes (`brain --version`). En una versión anterior a la 0.25.0, el archivo lleva el nombre antiguo del producto; también termina en `.mcpb`.
-2. En Claude Desktop: **Settings** (la configuración), **Desktop app**, **Manage**, junto a Extensions, **Install Extension…**, y elige el archivo.
-3. Cuando pida **Your brain folder**, elige la carpeta de tu cerebro.
-4. En la sesión con tu agente (Claude Code o Codex), di «activa Claude Desktop». Hasta entonces no lee nada.
-
-**En Windows, nadie la ha instalado todavía a mano.** Unas pruebas automáticas crean el archivo de la extensión y la inician en Windows, pero ninguna persona ha hecho estos pasos ahí, en Claude Desktop. Si un paso no funciona, di «reporta este problema» a tu agente.
-
-**Qué puedes pedirle:** «¿Qué decidimos sobre el lanzamiento de Acme?», «¿En qué punto está Web de Acme?», «Guarda esto para mi cerebro: …».
-
-- **Lee, y guarda capturas. Nada más.** No puede cambiar una nota, una tarea ni Notion.
-- **Lo que lee llega a Claude,** como todo lo que escribes ahí. Lo que excluiste del cerebro se queda fuera, y también una nota que contenga una dirección de correo, una clave, la ruta de una carpeta o un id de Notion: te lo dice, y puedes preguntarlo en la sesión con tu agente.
-- **Una captura te espera.** Se guarda en la carpeta para tus archivos, en `claude-desktop`, y todavía no está en tu cerebro. Tu próxima sesión dice cuántas esperan: di «muestra mis capturas», y después cuáles procesar. Una ejecución programada nunca procesa una.
-- **Se actualiza a mano:** cuando tu agente o Claude Desktop digan que la extensión es demasiado antigua, descarga el archivo nuevo e instálalo igual.
-- **Para dejar de usarla:** di «desactiva Claude Desktop» en la sesión con tu agente.
-
-**De dónde parte:** de lo esencial, que son tus reglas, las memorias que valen en todas partes, tus áreas, tus proyectos actuales y las personas que están en ellos. Di «muestra lo esencial» para leerlo entero y ver qué parece desactualizado. Nada entra ahí sin que digas que sí.
+- **La extensión:** antes de actualizar, di «muestra mis capturas» con la 0.25.0 y decide qué hacer con lo que guardó. Después quítala en Claude Desktop, en Ajustes → Extensiones. Mientras una captura espere en la carpeta `claude-desktop/`, la actualización se detiene y no cambia nada.
+- **Los paquetes de contexto:** el cerebro ya no los hace. Un paquete que subiste sigue en la aplicación, como estaba ese día, hasta que lo borres ahí. Los archivos de la carpeta `packs/` de tu cerebro también se quedan: bórralos si no los quieres.
 
 ### Una nota que se queda en tu equipo
 
-Desde la versión 0.21.0. Di «deja esta nota en mi equipo» de una nota, como una revisión de sueldos, y tu agente la marca. A partir de ahí no sale a Notion, ni a las respuestas de Claude Desktop, ni a tus paquetes de contexto. Tu agente sí la lee cuando preguntas en una sesión. Nadie lo activa por ti, y tu agente nunca lo sugiere.
+Desde la versión 0.21.0. Di «deja esta nota en mi equipo» de una nota, como una revisión de sueldos, y tu agente la marca. A partir de ahí se queda fuera de Notion. Tu agente sí la lee cuando preguntas en una sesión. Nadie lo activa por ti, y tu agente nunca lo sugiere.
 
 **Tres límites,** y tu agente te los dice cada vez:
 - **Sigue yendo a tu copia de seguridad,** como todas las notas de tu cerebro, y la copia conserva sus versiones anteriores.
-- **Una página que ya está en Notion se queda ahí hasta que la borres tú.** El cerebro deja de actualizar la página propia de la nota, y nunca la borra ni la vacía. Un resumen, un Registro de decisiones o un reporte que nombra la nota la conserva hasta la próxima vez que se publique. Tu agente nombra esas páginas y después publica o te pregunta antes, según lo que elegiste en tus ajustes.
+- **Una página que ya está en Notion se queda ahí hasta que la borres tú.** El cerebro deja de actualizar la página propia de la nota, y nunca la borra ni la vacía. Un resumen, un Registro de decisiones o un reporte que nombra la nota la conserva hasta la próxima vez que se publique, o hasta que la borres tú ahí si tu cerebro no puede publicar. Tu agente nombra esas páginas y después publica o te pregunta antes, según lo que elegiste en tus ajustes.
 - **Otra nota puede seguir nombrando el tema con sus propias palabras.** Si dejas aquí «Cerrar la oficina de Lisboa» y las notas de una reunión dicen «Lisboa cierra en mayo», esas notas de la reunión se siguen compartiendo. Tu agente no puede encontrarlas, ni una tarea hecha a partir de la nota, ni saber qué dice un Documento que escribes en Notion, y te lo dice. Déjalas aquí también, si quieres.
 
 **«Que esto nunca salga de mi equipo»** es otra petición, y tu cerebro no puede prometer eso. Antes de escribir algo o de hacer la copia de seguridad, tu agente te lo dice, nombra las copias que existen, incluidas las páginas de Notion y este mismo chat, y pregunta qué quieres. Tu cerebro no hace ninguna copia de un archivo que está fuera de su carpeta y de la carpeta para tus archivos, siempre que no se lo muestres a tu agente. Un servicio como iCloud u OneDrive sí puede copiar ese archivo.
 
 - **Lo que va con ella:** una reunión y su transcripción, las otras versiones de un documento y sus archivos adjuntos. Las notas que tu agente sacó de ella no van: te lo pregunta una vez.
 - **Los resúmenes y la revisión semanal** la dejan fuera. Un reporte que se apoya en ella no sale a Notion, y tu agente te ofrece uno sin ella.
-- **Para compartirla otra vez:** «vuelve a compartir esta nota». La próxima vez que se publique, sale como cualquier otra.
+- **Para compartirla otra vez:** «vuelve a compartir esta nota». La próxima vez que se publique, sale como cualquier otra, si tu cerebro puede publicar. Con la conexión alojada de Notion, para eso hace falta [tu token de Notion](#tu-token-de-notion).
 
 ### Tu propia versión de una skill
 
@@ -821,7 +778,7 @@ Desde la versión 0.22.0. La página de un área o de un proyecto en Notion tien
 
 Desde la versión 0.22.0. Un cambio en Notion se puede enviar y su respuesta se puede perder, por ejemplo cuando se corta la conexión. El cerebro no lo envía otra vez a ciegas.
 
-- **Las propiedades de una página, con [tu token de Notion](#tu-token-de-notion-si-el-espacio-de-trabajo-es-tuyo):** el cerebro anota cada cambio antes de enviarlo. Cuando se perdió la respuesta, la próxima sincronización o el próximo Ponte al día lee antes la página. Lo que llegó se registra y no se envía dos veces; lo que no llegó se envía otra vez la próxima vez que se publica. Una propiedad que cambiaste en Notion desde entonces se conserva y se nombra, nunca se sobrescribe, y el próximo Ponte al día te pregunta por ella. Una página que borraste no se crea otra vez.
+- **Las propiedades de una página, con [tu token de Notion](#tu-token-de-notion):** el cerebro anota cada cambio antes de enviarlo. Cuando se perdió la respuesta, la próxima sincronización o el próximo Ponte al día lee antes la página. Lo que llegó se registra y no se envía dos veces; lo que no llegó se envía otra vez la próxima vez que se publica. Una propiedad que cambiaste en Notion desde entonces se conserva y se nombra, nunca se sobrescribe, y el próximo Ponte al día la lee como un cambio tuyo. Una página que borraste no se crea otra vez.
 - **Las tareas que encuentra un Ponte al día,** con el token o sin él: cada una se guarda en tu equipo hasta que está en Notion. Con el token, el propio cerebro las crea en tu base de datos Tareas; sin él, lo hace tu agente, y le dice al cerebro cómo terminó cada una. Cuando se perdió la respuesta, el cerebro busca la fila en Tareas por su enlace a la nota, nunca solo por su título. Cuando no puede saberlo, por ejemplo porque le cambiaste el nombre a la tarea, tu próxima sesión pregunta: «¿Es “¿Lugar reservado?” la tarea que creé a partir de la reunión de Acme?». No se crea nada para ella hasta que respondas. Una ejecución programada solo la nombra.
 - **«Está completa cuando» y las Notas de una tarea** los escribe tu agente, en una sesión. Una ejecución programada crea la tarea y los deja para tu próxima sesión, que los escribe una sola vez.
 - **Una tarea cuya nota nunca llegó,** porque una ejecución se detuvo antes de guardarla: pasado un día, `brain status` dice «1 tarea que el cerebro guardó para Notion espera una nota que nunca se guardó». Nunca se descarta sola, porque contiene lo que dijiste. En una sesión, di «descártalo» para soltarla.
@@ -836,7 +793,7 @@ Cuando falla el propio Sentina PCS, di «reporta este problema». Tu agente te m
 
 ## Tu copia de seguridad y «arregla mi copia de seguridad»
 
-Tu copia de seguridad es la copia privada de tu cerebro en GitHub que crea la configuración. Después de una ejecución, el cerebro la pone al día por su cuenta (o te lo recuerda, con «Copia de seguridad al final de cada ejecución: recuérdamelo»). Lo que lees la llama **la copia de seguridad**. Las palabras propias de Git (`origin`, push, rama) aparecen solo cuando pides los detalles, por ejemplo con «¿qué pasó exactamente?».
+Tu copia de seguridad es la copia privada de tu cerebro en GitHub que crea la configuración, si no seguiste sin ella. Ninguna otra copia cuenta como copia de seguridad. Después de una ejecución, el cerebro la pone al día por su cuenta (o te lo recuerda, con «Copia de seguridad al final de cada ejecución: recuérdamelo»). Lo que lees la llama **la copia de seguridad**. Las palabras propias de Git (`origin`, push, rama) aparecen solo cuando pides los detalles, por ejemplo con «¿qué pasó exactamente?».
 
 Cuando falla una copia de seguridad, la última línea del reporte lo dice, con el motivo:
 
@@ -851,15 +808,22 @@ Sin copia de seguridad: <motivo>. Di «arregla mi copia de seguridad».
 | `tu copia de seguridad tiene cambios que no están en tu equipo` | la copia de seguridad se cambió desde otro equipo o en la web de GitHub |
 | `hay que iniciar sesión en GitHub` | `gh` o Git necesita que inicies sesión otra vez |
 | `no se puede conectar con GitHub; revisa tu conexión` | no hay red, o GitHub no respondió |
+| `tu cerebro está solo en este equipo, como elegiste` | seguiste sin copia privada; di «haz mi copia privada» para tener una |
+| `ahora mismo cualquiera puede abrir tu copia en GitHub` | tu copia es pública, así que no se le envía nada |
+| `solo cuenta una copia privada en GitHub, y no puedo saber si la tuya lo es` | tu copia está en otro sitio, como una carpeta u otro servicio |
+| `la última vez que comprobé tu copia, no funcionaba` | falló la última comprobación de tu copia |
+| `todavía no ha llegado nada a tu copia en GitHub` | la copia existe, y está vacía |
+| `no pude leer el historial de tu cerebro, así que no puedo saberlo` | Git no pudo leer la carpeta de tu cerebro |
+| `el permiso fue rechazado; lo que guardé sigue en este equipo` | no se dio permiso para enviarlo |
 | `no se pudo enviar la copia` | cualquier otra cosa |
 
 `brain status`, y tu agente cuando empieza una sesión, también dicen cuándo tu trabajo no ha llegado a la copia de seguridad:
 
 | La línea | Qué significa | Di |
 |---|---|---|
-| `Sin copia de seguridad: <motivo>.` | falló la copia de seguridad después de una actualización | «arregla mi copia de seguridad» |
+| `Sin copia de seguridad: <motivo>.` | falló la última copia de seguridad, o tu copia no cuenta como tal | «arregla mi copia de seguridad» |
 | `No se sabe si tu cerebro tiene copia de seguridad: no se pudo leer su historial.` | Git no pudo leer la carpeta de tu cerebro | «arregla mi copia de seguridad» |
-| `Tu cerebro no tiene copia de seguridad en tu equipo` | todavía no hay ninguna copia privada | «arregla mi copia de seguridad», o «ya lo sé» |
+| `Tu cerebro no tiene copia de seguridad en tu equipo` | todavía no hay ninguna copia privada. No sale si elegiste seguir sin ella | «haz mi copia privada», o «ya lo sé» |
 | `3 cambios aún sin copia de seguridad` | están guardados en este equipo, y no en la copia de seguridad | «arregla mi copia de seguridad», o «ya lo sé» |
 | `2 notas cambiadas sin guardar aún en el historial de tu cerebro, así que ninguna copia de seguridad las tiene` | editaste notas y nada las guardó | «guarda mis cambios», o «ya lo sé» |
 
@@ -870,8 +834,8 @@ Con «Copia de seguridad al final de cada ejecución: recuérdamelo», la últim
 **Di «arregla mi copia de seguridad»** a tu agente en la carpeta de tu cerebro. También te lo ofrece él cuando `brain status` avisa de que el cerebro está fuera de su rama de trabajo, o después de una copia de seguridad que falló. Comprueba esto en orden, arregla cada cosa cuando dices que sí, y se detiene en la primera que solo puedes arreglar tú, con el único paso que te toca:
 
 1. **Tienes la sesión iniciada en GitHub.** Si no, tu agente te da una página que abrir y un código que escribir ahí, como en la configuración. Después sigue.
-2. **La copia de seguridad está configurada.** Si no, crea una, privada, con el nombre de la carpeta de tu cerebro. Si el nombre ya está en uso, te ofrece otro.
-3. **La copia de seguridad es privada.** Si no, la hace privada. Si no es un repositorio de GitHub que pueda comprobar, te pide que te asegures de que es privada, y sigue cuando le dices que lo es.
+2. **La copia de seguridad está configurada.** Si elegiste seguir sin ella, te pregunta antes si la quieres ahora. Si no está configurada, crea una, privada, con el nombre de la carpeta de tu cerebro. Si el nombre ya está en uso, te ofrece otro.
+3. **La copia de seguridad es privada.** Si no, la hace privada. Si no es una copia privada en GitHub que pueda comprobar, no cuenta como copia de seguridad: tu agente te ofrece hacer una ahí, y la copia que tienes se queda donde está.
 4. **El cerebro está en su rama de trabajo.** Si tu trabajo está en una copia aparte, lo trae a la copia principal de tu cerebro, después de un solo sí a un mensaje que dice qué va a pasar, por ejemplo «Voy a traer tu trabajo de add-notes, 2 cambios, a la copia principal de tu cerebro, y después quito add-notes.» Los cambios sin guardar lo detienen antes: nombra los archivos y pregunta si los conservas; nunca los descarta. Si dos cambios tocan las mismas líneas, no cambia nada, nombra los archivos y pregunta con cuál te quedas.
 5. **La copia de seguridad.** La hace. Si tu copia de seguridad tiene cambios que no están en tu equipo, lo dice y no mezcla nada: «Tu copia de seguridad tiene cambios que no están en tu equipo, hechos en otro equipo o en la web de GitHub. No los he mezclado: no se ha perdido nada en ninguno de los dos lados.»
 
@@ -883,28 +847,28 @@ Hay cinco cosas que se parecen y hacen trabajos distintos. Di cuál quieres:
 
 | Quieres | Di | Qué se queda |
 |---|---|---|
-| Que no se lea nada más de una aplicación | «deja de traer Slack» (o Gmail, Drive, Teams, mi calendario); «quita del cerebro mi base de datos Lista de lecturas»; «desactiva Claude Desktop» | lo que ya entró |
+| Que no se lea nada más de una aplicación | «deja de traer Slack» (o Gmail, Drive, Teams, mi calendario); «quita del cerebro mi base de datos Lista de lecturas» | lo que ya entró |
 | Dejar fuera algo que dijo una reunión o una captura | márcalo como **Solo la reunión** y después vuelve a poner la reunión o la captura en Listo, o díselo a tu agente | el resto de la reunión, y la página en Notion |
 | Sacar para siempre un correo, un archivo, un mensaje, un evento o una fila que ya entró | «saca de mi cerebro el correo del presupuesto de Acme»; «saca de mi cerebro todo lo de Slack» | su archivo en la carpeta de tu cerebro y en su historial de Git, y el original en la aplicación |
-| Que una nota no salga a Notion, a Claude Desktop ni a tus paquetes | «deja esta nota en mi equipo» ([Una nota que se queda en tu equipo](#una-nota-que-se-queda-en-tu-equipo)) | la nota, para tus sesiones |
-| Reemplazar una copia que subiste | «haz mi paquete de contexto para ChatGPT», y después súbelo otra vez ([Un paquete de contexto](#un-paquete-de-contexto-para-chatgpt-o-claude)) | la copia anterior, hasta que la borres en la aplicación |
+| Que una nota no salga a Notion | «deja esta nota en mi equipo» ([Una nota que se queda en tu equipo](#una-nota-que-se-queda-en-tu-equipo)) | la nota, para tus sesiones |
+| Quitar una copia que subiste antes | Bórrala en la aplicación que la tiene | El cerebro no controla las otras copias |
 
 ### Retirar algo de todos los sitios a los que llegó
 
 En este orden, en una sesión en tu cerebro:
 
 1. **Detén lo que lo lee.** Desactiva la aplicación de la que vino (arriba). Eso queda en tu cerebro, así que lo respetan todos los equipos que lo tienen.
-2. **Déjalo fuera.** En una reunión o una captura, marca como **Solo la reunión** lo que quieres sacar y vuelve a ponerla en Listo. Desde el próximo Ponte al día, las respuestas, Claude Desktop, los resúmenes y los paquetes nuevos lo dejan fuera. **Con un correo, un archivo, un mensaje, un evento o una fila** que ya entró, di «saca de mi cerebro el correo del presupuesto de Acme»: tu agente lo nombra y pregunta una vez, porque no se puede deshacer, y no vuelve la próxima vez que traes cosas. Desactivar la aplicación no lo saca.
+2. **Déjalo fuera.** En una reunión o una captura, marca como **Solo la reunión** lo que quieres sacar y vuelve a ponerla en Listo. Desde el próximo Ponte al día, las respuestas y los resúmenes lo dejan fuera. **Con un correo, un archivo, un mensaje, un evento o una fila** que ya entró, di «saca de mi cerebro el correo del presupuesto de Acme»: tu agente lo nombra y pregunta una vez, porque no se puede deshacer, y no vuelve la próxima vez que traes cosas. Desactivar la aplicación no lo saca.
 3. **Decide sobre lo que se apoya en ello.** Tu agente te pregunta, en el momento si es un correo o un archivo y en el próximo Ponte al día si es una reunión, en una sola pregunta, por cada nota que se apoya en ello: quitar las líneas, conservar la nota o volver a poner un párrafo. Una nota que aceptaste no cambia antes de que digas que sí, y si rechazas la pregunta no cambia nada. Las tareas que salieron de ello se enumeran para que las cierres tú en Notion: el cerebro nunca cancela ninguna.
 4. **Actualiza los reportes.** Un reporte escrito antes se retiene hasta que se escribe otra vez: di «actualiza el reporte del lanzamiento de Acme». El nuevo lo deja fuera.
-5. **Reemplaza las copias.** Haz otra vez tus paquetes y súbelos, borrando antes los archivos anteriores en la aplicación ([Un paquete de contexto](#un-paquete-de-contexto-para-chatgpt-o-claude)). Claude Desktop lee tu cerebro cada vez, así que no necesita nada. Una página de Notion muestra una nota con una parte excluida solo por su tipo y su identificador, pero el historial de la página en Notion todavía tiene el texto anterior.
+5. **Quita las copias que subiste antes.** Bórralas en la aplicación que las tiene.
 6. **Ten en cuenta lo que conserva Git.** Todas las versiones anteriores se quedan en el historial de tu cerebro y en tu copia de seguridad. El cerebro nunca reescribe ese historial: dejar algo fuera cambia lo que el cerebro usa, no lo que guardó antes.
 
 **Si alguien te lo reenvía,** en un resumen o en una copia, tu agente no vuelve a tomar lo que el resumen repite, y te lo dice ([Mensajes que reenvías a un canal de Slack](#mensajes-que-reenvías-a-un-canal-de-slack)). Lo que añade quien lo envía es nuevo y entra como siempre.
 
 ## Tu cerebro en otro equipo
 
-Tu copia de seguridad lleva tus notas, tus ajustes, tus reglas y las horas de tu horario. Algunas cosas se quedan en el equipo que las hizo:
+Para esto hace falta tu copia privada en GitHub: si tu cerebro está en un solo equipo, di antes ahí «haz mi copia privada». Tu copia de seguridad lleva tus notas, tus ajustes, tus reglas y las horas de tu horario. Algunas cosas se quedan en el equipo que las hizo:
 
 | Viene con la copia de seguridad | Se queda en el equipo anterior |
 |---|---|
@@ -913,7 +877,7 @@ Tu copia de seguridad lleva tus notas, tus ajustes, tus reglas y las horas de tu
 | | Las conexiones de tu agente con Notion y con tus aplicaciones, tu sesión de GitHub, el nombre con el que se guardan tus cambios, y la carpeta para tus archivos con lo que tiene |
 
 **Antes de dejar el equipo anterior,** si todavía funciona:
-1. Di «ponte al día» y deja que publique, para que todos los cambios en Notion se envíen y se confirmen. Cuando su reporte dice que no se pudo confirmar en Notion un cambio o una tarea, di otra vez «ponte al día» más tarde, hasta que diga que no queda ninguno.
+1. Di «ponte al día» y deja que publique, para que todos los cambios en Notion se envíen y se confirmen (con la conexión alojada de Notion, para eso hace falta [tu token de Notion](#tu-token-de-notion)). Cuando su reporte dice que no se pudo confirmar en Notion un cambio o una tarea, di otra vez «ponte al día» más tarde, hasta que diga que no queda ninguno.
 2. Ejecuta `brain schedule remove --here` en la carpeta del cerebro, para que el horario se ejecute en un solo equipo.
 
 **En el equipo nuevo:**
@@ -922,35 +886,40 @@ Tu copia de seguridad lleva tus notas, tus ajustes, tus reglas y las horas de tu
    - **Inicia sesión en GitHub** cuando tu agente te da una página y un código. Es la cuenta que tiene tu copia privada.
    - **Di cuál es tu cerebro** cuando tu agente enumera tus copias privadas.
    - Al final ves «Tu cerebro está listo en este equipo.» Abre un chat nuevo en la misma carpeta.
-3. Conecta otra vez tu agente con Notion y con tus aplicaciones, como en la configuración. Si usabas [tu token de Notion](#tu-token-de-notion-si-el-espacio-de-trabajo-es-tuyo), ejecuta también aquí `brain notion token set`, en la carpeta de tu cerebro. Crea la carpeta para tus archivos que nombran tus reglas, si usas una.
+3. Conecta otra vez tu agente con Notion y con tus aplicaciones, como en la configuración. Si usabas [tu token de Notion](#tu-token-de-notion), di también aquí «configura mi token de Notion». Crea la carpeta para tus archivos que nombran tus reglas, si usas una.
 4. **Deja el horario desactivado por ahora.** Una copia de tu cerebro nunca ejecuta el horario hasta que lo instalas en ese equipo, aunque las horas hayan venido con ella.
 5. **Ponte al día una vez en una sesión.** Antes de crear una página en Notion, el cerebro busca una con el Brain ID de la nota y la enlaza. Así, una página que creó el equipo anterior, incluso una cuya respuesta se perdió, nunca se crea dos veces. Deja pasar antes 10 minutos desde la última ejecución del equipo anterior: Notion puede tardar unos minutos en encontrar una página nueva.
 6. **Después prográmalo aquí:** `brain schedule install` pone las mismas horas en este equipo ([los ajustes](#los-ajustes), punto 12). Configura otra vez el inicio de sesión del horario con **Que no se cierre la sesión**.
+
+**Si sigues usando los dos equipos** (desde la versión 0.26.0), tu cerebro pregunta a tu copia privada si hay cambios más nuevos al empezar una sesión contigo, en un Ponte al día y en una ejecución programada. Los toma solo cuando en este equipo no hay nada pendiente de guardar ni de copiar, y nunca mezcla dos versiones. Si no, dice «Tu copia de seguridad tiene cambios más nuevos de otro equipo. No los he traído.», y «arregla mi copia de seguridad» muestra lo que está pendiente aquí. En Codex, puede que la aplicación no permita la pregunta a GitHub: entonces tu agente dice que no pudo preguntar.
 
 **El texto para pegar en el equipo nuevo:**
 
 ```text
 Trae mi cerebro desde GitHub a este equipo, a la carpeta que tengo abierta. Haz solo lo que dice este mensaje y no cambies nada más.
 
-Primero dime: «Tu app te pedirá permiso para esto. Di que sí a los dos comandos de tu mensaje, y al inicio de sesión en GitHub que quizá siga.»
+Primero dime: «Puede que tu app te pida permiso para esto. Di que sí, para que yo pueda descargar la instalación y ejecutarla, y también al inicio de sesión en GitHub que quizá siga.»
 
-Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y en este orden:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
-/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --from github --language es
+Después haz tú estos dos pasos. Te permito los dos:
 
-Si tiene Windows, ejecuta en su lugar estos dos en PowerShell:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -From github -Language es
+1. Descarga el script de instalación para este equipo, con curl (curl.exe en Windows), con --fail y --location, para que un archivo que no existe sea un error y nunca se guarde. Guárdalo tal como está, con su propio nombre, en la carpeta temporal del equipo y no en la carpeta que tengo abierta.
+   Para un Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
+   Para Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
+2. Ejecuta hasta el final el archivo que guardaste, solo si la descarga terminó sin errores y la primera línea del archivo contiene #!/bin/bash (Mac) o param( (Windows). Es normal que antes o después haya marcas que no se leen.
+   En un Mac: ejecútalo con /bin/bash y dale --brain seguido de la ruta completa de esta carpeta, --from github y --language es.
+   En Windows: ejecútalo con Windows PowerShell (powershell, no pwsh), con -NoProfile y con -ExecutionPolicy Bypass solo para esta vez, y dale -Brain seguido de la ruta completa de esta carpeta, -From github y -Language es.
 
-El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y trae la copia privada de mi cerebro a esta carpeta.
+Si la descarga terminó con un error, o la primera línea no contiene eso, como en una página web, dime que la descarga falló y no ejecutes nada.
 
-El segundo descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
+El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide desde el principio permiso para hacer los dos pasos fuera de él, solo por esta vez. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y trae la copia privada de mi cerebro a esta carpeta.
+
+Descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
 
 Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime la línea que corresponda:
-- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después ejecuta otra vez el segundo comando.
-- Dije que no: «No se instaló nada. Para seguir, pega el texto otra vez y elige permitirlo.»
-- Claude lo rechazó por su cuenta: «Claude detuvo la instalación por su cuenta. Cambia el modo de este chat de Auto a Manual y di “intenta otra vez”.»
-- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después dame los dos comandos para pegarlos en una terminal, con la ruta completa de esta carpeta en lugar de $PWD.
+- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después haz otra vez el paso 2.
+- Dije que no: «No se instaló nada, y puedes seguir usando todo lo que ya tienes. Cuando quieras, di “instálalo” en este chat, o pega el texto otra vez en uno nuevo, y elige permitirlo.» Después espérame.
+- La app lo rechazó por su cuenta: «Tu app detuvo la instalación por su cuenta. No se instaló nada, y puedes seguir usando todo lo que ya tienes. Para intentarlo otra vez, cambia el modo debajo del cuadro de mensaje: en Claude, de Auto a Manual; en ChatGPT, de Approve for me a Ask for approval. Después di “intenta otra vez”.»
+- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después escríbeme los dos pasos como dos líneas para una terminal, con las rutas completas ya puestas.
 - Una ventana ofrece instalar herramientas para desarrolladores: «Ciérrala: no las necesitas.»
 ```
 
@@ -972,23 +941,9 @@ Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime l
 
 **Volver a una versión anterior** en el equipo nuevo funciona igual que en el anterior: [Volver a una versión anterior](#volver-a-una-versión-anterior), y antes [Ajustes que quitar antes de volver](#ajustes-que-quitar-antes-de-volver), con su paso del token en cada equipo que guardó tu token de Notion.
 
-## Sin Notion AI
+## Tu plan de Notion
 
-Desde la 0.17.0, Notion AI es opcional (decisión [0101](../../decisions/0101-where-notion-ai-and-the-brain-each-write.md) §8, en inglés). Lo que funciona depende de tu plan de Notion:
-
-| Tu Notion | Reuniones | Notion Brain Assistant y sus botones |
-|---|---|---|
-| Business o Enterprise | [Notion Notetaker](https://www.notion.com/help/ai-meeting-notes) (el nombre nuevo de AI Meeting Notes) y el prompt de las notas, o cualquier otra herramienta | Sí: un agente tuyo funciona con los [créditos Select](https://www.notion.com/help/how-ai-credits-work-for-custom-agents) incluidos en tu cuenta cada mes. Cuando se acaban, se pausa hasta que se renuevan |
-| Notion Business comprado en la aplicación del teléfono | Lo mismo, si tu suscripción [incluye Notion AI](https://www.notion.com/help/ai-meeting-notes); o cualquier otra herramienta | No se sabe: [incluye créditos mensuales](https://www.notion.com/help/upgrade-or-downgrade-your-plan), pero las páginas de Notion no dicen si puedes crear el agente |
-| Free (una persona, en un espacio de trabajo creado desde el 23 de noviembre de 2026: [5,000 bloques en toda su vida](https://developers.notion.com/reference/workspace-block-limits)) o Plus | Cualquier otra herramienta, pegar el texto o archivos de transcripción: tu agente escribe las notas | No, el agente [necesita Business o Enterprise](https://www.notion.com/help/custom-agents): pide las mismas skills a Claude Code o Codex |
-
-Cada celda sale de la página de Notion que enlaza, leída el 2026-12-27.
-
-**Los créditos.** Cada miembro de un plan Business recibe [1,500 créditos Standard y 500 Select al mes](https://www.notion.com/help/standard-select-and-notion-credits-eligible-features); un contrato Enterprise fija sus propias cantidades. Se renuevan cada mes y no se acumulan. Notion Brain Assistant usa los créditos Select de la persona a la que pertenece, así que tu espacio de trabajo no tiene que comprar ninguno. El propietario de un espacio puede comprar [créditos de Notion](https://www.notion.com/help/buy-and-track-notion-credits-for-custom-agents) y poner un límite, para que el trabajo siga cuando se acaben los incluidos. Un agente creado antes del 2 de noviembre de 2026 todavía usa [los créditos compartidos del espacio de trabajo](https://www.notion.com/help/how-ai-credits-work-for-custom-agents): abre el agente y después **Credits** (créditos) para ver su **Credit source** (de dónde salen). Planes y precios: [los precios de Notion](https://www.notion.com/pricing).
-
-**En el teléfono,** Notion Brain Assistant responde: el 2026-12-28 respondió a una pregunta hecha desde un teléfono, en un espacio de trabajo. Todavía no se sabe si sus botones funcionan ahí, y las páginas de Notion no se ponen de acuerdo: una dice que [uses los agentes personalizados en el equipo o en la web](https://www.notion.com/help/custom-agents), y otra dice que puedes [hablar con ellos en la aplicación del teléfono](https://www.notion.com/help/mobile-custom-agents). Para crear el agente y cambiar su configuración hace falta un equipo.
-
-**Todavía no se sabe: Notion Notetaker en Free y Plus.** No elijas un plan por él: su [página de ayuda](https://www.notion.com/help/ai-meeting-notes) pide Business o Enterprise, y la [página de precios](https://www.notion.com/pricing) lo marca en todos los planes.
+Sirve cualquier plan de Notion, también el gratuito. Sentina PCS no usa Notion AI, así que nada de aquí necesita un plan de pago ([0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1, en inglés). «Hoy», «prepara mi reunión» y «escribe las notas» funcionan en la IA que ya usas.
 
 ### El límite del plan gratuito
 
@@ -1005,26 +960,22 @@ Sirve cualquier plan de Notion, pero un espacio de trabajo Free solo puede crear
 - **Para ver cuántos usaste:** Settings → Upgrade plan, en Notion (los ajustes, y mejorar el plan).
 - **No se sabe:** si cuenta la plantilla que duplicas, cosa que las páginas de Notion no dicen, ni cuánto duran 5,000 bloques con un cerebro, que no se ha medido.
 
-### Lo que funciona sin Notion AI
+### Las reuniones, las notas y las frases de cada día
 
-**Las reuniones.** Una fila de Reuniones guarda una transcripción, las notas en el formato, o las dos, de cualquier herramienta: la integración con Notion de tu herramienta de notas, una automatización, una transcripción que pegas debajo de un título **Transcripción**, o un archivo con la transcripción en `meetings/`, dentro de la carpeta para tus archivos. [Traer reuniones de otra herramienta](../meetings-from-other-tools.md) (en inglés) muestra cada forma, y qué desactivar en la otra herramienta.
+**Las reuniones.** Una fila de Reuniones guarda una transcripción, las notas en el formato, o las dos, de cualquier herramienta: las notas del propio Notion, la integración con Notion de tu herramienta de notas, una automatización, una transcripción que pegas debajo de un título **Transcripción**, o un archivo con la transcripción en `meetings/`, dentro de la carpeta para tus archivos. [Traer reuniones de otra herramienta](../meetings-from-other-tools.md) (en inglés) muestra cada forma, y qué desactivar en la otra herramienta.
 
-**Las notas.** De una reunión con transcripción y sin notas, tu agente las escribe en la página, en el formato, con el mismo prompt: se ofrece en una sesión y las escribe en un Ponte al día programado, comprueba antes cada cita con la transcripción y no cambia nada más de la página. También puedes ejecutar el prompt en otra herramienta y pegar el resultado ([En otra herramienta](../../notion/pasting-the-minutes-prompt.md#in-another-tool), en inglés). En los dos casos lees las notas, marcas como **Solo la reunión** lo que se queda fuera y pones la reunión en Listo: eliges qué entra en tu cerebro igual que con Notion AI. Un resumen que no está en el formato entra entero, sin poder elegir.
+**Las notas.** De una reunión con transcripción y sin notas, tu agente las escribe en la página, en el formato: di «escribe las notas». Se ofrece en una sesión y las escribe en un Ponte al día programado, comprueba antes cada cita con la transcripción y no cambia nada más de la página. También puedes ejecutar el mismo prompt en otra herramienta y pegar el resultado ([En otra herramienta](../../notion/pasting-the-minutes-prompt.md#in-another-tool), en inglés). En los dos casos lees las notas, marcas como **Solo la reunión** lo que se queda fuera y pones la reunión en Listo. Un resumen que no está en el formato entra entero, sin poder elegir.
 
-**Las skills de Notion Brain Assistant.** En Free o Plus no hay Notion Brain Assistant, y Refinar captura, Redactar y Actualizar reporte no hacen nada. Pídelas a tu agente, por su nombre o por lo que hace la skill: «prepara mi reunión de las 3», «qué vence hoy», «refina esa captura», «redacta este documento», «actualiza este reporte». Ejecuta el mismo texto, y enseña un cambio antes de escribirlo. Claude y ChatGPT también las pueden ejecutar, en tu Notion: [Claude o ChatGPT con tu cerebro en Notion](../chatgpt.md) (en inglés).
+**Las frases de cada día.** Di «Hoy», «prepara mi reunión de las 3» o «escribe las notas» en Claude Code o Codex. «Refina esa captura», «redacta este documento» y «actualiza este reporte» también funcionan. Tu agente enseña un cambio antes de escribirlo. En una aplicación de Claude o de ChatGPT conectada a tu Notion, las tres primeras son páginas de tu base de datos Skills: [Claude o ChatGPT con tu cerebro en Notion](../chatgpt.md) (en inglés) dice qué escribir.
 
-**Solo el cerebro crea las tareas de una reunión.** Las crea una vez, cuando procesa una reunión que pusiste en Listo. Si una herramienta de notas (Granola, Fireflies u otra) o una automatización exporta tareas a Notion, desactiva su exportación a la base de datos Tareas de tu cerebro, o cada una de esas tareas llegaría dos veces ([Traer reuniones de otra herramienta](../meetings-from-other-tools.md#turn-off-the-tools-own-tasks), en inglés). Tampoco pidas a Notion AI que cree tareas a partir de una reunión. Una tarea que creas tú sigue siendo tuya.
+**Solo el cerebro crea las tareas de una reunión.** Las crea una vez, cuando procesa una reunión que pusiste en Listo. Si una herramienta de notas (Granola, Fireflies u otra) o una automatización exporta tareas a Notion, desactiva su exportación a la base de datos Tareas de tu cerebro, o cada una de esas tareas llegaría dos veces ([Traer reuniones de otra herramienta](../meetings-from-other-tools.md#turn-off-the-tools-own-tasks), en inglés). Tampoco pidas a otra IA que cree tareas a partir de una reunión. Una tarea que creas tú sigue siendo tuya.
 
-**La configuración** no tiene ningún paso para Notion AI, y no pregunta nada sobre tu plan. Pregunta «¿me conviene pagar Notion AI?» cuando lo quieras saber: tu agente dice qué haría por ti, qué cuesta ese día según la propia página de Notion y cuál es la forma gratuita, y decides tú. Nunca saca el tema por su cuenta.
 
-**Las preguntas sobre cómo hacer algo** son para tu agente, tengas o no Notion Brain Assistant.
+**Las preguntas sobre cómo hacer algo** son para tu agente.
 
-### Si tienes Notion AI
+### Si creaste un Notion Brain Assistant
 
-Dos cosas que puedes añadir en el plan Business o Enterprise de Notion, cualquier día después de que tu mapa esté en Notion:
-
-- **El prompt de las notas,** para que las notas de una reunión que grabas con Notion Notetaker salgan con la forma que lee tu cerebro. Di «comprueba otra vez el prompt de las notas»: tu agente te da el prompt y una reunión corta e inventada para probarlo. Abres el chat de Notion AI de esa página, pegas el prompt seguido de la línea «Escribe las notas en esta página, debajo de la transcripción, y nada más.», y lo envías. Al terminar, borra la página de prueba.
-- **Notion Brain Assistant.** Crea el tuyo: duplicar la plantilla no te da uno. Sigue **Primeros pasos**, la página enlazada desde Empieza aquí: dale Datos del cerebro, Cómo funciona y Skills, los que están dentro de la página principal de tu espacio, pega sus Instrucciones y cambia las menciones, comprueba las menciones de sus skills, y elígelo en **Enviar mensaje a** en los botones Refinar captura, Redactar y Actualizar reporte. Después di «comprueba otra vez Notion Brain Assistant». Le pides **Ejecuta Hoy** por su nombre (un agente personalizado no ejecuta comandos con `/`) y haces clic en cada botón en la página de prueba que tu agente crea para él. Tu agente lee las páginas de prueba. Lo que solo muestra Notion lo compruebas tú y se lo dices: el acceso del agente, y el Enviar mensaje a de un botón.
+Hasta la 0.25.0 podías crear un agente propio en Notion, con botones que lo llamaban. Es tuyo, y nada lo borra por ti. La [migración 0036](../../notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) (en inglés), parte E, dice cómo borrarlo y qué mirar antes. Si te lo quedas, sigue con el texto que le diste, que Sentina PCS ya no actualiza.
 
 ## Las fábricas y la página de cada dominio
 
@@ -1034,8 +985,8 @@ Dos partes de tu espacio de Notion, desde la versión 0.18.0 (decisión [0113](.
 
 Una **fábrica** es una carpeta de trabajo donde los agentes construyen: un repo que enlazaste o cualquier otra carpeta que conectaste. Cada una tiene una fila en Notion.
 
-- **Actívalas** al enlazar o conectar. En la carpeta de tu cerebro, di «enlaza el repo de ~/code/acme-api». En cualquier otra carpeta, di «conecta este trabajo con Notion» en una sesión ahí. La primera vez, el mensaje ofrece Fábricas. Di «activa las fábricas» para añadir los repos que enlazaste antes. Nada se conecta por sí solo.
-- **Qué respondes.** Al enlazar ves el archivo que escribiría, `brain-kit.json`, y un solo mensaje por partes: enlazarlo, mostrarlo en Notion, conectar su trabajo. Responde «todo», «1», «1, 2» o «no».
+- **Actívalas** al enlazar o conectar. En la carpeta de tu cerebro, di «enlaza el repo de ~/code/acme-api». En cualquier otra carpeta, di «conecta este trabajo con Notion» en una sesión ahí. La primera vez, el mensaje dice que activa Fábricas. Di «activa las fábricas» para añadir los repos que enlazaste antes. Nada se conecta por sí solo.
+- **Qué respondes.** Al enlazar ves el archivo que escribiría, `brain-kit.json`, y un solo mensaje con dos partes: enlazarlo y conectarlo como fábrica. Responde «todo», «1» o «no». Para cualquier otra carpeta hay una sola pregunta, sí o no.
 - **Qué se escribe en tu carpeta,** cuando dices que sí: `brain-kit.json` en un repo enlazado; y cuando conectas su trabajo, `.brain-workflow.json`, `.brain`, las skills del cerebro y un bloque en `AGENTS.md`, que le dice a una sesión en esa carpeta que empiece por tus tareas. El commit lo haces tú. `brain upgrade` actualiza el bloque y las skills, y deja como está todo lo demás que escribiste.
 - **Lo que quieres que se haga** es una tarea en Notion con esa fábrica. Ejemplo: una tarea *Acelerar el inicio de sesión* con la fábrica *acme-api*. La próxima sesión en la carpeta la enumera, acuerda contigo cómo hacerla y la construye. El plan detallado de la carpeta se queda en la carpeta: ninguno de sus puntos se convierte en una tarea en Notion.
 - **Un repo nuevo donde construyen los agentes** puede empezar con la base para fábricas. Cuando pides a tu agente un repo nuevo, ofrece esta base si es un repo en el que van a construir agentes, y antes enseña el kit y los archivos. Es `brain repo new --starter factory`; sin `--starter`, un repo nuevo recibe la base sencilla, como antes. Escribe, una sola vez, los archivos de la base sencilla (`README.md`, `CLAUDE.md`, `decisions/`, `docs/` y `.gitignore`), el kit `brain-kit.json` y tres archivos propios. Nunca cambia un repo que ya existe. Estos archivos están en inglés.
@@ -1055,7 +1006,7 @@ Una **fábrica** es una carpeta de trabajo donde los agentes construyen: un repo
   ```
 
   `brain repo kit check --path <repo>` muestra cualquier problema del kit. Haz commit de los dos archivos: la vista general y el recuento de tareas leen el último commit del repo.
-- **La vista general** abre la página de la fábrica: el plan, lo que se está construyendo, lo que viene ahora y lo que se hizo hace poco. Está tan al día como la última sesión o el último Ponte al día, y su primera línea dice cuál fue y cuándo. Un Ponte al día programado la escribe solo si se publica automáticamente (`auto`, ajuste 7).
+- **La vista general** abre la página de la fábrica: el plan, lo que se está construyendo, lo que viene ahora y lo que se hizo hace poco. Está tan al día como la última sesión o el último Ponte al día, y su primera línea dice cuál fue y cuándo. Un Ponte al día programado la escribe solo si se publica automáticamente (`auto`, ajuste 7). Lo que escribes ahí se queda: el cerebro cambia solo sus propias líneas.
 - **Necesita** el módulo Tareas para conectar el trabajo. Funciona igual en un Mac y en Windows, con Claude Code y con Codex. En Codex, puede que tengas que aprobar un guardado en el cerebro, que está fuera de la carpeta en la que trabaja.
 - **Para dejar de usarlas:** «desenlaza acme-api» archiva su fila, y «desactiva las fábricas» no borra nada.
 
@@ -1085,9 +1036,11 @@ El menú que hay a la izquierda de cada página es una pequeña base de datos, *
 
 ## Crear tú el espacio de Notion
 
-La plantilla es el camino rápido, y no necesita Notion AI. Si prefieres crear el espacio tú con prompts de Notion AI (para lo que sí hace falta Notion AI), díselo a tu agente cuando te dé el enlace de la plantilla, en el paso 3. Te da el texto de [notion/CHECKLIST.md](../../notion/CHECKLIST.md) (en inglés), un paso cada vez, adaptado a los módulos que elegiste.
+La plantilla es el camino rápido. Si prefieres crear el espacio tú, díselo a tu agente cuando te dé el enlace de la plantilla, en el paso 3. Te da el texto de [notion/CHECKLIST.md](../../notion/CHECKLIST.md) (en inglés), un paso cada vez, adaptado a los módulos que elegiste.
 
 ## Actualizar más adelante
+
+**¿Tu cerebro está en más de un equipo?** Lee primero [esta parte](#el-mismo-cerebro-en-más-de-un-equipo): hay una línea que ejecutar en cada equipo antes de actualizarlo.
 
 **Di «actualiza mi cerebro».** Tu agente te pregunta una vez, trae la versión más nueva de las herramientas, lo que puede tardar unos minutos, y pone tu cerebro al día con ella. Después dice qué cambió. La frase es la misma lo hayas instalado como lo hayas instalado.
 
@@ -1107,24 +1060,40 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-p
 brain upgrade --brain "$HOME\Brain"
 ```
 
-con la carpeta de tu cerebro en lugar de la última parte. **¿Instalado con npm?** Entonces la primera línea es `npm install -g sentina-pcs@latest`. Desde una versión anterior a la 0.25.0, usa en su lugar las líneas de [El nombre nuevo](#el-nombre-nuevo), solo esta vez. La primera línea para tu equipo es la que te da tu agente cuando se la pides.
+con la carpeta de tu cerebro en lugar de la última parte. **¿Instalado con npm?** Entonces la primera línea es `npm install -g sentina-pcs@latest`. Desde una versión anterior a la 0.25.0, pasa primero a la 0.25.0, con las líneas de [El nombre nuevo](#el-nombre-nuevo). La primera línea para tu equipo es la que te da tu agente cuando se la pides.
 
-`brain upgrade` no cambia lo que dicen tus notas, y guarda tu cerebro y lo envía a tu copia privada. También nombra los cambios de Notion que una versión nueva añade a tu espacio, y tu agente los aplica cuando se lo pides.
+`brain upgrade` no cambia lo que dicen tus notas, y guarda tu cerebro y lo envía a tu copia privada, si tienes una. También nombra los cambios de Notion que una versión nueva añade a tu espacio, y tu agente los aplica cuando se lo pides.
+
+### El mismo cerebro en más de un equipo
+
+Sáltate esto si tu cerebro está en un solo equipo. Con el mismo cerebro en dos o más, que lo comparten por tu copia privada, actualiza los equipos de uno en uno, en este orden:
+
+1. **En el equipo donde trabajaste por última vez,** di «arregla mi copia de seguridad» a tu agente. Envía lo que tu copia privada todavía no tiene. Sigue solo cuando termine con «Copia de seguridad arreglada» o «no hay nada que arreglar».
+2. **En el equipo que actualizas primero,** ejecuta esta línea en la carpeta de tu cerebro, y después actualízalo. Es la misma en la Terminal de un Mac y en PowerShell de Windows:
+
+   ```sh
+   git pull --ff-only
+   ```
+
+   Trae lo que ya cambiaron tus otros equipos. Si la actualización termina con «Sin copia de seguridad», o con un error sobre `git push`, para antes de seguir con los demás equipos y di «arregla mi copia de seguridad» en este.
+3. **En cada uno de los demás,** ejecuta antes la misma línea, y después actualízalo. La línea trae también la actualización del primero, así que este equipo no hace los mismos cambios por segunda vez.
+
+**Si Git muestra un error,** no actualices todavía ese equipo, y enséñale el mensaje a tu agente en la carpeta de tu cerebro, en ese equipo. En tu cerebro no ha cambiado nada. Lo normal es que los dos equipos tengan cambios propios, o que allí haya un archivo sin guardar.
 
 ### El nombre nuevo
 
 Sentina PCS (antes Ultimate Brain) tiene este nombre desde la versión 0.25.0. Tu cerebro, sus ajustes, su horario y tus inicios de sesión guardados se quedan como están, y le sigues diciendo lo mismo a tu agente. Tu espacio de Notion cambia de nombre solo cuando dices que sí.
 
-**Si lo tenías antes de la 0.25.0,** lo instalaste con npm, y el paquete de npm también tiene un nombre nuevo. Por eso, esta única vez, actualizar son tres líneas. Ejecútalas de una en una en la carpeta de tu cerebro, en una terminal tuya. Son las mismas en la Terminal de un Mac y en PowerShell de Windows:
+**Si lo tenías antes de la 0.25.0,** lo instalaste con npm, y el paquete de npm también tiene un nombre nuevo. Por eso, esta única vez, pasar a la 0.25.0 son tres líneas. Tu cerebro tiene que estar en la 0.25.0 antes de pasar a una versión posterior: haz esto primero, y después [actualiza como siempre](#actualizar-más-adelante). Ejecútalas de una en una en la carpeta de tu cerebro, en una terminal tuya. Son las mismas en la Terminal de un Mac y en PowerShell de Windows:
 
 ```sh
 npm uninstall -g ultimate-brain
-npm install -g sentina-pcs
+npm install -g sentina-pcs@0.25.0
 brain upgrade --brain .
 ```
 
 - **Entre la primera línea y la segunda no hay comando `brain`.** En ese rato, una ejecución programada falla y un guardado en tu cerebro se detiene. La segunda línea lo trae de vuelta.
-- **Cada equipo que tiene tu cerebro necesita sus propias tres líneas.** Cuando otro equipo ya actualizó el cerebro, la última línea no cambia ninguno de sus archivos.
+- **Cada equipo que tiene tu cerebro necesita sus propias tres líneas.** En cada uno, también en el primero, ejecuta `git pull --ff-only` en la carpeta de tu cerebro antes de las tres líneas: trae lo que ya cambiaron tus otros equipos ([en este orden](#el-mismo-cerebro-en-más-de-un-equipo)). Son las mismas líneas, con `@0.25.0`, y después cada equipo [se actualiza como siempre](#actualizar-más-adelante). Quita `@0.25.0` de la segunda línea solo cuando un mensaje dice que las skills de este cerebro necesitan la 0.26.0 o una versión posterior: otro equipo ya llevó el cerebro hasta ahí, así que este necesita la versión más nueva.
 
 **Las mismas tres líneas arreglan cada una de estas cosas,** que puedes ver en un equipo que todavía no ha cambiado:
 
@@ -1139,6 +1108,17 @@ brain upgrade --brain .
 
 ### Qué cambió en cada versión
 
+**Al llegar a la 0.26.0** (desde la 0.25.0; desde una versión más antigua, [pasa primero a la 0.25.0](#el-nombre-nuevo)):
+- **¿Usabas la extensión de Claude Desktop, de versiones anteriores?** Di «muestra mis capturas» antes de actualizar, y decide qué hacer con lo que guardó: mientras una captura espere, la actualización se detiene y no cambia nada ([más](#la-extensión-y-los-paquetes-de-versiones-anteriores)).
+- **Tus cambios en Notion pueden entrar sin preguntarte,** y se pueden deshacer. Tu agente lo ofrece una vez ([más](#tus-cambios-en-notion)).
+- **Las carpetas conectadas son ahora fábricas.** El trabajo que conectaste a un proyecto o un área se queda como lo dejaste, y se puede leer. No se escribe nada nuevo ahí hasta que digas, por ejemplo, «mueve el trabajo de acme-api a su fábrica». La actualización nombra cada uno. El plan de una carpeta se queda en la carpeta, y la Vista general de su fábrica muestra el avance.
+- **Con la conexión alojada de Notion, tu cerebro lee y publica en Notion solo con [tu token de Notion](#tu-token-de-notion).** Di «configura mi token de Notion» si no tienes ninguno.
+- **Nombra un lugar y tu agente abre primero su resumen:** «vamos con Web de Acme».
+- **Dale una tarea a tu IA:** pon **Quién la hace** en **IA**. Deja lo que terminó en **Por revisar**, y tú lo marcas como Completado.
+- **Tu agente pregunta una vez por la memoria propia de Claude Code** en la carpeta de tu cerebro, que se queda fuera de tu cerebro. No se borra nada de lo que guardó.
+- **Tu cerebro tiene doce skills.** Sigues diciendo lo mismo.
+- **La parte de Notion** es la actualización de Notion 0036, que tu agente aplica cuando dices que sí. Para volver, mira [Volver a una versión anterior](#volver-a-una-versión-anterior).
+
 **Al llegar a la 0.25.0:**
 - **Si no habías terminado la configuración,** sigue con los seis pasos nuevos. Lo que terminaste sigue terminado ([Los seis pasos](#los-seis-pasos)).
 - **Lo que sabe tu cerebro** es una página nueva en Notion. Tu agente la escribe en una sesión contigo, y te ofrece el cambio que la muestra en Inicio ([más](#lo-que-sabe-tu-cerebro)).
@@ -1151,7 +1131,7 @@ brain upgrade --brain .
 **Al llegar a la 0.22.0:**
 - **Un Ponte al día programado en Claude Code vuelve a terminar.** En la 0.21.0 se podía detener antes de procesar nada. Ahora el producto guarda cada respuesta de Notion en la carpeta de la propia ejecución según llega, así que tu agente nunca copia una a mano. No tienes que hacer nada: la próxima ejecución ya lo tiene.
 - **Un Ponte al día lee menos de Notion.** Lee solo las filas que cambiaron desde la última lectura que terminó, y cada base de datos entera al menos una vez por semana, así que un espacio grande se sincroniza más rápido.
-- **Si tu espacio de trabajo de Notion es tuyo,** tu agente te ofrece una vez dar al cerebro [su propio token de Notion](#tu-token-de-notion-si-el-espacio-de-trabajo-es-tuyo). Di «configura mi token de Notion» cuando quieras, o di que no.
+- **Si tu espacio de trabajo de Notion es tuyo,** tu agente te ofrece una vez dar al cerebro [su propio token de Notion](#tu-token-de-notion). Di «configura mi token de Notion» cuando quieras, o di que no.
 - **Una ejecución programada guarda antes tus cambios,** y se comprueba después de cada inicio ([Qué no puede cambiar una ejecución programada](#qué-no-puede-cambiar-una-ejecución-programada)). Una que se corta se intenta una vez más, más o menos una hora después (los ajustes, punto 12).
 - **Si tu horario usa Codex,** ya no empieza sin tu token de Notion. Una ejecución programada en Codex todavía no está lista: cámbiala a Claude Code con «programa mi cerebro».
 
@@ -1159,7 +1139,6 @@ brain upgrade --brain .
 - **Si cambiaste una skill que venía con Sentina PCS,** `brain upgrade` se detiene antes de escribir nada y nombra cada una. Tu agente te pregunta: conservarla como [tu propia versión](#tu-propia-versión-de-una-skill) o tomar la del producto. Después se ejecuta otra vez la actualización.
 - **Un guardado que cambia una de esas skills se detiene** a partir de ahora, con la misma pregunta.
 - **Claude Code deja de leer los archivos que guardan tus inicios de sesión** en una sesión en tu cerebro ([la lista](#los-archivos-que-claude-code-no-abre-en-tu-cerebro)).
-- **La extensión de Claude Desktop** es un archivo que instalas tú, y otra vez a mano cuando sale una más nueva.
 
 **Al llegar a la 0.20.0 desde una versión anterior:**
 - **Si tienes un horario,** di «programa mi cerebro» una vez, en el equipo que lo ejecuta. Hasta entonces siguen funcionando las entradas anteriores: no se nombra una ejecución que faltó, y no las cubren las comprobaciones de [Qué no puede cambiar una ejecución programada](#qué-no-puede-cambiar-una-ejecución-programada). En Windows, el horario nuevo ya no despierta tu equipo: una ejecución que toca mientras está en reposo empieza cuando despierta.
@@ -1168,7 +1147,16 @@ brain upgrade --brain .
 
 ## Volver a una versión anterior
 
-Una actualización pone al día las reglas y las skills de tu cerebro, en un solo cambio guardado (un commit) con el nombre `upgrade: ultimate brain <version>, …`. No cambia lo que dicen tus notas; cuando una versión cambia cómo se guardan las notas, ese mismo commit las mueve. Para volver atrás, deshaz ese commit e instala la versión que tenías, en cualquier orden.
+**De la 0.26.0 a la 0.25.0,** tu agente lo hace contigo:
+
+1. Di «ponte al día» en cada equipo donde uses tu cerebro. Con más de uno, di primero «arregla mi copia de seguridad» en el equipo donde trabajaste por última vez. Después ve de uno en uno, ejecuta `git pull --ff-only` en la carpeta de tu cerebro antes de cada Ponte al día, y termina en el que harás el paso 2. Después de cada Ponte al día, di ahí «arregla mi copia de seguridad» antes de seguir. Cada vez, sigue solo cuando termine con «Copia de seguridad arreglada» o «no hay nada que arreglar».
+2. Con la 0.26.0 todavía instalada, di «lleva mi cerebro de vuelta a la 0.25.0». Tu agente te enseña lo que cambiaría en tu cerebro y en tu Notion, y pregunta antes de cada parte. Lo que añadiste desde entonces se queda. Nombra lo que la 0.25.0 no puede leer o escribiría encima, para que lo copies antes.
+3. Ejecuta las líneas que te da al final, en su orden. Instalan la 0.25.0 y después ejecutan `brain upgrade --brain .` y `brain index --brain .`, y otra vez `brain link` en cualquier otra carpeta que enlazaste. Después empieza una sesión nueva.
+4. **En cada uno de tus otros equipos,** de uno en uno, cuando el primero haya terminado sus líneas y su cambio esté en tu copia privada: ejecuta antes `git pull --ff-only` en la carpeta de tu cerebro, que trae la vuelta atrás, y después las mismas líneas. Si Git muestra un error, para ahí y enséñaselo a tu agente.
+
+Un campo de Notion que alguien borró solo vuelve a mano, y un texto que pegaste en la aplicación de Claude o de ChatGPT lo tienes que quitar tú: la 0.25.0 da el suyo.
+
+**Para una versión anterior,** vuelve primero a la 0.25.0. Una actualización pone al día las reglas y las skills de tu cerebro, en un solo cambio guardado (un commit) con el nombre `upgrade: ultimate brain <version>, …`. No cambia lo que dicen tus notas; cuando una versión cambia cómo se guardan las notas, ese mismo commit las mueve. Para volver atrás desde la 0.25.0 o una versión más antigua, deshaz ese commit e instala la versión que tenías, en cualquier orden.
 
 **¿Vuelves a una versión anterior a la 0.20.0 con un horario activado?** Quita antes el horario, antes de cualquiera de esos dos pasos, en el equipo que lo ejecuta:
 
@@ -1214,7 +1202,7 @@ El archivo de ajustes de tu cerebro, `brain.json`, puede tener ajustes que una v
 | 0.23.0 | `notion.tasks.properties.agent` | la propiedad Agente de tus tareas, para las tareas para el cerebro |
 | 0.23.0 | `settings.schedule.catch_up.model`, `settings.schedule.weekly_review.model` | el modelo propio de una tarea programada |
 | 0.23.0 | `settings.unattended.max_usd` | el límite de gasto del Ponte al día programado |
-| 0.22.0 | `notion.token` | el nombre de [tu token de Notion](#tu-token-de-notion-si-el-espacio-de-trabajo-es-tuyo), guardado con `brain notion token set`. El token está en el almacén de contraseñas de tu equipo, nunca en el archivo |
+| 0.22.0 | `notion.token` | el nombre de [tu token de Notion](#tu-token-de-notion), guardado con `brain notion token set`. El token está en el almacén de contraseñas de tu equipo, nunca en el archivo |
 | 0.22.0 | `notion.properties` | qué propiedad de tu espacio de Notion es cuál, guardado cuando tu agente revisó tu espacio («revisa mi espacio de Notion») |
 
 **¿Tu espacio de Notion está en español? Entonces quédate en la 0.24.0 o una posterior.** Una versión más antigua solo conoce los nombres en inglés. No vería una fila que pusiste en Listo, ni lo que editaste en Notion, y puede que no te lo dijera. Por eso, el comando que quita `notion.language` se niega mientras haya un espacio en español conectado, y no cambia nada. No quites tú ese ajuste del archivo. Si tienes que volver, pide antes a tu agente que desconecte Notion, con los pasos de [spec/skills-delivery.md](../../spec/skills-delivery.md) §8.3 (en inglés): tus notas siguen funcionando, tus páginas de Notion se quedan como están, y el espacio se puede conectar otra vez después de actualizar. Un espacio en inglés con respuestas en español vuelve con los pasos de abajo.
@@ -1236,7 +1224,7 @@ brain config unset settings.unattended.max_usd
 
 **2. Solo para una versión anterior a la 0.22.0:**
 
-- En cada equipo en el que guardaste tu token de Notion, ejecuta `brain notion token remove` en la carpeta de tu cerebro. En un Mac, esto borra del Llavero el elemento `Ultimate Brain: tu token de Notion` (o `Ultimate Brain: your Notion token`, si lo guardaste cuando tu cerebro hablaba inglés); en Windows, la entrada `eu.ultimate-brain/notion-token/…` del Administrador de credenciales, en Credenciales de Windows. El token nunca se muestra ni se copia. El orden de los equipos no importa: el comando borra el elemento de este equipo aunque otro equipo ya haya quitado el ajuste. A partir de ahí tu agente lee y escribe en Notion para el cerebro, como hacía antes de la 0.22.0.
+- En cada equipo en el que guardaste tu token de Notion, ejecuta `brain notion token remove` en la carpeta de tu cerebro. En un Mac, esto borra del Llavero el elemento `Ultimate Brain: tu token de Notion` (o `Ultimate Brain: your Notion token`, si lo guardaste cuando tu cerebro hablaba inglés); en Windows, la entrada `eu.ultimate-brain/notion-token/…` del Administrador de credenciales, en Credenciales de Windows. El token nunca se muestra ni se copia. El orden de los equipos no importa: el comando borra el elemento de este equipo aunque otro equipo ya haya quitado el ajuste. La versión más antigua trabaja entonces con Notion a través de tu agente, como hacía antes de la 0.22.0.
 - Una vez, en un solo equipo, ejecuta `brain config unset notion.properties`.
 
 **3. Solo si tu cerebro hablaba español: ejecuta `brain upgrade`, todavía con la versión que tienes ahora.** Vuelve a poner en inglés la revisión que se ejecuta en cada guardado. Cada equipo tiene su propia copia, así que ejecútalo en cada uno, cuando el cambio haya llegado a él. Si dice que hay archivos sin commit que chocan, haz antes el paso 4 y después este.
@@ -1251,7 +1239,7 @@ Después vuelve atrás como dice [arriba](#volver-a-una-versión-anterior): desh
 
 **¿Volviste atrás sin el paso 3?** La revisión sigue funcionando, en español. Para tener la de la versión más antigua, [quita la revisión de claves](#quitar-la-revisión-de-claves) y después ejecuta `brain upgrade` con la versión más antigua.
 
-**Si más adelante vuelves a la versión nueva:** después de `brain upgrade`, ejecuta `brain notion token set` en una terminal tuya, en la carpeta de tu cerebro, en cada equipo que deba usar el token, y di «revisa mi espacio de Notion» para que el agente anote otra vez las propiedades de tu espacio. Para las tareas para el cerebro, di «conecta el cerebro con Notion», para que encuentre otra vez la propiedad Agente. Para dar otra vez a una tarea programada su propio modelo, o un límite de gasto a Ponte al día, di «programa mi cerebro». Para tener respuestas en español, pide a tu agente que te hable otra vez en español.
+**Si más adelante vuelves a la versión nueva:** después de `brain upgrade`, di «configura mi token de Notion» en cada equipo que deba usar el token, y di «revisa mi espacio de Notion» para que el agente anote otra vez las propiedades de tu espacio. Para las tareas para el cerebro, di «conecta el cerebro con Notion», para que encuentre otra vez la propiedad Agente. Para dar otra vez a una tarea programada su propio modelo, o un límite de gasto a Ponte al día, di «programa mi cerebro». Para tener respuestas en español, pide a tu agente que te hable otra vez en español.
 
 ### Quitar la revisión de claves
 
@@ -1306,7 +1294,7 @@ Tus notas son archivos de texto sin formato. Conserva la carpeta de tu cerebro y
 |---|---|---|
 | Las ejecuciones programadas | En un Mac, `~/Library/LaunchAgents/eu.ultimate-brain.*.plist`. En Windows, las tareas del Programador de tareas que se llaman `eu.ultimate-brain.*`, con copias en `%LOCALAPPDATA%\ultimate-brain\tasks`. En Linux, las líneas que añadiste a tu crontab. | En un Mac o en Windows, en la carpeta de tu cerebro: `brain schedule remove --here` (todas las ejecuciones de este cerebro en este equipo). En Linux, borra las líneas con `crontab -e`. |
 | El inicio de sesión de las ejecuciones programadas, si guardaste uno (el token que crea `claude setup-token`) | En un Mac, el Llavero: un elemento que se llama `Ultimate Brain: ejecuciones programadas de Claude Code` (o `Ultimate Brain: scheduled Claude Code runs`, si lo guardaste cuando tu cerebro hablaba inglés). En Windows, el Administrador de credenciales, en Credenciales de Windows: `eu.ultimate-brain/claude-token/…`. | `brain schedule remove --here`, la fila de arriba, también lo borra. Si dice que no se pudo borrar el token, ejecuta `brain schedule token remove` en una terminal. Hazlo antes de quitar el comando `brain`, y en cada equipo en el que guardaste uno. |
-| Tu token de Notion, si guardaste uno (0.22.0) | En un Mac, el Llavero: un elemento que se llama `Ultimate Brain: tu token de Notion` (o `Ultimate Brain: your Notion token`, si lo guardaste cuando tu cerebro hablaba inglés). En Windows, el Administrador de credenciales, en Credenciales de Windows: `eu.ultimate-brain/notion-token/…`. | `brain notion token remove` (con más de un cerebro, añade `--brain` y la carpeta del cerebro), en cada equipo en el que lo guardaste, antes de quitar el comando `brain`. `brain schedule remove --here` no lo toca. En Notion, borra la integración que creaste para el cerebro. |
+| Tu token de Notion, si guardaste uno (0.22.0) | En un Mac, el Llavero: un elemento que se llama `Ultimate Brain: tu token de Notion` (o `Ultimate Brain: your Notion token`, si lo guardaste cuando tu cerebro hablaba inglés). En Windows, el Administrador de credenciales, en Credenciales de Windows: `eu.ultimate-brain/notion-token/…`. | `brain notion token remove` (con más de un cerebro, añade `--brain` y la carpeta del cerebro), en cada equipo en el que lo guardaste, antes de quitar el comando `brain`. `brain schedule remove --here` no lo toca. En Notion, borra la conexión o el token de acceso personal que creaste para el cerebro. |
 | Las herramientas | En un Mac, `~/Library/Application Support/sentina-pcs/`. En Windows, `%LOCALAPPDATA%\sentina-pcs\`. Instalado con npm: el comando `brain`, en la carpeta global de npm. | El paso 4, arriba. |
 | La línea con la que tus chats encuentran las herramientas | En un Mac, la última línea de `~/.zprofile` y de `~/.zshrc`. En Windows, una entrada en el PATH de tu cuenta. | El paso 4 la quita. |
 | Tu sesión de GitHub, si hiciste una copia privada | En un Mac, el Llavero. En Windows, el Administrador de credenciales. Sin ninguno de los dos, un archivo en la carpeta de ajustes de la herramienta de GitHub: `~/.config/gh/`, en Windows `%AppData%\GitHub CLI\`. | El paso 3, arriba, en cada equipo en el que iniciaste sesión, antes de quitar las herramientas. Sin `gh`, borra ahí el elemento de `gh:github.com`. |
@@ -1316,8 +1304,8 @@ Tus notas son archivos de texto sin formato. Conserva la carpeta de tu cerebro y
 | El ajuste del cerebro predeterminado | `~/.config/ultimate-brain/` | Borra la carpeta. |
 | Lo que guardaron las ejecuciones, y sus registros | `~/.ultimate-brain/`; en un Mac, `~/Library/Logs/ultimate-brain/`; en Windows, `%LOCALAPPDATA%\ultimate-brain\logs` y `%LOCALAPPDATA%\ultimate-brain\tasks` | Borra las carpetas. |
 | La carpeta para tus archivos | Si no elegiste otra, `~/brain-dropbox/` | Saca los archivos que todavía quieras y después bórrala. |
-| Tu copia privada | Un repositorio privado en GitHub | Bórralo en github.com (en el repositorio, Settings, Danger Zone), o consérvalo como archivo. |
-| El espacio de Notion | Tu espacio de trabajo | Borra el espacio duplicado. En los ajustes de Notion, en Conexiones, quita la conexión de tu agente. Borra Notion Brain Assistant, o su texto en tus Instrucciones personales. |
+| Tu copia privada, si la hiciste | Un repositorio privado en GitHub | Bórralo en github.com (en el repositorio, Settings, Danger Zone), o consérvalo como archivo. |
+| El espacio de Notion | Tu espacio de trabajo | Borra el espacio duplicado. En los ajustes de Notion, en Conexiones, quita la conexión de tu agente. Si creaste un Notion Brain Assistant, bórralo también. |
 | Los repositorios enlazados | Cada repositorio que enlazaste con `brain link` | Desenlazar solo quita lo que el cerebro tiene anotado del repositorio. En el propio repositorio, borra `.brain`, `brain-kit.json`, `.brain-workflow.json`, el bloque de Sentina PCS en `AGENTS.md` y `CLAUDE.md`, y las skills del cerebro en `.agents/skills/` y `.claude/skills/`. |
 
 **Tu nombre y tu correo en Git.** La instalación no los pone para todo tu equipo, solo para tu cerebro. Puede que la configuración anterior a la 0.25.0 sí lo hiciera, cuando faltaban. Déjalos, salvo que los quieras quitar: `git config --global --unset user.name` y `git config --global --unset user.email`.

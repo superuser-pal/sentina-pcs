@@ -23,7 +23,7 @@ const FROM_HERE = /^\.\.?\//;
 const HOST = /^[\w-]+(?:\.[\w-]+)+$/;
 
 const folded = (path: string): string => path.normalize("NFC").toLowerCase();
-const OWN_FOLDERS = new Set<string>([...NOTE_FOLDERS, "log", "packs", "_connected", "_assistant", "_weekly", "_agreed", "_runs", "_skills", "_migrations", ".agents", ".claude"]);
+const OWN_FOLDERS = new Set<string>([...NOTE_FOLDERS, "log", "packs", "_connected", "_assistant", "_weekly", "_agreed", "_runs", "_skills", "_migrations", "_back", "_tasks", ".agents", ".claude"]);
 const FOLDER_NAMES = new Set<string>([...OWN_FOLDERS, "briefs", "people", "orgs", "meetings", "decisions", "questions", "references", "notion", "files", "text", "apps", "agents"]);
 
 function inOwnFolder(path: string): boolean {
@@ -36,7 +36,7 @@ export function carriedText(root: string, paths: readonly string[], keptOut: rea
   return (text, fromPath) => lines(oneLine(text).replace(new RegExp(`\\s*(?:${PASSAGE_REF.source})`, "g"), ""), fromPath);
 }
 
-export function carriedLines(root: string, paths: readonly string[], keptOut: readonly string[], names: readonly string[] = []): CarriedText {
+function carriedLines(root: string, paths: readonly string[], keptOut: readonly string[], names: readonly string[] = []): CarriedText {
   const splitNames = splitNamesPattern(names);
   const known = new Set([...paths, ...keptOut].map(folded));
   const hidden = new Set(keptOut.map(folded));

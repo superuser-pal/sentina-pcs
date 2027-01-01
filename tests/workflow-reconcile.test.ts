@@ -7,12 +7,16 @@ import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
+import { adoptApply, adoptPreview, assertAdoptionRev, checkAdoptionInput } from "../src/lib/workflow-adopt.ts";
+import { Records } from "../src/lib/workflow-store.ts";
+import { asBefore026 } from "./earlier-work.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { brain } from "./helpers.ts";
 
 const exec = promisify(execFile);
 const NOW = "2026-12-10T09:00:00Z";
 const PROJECT = "prj-9x4t1b7e";
+const FACTORY = "fac-7k2m9q4x";
 const DEST_PAGE = "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1aff";
 const STATUS_MAP = { todo: "To Do", in_progress: "Doing", waiting: "Waiting On", review: "Doing", done: "Done", dropped: "Won't Do" };
 const page = (n: number) => `6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a${n.toString(16).padStart(2, "0")}`;
@@ -30,11 +34,15 @@ const task = (pageId: string, brainId: string | null, title: string, status: str
 interface Options { start?: boolean; read_at?: string; now?: string; destination?: Record<string, unknown>; extra?: Record<string, unknown> }
 
 async function setup(context: TestContext) {
-  const dir = await committedFixture(context, { message: "base", edit: (config) => { config.modules = { tasks: true, documents: true }; } });
+  const folder = await mkdtemp(join(tmpdir(), "brain-tasks-folder-"));
+  context.after(() => rm(folder, { recursive: true, force: true }));
+  const dir = await committedFixture(context, { message: "base", edit: (config) => { config.modules = { tasks: true, documents: true, factories: true };
+    config.notion.databases.factories = "a1000000-0000-4000-8000-0000000000fa";
+    config.notion.tasks.properties.factory = "Factory";
+    config.factories = [{ id: FACTORY, name: "Acme work", path: folder, area: "area-2m7c4h8n", projects: [] }];
+  } });
   const scratch = dirname(dir);
   const git = (...args: string[]) => exec("git", ["-C", dir, ...args]);
-  const folder = await mkdtemp(join(tmpdir(), "brain-workflow-folder-"));
-  context.after(() => rm(folder, { recursive: true, force: true }));
 
   let counter = 0;
   const file = async (value: unknown) => {
@@ -43,7 +51,7 @@ async function setup(context: TestContext) {
     return path;
   };
   const call = (args: string[], now = NOW) => brain([...args, "--brain", dir, "--now", now, "--json"]);
-  const newInput = { folder_path: folder, opted_in: { statement: "Connect acme work to Notion" }, destination: { project: PROJECT }, settings: { work_type: "software", logging: "full", custom: [] }, status_map: STATUS_MAP };
+  const newInput = { folder_path: folder, opted_in: { statement: "Connect acme work to Notion" }, destination: { factory: FACTORY }, settings: { work_type: "software", logging: "full", custom: [] }, status_map: STATUS_MAP };
   const created = await call(["workflow", "new", "--input", await file(newInput)]);
   assert.equal(created.code, 0, created.stdout);
   const wf: string = created.json.data.id;
@@ -73,7 +81,7 @@ async function setup(context: TestContext) {
   const reconcile = async (tasks: Task[] = [], options: Options = {}) => {
     const snapshot = {
       read_at: options.read_at ?? NOW,
-      destination: { page: DEST_PAGE, workflow: "Connected", work_type: "Software", logging_level: "Full durable record", log_artifacts: [], ...options.destination },
+      destination: { page: DEST_PAGE, workflow: "Connected", ...options.destination },
       tasks,
       ...options.extra,
     };
@@ -124,8 +132,18 @@ async function setup(context: TestContext) {
   const adoptionInput = (items: unknown[], extra: Record<string, unknown> = {}) => ({
     sources: [{ kind: "markdown", ref: "PLAN.md" }], items, unsupported: [], conventions: [], selected: null, treatments: {}, status_read: {}, ...extra,
   });
-  const preview = async (input: unknown) => call(["workflow", "adopt", "preview", wf, "--input", await file(input)]);
-  const apply = async (input: unknown, rev: number) => call(["workflow", "adopt", "apply", wf, "--rev", String(rev), "--input", await file(input)]);
+  const engine = async (run: () => unknown) => {
+    try { const data = await run(); return { code: 0, stdout: "", json: { data } as any }; } catch (error: any) { return { code: 4, stdout: String(error), json: { error: { code: error.code, message: error.message, details: error.details } } as any }; }
+  };
+  const preview = (input: unknown) => engine(() => adoptPreview(Records.load(dir, wf), checkAdoptionInput(input)));
+  const apply = (input: unknown, rev: number, now = NOW) => engine(async () => {
+    const records = Records.load(dir, wf);
+    const checked = checkAdoptionInput(input);
+    assertAdoptionRev(records, rev);
+    const result = adoptApply(records, checked, new Date(now));
+    await records.commit(new Date(now), "adopt apply");
+    return { ...result, adoption: records.adoption };
+  });
   const adoptionRev = async () => JSON.parse(await readFile(adoptionPath, "utf8")).rev as number;
   const adoption = async () => JSON.parse(await readFile(adoptionPath, "utf8"));
   const status = async () => (await git("status", "--porcelain")).stdout.trim();
@@ -362,20 +380,6 @@ test("a missing task with no open operation is TASK_DELETED", async (context) =>
   assert.deepEqual(await c.openOps(p.id), []);
 });
 
-test("a destination task whose Brain ID is not a workflow item is UNKNOWN_TASK, unless it is in outside", async (context) => {
-  const c = await setup(context);
-  const meeting = task(page(9), "mtg-4h8w2n6c", "Send the notes");
-  const data = await c.reconcileOk([meeting]);
-  const entry = data.needs_you.find((candidate: any) => candidate.kind === "UNKNOWN_TASK");
-  assert.ok(entry);
-  assert.ok(entry.choices.includes("adopt") && entry.choices.includes("outside"));
-  const set = await c.call(["workflow", "set", c.wf, "--rev", String((await c.show()).workflow.rev), "--input", await c.file({ outside: [page(9)] })]);
-  assert.equal(set.code, 0, set.stdout);
-  const after = await c.reconcileOk([meeting]);
-  assert.equal(after.needs_you.filter((candidate: any) => candidate.kind === "UNKNOWN_TASK").length, 0);
-  assert.deepEqual((await c.show()).workflow.needs_you.filter((candidate: any) => candidate.kind === "UNKNOWN_TASK"), []);
-});
-
 test("Workflow Standard pauses the workflow and opens no operation; Connected resumes it", async (context) => {
   const c = await setup(context);
   const id = await c.addItem("Add rate limiting");
@@ -389,52 +393,6 @@ test("Workflow Standard pauses the workflow and opens no operation; Connected re
   assert.ok(resumed.routine.some((entry: any) => entry.kind === "state_changed"));
   assert.equal((await c.show()).workflow.state, "connected");
   assert.equal((await c.openOps(id, "create_task")).length, 1);
-});
-
-test("a changed Logging level is copied into settings as settings_changed", async (context) => {
-  const c = await setup(context);
-  const data = await c.reconcileOk([], { destination: { logging_level: "Tasks only" } });
-  assert.ok(data.routine.some((entry: any) => entry.kind === "settings_changed"));
-  const settings = (await c.show()).workflow.settings;
-  assert.equal(settings.logging, "tasks_only");
-  assert.equal(settings.read_at, NOW);
-  const same = await c.reconcileOk([], { destination: { logging_level: "Tasks only" } });
-  assert.ok(!same.routine.some((entry: any) => entry.kind === "settings_changed"), "no change, no routine entry");
-});
-
-test("a Logging level is read in either language, and one the brain doesn't know publishes only the tasks (CC-702)", async (context) => {
-  const c = await setup(context);
-  const levelAfter = async (logging_level: string | null, log_artifacts: string[] = []) => {
-    await c.reconcileOk([], { destination: { logging_level, log_artifacts } });
-    const { logging, custom } = (await c.show()).workflow.settings;
-    return logging === "custom" ? custom : logging;
-  };
-  for (const [level, read] of [["Solo tareas", "tasks_only"], ["Tareas + resultados finales", "tasks_and_finals"], ["registro  completo", "full"], ["Tasks Only", "tasks_only"], [null, "tasks_and_finals"], ["Everything", "tasks_only"], ["Full durable record", "full"], ["Todo", "tasks_only"]] as const) {
-    assert.equal(await levelAfter(level), read, String(level));
-  }
-  assert.deepEqual(await levelAfter("Personalizado", ["Planes", "Decisions", "Borradores"]), ["plan", "decision"]);
-});
-
-test("an option the brain doesn't know is said once for each, and changes nothing else (CC-702)", async (context) => {
-  const c = await setup(context);
-  const warned = async (destination: Record<string, unknown>) => {
-    const result = await c.reconcile([], { destination });
-    assert.equal(result.code, 0, result.stdout);
-    return result.json.warnings.filter((entry: { code: string }) => entry.code === "UNKNOWN_OPTION").map((entry: { message: string }) => entry.message);
-  };
-  assert.deepEqual(await warned({}), []);
-  assert.deepEqual(await warned({ work_type: "Hardware", logging_level: "Everything" }), [
-    `Logging level: "Everything" isn't an option the brain knows, so it publishes only the tasks until you choose one it knows.`,
-    `Work type: "Hardware" isn't an option the brain knows, so the work type stays as it was.`,
-  ]);
-  assert.equal((await c.show()).workflow.settings.work_type, "software");
-  assert.deepEqual(await warned({ logging_level: "Custom", log_artifacts: ["Drafts"] }), [`Log artifacts: "Drafts" isn't an option the brain knows, so nothing is published for it.`]);
-  for (const [level, logging] of [["Tasks only", "tasks_only"], ["Tasks + final outputs", "tasks_and_finals"], ["Full durable record", "full"], [null, "tasks_and_finals"]] as const) {
-    const custom = (await c.show()).workflow.settings.custom;
-    assert.deepEqual(await warned({ logging_level: level, log_artifacts: ["Plans", "Drafts"] }), [`Log artifacts: "Drafts" isn't an option the brain knows, so nothing is published for it.`], String(level));
-    const { settings } = (await c.show()).workflow;
-    assert.deepEqual([settings.logging, settings.custom], [logging, custom], String(level));
-  }
 });
 
 const LASTING = JSON.stringify({ code: "network", message: "x", lasting: false });
@@ -628,16 +586,16 @@ test("resolve TASK_DELETED recreate clears notion and opens a create_task; drop 
   assert.deepEqual(await c.openOps(b.id), []);
 });
 
-test("resolve UNKNOWN_TASK outside adds the page id to outside", async (context) => {
+test("an UNKNOWN_TASK question from before 0.26.0 is still answered: outside adds the page id to outside", async (context) => {
   const c = await setup(context);
-  const data = await c.reconcileOk([task(page(9), "src-4h8w2n6c", "Follow up")]);
-  const entry = data.needs_you.find((candidate: any) => candidate.kind === "UNKNOWN_TASK");
-  assert.ok(entry);
-  const done = await c.resolve([{ id: entry.id, choice: "outside" }]);
+  const question = { id: `UNKNOWN_TASK:${page(9)}`, kind: "UNKNOWN_TASK", target: page(9), choices: ["adopt", "outside"], question: "Follow up: is it part of this work?", at: NOW };
+  const path = join(c.dir, "_workflows", c.wf, "workflow.json");
+  await writeFile(path, `${JSON.stringify({ ...JSON.parse(await readFile(path, "utf8")), needs_you: [question] }, null, 2)}\n`);
+  await c.git("commit", "-qam", "A question of 0.25.0");
+  const done = await c.resolve([{ id: question.id, choice: "outside" }]);
   assert.equal(done.code, 0, done.stdout);
   const workflow = (await c.show()).workflow;
-  assert.deepEqual(workflow.outside, [page(9)]);
-  assert.deepEqual(workflow.needs_you, []);
+  assert.deepEqual([workflow.outside, workflow.needs_you], [[page(9)], []]);
 });
 
 test("resolve while paused records the answer but opens no operation", async (context) => {
@@ -819,7 +777,7 @@ test("adopt apply with changes updates title and scope, sets approval, and never
   const id = (await c.show()).items[0].id;
   assert.equal((await c.patchItem(id, { status: "in_progress" })).code, 0);
   const later = "2026-12-11T09:00:00Z";
-  const second = await c.call(["workflow", "adopt", "apply", c.wf, "--rev", String(await c.adoptionRev()), "--input", await c.file(c.adoptionInput([md(K1, "Set up the rate limiter", "done", { body: "Per IP." })], { conventions: [CONVENTION] }))], later);
+  const second = await c.apply(c.adoptionInput([md(K1, "Set up the rate limiter", "done", { body: "Per IP." })], { conventions: [CONVENTION] }), await c.adoptionRev(), later);
   assert.equal(second.code, 0, second.stdout);
   const record = await c.item(id);
   assert.deepEqual([record.title, record.scope, record.status, record.approved_at], ["Set up the rate limiter", "Per IP.", "in_progress", later]);
@@ -879,9 +837,11 @@ test("a failed operation is retried at the next run while the summary says Work 
   await c.opState(op.id, "in_flight");
   await c.opState(op.id, "failed", ["--error", JSON.stringify({ code: "permission", message: "no access", lasting: true })]);
 
+  await asBefore026(c.dir, c.wf, { destination: { project: "prj-9x4t1b7e" } });
   const summary = await c.ok(["workflow", "summary", c.wf]);
   assert.ok(summary.markdown.includes("Work complete, 1 not yet in Notion."), summary.markdown);
 
+  await c.ok(["workflow", "set", c.wf, "--rev", String((await c.show()).workflow.rev), "--input", await c.file({ destination: { factory: FACTORY } })]);
   const next = await c.reconcileOk([], { start: true });
   assert.equal((await c.openOps(id, "create_task"))[0].state, "pending");
   assert.ok(next.ops.includes(op.id));

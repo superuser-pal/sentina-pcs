@@ -199,6 +199,7 @@ function initialConfig(template: string, owner: string, rulesGiven: readonly str
   if (!isRecord(config) || !isRecord(config.owner)) throw new BrainError("INTERNAL", "Brain template has no owner configuration");
   config.schema_version = 1;
   config.owner.name = owner;
+  config.settings = { ...(isRecord(config.settings) ? config.settings : {}), notion_edits: true };
   return `${JSON.stringify(rulesGiven.length === 0 ? config : withGivenSignInRules(config, rulesGiven), null, 2)}\n`;
 }
 

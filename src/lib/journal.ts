@@ -60,6 +60,17 @@ export async function assertCleanTree(root: string): Promise<void> {
   if (status.trim() !== "") throw new BrainError("DIRTY_TREE", recoveryTexts().uncommitted);
 }
 
+export async function assertCommitted(root: string, paths: readonly string[]): Promise<void> {
+  if (paths.length === 0) return;
+  let status: string;
+  try {
+    status = await git(root, ["status", "--porcelain", "--", ...paths]);
+  } catch {
+    throw new BrainError("DIRTY_TREE", recoveryTexts().not_git);
+  }
+  if (status.trim() !== "") throw new BrainError("DIRTY_TREE", recoveryTexts().uncommitted, { paths });
+}
+
 async function writeJournal(root: string, journal: Journal | { op: string; written: string; kept: unknown[] }): Promise<void> {
   await ensureDirectory(root, DIR);
   await atomicWriteFile(root, `${DIR}/.gitignore`, "*\n");

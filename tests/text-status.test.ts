@@ -9,7 +9,8 @@ import { promisify } from "node:util";
 import { runCli } from "../src/cli.ts";
 import { fitLine, LINE_CHARS } from "../src/commands/status-line.ts";
 import { attentionOf, currentWarnings, fingerprinted, type AttentionInput } from "../src/lib/attention.ts";
-import { PUSH_RECORD_PATH, recordFailedPush, saidPushReason } from "../src/lib/backup.ts";
+import { PUSH_RECORD_PATH, recordFailedPush } from "../src/lib/backup.ts";
+import { saidPushReason } from "../src/lib/push-reasons.ts";
 import { briefWarnings } from "../src/lib/brief-failure.ts";
 import { failuresOf, leftOutWords, saidFailures } from "../src/lib/inputs-counts.ts";
 import type { Ledger } from "../src/lib/inputs-ledger.ts";
@@ -44,7 +45,7 @@ const ENGLISH_GONE = [
 ];
 
 const TODAYS_FINGERPRINTS: Readonly<Record<string, string>> = {
-  "notion-token": "a478cd84454cb06befb4de839860b89e9d0cff1583f9379d388a24f7d87ad6c6",
+  "notion-token": "f36e5c51aeee4c055f9b16e38cb8b15801d69e39cf2cb570a1047ea23a9e3d51",
   "backup-ahead": "ddbab99af36f407fd36d9276830a10a01647a5b58ee555b47379f69aab5baaf2",
   "backup-uncommitted": "07e3ea9a3fd75fe526520cbf1c1508ee13af389f0728e5a9f0e170041db7f5d6",
   "run-waiting:catch-up": "6c18ba993061c57e7622312d15870edc67f0543c0756ffd825c3a55a909e1e58",
@@ -60,7 +61,6 @@ const TODAYS_FINGERPRINTS: Readonly<Record<string, string>> = {
   "skills-competing": "08e3f466ed2f75ffb89ad2cd64eb80e9272dac3da1b99b5a5d0f670211f045cd",
   "backlog": "5258b79fe1c47a37863db21c463dde81d79db4d5d7871224323f3fb8f9da8117",
   "tasks-status": "ef58caae838ce20c5f05cd80ca391c1de7b06f59d975e22ab511e49de62c675f",
-  "captures-waiting": "d55f8c2bec8ef54e9b9cd14d6dc814c21cabbf1576c4d3e2727f2838589ca309",
   "tasks-orphaned": "c33b9e5aecb7bfd67710141d0a9190325a0bce744c961dc764c8ab731f0f910a",
   "brief-not-written:write-refused": "6cdcc2e2ade37300e52efce7ae10325c6cdffe4eed1cff51fe8e1fe82ae16df4",
 };
@@ -90,12 +90,9 @@ function everyWarning(): AttentionInput {
     changedHook: { path: ".git/hooks/pre-commit", digest: "d1" },
     repos: [{ name: "acme-api", path: "/gone/acme-api", found: false }],
     tasksStatusNote: statusTexts.all.en.tasks_status("Won't Do", "2026-12-01T12:00:00Z"),
-    packs: [],
-    captures: ["one.md", "two.md"],
     orphanedTasks: [{ key: "k1", note: "per-3h8w2n6c", title: null, kept: null }],
     briefs: [{ id: "prj-5v8k2m7c", type: "project", title: "Acme website", reason: "WRITE_REFUSED", notion_code: null }],
     modules: {},
-    prerequisites: null,
     notionToken: { name: "brain", state: "missing", refused: null } as unknown as AttentionInput["notionToken"],
   };
 }
@@ -119,7 +116,7 @@ test("the English that had to be cut differently reads as before", () => {
   assert.deepEqual([line.ahead(1), line.ahead(3), line.uncommitted(1), line.uncommitted(2)], ["1 change not backed up", "3 changes not backed up", "1 note not saved", "2 notes not saved"]);
 });
 
-test("a warning has one fingerprint in both languages, the one it had before Spanish", () => {
+test("a warning has one fingerprint in both languages, the one it had before Spanish or since its English words last changed", () => {
   for (const language of LANGUAGES) {
     const found = inLanguage(language, () => fingerprinted(everyWarning()));
     assert.deepEqual(Object.fromEntries(found.map(({ key, fingerprint }) => [key, fingerprint.replace("sha256:", "")])), TODAYS_FINGERPRINTS, language);

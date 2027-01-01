@@ -23,21 +23,25 @@ import { SCHEDULE_COMMANDS } from "./commands/schedule.ts";
 import { runDueCommand } from "./commands/run-due.ts";
 import { runReplyCommand } from "./commands/run-reply.ts";
 import { ackCommand } from "./commands/ack.ts";
-import { packCommand } from "./commands/pack.ts";
 import { problemReportCommand } from "./commands/problem-report.ts";
 import { STATUS_LINE_COMMANDS } from "./commands/status-line.ts";
 import { repoAddCommand, repoChangesCommand, repoHealthCommand, repoKitCheckCommand, repoKitWriteCommand, repoNewCommand, repoRecordCommand, repoRefreshCommand, repoShowCommand, repoTasksCommand, repoUnlinkCommand } from "./commands/repo.ts";
 import { recoverCommand, sourceExtractCommand } from "./commands/extract.ts";
 import { sourceCheckCommand, sourceCleanupPlanCommand, sourceCleanupProposeCommand, sourceDiffCommand, sourceExtractPlanCommand, sourceForgetCommand, sourceFullTextCommand } from "./commands/source.ts";
 import { minutesCheckCommand, minutesRowCommand } from "./commands/minutes.ts";
+import { processCommands } from "./commands/process.ts";
 import { queryCommand } from "./commands/query.ts";
 import { reflectCommand } from "./commands/reflect.ts";
 import { recallCommand } from "./commands/recall.ts";
 import { questionDropCommand } from "./commands/question.ts";
 import { syncSendsCommand } from "./commands/sync-sends.ts";
 import { syncClosedCommand, syncClosedQuestionCommand, syncClosedRecordCommand } from "./commands/sync-closed.ts";
+import { syncAddedCommand } from "./commands/sync-added.ts";
+import { syncEditsCommand, syncEditsOffCommand, syncEditsOnCommand } from "./commands/sync-edits.ts";
+import { syncListAgainCommand, syncListCommand, syncTakeCommand, syncUndoCommand } from "./commands/sync-list.ts";
+import { syncPlacesCommand, syncPlacesFillCommand, syncPlacesQuestionCommand, syncPlacesRecordCommand } from "./commands/sync-places.ts";
 import { syncBriefCommand } from "./commands/sync-brief.ts";
-import { syncApplyCommand, syncPlanCommand, syncSnapshotCommand, syncPullCommand, syncPublishCommand, syncRecordCommand, syncRenderCommand, syncShowsCommand, syncTasksCommand, syncTrackedCommand, syncPropertiesCommand, syncWordingCommand } from "./commands/sync.ts";
+import { syncApplyCommand, syncPlanCommand, syncSnapshotCommand, syncPullCommand, syncPublishCommand, syncRecordCommand, syncRenderCommand, syncShowsCommand, syncTasksCommand, syncTrackedCommand, syncWaitingCommand, syncPropertiesCommand, syncWordingCommand } from "./commands/sync.ts";
 import { viewsCommand } from "./commands/views.ts";
 import { WEEKLY_COMMANDS } from "./commands/weekly.ts";
 import { CLEANUP_COMMANDS } from "./commands/cleanup.ts";
@@ -49,6 +53,7 @@ import { SECRETS_COMMANDS } from "./commands/secrets.ts";
 import { SKILLS_COMMANDS } from "./commands/skills.ts";
 import { MIGRATION_COMMANDS } from "./commands/migration.ts";
 import { NOTION_COMMANDS } from "./commands/notion.ts";
+import { SPACE_FILE_COMMANDS } from "./commands/space-file.ts";
 import { SWITCH_COMMANDS } from "./commands/switch.ts";
 import { DATABASE_COMMANDS } from "./commands/database.ts";
 import { PULL_COMMANDS } from "./commands/pull.ts";
@@ -111,6 +116,7 @@ export const COMMANDS: readonly Command[] = [
   assistantFindingsCommand,
   assistantDismissCommand,
   syncTrackedCommand,
+  syncWaitingCommand,
   syncWordingCommand,
   syncPropertiesCommand,
   syncSnapshotCommand,
@@ -127,6 +133,19 @@ export const COMMANDS: readonly Command[] = [
   syncClosedCommand,
   syncClosedQuestionCommand,
   syncClosedRecordCommand,
+  ...processCommands,
+  syncAddedCommand,
+  syncListCommand,
+  syncEditsCommand,
+  syncEditsOnCommand,
+  syncEditsOffCommand,
+  syncListAgainCommand,
+  syncTakeCommand,
+  syncUndoCommand,
+  syncPlacesCommand,
+  syncPlacesFillCommand,
+  syncPlacesQuestionCommand,
+  syncPlacesRecordCommand,
   viewsCommand,
   linkCommand,
   queryCommand,
@@ -142,7 +161,6 @@ export const COMMANDS: readonly Command[] = [
   ackCommand,
   ...STATUS_LINE_COMMANDS,
   problemReportCommand,
-  packCommand,
   ...WEEKLY_COMMANDS,
   ...CLEANUP_COMMANDS,
   ...WORKFLOW_COMMANDS,
@@ -156,6 +174,7 @@ export const COMMANDS: readonly Command[] = [
   ...SKILLS_COMMANDS,
   ...MIGRATION_COMMANDS,
   ...NOTION_COMMANDS,
+  ...SPACE_FILE_COMMANDS,
   ...MEMORY_COMMANDS,
   ...AUDIT_COMMANDS,
 ];

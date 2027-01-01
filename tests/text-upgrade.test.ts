@@ -16,9 +16,9 @@ const SKILL = "brain-query/SKILL.md";
 const CONVERTED = [
   "commands/extract", "commands/init", "commands/link", "commands/migration", "commands/repo", "commands/skills", "commands/upgrade",
   "lib/agent-settings", "lib/brain", "lib/brain-path", "lib/fs-safe", "lib/journal", "lib/notion-migrations", "lib/own-skills-write", "lib/restoration",
-  "lib/skill-edits", "lib/skills-pin", "lib/tree-files", "lib/upgrade-git", "lib/upgrade-needs", "lib/upgrade-projects", "lib/wrong-brain",
+  "lib/skill-edits", "lib/skills-pin", "lib/step-back", "lib/tree-files", "lib/upgrade-git", "lib/upgrade-needs", "lib/upgrade-projects", "lib/wrong-brain",
 ];
-const ONLY_FOR_THE_AGENT = ["lib/migration-record", "lib/own-skills"];
+const ONLY_FOR_THE_AGENT = ["lib/added-settings", "lib/migration-record", "lib/own-skills"];
 const SAYS_A_STATE_IN_SPANISH = ["recoveryTexts.recovered"];
 const SAME_IN_BOTH = new Set(["repoTexts.severity.error"]);
 
@@ -92,7 +92,7 @@ test("upgrade speaks Spanish, adds no language key, and its commit and log stay 
     const result = await w.run("upgrade");
     assert.equal(result.code, 0, result.stdout + result.stderr);
     assert.match(result.stdout, language === undefined ? /files changed, \d+ unchanged\n[^]*Projects: 0 upgraded/ : /cambiados?, \d+ sin cambios\n[^]*Proyectos: 0 actualizados/);
-    assert.match(result.stderr, language === undefined ? /Git branch has no upstream/ : /La rama de Git no tiene una rama remota/);
+    assert.match(result.stderr, language === undefined ? /Not backed up: no backup is set up\. Say "fix my backup"\./ : /Sin copia de seguridad: no hay ninguna copia de seguridad configurada\. Di «arregla mi copia de seguridad»\./);
     assert.equal((await w.config()).settings.language, language);
     assert.equal(Object.hasOwn((await w.config()).notion, "language"), false);
     assert.match(git(w.target, "log", "-1", "--format=%s"), /^upgrade: ultimate brain \d/);

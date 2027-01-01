@@ -168,6 +168,41 @@ test("the installed brain is out of PATH, and the other programs beside it stay"
   assert.match(readFileSync(join(windows, "bin-0", "npm.cmd"), "utf8"), /^@call ".*npm\.cmd" %\*\r\n$/);
 });
 
+test("without a base it starts from the head the branch last pushed, or from main before the first push, and says which (CC-813)", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "touched-base-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", ["-c", "user.name=Tests", "-c", "user.email=tests@example.test", ...args], { cwd: root, encoding: "utf8" }).trim();
+  const change = (name) => { writeFileSync(join(root, "src", `${name}.mjs`), "export const value = 2;\n"); git("commit", "-qam", name); };
+  const listed = (...args) => {
+    const { stdout, stderr } = spawnSync(process.execPath, [join(source, "scripts/touched.mjs"), "--list", ...args], { cwd: root, encoding: "utf8", env: { ...process.env, UB_ROOT: root } });
+    const lines = stdout.split("\n");
+    return { tests: lines.filter((line) => line.startsWith("tests/")), base: lines.find((line) => line.startsWith("Base: ")) ?? stderr };
+  };
+  for (const folder of ["src", "tests"]) mkdirSync(join(root, folder));
+  for (const name of ["one", "two"]) {
+    writeFileSync(join(root, "src", `${name}.mjs`), "export const value = 1;\n");
+    writeFileSync(join(root, "tests", `${name}.test.mjs`), `import "../src/${name}.mjs";\n`);
+  }
+  git("init", "-q", "-b", "main");
+  git("add", ".");
+  git("commit", "-qm", "start");
+  git("checkout", "-qb", "claude/work");
+  change("one");
+  assert.deepEqual(listed(), { tests: ["tests/one.test.mjs"], base: "Base: main." });
+  git("update-ref", "refs/remotes/origin/claude/work", "HEAD");
+  assert.deepEqual(listed().tests, []);
+  change("two");
+  const pushed = listed();
+  assert.deepEqual(pushed.tests, ["tests/two.test.mjs"]);
+  assert.match(pushed.base, /^Base: the head this branch last pushed \(origin\/claude\/work\); for all of the branch: npm run touched -- main\.$/);
+  assert.deepEqual(listed("main"), { tests: ["tests/one.test.mjs", "tests/two.test.mjs"], base: "Base: main, as given." });
+  git("checkout", "-q", "--detach");
+  assert.equal(listed().base, "Base: main.");
+  git("checkout", "-q", "main");
+  git("update-ref", "refs/remotes/origin/main", "claude/work");
+  assert.deepEqual(listed(), { tests: [], base: "Base: main." });
+});
+
 test("the command reads committed, uncommitted and new files, runs only what it picked without the installed brain, and fails with it", (t) => {
   const root = mkdtempSync(join(tmpdir(), "touched-run-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -209,6 +244,8 @@ test("the command reads committed, uncommitted and new files, runs only what it 
   const limited = run("HEAD", "--concurrency", "1");
   assert.equal(limited.status, 0, limited.stdout + limited.stderr);
   assert.match(limited.stdout, /ran two/);
+  git("commit", "-qam", "two");
+  assert.deepEqual(listed("HEAD~1"), ["tests/new.test.mjs", "tests/two.test.mjs"], "since an earlier commit of this branch, not since main");
   const refused = run("--concurrency", "none");
   assert.deepEqual([refused.status, refused.stdout], [1, ""]);
   assert.match(refused.stderr, /takes a whole number from 1, not "none"/);

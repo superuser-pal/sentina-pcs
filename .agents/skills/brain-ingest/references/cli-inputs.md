@@ -160,7 +160,7 @@ A Document is a `reference` note with an `origin` (references/extraction.md, "Do
 - the projects have different `area`s: no `area`, and one line in the report (with the input's lines in an unattended run, under Check in an attended one): `<meeting or Document title>: its projects are in different Areas (<Area>, <Area>), so no Area was set.`;
 - a project written in this batch counts by its own `area`.
 
-An `area` the user set (on the row, or already in the note) stays, whatever its projects' Areas. Nothing older is backfilled. The Area is what Notion's read-only Domain rollup reads, so a meeting or Document with no Area shows no Domain.
+An `area` the user set (on the row, or already in the note) stays, whatever its projects' Areas. A meeting, Document or source still with no `area` after this is asked in the same reply, before the publish: the brain-catch-up skill's [references/places.md](../../brain-catch-up/references/places.md), "After the inputs, before the publish" (0.26.0, decision 0193 §1; not in an unattended run). The catch-up places an older one by the same rule. The Area is what Notion's read-only Domain rollup reads, so a meeting or Document with no Area shows no Domain.
 
 ## 3. The proposals batch
 
@@ -272,7 +272,7 @@ and the page is created with the body `Done when: Venue confirmed in writing`. A
 
 ### Who a Waiting On task names (0.19.0)
 
-A `waiting_on` item names the person you wait on: `"owner": "<their name as written>"`. Give it `"owner_person": "<per- id>"` too when that name is the title or an alias of exactly one person note that `brain query --candidates "<name>" --types person` returns; the brain then puts the person in the task's **People** (a relation, the default Tasks database). Never guess: a name that matches no person, or two, gets no `owner_person`, and `sync tasks` answers with a `TASK_OWNER_NOT_SET` warning; the task is created with People empty, and the report names it under Check: `"<title>": People left empty, "<name>" matches no person` (or `matches <n> people`). Only a task the brain creates gets People, only a Waiting On one (your own tasks keep it empty, which means yours), and the brain never changes People on a task afterwards. A database whose owner is a person or text property takes the name as before; `owner_person` is checked there and not sent.
+A `waiting_on` item names the person you wait on: `"owner": "<their name as written>"`. Give it `"owner_person": "<per- id>"` too when that name is the title or an alias of exactly one person note that `brain query --candidates '<name>' --types person` returns; the brain then puts the person in the task's **People** (a relation, the default Tasks database). Never guess: a name that matches no person, or two, gets no `owner_person`, and `sync tasks` answers with a `TASK_OWNER_NOT_SET` warning; the task is created with People empty, and the report names it under Check: `"<title>": People left empty, "<name>" matches no person` (or `matches <n> people`). Only a task the brain creates gets People, only a Waiting On one (your own tasks keep it empty, which means yours), and the brain never changes People on a task afterwards. A database whose owner is a person or text property takes the name as before; `owner_person` is checked there and not sent.
 
 ## 5. Log line
 

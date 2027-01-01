@@ -404,6 +404,26 @@ test("if_empty and add keep what you set, and an absent, an unreadable and a wro
   assert.doesNotMatch(note, /Ghost|Renamed/);
 });
 
+test("a value with expect is written only over exactly those pages, also on a page nobody edited and with no baseline", async (context) => {
+  for (const [expect, result] of [[[OTHER], "written"], [[OTHER.replaceAll("-", "")], "written"], [[], "kept"], [[OTHER, ACME], "kept"], ["x", "INPUT_INVALID"]] as const) {
+    const notion = await standIn(context);
+    const { dir, home, run } = await brainCopy(context);
+    const item = { id: "mtg-8c4n2p7w", type: "meeting", database: "meetings", database_id: MEETINGS, page_id: MEETING, action: "update", body: null, sections: null, pending_relations: [], properties: { Project: { type: "relation", value: [ACME], expect } }, published: { Project: [ACME] } };
+    const { json } = await cli(dir, home, ["sync", "publish", "--render", await renderFile(run, [item])], { UB_TEST_NOTION_API: notion.base });
+    assert.equal(json.error?.code ?? json.data.items[0].result, result);
+    assert.equal(writes(notion).length, result === "written" ? 1 : 0);
+    if (result === "kept") assert.deepEqual(json.data.items[0].kept, [{ property: "Project", reason: "CHANGED_IN_NOTION" }]);
+  }
+});
+
+test("a row that already holds what an expect item sends counts as written, and is recorded (#951, item 22)", async (context) => {
+  const notion = await standIn(context);
+  const { dir, home, run } = await brainCopy(context);
+  const item = { id: "mtg-8c4n2p7w", type: "meeting", database: "meetings", database_id: MEETINGS, page_id: MEETING, action: "update", body: null, sections: null, pending_relations: [], properties: { Project: { type: "relation", value: [OTHER], expect: [ACME] } }, published: { Project: [OTHER] } };
+  const { json } = await cli(dir, home, ["sync", "publish", "--render", await renderFile(run, [item])], { UB_TEST_NOTION_API: notion.base });
+  assert.deepEqual([json.data.items[0].result, json.data.items[0].how, json.data.items[0].kept, writes(notion).length], ["written", "held", [], 0]);
+});
+
 test("with no token, or the render's pull no longer in force, nothing is called and nothing written", async (context) => {
   const notion = await standIn(context);
   const { dir, home, run } = await brainCopy(context);
@@ -431,7 +451,7 @@ test("a refused token stops the run before any other call, and the pages written
   assert.equal(notion.calls.at(-1)!.path, "/pages");
 });
 
-test("a 429 on a write is waited out and the write sent again, and the token is in no result or record", async (context) => {
+test("a 429 on a change of a page is waited out, the page read again and the change sent, and the token is in no result or record", async (context) => {
   const notion = await standIn(context);
   const { dir } = await brainCopy(context);
   let limited = false;
@@ -450,6 +470,24 @@ test("a 429 on a write is waited out and the write sent again, and the token is 
   assert.ok(notion.calls.every((call) => call.authorization === `Bearer ${TOKEN}`));
   assert.doesNotMatch(JSON.stringify(results), new RegExp(TOKEN));
   assert.doesNotMatch(readFileSync(join(dir, WRITES_PATH), "utf8"), new RegExp(TOKEN));
+});
+
+test("a property you change while Notion asks the program to wait is kept, never written over", async (context) => {
+  const notion = await standIn(context);
+  const { dir } = await brainCopy(context);
+  let limited = false;
+  notion.answer = (call) => {
+    if (call.method === "PATCH") { limited = true; return { status: 429 }; }
+    if (limited && call.method === "GET" && call.path.startsWith("/pages/")) return { status: 200, body: { object: "page", id: call.path.split("/")[2], in_trash: false, last_edited_time: NOW, properties: { Summary: { type: "rich_text", rich_text: [{ type: "text", plain_text: "Mine, typed meanwhile" }] } } } };
+    return null;
+  };
+  const access = { path: "program" as const, token: TOKEN, base: notion.base };
+  const results: PublishResult[] = [];
+  const noWait: ReadTiming = { sleep: async () => {}, clock: () => 0, interval: 0, timeout: 5_000, backoff: [1, 2], patience: 10_000 };
+  const render = { rendered_at: NOW, snapshot: DIGEST, items: [update({ Summary: { type: "rich_text", value: "New" } }, { Summary: "New" }) as never] };
+  await publishItems((method, path, body) => notionCall(dir, access, method, path, body), { root: dir, render, readFrom: READ_FROM, baseline: () => ({ Summary: "Product lead at Acme." }), now: () => new Date(NOW) }, results, noWait);
+  assert.deepEqual([results[0]!.result, results[0]!.kept?.[0], writes(notion).length], ["kept", { property: "Summary", reason: "CHANGED_IN_NOTION" }, 1]);
+  assert.deepEqual(recordLines(dir).map((line) => line.event), ["sending", "refused"]);
 });
 
 test("a date with no time in the baseline doesn't match a date with a time in Notion: your added time is kept and named", async (context) => {
@@ -819,12 +857,12 @@ test("a write Notion didn't take is settled not-written, sent again, and its res
   assert.match(await frontmatter(dir, "knowledge/people/maria-lopez.md"), /notion_published:[\s\S]*Summary: Product manager at Acme\./);
 });
 
-test("a Weekly row's opening line waits for the agent as a body does, and isn't recorded as sent (CC-746)", async (context) => {
+test("a Weekly row written by line waits for the agent as a body does, and isn't recorded as sent (CC-746, CC-769)", async (context) => {
   const notion = await standIn(context);
   const { dir, home, run } = await brainCopy(context);
-  const item = update({ Summary: { type: "rich_text", value: "New" } }, { Summary: "New", "@content": `sha256:${"b".repeat(64)}`, "@row_text": `sha256:${"c".repeat(64)}` }, { body: null, opening: { old: ". Do it now.", new: ". Done." } });
+  const item = update({ Summary: { type: "rich_text", value: "New" } }, { Summary: "New", "@content": `sha256:${"b".repeat(64)}`, "@row_text": `sha256:${"c".repeat(64)}`, "@lines": { row: "aaaaaaaaaaaa" } }, { body: null, by_line: true });
   const published = await cli(dir, home, ["sync", "publish", "--render", await renderFile(run, [item])], { UB_TEST_NOTION_API: notion.base });
   assert.equal(published.code, 0, published.text);
   assert.deepEqual(published.json.data.items.map((one: PublishResult) => [one.result, one.waiting]), [["written", "body"]]);
-  assert.doesNotMatch(await frontmatter(dir, "knowledge/people/maria-lopez.md"), /@content|@row_text/);
+  assert.doesNotMatch(await frontmatter(dir, "knowledge/people/maria-lopez.md"), /@content|@row_text|@lines/);
 });

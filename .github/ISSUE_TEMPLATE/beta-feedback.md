@@ -12,6 +12,6 @@ labels: beta
 
 **What did you expect?**
 
-**Your setup:** sentina-pcs x.y.z (`brain --version`) · Claude Code / Codex · Notion AI: yes / no · Mac / Windows / Linux
+**Your setup:** sentina-pcs x.y.z (`brain --version`) · Claude Code / Codex · Mac / Windows / Linux
 
 **Your setup report, if you have one:** say "show my setup report" in your brain folder and paste it. It holds counts and codes only.

@@ -102,6 +102,14 @@ export async function commitSubjects(root: string): Promise<string[]> {
   return (await gitAnswer(root, ["log", "--format=%s"])).toString("utf8").split("\n");
 }
 
+export async function lockCommits(root: string): Promise<string[]> {
+  return (await gitAnswer(root, ["log", "--format=%H", "--diff-filter=AM", "--", "skills.lock.json"])).toString("utf8").split("\n").filter(Boolean);
+}
+
+export function committedFile(root: string, commit: string, path: string): Promise<Buffer | null> {
+  return git(root, ["cat-file", "blob", `${commit}:./${path}`]).then((run) => run.stdout, () => null);
+}
+
 export async function lastUpgradeVersion(root: string, context: GitContext | null, running: string): Promise<string | null> {
   if (context === null || context.head === null) return null;
   for (const subject of await commitSubjects(root)) {
@@ -260,7 +268,6 @@ export async function hasIdentity(root: string): Promise<boolean> {
 export interface Footprint {
   files: Map<string, "created" | "updated" | "removed" | "log">;
   folders: Set<string>;
-  moved: Set<string>;
   log: string | null;
 }
 
@@ -286,7 +293,7 @@ export function compareUncommitted(
     if (file?.action === "log") {
       conflict = { reason: "log", affects: [file.path], resolution: say.log(path) };
     } else if (file !== undefined) {
-      conflict = { reason: "changed", affects: [file.path], resolution: say.changed(footprint.moved.has(file.path) ? "moved" : file.action) };
+      conflict = { reason: "changed", affects: [file.path], resolution: say.changed(file.action) };
     } else {
       const colliding = all.filter((other) => key(other).startsWith(`${own}/`) || (own.startsWith(`${key(other)}/`) && footprint.files.has(other))).sort(compare);
       if (colliding.length > 0) {

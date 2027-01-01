@@ -1,4 +1,3 @@
-import { suggestedAreas, type NoAreaEvidence } from "./assistant-findings.ts";
 import type { InputProblem } from "./input.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import { claimParts, type Claim, type Target } from "./weekly-corrections.ts";
@@ -36,10 +35,7 @@ const WORK_LABEL: Record<string, string> = {
 };
 const KNOWLEDGE_LABEL: Record<JudgedFinding["kind"], string> = { contradiction: "Contradiction", stale: staysEnglish("Stale fact"), promotion: "Promotion", duplicate: "Duplicate", theme: "Theme" };
 const ACTION_SIGNALS = new Set(["project_stalled", "project_no_next_step", "project_done_but_open"]);
-const DOUBTFUL_SIGNALS = new Set(["project_misplaced", "project_duplicate", "task_no_project", "area_no_domain", "area_empty", "no_area"]);
-
-export const oneSuggestedArea = (finding: { signal: string; evidence?: unknown }): boolean =>
-  finding.signal === "no_area" && suggestedAreas(finding.evidence as NoAreaEvidence).length === 1;
+const DOUBTFUL_SIGNALS = new Set(["project_misplaced", "project_duplicate", "task_no_project", "area_no_domain", "area_empty"]);
 const DOUBTFUL_ORDER: Record<string, number> = { stale: 1, promotion: 2, duplicate: 3 };
 
 interface Candidate {
@@ -174,7 +170,6 @@ export function computeSelection(input: SelectInput, notes: ReadonlyMap<string, 
       continue;
     }
     if (!ACTION_SIGNALS.has(signal) && !DOUBTFUL_SIGNALS.has(signal)) continue;
-    if (signal === "no_area" && !oneSuggestedArea(finding)) continue;
     const shape = itemShape(finding as unknown as { signal: string; subject: unknown; recommendations: unknown });
     if (shape === null || shape.lives !== "session" || shape.recommendation === null) continue;
     if (retired(shape.targets)) continue;

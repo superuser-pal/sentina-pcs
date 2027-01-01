@@ -9,7 +9,7 @@ import ts from "typescript";
 
 import { questionsMarkdown } from "../src/lib/audit.ts";
 import { notionManifest } from "../src/lib/notion-manifest.ts";
-import { atClock, clock, dayMonth, dayMonthYear, dayRange, DAY_MONTH, monthRead, utc, weekdayDay } from "../src/text/dates.ts";
+import { atClock, clock, dayMonth, dayMonthYear, dayRange, DAY_MONTH, utc, weekdayDay } from "../src/text/dates.ts";
 import { inLanguage, language, type Language, LANGUAGES, languageOf, staysEnglish, texts } from "../src/text/language.ts";
 import * as words from "../src/text/words.ts";
 import { DEFAULT_TITLES, MINUTES_PREFIXES, NOTE_HEADINGS, NOTION_TEXT, PHRASES, readPattern, said, SELECTION, spellings, TEST_QUESTIONS, WEEKLY, WHAT_CHANGED, wordRead, type Word, type Words } from "../src/text/words.ts";
@@ -197,7 +197,7 @@ test("what the product said before 0.25.0 is still understood beside the new for
 test("a Spanish phrase that is near another request is named in the skill that owns it", async () => {
   const owners: ReadonlyArray<readonly [Word, string]> = [
     [PHRASES.what_needs_my_decision, "brain-apply/SKILL.md"],
-    [PHRASES.apply_notion_migrations, "brain-notion-change/SKILL.md"],
+    [PHRASES.apply_notion_migrations, "brain-connect-notion/SKILL.md"],
     [PHRASES.show_my_key_context, "brain-query/SKILL.md"],
     [PHRASES.show_my_key_context, "brain-query/references/key-layer.md"],
     [PHRASES.let_skill_run("brain-catch-up"), "brain-setup/references/own-skills.md"],
@@ -235,7 +235,5 @@ test("a month is read in either language, whatever is set", () => {
   const months = LANGUAGES.map((each) => Array.from({ length: 12 }, (_, index) => inLanguage(each, () => dayMonth(`2026-${String(index + 1).padStart(2, "0")}-05`))));
   for (const set of LANGUAGES) for (const written of months) inLanguage(set, () => written.forEach((text, index) => {
     assert.match(text, new RegExp(`^${DAY_MONTH}$`));
-    assert.equal(monthRead(text.split(" ")[1]!), index + 1);
   }));
-  assert.equal(monthRead("Smarch"), undefined);
 });

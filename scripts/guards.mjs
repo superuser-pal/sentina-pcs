@@ -23,7 +23,15 @@ export const CHECKS = [
   { name: "command index", run: `${TEST} tests/cli-contract-index.test.ts`, repair: "list each command section of spec/cli/ in the index of spec/cli.md" },
   { name: "public names", run: `${TEST} tests/surface.test.ts`, repair: "make spec/surface.md and the code hold the same names" },
   { name: "settings commands", run: `${TEST} tests/config-commands.test.ts`, repair: "print a brain config command as the program takes it: a key of spec/schemas/brain.schema.json, and a JSON value ('\"es\"')" },
+  { name: "skill commands", run: `${TEST} tests/skills-commands.test.ts`, repair: "write in brain/<name>/ what the test asks for: a command as the CLI takes it, or a link from the skill to its reference" },
   { name: "guides", run: `${TEST} "tests/guides-*.test.ts"`, repair: "make the README and the setup page, in both languages, say what the product says" },
+  { name: "installer", run: `${TEST} tests/installer.test.mjs`, repair: "make the install prompt, both scripts, their pins and the skill's words for a no agree, in both languages" },
+  { name: "product name", run: `${TEST} tests/product-name.test.ts`, repair: "write the product's names, old and new, where the test looks for them (spec/product-name.md)" },
+  { name: "command lists", run: `${TEST} tests/made-up-language.test.ts tests/text-space-rows.test.ts`, repair: "put a new command, or a new input of one, on the list the test names, with its reason" },
+  { name: "scheduled runs", run: `${TEST} --test-name-pattern "has its line in cli.md|exactly one of the two lists|holds the same two lists" tests/unattended-guard.test.ts tests/wrong-brain.test.ts`, repair: "put each writing command in one list of spec/cli.md §4.2, and in GOVERNING_COMMANDS when a scheduled run is refused it" },
+  { name: "product files", run: `${TEST} --test-name-pattern="is known by its hash" tests/skill-commits.test.ts`, repair: "add the hash it prints to RELEASED_PRODUCT_FILES in src/lib/product-files.ts, and keep the earlier ones: without it, an upgrade or a step back takes the file for one the user edited" },
+  { name: "going back", run: `${TEST} tests/rollback-before-0-22-0.test.ts`, repair: "name a new setting of brain.json in the test's list and where going back is explained: spec/skills-delivery.md §8.1, docs/setup.md, docs/releasing.md" },
+  { name: "setup texts", run: `${TEST} tests/setup-spanish.test.ts tests/setup-used.test.ts`, repair: "make brain/brain-setup/ and its references/es.md say the same, or change the test with the text it quotes" },
 ];
 
 function outcomeOf(status, output) {

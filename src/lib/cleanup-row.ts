@@ -10,7 +10,7 @@ import type { Workspace } from "./workspace.ts";
 import { noteTexts } from "../text/remaining.ts";
 
 export const CLEANUP_KINDS = ["remove", "restore", "independence"] as const;
-const STANDS_ON_ITS_TEXT = new Set(["decision", "question", "concept", "reference", "memory"]);
+const STANDS_ON_ITS_TEXT = new Set(["decision", "question", "reference", "memory"]);
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
 function withoutRestricted(note: Note, lines: ReadonlySet<number>): string {

@@ -43,6 +43,12 @@
             "unreachable"
           ]
         },
+        "why": {
+          "description": "Why Notion wasn't read, when nobody could: the brain has no Notion token and the agent has the hosted connection (0.26.0, spec/cli/notion-token.md §5.57.7). Written by brain weekly snapshot. Optional, unreachable only.",
+          "enum": [
+            "no-token"
+          ]
+        },
         "project_statuses": {
           "type": "array",
           "description": "The option names of Projects · Status in the database's order (spec/assistant.md §2.1, decision 0119 §3). Optional, live only.",
@@ -415,7 +421,7 @@
           }
         },
         "databases": {
-          "description": "The databases visible in your Notion space (0.23.0, decision 0134 §7, spec/weekly-review.md §17.4): id, title and the parent page id (empty when it has none). Optional, live only.",
+          "description": "The databases you registered, and those inside the brain's own Notion space (0.23.0, decision 0134 §7, spec/weekly-review.md §17.4): id, title and the parent page id (empty when it has none). Optional, live only.",
           "type": "array",
           "items": {
             "type": "object",
@@ -450,6 +456,7 @@
               "meetings",
               "goals",
               "databases",
+              "some_databases",
               "links"
             ]
           }

@@ -15,10 +15,10 @@ Read for the work in front of you:
 - **Launching or coordinating Orca workers:** [docs/orca.md](docs/orca.md).
 
 ## Rules for every agent
-- **Claude Code builds, on Opus:** every task, on a `claude/` branch. **The `pr-reviewer` sub-agent reviews** every one of those PRs and builds nothing. Codex builds nothing now; it may review when the user asks, and its pass counts too (decisions 0044, 0063, [0182](decisions/0182-agents-md-holds-only-what-every-agent-needs.md)).
+- **Codex builds the rest of 0.26.0** on `codex/` branches under [0201](decisions/0201-codex-builds-the-rest-of-0-26-0.md). When one reaches its limit and the author asks, the other goes on in the same branch. Each of those PRs is reviewed by a fresh session that didn't build it, Codex or the `pr-reviewer` sub-agent. Outside that decision, Claude Code builds on Opus and the `pr-reviewer` sub-agent reviews each `claude/` PR. A Codex pass counts for a `claude/` PR when the user asks (0044, 0063, 0182).
 - **Never merge a PR or push to `main`.** The user alone merges, turns on auto-merge, ticks the ruleset's bypass or changes the ruleset. Only `scripts/release.mjs` pushes to `main`, and only it makes a release (decisions 0038, 0040, 0073, 0118).
-- **Only the reviewer ticks a PR's boxes and writes a verdict line.** The agent that built the PR does neither.
-- **One branch and one worktree per task:** `claude/<task-id>-<slug>` in `../ub-<task-id>`, from `main` or, in a stack, from the branch of the task below it. `node scripts/task.mjs start <task-id>` makes both. Never create a worktree by hand: that skips the slug check and the hooks. Never edit files in the main checkout: it stays on a clean `main` and is used only to release (decisions 0038, 0046).
+- **On a `claude/` PR,** the reviewer ticks the boxes and writes the verdict. **On a `codex/` PR,** the builder ticks the boxes with evidence via `scripts/tick-box.mjs`, and the independent reviewer posts findings without a verdict line.
+- **One branch and one worktree per task:** `claude/<task-id>-<slug>` or `codex/<task-id>-<slug>` in `../ub-<task-id>`, from `main` or, in a stack, from the branch of the task below it. `node scripts/task.mjs start <task-id>` makes both. Pass `--codex` for a Codex build. Never create a worktree by hand: that skips the slug check and the hooks. Never edit files in the main checkout: it stays on a clean `main` and is used only to release (decisions 0038, 0046).
 - **Specs are contracts.** A CLI change follows a spec on `main` or in the same PR. When code does something the spec doesn't define, the spec is fixed first, then the code.
 - **A new feature needs an explicit roadmap change:** a decision the user accepts.
 
@@ -37,7 +37,7 @@ Read for the work in front of you:
 | `templates/brain/` | Skeleton for a new user brain |
 | `brain/`, `snapshot.config.json`, `skills-provenance/` | The brain skills, their range and linked skills, and their attribution (skills-delivery §9.12, §9.13) |
 | `.agents/skills/` | The build of `brain/`, never edited by hand (`npm run skills`) |
-| `notion/prompts/` | Notion AI prompts generated from the space design |
+| `notion/prompts/` | Prompts that build the Notion space, generated from the space design |
 | `build/` | `TASKS.md`: plan and status of open work; `HISTORY.md`: done releases |
 | `docs/`, `decisions/`, `synthesis/`, `reviews/` | Product intent, decisions, finished research: written with the user |
 | `sources/` | Clones of reviewed repos. Gitignored, untrusted: never run their code |

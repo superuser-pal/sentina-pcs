@@ -24,7 +24,7 @@ Writes the snapshot of §5.14.1 from the Notion replies the skill saved, so the 
 | `domains` | Domains is on |
 | `orgs` | Orgs is on |
 | `documents` (or `references`) | Documents is on |
-| `goals`, `key_results` | Planning is on |
+| `goals`, `key_results` | Planning is on, or rows of a Notion filled before the brain may wait (0.26.0, §5.14.23) |
 | `tasks` | Tasks and Documents are on and `notion.tasks.properties.document_asked` is mapped |
 
 No other database is expected: not a retired one, not Meetings or Factories, and not the Tasks query of a catch-up for tasks with no Area. Nor the closed tasks (0.23.0, CC-624): Done and Won't Do tasks are found by their own query, filtered in Notion on the status and on a last edit at or after a bookmark, and never pass through a snapshot ([sync-closed.md](sync-closed.md), §5.14.18, which also says how a task closed before the start is left out). The tasks read by id are pages, not a database: one that couldn't be read passes no row (§5.14.1) and doesn't make the read incomplete.
@@ -37,7 +37,7 @@ Either way no snapshot is written, and the pull record stays as it was, so nothi
 
 **When it was read.** `read_from` is the earliest of `as_of` and the modification times of the reply files, in whole seconds. The skill saves each reply as it arrives and never copies an earlier run's. Making a snapshot again from the same files therefore doesn't make it newer.
 
-**The database of a row** is its page's `parent.database_id` (compared without dashes, in lower case) matched against `notion.databases` and `notion.tasks.database` (key `tasks`). A page whose database is not configured, or whose key is not a snapshot database (§5.14.1: `meetings`, `capture_inbox`) → `INPUT_INVALID`; a page of Meetings in a file named `meetings.ready.<n>.json` is read for the inputs only (below). A `references` key is written as `documents` (0049). Following `next_cursor` to the end stays the skill's job; whether it did is checked above (`INCOMPLETE_READ`, U-18). A result in the trash (`in_trash` or `archived` true) is left out.
+**The database of a row** is its page's `parent.database_id` (compared without dashes, in lower case) matched against `notion.databases` and `notion.tasks.database` (key `tasks`). A page whose database is not configured, or whose key is not a snapshot database (§5.14.1: `meetings`) → `INPUT_INVALID`; a page of Meetings in a file named `meetings.ready.<n>.json` is read for the inputs only (below). A `references` key is written as `documents` (0049). Following `next_cursor` to the end stays the skill's job; whether it did is checked above (`INCOMPLETE_READ`, U-18). A result in the trash (`in_trash` or `archived` true) is left out.
 
 **Each page becomes a row** `{ database, page_id, last_edited, properties }` (`page_id` = `id`, `last_edited` = `last_edited_time`), with these rules, which are the skill's (§5.14.1):
 - **Example rows (0084):** a page whose title (its property of type `title`) starts with `Example · `, or `Ejemplo · ` (0.24.0), whatever the language, is left out and counted in `examples_left_out`, for the report.

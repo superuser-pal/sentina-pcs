@@ -150,9 +150,9 @@ function connectedFactory(root: string, input: { config: Record<string, unknown>
   return factory === undefined || factoryWorkflow(input.brainRoot, factory.id) === null ? null : factory.name;
 }
 
-export const WHERE_PARAGRAPH = "Where things go: this folder's work is tracked as the `brain-workflow` skill says, on its Factory when it has one. Any other to-do or commitment goes to Notion's Tasks; anything else for the brain becomes an Inbox row. Plans stay here. Write a clear request at once; offer what was settled in one question at the close, as that skill's where-things-go reference says.";
+export const WHERE_PARAGRAPH = "Where things go: this folder's work is tracked as the `brain-tasks` skill says, on its Factory when it has one. Any other to-do or commitment goes to Notion's Tasks; anything else for the brain becomes an Inbox row. Plans stay here. Write a clear request at once; offer what was settled in one question at the close, as that skill's folder-places reference says.";
 
-const factoryParagraph = (name: string): string => `This folder is the Factory **${name}** in Notion. Start a session here with the \`brain-workflow\` skill, which reads this Factory's open tasks (To Do and Doing). With no request from the user, list them and ask which one before you plan anything; with a request, stop only if one of them might be it. Agree how to do a task before you build it. At the end set its status and write the Factory's overview.`;
+const factoryParagraph = (name: string): string => `This folder is the Factory **${name}** in Notion. Start a session here with the \`brain-tasks\` skill, which reads this Factory's open tasks (To Do and Doing). With no request from the user, list them and ask which one before you plan anything; with a request, stop only if one of them might be it. Agree how to do a task before you build it. At the end set its status and write the Factory's overview.`;
 
 export function instructionBlock(project: Note | undefined, area: Note | undefined, linked: readonly string[], recall: boolean, style: readonly string[] = [], domain?: Note, factory: string | null = null): string {
   const lines = [
@@ -178,12 +178,11 @@ export function instructionBlock(project: Note | undefined, area: Note | undefin
     "How: answer with the `brain-query` skill: it says how to search the brain and which notes to read. Without it, run `brain query --candidates \"<the question, in the user's words>\" --json` and `brain recall --search \"<the question>\" --json`, and read what they return with `brain query --read <id> --json`, not by opening the brain's files: only these commands leave out what the user excluded or has not approved. `brain recall` searches the user's lessons (memories), which `--candidates` doesn't: run both before you say the brain has nothing. For a date, budget, owner or other key fact, also read the note of the project, person or org it belongs to, whether or not the search returned it (find its id with `--types project`, `person` or `org`): its `facts` hold the current value, and its `timeline` marks a value `contested` when sources disagree. Cite each note by its path, or by its `cite` when it has none. Say when a fact is `contested` or `superseded`; read a replaced memory only with `--historical`, for a question about the past.",
   );
   if (recall) lines.push("", RECALL_PARAGRAPH);
-  const workflow = linked.includes("brain-workflow");
+  const workflow = linked.includes("brain-tasks");
   const session = workflow && factory !== null;
   if (session) lines.push("", factoryParagraph(factory));
   if (workflow) {
-    const adopt = linked.includes("brain-workflow-adopt") ? "; to take over its existing plans and tasks, use `brain-workflow-adopt`." : ".";
-    lines.push("", `To track this repo's work, the standard way or connected to a Notion Project or Area, use the \`brain-workflow\` skill${adopt}`, "", WHERE_PARAGRAPH);
+    lines.push("", `To track this repo's work, the standard way or connected to Notion as a Factory, or to take over its existing plans and tasks, use the \`brain-tasks\` skill.`, "", WHERE_PARAGRAPH);
   }
   if (style.length > 0) lines.push("", styleParagraph(style));
   lines.push(

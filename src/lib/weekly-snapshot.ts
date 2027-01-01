@@ -1,5 +1,6 @@
 import type { NotRead, Snapshot, TaskRow } from "./assistant-findings.ts";
 import { NOT_READ, taskStateOf } from "./assistant-findings.ts";
+import { BrainSpace, type Listed } from "./brain-space.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { databaseId, modulesOf } from "./modules.ts";
@@ -26,7 +27,8 @@ export interface WeeklyReadInput {
   local: string;
 }
 export interface LeftOut { field: string; why: string }
-const PART_OF: Readonly<Record<string, NotRead>> = { check: "checks", meetings_to_review: "meetings", goals: "goals", databases: "databases" };
+const SOME_DATABASES = "some_databases";
+const PART_OF: Readonly<Record<string, NotRead>> = { check: "checks", meetings_to_review: "meetings", goals: "goals", databases: "databases", [SOME_DATABASES]: SOME_DATABASES };
 export const partsNotRead = (left: readonly LeftOut[]): NotRead[] => {
   const parts = new Set(left.map(({ field }) => PART_OF[field] ?? "links"));
   return NOT_READ.filter((part) => parts.has(part));
@@ -130,21 +132,32 @@ class SavedRead {
     return null;
   }
 
-  async databases(registered: ReadonlySet<string>, product: ReadonlySet<string>): Promise<NonNullable<Snapshot["databases"]>> {
+  async databases(registered: ReadonlySet<string>, product: ReadonlySet<string>, space: BrainSpace | null): Promise<NonNullable<Snapshot["databases"]>> {
     const listed = await this.listedSources();
+    if (space === null) throw new ReadStopped("answer", null);
     const owner = new Map(this.opened);
     for (const { source, id } of listed) if (!owner.has(source) && (registered.has(pageKey(id)) || product.has(pageKey(id)))) owner.set(source, id);
     for (const { source, id } of listed) if (!owner.has(source)) owner.set(source, id);
+    const owners = listed.filter(({ source, id }) => pageKey(owner.get(source)) === pageKey(id));
+    const named = (id: string): boolean => registered.has(pageKey(id)) || product.has(pageKey(id));
+    const { held, whole } = await space.holding(listed, owners.filter(({ id }) => !named(id)));
     const out = new Map<string, { id: string; title: string; parent: string }>();
-    for (const { source, id, title, parent } of listed) {
-      if (out.has(id) || pageKey(owner.get(source)) !== pageKey(id)) continue;
-      out.set(id, { id, title, parent: registered.has(pageKey(id)) ? await this.pageOver(parent) : parentId(parent) });
+    let stopped: unknown = null;
+    for (const { id, title, parent } of owners) {
+      if (out.has(id) || !(named(id) || held.has(id))) continue;
+      try {
+        out.set(id, { id, title, parent: registered.has(pageKey(id)) ? await this.pageOver(parent, space) : parentId(parent) });
+      } catch (error) {
+        stopped = error;
+      }
     }
+    if (stopped !== null) throw stopped;
+    if (!whole) this.left_out.push({ field: SOME_DATABASES, why: "too many places to look at in one review" });
     return [...out.values()];
   }
 
-  private async listedSources(): Promise<Array<{ source: string; id: string; title: string; parent: unknown }>> {
-    const out: Array<{ source: string; id: string; title: string; parent: unknown }> = [];
+  private async listedSources(): Promise<Array<Listed & { title: string }>> {
+    const out: Array<Listed & { title: string }> = [];
     for (let cursor: string | null = null; ;) {
       const answer = await this.reader.request("POST", "/search", { filter: { property: "object", value: "data_source" }, page_size: 100, ...(cursor === null ? {} : { start_cursor: cursor }) });
       if (!ok(answer) || !Array.isArray((answer.body as { results?: unknown }).results)) throw new ReadStopped("answer", statusOf(answer));
@@ -159,10 +172,10 @@ class SavedRead {
     }
   }
 
-  private async pageOver(parent: unknown): Promise<string> {
+  private async pageOver(parent: unknown, space: BrainSpace): Promise<string> {
     let over = parent;
     for (let climbed = 0; climbed < BLOCKS_CLIMBED && isRecord(over) && typeof over.block_id === "string"; climbed += 1) {
-      const answer = await this.reader.request("GET", `/blocks/${over.block_id}`);
+      const answer = await space.ask({ kind: "blocks", id: over.block_id });
       if (!ok(answer)) throw new ReadStopped("answer", statusOf(answer));
       over = (answer.body as { parent?: unknown }).parent;
     }
@@ -280,7 +293,8 @@ export async function readWeekly(reader: Reader, input: WeeklyReadInput): Promis
 
   const databases = async (): Promise<void> => {
     const registry = Array.isArray(config.databases) ? config.databases.filter(isRecord).map((entry) => pageKey(entry.id)) : [];
-    const found = await read.optional("databases", () => read.databases(new Set(registry), productDatabases(config)));
+    const space = live.areas === undefined || live.projects === undefined ? null : new BrainSpace(reader, config, [...live.areas, ...live.projects].map((row) => row.page_id));
+    const found = await read.optional("databases", () => read.databases(new Set(registry), productDatabases(config), space));
     if (found !== undefined) live.databases = found;
   };
 

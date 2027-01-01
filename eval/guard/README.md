@@ -24,7 +24,7 @@ const guard = createGuard({ root: loadSpace().root, token: process.env.NOTION_TO
 const page = await guard.call("GET", `/pages/${id}`);
 ```
 
-From a shell or a session:
+From a shell or a session. `NOTION_TOKEN=…` marks a command that needs the token: [never type it there](../../docs/releasing.md#once-per-machine).
 
 ```sh
 NOTION_TOKEN=… node eval/guard/guard.mjs GET /pages/<id>
@@ -34,6 +34,8 @@ NOTION_TOKEN=… node eval/guard/guard.mjs PATCH /pages/<id> --body change.json
 `--notion-version <date>` sends that API version in place of the guard's own (`2026-03-11`), to check a call as a connection on another version sends it: the local Notion MCP sends `2025-09-03`.
 
 A refused call prints `refused: <why>` and exits 3.
+
+**Views are only read:** a list of views (`GET /views`) names a database or a data source inside the space, and `GET /views/<id>` is proven through its database. Any other call to a view is refused.
 
 ## As a local server, for the brain's program (CC-645)
 

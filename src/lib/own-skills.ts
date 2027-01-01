@@ -13,6 +13,17 @@ import { folderNames, isNoise, listFilesSync, readFileIfRegular, sameButLineEndi
 export const SKILL_FILE = "SKILL.md";
 export const NO_BASELINE = "none";
 
+export const RETIRED_SKILLS: ReadonlyMap<string, string | null> = new Map([
+  ["ultimate-assistant", "brain-tasks"],
+  ["brain-workflow", "brain-tasks"],
+  ["brain-workflow-adopt", "brain-tasks"],
+  ["brain-notion-change", "brain-connect-notion"],
+  ["brain-grilling", "brain-query"],
+  ["brain-to-questionnaire", "brain-query"],
+  ["brain-research", "brain-query"],
+  ["brain-wait-what", null],
+]);
+
 export interface SkillKeys { name: string | null; replaces: string | null; baseline: string | null; unattended: string | null }
 export interface OwnSkill { name: string; baseline: string; unattended: boolean }
 

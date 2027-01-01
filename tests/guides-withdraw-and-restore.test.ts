@@ -20,12 +20,12 @@ const inOrder = (text: string, words: string[]) => {
   assert.ok(at.every((place, i) => place >= 0 && (i === 0 || place > at[i - 1]!)), words.map((word, i) => `${word}: ${at[i]}`).join("; "));
 };
 
-test("the withdrawal guide tells stopping reads, leaving out, keeping local and replacing a copy apart, then walks them in order", async () => {
+test("the withdrawal guide tells stopping reads, leaving out, keeping local and removing an earlier copy apart, then walks them in order", async () => {
   const setup = await read("docs/setup.md");
   const guide = section(setup, "## Taking something back out of your brain");
-  for (const words of ["\"stop pulling Slack\"", "**Meeting only**", "\"keep this one on my computer\"", "\"make my context pack for ChatGPT\""]) assert.ok(guide.includes(words), words);
+  for (const words of ["\"stop pulling Slack\"", "**Meeting only**", "\"keep this one on my computer\""]) assert.ok(guide.includes(words), words);
   const steps = section(setup, "### Withdrawing something everywhere it went");
-  inOrder(steps, ["**Stop what reads it.**", "**Leave it out.**", "**Decide what rests on it.**", "**Refresh the reports.**", "**Replace the copies.**", "**Know what Git keeps.**", "**If someone forwards it to you again,**"]);
+  inOrder(steps, ["**Stop what reads it.**", "**Leave it out.**", "**Decide what rests on it.**", "**Refresh the reports.**", "**Remove copies you previously uploaded.**", "**Know what Git keeps.**", "**If someone forwards it to you again,**"]);
   assert.match(steps, /doesn't change before your yes/);
   assert.match(steps, /never rewrites that history/);
   assert.match(steps, /an email, a file, a message, an event or a row\*\* that already came in, say "take the Acme quote email out of my brain"/);
@@ -36,7 +36,7 @@ test("the withdrawal guide tells stopping reads, leaving out, keeping local and 
 test("the restore guide names what stays on the old computer, keeps the schedule off until the first catch-up, and reuses the rollback guidance", async () => {
   const setup = await read("docs/setup.md");
   const guide = section(setup, "## Your brain on another computer");
-  for (const words of ["`_runs/`", "password store", "**Before you leave the old computer,**", "brain schedule remove --here", "gh repo clone", "brain upgrade", "brain notion token set", "**If the old computer is gone,**", "**On Linux,**"]) assert.ok(guide.includes(words), words);
+  for (const words of ["`_runs/`", "password store", "**Before you leave the old computer,**", "brain schedule remove --here", "gh repo clone", "brain upgrade", "set up my Notion token", "**If the old computer is gone,**", "**On Linux,**"]) assert.ok(guide.includes(words), words);
   inOrder(guide, ["**Leave the schedule off for now.**", "**Catch up once in a session.**", "Brain ID", "**Then schedule it here:**", "brain schedule install"]);
   assert.ok(guide.includes("[Settings to remove before going back](#settings-to-remove-before-going-back)"), "the rollback steps are linked, not repeated");
   assert.ok(guide.includes("[Going back to an earlier version](#going-back-to-an-earlier-version)"));

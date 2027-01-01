@@ -152,8 +152,8 @@ The **invalid reason** is one of `not a file`, `unreadable`, `not JSON`, `schema
 
 | | Operational | General |
 |---|---|---|
-| Source | the fork's `brain/` folder (from CC-105, §9.1; in phase A the product's `skills/`) | any other repository; until 0.25.0, also the other skill folders in the fork (§10.5) |
-| Released as | a snapshot (§2), tag `brain-v<version>` | its own repository's releases, outside this contract |
+| Source | the product's `brain/` folder (§9.12); the fork supplied them from CC-105 until CC-642 | any other repository; until 0.25.0, also the other skill folders in the fork (§10.5) |
+| Released as | a snapshot (§2), in the product tag and npm package (§9.16); also a fork asset through 0.25.0 | its own repository's releases, outside this contract |
 | Installed by | `brain init` / `brain upgrade` into the brain; `brain link` (only `targets` with `linked_repo`) into a linked repo or folder | the user, by that repository's instructions, into `~/.claude/skills/` and `~/.agents/skills/` |
 | Pinned | per brain, by `skills.lock.json` | never |
 | Updated by | `brain upgrade` only | the user, any time |
@@ -309,13 +309,15 @@ A skill that gets one of these codes stops the operation and passes the message 
 
 ## 8. Rollback (CC-100)
 
+**From 0.26.0 to 0.25.0 there is one step,** `brain upgrade --back` (§8.4), and this list isn't used. It stays for a version older than 0.25.0, and for two versions with the same settings and Notion space.
+
 **After an upgrade the user wants to undo:**
 
 **Before step 1,** only when `<previous_cli>` is older than 0.20.0 and this computer runs the schedule: `brain schedule remove --here` with the newer CLI, while its skills are still pinned (the command is guarded), since the older one has no `brain run-due` and neither lists nor removes the one entry that calls it (cli.md §5.21.1); after the last step, `brain schedule install` with the older CLI installs its own entries from `settings.schedule`.
 
 **Before step 1,** only when `<previous_cli>` is older than 0.24.0: remove the settings it can't read (§8.1) and, in a brain that uses Spanish, follow the order of §8.3.
 
-1. In the brain: `git revert <upgrade commit>`. This restores the old lock and the old skill files in one commit.
+1. In the brain: `git revert <upgrade commit>`. This restores the old lock and the old skill files in one commit. **It stops with a conflict on `log/<YYYY-MM>.md`** when anything was logged since the upgrade in the same month, since both add lines at the end of that file. The log is kept: `git checkout --ours -- log`, `git add log`, `git revert --continue`. Another file in conflict is one the user changed since: they choose.
 2. `npm install -g sentina-pcs@<previous_cli>` (the `previous_cli` the upgrade reported; also the old lock's `installed_by` when there was a lock). After a first pin the revert removes the lock, and the brain is `unpinned` again, as before the upgrade. When `previous_cli` is `null` the upgrade can't name the version: reinstall the one you ran before (`npm ls -g` shows it before you install the new one). A version before 0.25.0 is in the old package, so there the lines are `npm uninstall -g sentina-pcs` and, for example, `npm install -g ultimate-brain@0.24.0` ([product-name.md](product-name.md) §5).
 3. Only when `<previous_cli>` is older than 0.20.0: delete the brain's secret scan hook, `.git/hooks/pre-commit`, which that version can't run and which would stop every commit (cli.md §5.45.3). The next `brain upgrade` to 0.20.0 or later installs it again.
 3. `brain lint` exits 0. Info issues such as `skills-update-available` don't count.
@@ -336,7 +338,7 @@ Every `brain.json` schema has `additionalProperties: false`, so a CLI refuses a 
 | Added in | Key | Written by |
 |---|---|---|
 | 0.22.0 | `notion.token`, the name of the Notion token in each computer's secure store | `brain notion token set` (cli.md §5.57) |
-| 0.22.0 | `notion.properties`, the binding of the space's properties | brain-notion-change (cli.md §5.56.5) |
+| 0.22.0 | `notion.properties`, the binding of the space's properties | brain-connect-notion (cli.md §5.56.5) |
 | 0.23.0 | `notion.tasks.properties.agent`, the Tasks database's Agent select, also when it is `""` | brain-connect-notion (setup.md §6.2.5) |
 | 0.23.0 | `settings.schedule.catch_up.model`, `settings.schedule.weekly_review.model` | `brain schedule install --job-model` (cli.md §5.21.13) |
 | 0.23.0 | `settings.unattended.max_usd` | `brain schedule install catch-up --max-budget-usd` (cli.md §5.21.13) |
@@ -346,7 +348,7 @@ Every `brain.json` schema has `additionalProperties: false`, so a CLI refuses a 
 
 In a CLI older than the key's version, `brain lint` reports `brain-config`, and a command that validates the file (`status`, `sync …`; cli.md §4) stops with `BRAIN_CONFIG_INVALID`. Its `config unset` validates its result (`INPUT_INVALID`), so it can't remove one key while another stands, and a CLI before 0.22.0 has no command that deletes the token from the secure store.
 
-**An older CLI stays strict.** No release loosens an earlier version's validation, and no earlier version is patched to accept keys a later one added. Going back is made safe by removing those keys with the newer CLI first. A release that adds a key to `brain.json` adds it to this table, to the recovery below and to the two guides that repeat it (docs/setup.md, docs/releasing.md).
+**An older CLI stays strict.** No release loosens an earlier version's validation, and no earlier version is patched to accept keys a later one added. Going back is made safe by removing those keys with the newer CLI first. A release that adds a key to `brain.json` adds it to this table, to the recovery below and to the two guides that repeat it (docs/setup.md, docs/releasing.md). **A key added since 0.25.0** is declared for the step of §8.4 instead, which takes it out by itself: from 0.26.0, going back to any earlier version starts with that step.
 
 **The recovery,** with the CLI that wrote the keys or a later one whose version the brain's pin admits (the commands are guarded, §4), before step 1 of §8:
 
@@ -362,7 +364,7 @@ Each `unset` and `remove` is idempotent and a no-op for a key that is absent (`r
 
 **Already gone back** (the earlier CLI says `BRAIN_CONFIG_INVALID` or `brain-config`): install the CLI that wrote the keys again. If the upgrade was already reverted (step 1 of §8), the guard asks for `brain upgrade` (`SKILLS_INCOMPATIBLE`, CLI newer than the range); run it. Then the recovery above, then §8 again, from the newest upgrade commit. Editing `brain.json` by hand isn't the supported path: it leaves a token in the secure store, where no command of a version before 0.22.0 deletes it.
 
-**Coming forward again,** `brain upgrade`; the workspace's owner runs `brain notion token set` on each computer that should use the token (cli.md §5.57.2), "check my Notion space" (brain-notion-change) saves the binding again, brain-connect-notion maps the Agent select, and "schedule my brain" (brain-catch-up) sets a job's model and the ceiling. For Spanish, `brain config set settings.language '"es"'`. Whether others can edit your space is asked again when a ticked fact waits for the answer.
+**Coming forward again,** `brain upgrade`; the workspace's owner runs `brain notion token set` on each computer that should use the token (cli.md §5.57.2), "check my Notion space" (brain-connect-notion) saves the binding again, brain-connect-notion maps the Agent select, and "schedule my brain" (brain-catch-up) sets a job's model and the ceiling. For Spanish, `brain config set settings.language '"es"'`. Whether others can edit your space is asked again when a ticked fact waits for the answer.
 
 **Its tests** (`tests/rollback-before-0-22-0.test.ts`) keep the published 0.21.0 and 0.22.0 `brain.schema.json` byte for byte, from their tags. They compare today's schema with both, and fail when a key either one refuses isn't in this section and the two guides. They prove on synthetic brains, for each key, that the recovered `brain.json` passes the earlier schema, keeps every other value, and that no secret is in a file or an output. The end-to-end scenario `r-rollback-notion-settings` (since 0.23.0) runs the recovery on the reference brain with the candidate. A run of the token's step against the real Keychain and Credential Manager is native coverage, recorded with the release's native run, not here.
 
@@ -400,6 +402,98 @@ Nothing in the notes is lost or changed by this, but the brain and the space dri
 
 **Its test** (`tests/language-settings.test.ts`) keeps 0.23.0's `brain.schema.json` byte for byte. On synthetic brains it runs the steps above and the way back without Notion, and proves what each leaves. It also reads the same rows from an English and a Spanish space with no key, which is how an older version reads them.
 
+### 8.4 One step back from 0.26.0 to 0.25.0 (CC-772, CC-801, #787, #650)
+
+"Take my brain back to 0.25.0" keeps everything added since. **Before it, the agent asks the user to catch up on each of their computers:** what one computer hasn't sent yet, and its own record of what it wrote to Notion, can't be seen from another.
+
+It has two parts, in this order, both with 0.26.0 installed:
+
+1. **Notion, by the agent** (brain-connect-notion): the **Back to 0.25.0** line of each step of migration 0036, from the last step to the first, each with the user's yes and recorded (cli.md §5.53), then the outcome `undone` with the steps that stay.
+2. **The brain, by the program:** `brain upgrade --back` (cli.md §5.15.2), one commit. It refuses, and names what is left, while part 1 isn't done.
+
+Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back the projects' folders, the schedule's text and the generated lists. A folder linked with `brain link` alone needs that command again. On each other computer with the brain, `git pull --ff-only` in its folder comes first, once the first has finished and its commit is in the private copy: 0.25.0 refuses a brain that is still on 0.26.0 (cli/upgrade.md §5.15).
+
+**It names first what 0.25.0 would do badly** (cli.md §5.15.2), in the dry run, in the refusal and at the end, so the user can settle it while 0.26.0 is there:
+- **It stops for a key fact's deletion** that waits for an answer, or that has a yes not yet applied. 0.25.0 refuses that yes and leaves the fact.
+- **It names each edit of theirs that came in from Notion and is still in,** with its undo (`edits_in`). One that the brain has replaced since isn't in any more.
+- **It names each link held for a page the brain doesn't have,** in a field that also links a note with no page (`held_links`): once 0.25.0 makes that page it sends the field whole, without the held link.
+- **It names each Document or report whose page Notion may have made** with no answer (`unsure_pages`), and each weekly review 0.25.0 can write whole (`weekly_rows`).
+- **It names each Factory whose Overview may hold lines the user typed,** so they look and copy theirs out first (`overviews`).
+
+**It shows, renames and moves, and deletes nothing of the user's.** 0.26.0 deletes no field. A field that someone deleted comes back only by hand in Notion, and the agent says so. Notes, the log, tasks, values and the user's own skills stay as they are at that moment, not as they were before the upgrade.
+
+**Why it isn't a revert** of the upgrade's commit: that stops on the log (§8 step 1), and would leave what later commands wrote with 0.26.0's formats. The step reads from Git's history the product's files as 0.25.0 left them, and writes those alone.
+
+**What a later change declares.** A row that gives 0.25.0 something to undo adds its declaration in its own PR; nobody rewrites the step. Tests fail on the first, second and fourth when one is missing (`tests/step-back.test.ts`).
+
+| The change | What declares it | What the step does |
+|---|---|---|
+| Any rule of `brain.schema.json` that isn't 0.25.0's: a key, a value, a name's pattern, a limit, a type | an entry of `ADDED_SINCE_0_25_0` (`src/lib/added-settings.ts`), a row in the table below, and in the test the rule as it reads today with an example, which must go and come back | takes it out, keeps its value in `_back/settings.json`; the next `brain upgrade` puts it back |
+| Another stored file that 0.25.0 also reads (a note, a proposal, a workflow, a weekly state, the lock) | 0.26.0 adds to it nothing that 0.25.0 refuses. When its schema's rules change all the same, a row below says what 0.25.0 does with the new form, and the test holds the schema's hash, so the next change is asked about too | what the row says |
+| Something 0.25.0 accepts and reads wrongly | a row below, its code in `src/lib/step-back.ts` and its test | what the row says |
+| A step of migration 0036 | its line `**Back to 0.25.0:**`, starting with **undone**, **stays** with why 0.25.0 works with it, or **instead** with what is done | names the migration as waiting until its record is `undone` |
+| A file only 0.26.0 reads | a row below that says it stays | nothing |
+| A skill, its name, the rules block, the two sub-agents, the write path's file | nothing: the lock and Git's history hold them | puts 0.25.0's back. What a person wrote under the name of a skill that 0.26.0 retired stops it first |
+| A linked folder, the schedule | nothing, while 0.25.0's own `brain upgrade` or `brain link` writes it whole. Otherwise, a row below | nothing; `next` names the commands |
+| The commit hook's text | a row below: 0.25.0 would take a text it doesn't know for one the user changed | what the row says |
+
+**How a setting is written in `ADDED_SINCE_0_25_0`:** `{ "path", "also" }`.
+- `path` is `settings.notion_edits` for a key; `settings.switches.notion-edits` for a name 0.25.0's pattern refuses; `databases[].fields` for a key of each entry of a list, whose entries are told apart by `name`; `settings.mode=new` for a value 0.25.0 doesn't know, of a key it does. For a limit or a type that got wider it is the key: 0.25.0 then uses its default.
+- `also` changes neighbours, only where the key was there: a value sets one, `null` takes it out. It is for a neighbour the schema ties to the key, or when 0.25.0 would otherwise do more than the user allowed.
+- **A setting and its neighbours go back together** or not at all.
+
+**A worked example.** CC-614 saves the fields it may read as `databases[].fields`. Without that key 0.25.0 would answer from the row's name alone. So the entry is `{ path: "databases[].fields", also: { state: "known", map: null, never: null, check: null } }`: the table goes back as known and not read, with no mapping, since 0.25.0 refuses one on a table that isn't connected. The next upgrade restores all of it in one go.
+
+**Declared so far:**
+
+| Row | What 0.26.0 left | Going back |
+|---|---|---|
+| CC-614 | `databases[].fields`, the fields a table of yours is read for when you ask (capture-and-review §14.11). 0.25.0 refuses the key | taken out, and the table goes back as `known` and not read, with no mapping. Its switch stays on, which 0.25.0's `lint` names and which reads nothing. The next upgrade restores the fields, the mapping and the state together |
+| CC-764 | `@lines` in an area's or a project's `notion_published`. 0.25.0 keeps it and never updates it, so a later 0.26.0 would take the brain's lines for the user's | taken out of every note. A page where the user kept lines of their own is named: 0.25.0 writes a brief whole |
+| CC-765 | a waiting proposal that a key fact you deleted in Notion be removed from the brain (`after` is `null`), or one with a yes that wasn't applied. 0.25.0 refuses that yes (`INVALID_RESULT`) and leaves the note as it was. In Key Facts, 0.26.0 holds a line it can't read as a fact, and 0.25.0 drops it at the next change of a fact | waited for: it is answered, or applied, first, with 0.26.0. "Put it back in Notion" ends the wait only after a catch-up. The agent tells the user to copy such a line out of Key Facts first, since only the page shows it |
+| CC-808 | a waiting question about a value both sides changed: an ordinary `notion_correction` with the brain's value as `before`. 0.25.0 doesn't ask it: at its first pull that reads the row, the brain's value isn't what was last published, so it closes the question (`withdrawn`, `BRAIN_CHANGED`) and reports the conflict `BOTH_CHANGED`, as it does for any value both sides changed. If the user answers before that pull, it applies the answer. **A waiting question about an emptied Name, Summary or Why** (`after: null`): 0.25.0 asks it as any correction, a no puts the value back, and a yes fails (`INVALID_RESULT`) and changes nothing. No setting, key or file. A `plan.json` with `both`, outside the brain, is one 0.25.0 refuses | nothing. **What is lost with it:** in 0.25.0 a yes that comes after the brain changed the value closes the question again, and what the user typed is kept by the conflict, as always in 0.25.0, until they settle it. The next pull starts from a new plan |
+| CC-766 | nothing in a note that 0.25.0 lacks: the records of a new Document or report are 0.25.0's own. In `_runs/notion-writes.jsonl`, a `sending` with `with_body` for a Document, `database_id` on a `found`, `page_id` on an `unknown` answered `503`, `marks_differ` on a `settled`, and the line `not-made`, which 0.25.0 passes over. 0.25.0 settles such a create, when its end is still unknown, as `no-body` and records nothing. Its next pull links a Document's page by its Brain ID; a report's page is found by no pull, and 0.25.0's agent would make it again (both seen with the published 0.25.0) | for each Document or report with no `notion` whose last create in the write record names a `page_id` and isn't `refused`, the note's `notion` is written from that `page_id`, with no `notion_published`: a link with no baseline, so 0.25.0 renders an `update` and never a `create`. Settling it first isn't enough: a page whose text wasn't found whole ends `differs` or `no-body`, which closes the write and leaves a report unlinked. A create whose end isn't known and that names no page is settled by a catch-up first, with 0.26.0; the step names it while it isn't (`unsure_pages`), and doesn't stop for it. The write record is this computer's, so a page made from another one isn't seen. The file itself needs nothing: 0.25.0 reads every line of it |
+| CC-769 | `@lines` in a weekly review's `notion_published`, and `@carried`, the items whose text of yours came along from an earlier week. 0.25.0 keeps `@carried` and never reads it. It writes a week's row whole when the week is run again, when its open items move to the next week, or at its first publish when the row still waited for a text. Only the tick and the note of an item that stays in the row are kept. **An item that moves or leaves goes from the page with its tick and its note,** every line you typed on the page goes, and nothing of it reaches the next week's row | `@lines` is taken out. `@carried` stays, so a later 0.26.0 brings no line a second time, and is written empty where there was none, so it still brings along what waited to move. **Each week whose row 0.25.0 can write is named** (`weekly_rows`, cli.md §5.15.2), whether or not something was typed there, since only the page shows it, also when the step stops for something that waits. Before the install line the skill reads each page and shows everything of the user's on it, ticks not yet sent and notes included, to copy first |
+| CC-772 | `migration-record.schema.json`: the input takes `stays`. The file's own form is 0.25.0's | nothing |
+| CC-773, CC-774 | `notion.tasks.properties.agent` with the new name, and migration 0036 | waited for: the name is set back with the field's, and the record is `undone` |
+| CC-775 | nothing in the brain's files. In Notion, the steps H1 to H5 of 0036: the page New Home, and its place in the menu | their lines: New Home stays, out of the menu, so the earlier Home, which was never hidden or changed, is the only one the menu leads to. A Home button the user pointed at New Home goes on opening it: no program can read or change one. Forward again, H1 finds the page by its id in the earlier record, asks nothing and shows it in the menu again |
+| CC-776 | the steps F1 and E1 to E4 of 0036. The brain still reads Accepted, as 0.25.0 does | their lines: the buttons, Accept, the skill pages and the texts as they were; what was settled stays |
+| CC-777 | nothing in the brain's files that 0.25.0 refuses: no setting, no field of a note, and the `apps` line of the log is 0.25.0's own. In Notion, the steps G1 and G2 of 0036: the page Guide for any AI, and the lines on Guide. Outside both, the text the user pasted in the Claude or ChatGPT app, which sends it to that page | their lines: Guide for any AI stays, with one text that tells an app to do nothing there. One the user changed stays as they left it, so an app may still follow it, and the agent says so. Coming forward fills it again, also when G1 is in `stays`; Guide loses the product's lines on 0.26.0. **No program reaches the pasted text:** the user is told to take it out, and 0.25.0 gives its own |
+| CC-803 | nothing in the brain that 0.25.0 refuses: the token, its name and the log line are 0.25.0's own. `assistant.schema.json` and `weekly.schema.json`: `not_read` takes `some_databases` in the weekly snapshot, outside the brain, and in the plan made from it. 0.25.0 would refuse that snapshot, but its own review writes the file again before it reads it. "Later" is a `setup` line with `result=failed reason=later`, which 0.25.0 reads as not answered, so it may ask once after a yes to the schedule | the line stays, and the token stays in use; nothing for the snapshot |
+| CC-778 | `_assistant/places.json`, what the user said to leave without a place, and the lines `place` and `places` of the log | all stay. 0.25.0 never reads the file: its weekly review and "place them" name those rows again, and a later 0.26.0 still knows the answers. The Areas written are ordinary Areas |
+| CC-812 | nothing: no setting, field or file is added. A map that stopped halfway is finished in 0.25.0 behind a pull, as before | nothing |
+| CC-805 | nothing in the brain that 0.25.0 refuses. In `_runs/`, on this computer, `notion` `no-token` on a run and `not-set` for the place Notion: 0.25.0 reads both files and keeps them, and shows neither. `assistant.schema.json`: the weekly snapshot, outside the brain, takes `why` `no-token`. 0.25.0 would refuse that snapshot, but its own review writes the file again before it reads it | nothing |
+| CC-767 | `_assistant/taken-in.json`: which rows of a Notion filled before the brain came in, which stay in Notion and which wait, with each joined note's earlier `lifecycle`. The lines `taken-in`, `taken-in-undo` and `taken-in-again` of the log. Planning may be on because a goal came in. A relation in a note's `notion_published` may be `null`: held, since in Notion it points at a row that isn't in the brain. A note joined with a row may have `notion`, no `notion_fields` and no `Name` in `notion_published`. 0.25.0 knows neither: its next publish would send the relation without the link, and the whole joined note over its row | **Code, `src/lib/step-back.ts`.** Each held relation gets as its baseline what the brain itself would send, and so does every property of a joined note (area, goal, project, person, org or domain). So after the step no relation is `null`, and 0.25.0's `sync render --changed` sends none of those properties while the brain's value stays as it is, whether the plan has the row or not. With the row, 0.25.0 asks. A change to that same relation made in the brain with 0.25.0 is sent, whole, as 0.25.0 always does. So is a link the brain already had to a note with no page, once 0.25.0 makes that page: no baseline 0.25.0 understands prevents it, so the step names them first (`held_links`). The file and the log lines stay, and nothing in them is refused; `_assistant/taken-in-unfinished.json` is finished first, as by any command. **0.25.0 never reads the file,** so its next sync takes in each row that waits or that the user left in Notion or undid: the agent says so before going back. A later 0.26.0 still knows the rest, and holds the links again when it next reads the row |
+| CC-768, CC-810 | `settings.notion_edits`, the user's answer, or the `true` a new brain starts with. 0.25.0 refuses the key. In `_assistant/taken-in.json`, `queued`, `edits_from` and entries with `edits`, `lifecycle` and `back`, and the log lines `edits-in` and `edits-undo`. Proposals of what came in, `applied` with `decided_by: notion`, which 0.25.0's schema has | the setting is taken out, and put back with the user's answer. `queued` and `edits_from` leave the file, so after the next upgrade the first plan asks about everything again. The file and the lines stay, and 0.25.0 never reads them. **Edits taken in stay.** Before part 2, while 0.26.0 is there to undo them, the step lists those still in, each with its undo (`edits_in`), and the agent asks which to undo. **What is queued** is a waiting `notion_correction`, which 0.25.0 asks about |
+| CC-800 | `autoMemoryEnabled` in the brain's `.claude/settings.json`, and the answer on a log line | both stay: 0.25.0 leaves the key as it finds it |
+| CC-779 | The folder `_tasks/`: the record of the tasks given to an AI with no Factory, in the form of `_workflows/` with a `destination` 0.25.0 doesn't know (connected-workflows.md §8.5) (all else new in `workflow.schema.json` is in a snapshot, an input that isn't stored). In `_workflows/`, nothing in form: an item is never `done` without `accepted`, which 0.25.0 accepts too, and `back_to_review` is only in a reply. A Factory's `review` items are 0.25.0's own | `_tasks/` stays: 0.25.0 never reads the folder, and its lint names nothing in it. **What it means there:** 0.25.0 lists a task in Doing for you to go on with, doesn't know who had it, doesn't list one in To review, and marks its own work Done again. A later 0.26.0 reads the records and takes each status from Notion |
+| CC-780 | `_assistant/processes/`, the processes you approved, and the log lines `process-approved` and `process-withdrawn`. Nothing in `_workflows/` or `_tasks/`: an item started by a process has an ordinary `approved_at` and a progress line | all stay. 0.25.0 never reads the folder, so it agrees the plan of every task, also of one that names a process. A later 0.26.0 compares each page with its copy again |
+| CC-781 | nothing in form (`workflow.schema.json` changes only in a snapshot, an input that isn't stored): a moved workflow is an ordinary one on a Factory, in `_workflows/` with its ids, and the entry, the row, the relation on its tasks and `modules.factories` are 0.25.0's own. In Notion, the step C2 of 0036 hides the eight settings on Areas and Projects, and no value of them was changed | all stays, and C2's line shows the eight settings again. A `review` that the move set on To review goes back with A5's line of 0036. **What it means there:** moved work goes on in its Factory in 0.25.0, which can't move it back, and the page of its Project or Area has no Workflow toggle. Work that wasn't moved goes on where it was: 0.25.0 writes its tasks again, and reads its level from the page, as before. What an AI brought back to its record is in it. The old page may still say Connected for work that moved: 0.25.0 doesn't read a Project or an Area with no work tied to it, unless you connect another folder there |
+| CC-786 | nothing in the brain's files that 0.25.0 refuses: twelve skills, whose names the lock holds. In Notion, the pages Test my plan, Questions for someone and Research of Skills, made in step E1 of 0036 | the 19 skills are back from the lock and Git's history, `brain-tasks` goes, and 0.25.0's own `brain upgrade` does the same in each linked folder. The schedule's entry names no skill, so it isn't touched. The three pages that step E1 made go to Notion's trash, each only when it still has the text it was made with; one you changed since stays, and the agent names it. 0.25.0 reads none of them. **A skill or a Factory of yours that you changed to say `brain-tasks`** keeps that text: no program looks for it on the way back, and the agent says so |
+| CC-788 | nothing that 0.25.0 refuses. `note.schema.json` no longer takes the type `concept`, and `brain.json` no longer takes `capture_inbox` under `notion.databases`: 0.25.0 still does, and no file of 0.26.0 holds them. The files in `packs/` and the extension's earlier captures stay where they are | all stay. 0.25.0 brings back its own pack and extension commands |
+| CC-809 | `@asked_text`, `@text_seen`, `@text_waits` and `@text_kept` in a Document's `notion_published`, all strings with no text, and the log lines `text-added` and `text-left`. Text the user took in is an ordinary body, or a source of `kind: note` | all stay: 0.25.0 keeps the keys and never reads them, so it asks nothing. It replaces a page without looking for the user's lines, as it always did |
+| CC-818 | nothing that 0.25.0 refuses. The record of an Overview (`factories[].overview`) has 0.25.0's own form, also when the program wrote the page (`factory overview --publish`). What it knows of the page's blocks is in `_runs/notion-text/`, on this computer. An undone fact's new timeline entry is a copy of an earlier one, with its `source` and `passage` | all stay. 0.25.0 reads the record, and its agent writes the next Overview over the same toggle. It hides an undone value whose source is excluded, as any other of that source. An Overview cut halfway has no record, so 0.25.0 writes it again |
+| CC-819 | in a Factory's `published`, `@lines` and `@content`: hashes of the lines in the Overview, with a `+` on each one that isn't known as the program's. In the page's record in `_runs/notion-text/`, on this computer, `kept_earlier`: older lines were kept and no reply has said so yet. 0.25.0 doesn't read that folder. 0.25.0 takes any key there, keeps both and sends neither to Notion | both stay. **0.25.0's agent replaces everything inside the toggle,** so what a person typed there goes to Notion's trash at its next Overview, as before 0.26.0. The step names those Factories first (`overviews`). After coming forward, `@content` is no longer the recorded overview's, so the hashes don't count: 0.25.0's text is replaced only when the toggle holds exactly it, and otherwise every line stays |
+| CC-798 | nothing in form: the line that closes "Your structure" and the steps of two skills. `brain query --place` writes nothing | the skills go back with the lock, and 0.25.0's `brain index` writes its own closing line again |
+
+**Still to be built:** CC-787 declares here, in its own PR, what it adds. Nothing is expected beyond rules and skills, which go back with the lock.
+
+**Coming forward again** is `brain upgrade` with 0.26.0: it installs the files, puts the kept settings back and deletes `_back/settings.json`. **Nothing is dropped in silence** (warning `SETTINGS_NOT_PUT_BACK`): a setting that can't go back, since its table is gone or the schema refuses it, stays in the file and is named at each upgrade; one you changed meanwhile keeps your newer value, and is named once. Then migration 0036 again: what stayed counts as done, and the tasks that moved to Doing go back to To review, only those still in Doing.
+
+**A step cut short.** Part 1 is a migration's record: its first new step is **Go back to 0.25.0**, so a later session knows which way it was going and goes on from the step it reached (cli.md §5.53). Part 2 is one journaled commit (cli.md §3.6): nothing of it is kept, or `brain recover` takes back what was written, and it is run again. Run once more after it ended, it changes nothing and gives the last steps again, unless 0.26.0 left something since, here or on another computer: that waits or is taken out as the first time.
+
+**A space with no record of 0036,** made or connected with 0.26.0, goes back too: the agent runs the same lines on what the space holds, records what it does, and sets the template version to `0035`.
+
+**Not possible:** a brain made on 0.26.0 was never on 0.25.0, so there is nothing to go back to (it waits for the author's yes, as leaving the old tabs merged does). A brain without Git, or whose lock can't be read, neither. A version before 0.25.0 is two trips: this step, then §8 with 0.25.0.
+
+**The step leaves the program** with CC-795, which deletes what 0.26.0 hid: after it there is no way back.
+
+**Its tests** (`tests/step-back.test.ts`) keep the published 0.25.0 `brain.schema.json` byte for byte, and hashes of the rules of its other schemas of stored files. They compare every rule, whatever its keyword, and leave out only descriptions. On synthetic brains they go forward, use the brain, go back, use it and go forward again. 
+- **With the published 0.25.0** (CC-801), taken from its tag: a test that needs it fails without the tag and never skips, and CI fetches it. `tests/step-back-trip-*.test.ts` go forward, use the brain, go back, use it and go forward again on `tests/edits-world.ts`, in both languages, with a linked folder: no note, text or value changes, 0.25.0 finds no error, and it would send nothing that 0.26.0 wouldn't. `tests/step-back-faults.test.ts` plants a fault in each of three places.
+- **Cut** (`tests/step-back-cut-*.test.ts`): the step, and the upgrade that comes forward again, are killed at writes spread from the first to the last, recovered and run again. The files are then those of a run that wasn't cut.
+- **With the packed files:** `scripts/package-step-back.mjs`, part of `npm run test:package`, takes 0.25.0 from npm. It checks that each page 0.25.0 writes whole was named before.
+- **The run on the test space** isn't a test of the repo: it is CC-801's live part.
+
 ## 9. Transition: today's delivery keeps working
 
 | Phase | Package snapshot | Brain |
@@ -420,7 +514,7 @@ Nothing in the notes is lost or changed by this, but the brain and the space dri
 **Phase A rules:**
 - `skills/` stays the one editable source. `scripts/build-skills.ts` mirrors it to `.agents/skills/` as today, except that entries whose name starts with `.` (such as `.DS_Store`) are neither copied nor listed, and a symbolic link in `skills/` is a validation error. The mirror's `README.md` stays and is ignored.
 - **`snapshot.json` is generated, not committed.** `npm run build` (so also `prepack`) and `npm test` (its `pretest` step) write it to `.agents/skills/snapshot.json`, from the mirror and `package.json`'s version (`node --experimental-strip-types scripts/build-skills.ts --snapshot`). It is listed in `.gitignore`, and `build-skills.ts --check` ignores it. A source checkout that has run neither has no package snapshot: its CLI treats it as invalid (`manifest-missing`). Tests that need a package snapshot build one in a temporary folder with the same generator; `npm test` writes the checkout's for scripts that run the source CLI against the checkout (`scripts/score-ingest.mjs`).
-- **An `unpinned` brain works as before:** the guard lets every command through, lint compares against the package, and the only new output is the `skills-unpinned` info.
+- **An `unpinned` brain works as before,** except that from 0.26.0 one whose Git history says an earlier version than 0.25.0 is refused, and `brain upgrade` needs that history to say 0.25.0 or later ([cli.md](cli.md) §4): the guard lets every command through, lint compares against the package, and the only new output is the `skills-unpinned` info.
 - **CLIs before 0.9.0** ignore `skills.lock.json`, which is not in a note folder. If one runs `brain upgrade` on a pinned brain, it rewrites the skill files without touching the lock. The next 0.9.0+ lint reports the result as `product-file` drift, and `brain upgrade` with 0.9.0+ repairs it.
 - **No step needs both repositories upgraded at once.** Phase A ships without the fork. Phase B needs only a fork release whose range includes the CLI being released.
 
@@ -522,6 +616,8 @@ So the CLI's code changes only in `brain link`'s instruction block. The rest of 
 
 ### 9.7 The workflow skills in any working folder (CC-107's finding 9; the user's choice, 2026-11-05)
 
+**From 0.26.0 the two workflow skills are one, `brain-tasks`** (§9.15), and what follows holds for it. The names below are the ones of 0.9.2.
+
 - **Through `brain link`.** CC-105's fork release sets `snapshot.config.json`'s `linked_repo` to `["brain-query", "brain-workflow", "brain-workflow-adopt"]`. `brain link <folder>` then installs the three skills, pinned to the brain's version, in any folder it links, a Git repo or not (cli.md §5.12). A later `brain link` there refreshes them, and a later release that drops one from `linked_repo` retires it from the folder (§6.2).
 - **The instruction block** names the workflow skills and lets a connected workflow write its records through `brain workflow` commands (cli.md §5.12). A block written before is replaced in place, as every link run replaces it. A snapshot that links brain-workflow-adopt without brain-workflow gets no workflow lines: adoption runs brain-workflow's setup (brain-workflow-adopt step 1), so such a snapshot is a fork mistake, which the block doesn't hide.
 - **Never global.** The CLI still never writes a global skill folder (§4). A global copy of a workflow skill is a competing copy (§5). Without a brain, standard tracking is the fork's general skills' job (0059).
@@ -547,7 +643,7 @@ So the CLI's code changes only in `brain link`'s instruction block. The rest of 
 
 | Brain | With the 0.9.2 CLI |
 |---|---|
-| Made or last upgraded by 0.8.1 or earlier (no lock, `unpinned`) | The guard lets every command through (cli.md §5.28). `brain upgrade`: `from: null`; the lock is written for `ultimate-brain-skills 1.1.0`; skill folders the snapshot doesn't name are left alone (no old lock); the 0.9.0 and 0.9.1 steps (the `modules` block, the concept conversion, the retired keys) run in the same upgrade; `previous_cli` comes from the last `upgrade:` commit (§6.3). Rollback (§8) leaves it `unpinned` again. |
+| Made or last upgraded by 0.8.1 or earlier (no lock, `unpinned`) | From 0.26.0 `brain upgrade` refuses it (cli.md §4). Up to 0.25.0: the guard lets every command through (cli.md §5.28). `brain upgrade`: `from: null`; the lock is written for `ultimate-brain-skills 1.1.0`; skill folders the snapshot doesn't name are left alone (no old lock); the 0.9.0 and 0.9.1 steps (the `modules` block, the concept conversion, the retired keys) run in the same upgrade; `previous_cli` comes from the last `upgrade:` commit (§6.3). Rollback (§8) leaves it `unpinned` again. |
 | Pinned `ultimate-brain 0.9.0` or `0.9.1` | Its lock's range (`>=0.9.0 <0.10.0` or `>=0.9.1 <0.10.0`) admits 0.9.2, so every command runs, and lint reports `skills-update-available`. `brain upgrade`: rule 5, an ordinary upgrade; nothing retired; only the files that differ are written, plus the lock; `previous_cli` is the old lock's `installed_by`. Rollback (§8) restores the `ultimate-brain` pin, which the restored CLI accepts. |
 | Upgraded to 0.9.2, then run with a 0.9.0 or 0.9.1 CLI | The guard refuses with `SKILLS_INCOMPATIBLE` (older than `>=0.9.2-0`): install 0.9.2. If the user runs `brain upgrade` with the older CLI instead, its rule 5 switches the pin back to its own `ultimate-brain` snapshot, since another `name` is an ordinary upgrade in both directions. The brain is then consistent with that CLI, as after a rollback without the revert. |
 | Upgraded to 0.9.2, then run with a CLI before 0.9.0 | That CLI ignores the lock (§9, phase A rules); a later 0.9.2 `brain upgrade` repairs the skill files. |
@@ -604,11 +700,11 @@ The changes it carries, from `git log --format='%h %s' 458a94e..<P> -- skills/` 
 | Use | Snapshot inputs and manifest |
 |---|---|
 | Development and ordinary CI | Use `ultimate-brain-skills 0.0.0-local` for newly generated development copies. Its `cli` accepts the checkout's `package.json` version; do not move the declared release range or the npm version just to run tests. Use the recorded fork import repository and commit as the stable development `source`, identifying the import baseline. The current paths and bytes are identified by the generated file list, with each file's hash. The staged or checked-out source and generated copy must agree. Neither the output commit's eventual hash nor the local Git remote is an input. An unchanged copy from a product release can stay committed when it agrees byte for byte with the release build and the current source. |
-| An approved product candidate or stable release | Build from the exact source commit that passed the product's release preflight on `main`. The manifest's `source` names the canonical product repository and that already existing commit. Set the snapshot version chosen for the product release and use the declared `snapshot.config.json` CLI range. The range must accept the requested product version, including a candidate under §2.1. Commit the generated copy with the product release metadata. The product tag identifies this release commit, whose parent supplies the source. |
+| An approved product candidate or stable release | Build from the exact source commit that passed the product's release preflight on `main`. The manifest's `source` names the canonical product repository and that already existing commit. From 0.26.0 derive the snapshot version from the product version (§9.16), and use the declared `snapshot.config.json` CLI range. The range must accept the requested product version, including a candidate under §2.1. Commit the generated copy with the product release metadata. The product tag identifies this release commit, whose parent supplies the source. |
 
 Development copies are for source checkouts and tests. They cannot be released or installed over an existing published pin under §6.3. Test that upgrade path with a release-shaped fixture or a published candidate. At the move, preserve the original config for the import proof, then ensure the chosen range admits 0.23.0 and its candidates before CC-642 merges. A stable product release must ship a stable skills version.
 
-**Release gate.** Validate the generated folder and its compatibility before any external write. Prepare one snapshot for the product tag, the npm package and the public asset (§10.6). Compare the manifest and all extracted files across them and record the shipped version and integrity in the existing `Skills:` changelog line (§11.1). The old online vendoring check and separate fork integration gate (§11, retired) do not run for this path. Product PRs now carry the relevant operational compatibility work. During cutover, review and disposition any outstanding operational entries in the integration issue before retiring the product workflow. General skills and upstream-only work stayed in the public repository until 0.25.0 (§10.5).
+**Release gate.** Validate the generated folder and its compatibility before any external write. Prepare one snapshot for the product tag and npm package (§9.16). Record the shipped version and integrity in the existing `Skills:` changelog line (§11.1). The public asset was also shipped through 0.25.0 (§10.6). The old online vendoring check and separate fork integration gate (§11, retired) do not run for this path. Product PRs now carry the relevant operational compatibility work. During cutover, review and disposition any outstanding operational entries in the integration issue before retiring the product workflow. General skills and upstream-only work stayed in the public repository until 0.25.0 (§10.5).
 
 **Installed brains.** Keep format 1, the name `ultimate-brain-skills`, and the §2.2 integrity calculation. Version, range and source can change between releases even when file integrity is the same. Never change any manifest field of a released version. Continue to install through the current `init`, `link` and `upgrade` paths, preserve personal overrides, and use §8's rollback to restore the previous lock and files with the previous CLI. No additional setup, agent plugin or Notion change follows from this move.
 
@@ -627,9 +723,9 @@ After the import, and in a separate commit, `snapshot.config.json`'s `cli` moves
 
 **The builder.** `scripts/skills-snapshot.mjs`, a Node script with no new dependency, builds §2's folder from a Git input, never the working tree: the index (`--staged`, the default) or a commit (`--commit <ref>`). The files of a skill are the blobs under `brain/<name>/` that `git ls-files -s` (the index) or `git ls-tree -r` (a commit) lists, with §10.2's refusals: a symbolic link, a submodule, a file directly in `brain/`, a folder name that isn't lowercase kebab-case, a folder without `SKILL.md`, a `linked_repo` name with no folder. `snapshot.config.json` and the four `skills-provenance/` files come from the same input. The manifest is §2's, serialised as §2 says:
 
-| Field | Development copy | Release copy (§10.7) |
+| Field | Development copy | Release copy (§9.16) |
 |---|---|---|
-| `version` | `0.0.0-local` | the chosen skills version |
+| `version` | `0.0.0-local` | derived from the product version (§9.16) |
 | `cli` | phase A's rule on `package.json`'s version from the same input: `>=<v> <<major>.<minor + 1>.0` | `snapshot.config.json`'s `cli` |
 | `integrity` | absent (§2.2) | §2.2 |
 | `source` | `import.json` | `https://github.com/<owner>/<name>` from `package.json`'s `repository`, and the commit built |
@@ -648,6 +744,8 @@ Where it runs: `npm test` (its `pretest`) and `npm run build` (so `prepack`) wit
 
 ### 9.14 Four skills that follow a general one (CC-735, 0.25.0)
 
+**Until 0.25.0.** From 0.26.0 none of the four is a skill of its own (§9.15). The credits stay, and name where each text is now.
+
 `brain-grilling`, `brain-to-questionnaire`, `brain-research` and `brain-wait-what` are written for the brain from the general skills `grilling` (with `grill-me`), `to-questionnaire`, `research` and `wait-what` of mattpocock/skills ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §8). What they do is in [thinking.md](thinking.md).
 
 - **Name:** `brain-` and the general skill's own name, so the names stay disjoint (§4) when a user has both. The description of the two a user could mean either way, grilling and research, says that in the brain's folder it takes the general one's place.
@@ -655,7 +753,77 @@ Where it runs: `npm test` (its `pretest`) and `npm run build` (so `prepack`) wit
 - **Targets:** `brain` only. `linked_repo` doesn't change.
 - **One text, in English** ([0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §6). The phrases a user says are in both languages in `PHRASES` (`src/text/words.ts`), and a test holds each description to them.
 
+### 9.15 Twelve skills instead of nineteen (CC-786, 0.26.0)
+
+[0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3 as amended by [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md). The table maps the 0.25.0 prompts to their destinations. The live comparison of skill selection is deferred to CC-817.
+
+**What a request reads gets no longer.** A merged skill's `SKILL.md` says what all its requests share and names one reference for each, so a review doesn't read how to adopt a plan. For each request, the rules block, `SKILL.md` and the reference it names add up to no more words than in 0.25.0, by more than the phrase that was added here (`tests/twelve-skills.test.mjs`). **One exception:** a request that names a place ("where do we stand with Harbor") reads `references/place.md` too, at most 385 words more. That is a step 0.25.0 didn't have: it opens the place's brief first ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md)).
+
+| 0.25.0's skill | Its text goes to |
+|---|---|
+| `brain-ingest` | stays. Gains a command for a Word file the user names, and for one in a linked repo (#901, item 74) |
+| `brain-apply` | stays. After "forget", the reply says what a note can still repeat, and that the note's own file stays, archived (#901, item 140) |
+| `brain-query` | stays. Gains `references/grilling.md`, `references/questions.md` and `references/research.md` |
+| `brain-catch-up`, `brain-setup`, `brain-howto`, `brain-sync`, `brain-weekly-review`, `brain-reflect`, `brain-repos` | stay. Only names of other skills change, and the descriptions of the table below |
+| `ultimate-assistant` | `brain-tasks`: its session is `references/review.md`; its seven references keep their names |
+| `brain-workflow` | `brain-tasks`: its `SKILL.md` is `references/folder-work.md`; its `references/where-things-go.md` is `references/folder-places.md`, since `ultimate-assistant` has a file with that name; the other five keep theirs |
+| `brain-workflow-adopt` | `brain-tasks`: its `SKILL.md` is `references/adopt.md`; its `references/input.md` is `references/adopt-input.md` |
+| `brain-connect-notion` | stays. Its procedure is `references/connect.md` |
+| `brain-notion-change` | `brain-connect-notion`: Migrate is `references/migrate.md`, Check is `references/check.md`, and its three references keep their names. **Change, the product's own design, is no longer a skill:** it is [docs/changing-the-notion-design.md](../docs/changing-the-notion-design.md). "Add a property to Projects" says so, and lets the agent do no more in the user's space than 0.25.0's skills did: a view or a template, and a property only on a database of theirs that the brain may write (0138 §1) |
+| `brain-grilling`, `brain-to-questionnaire`, `brain-research` | three pages in Notion's Skills, in English and Spanish, for any AI ([thinking.md](thinking.md)). In the brain's folder the phrase opens `brain-query`, whose reference also uses what a page can't: citations, the saved Document, the Inbox row |
+| `brain-wait-what` | one line of the rules block, "How to reply" |
+
+**Which description holds each phrase.** Each phrase that a 0.25.0 description had is in exactly one description, and so is each one the release added:
+
+| Phrase | Its description |
+|---|---|
+| all of `ultimate-assistant`'s, `brain-workflow`'s and `brain-workflow-adopt`'s | `brain-tasks` |
+| "connect this folder" («conecta esta carpeta»), from CC-781 | `brain-tasks` |
+| "what has no place?" («¿qué no tiene lugar?»), from CC-778, beside "place them" | `brain-tasks`. The steps are still brain-catch-up's `references/places.md` |
+| "what's ready for me to review?", "that's good, mark it done", from CC-779. It says that a task goes to To review, never to Done | `brain-tasks` |
+| "approve this process", "I no longer approve …", from CC-780 | `brain-tasks` |
+| all of `brain-notion-change`'s, and "take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0»), from CC-772 | `brain-connect-notion` |
+| the English ones of `brain-grilling`, `brain-to-questionnaire` and `brain-research`. Their Spanish ones are in its body, since a description has 900 characters at most | `brain-query` |
+| "take in my changes without asking" («toma mis cambios sin preguntar»), "ask me before you take in my changes" («pregúntame antes de tomar mis cambios»), "undo 3" («deshaz 3»), from CC-768. It says that edits are taken in or asked about, and so does `brain-catch-up`'s | `brain-sync` |
+| "make my private copy" («haz mi copia privada»), from CC-784. "Go on without it" stays in the body: it only answers a question of setup | `brain-setup` |
+| "wait, what?" and its others | none: the rules answer them, and no skill opens |
+
+Two more become true again. `brain-repos` says that a repo's Factory and its connected work are one thing, and `brain-tasks` names no Project or Area as the place of a folder's work (CC-781).
+
+**A linked folder gets** `brain-query` and `brain-tasks` (`linked_repo`). `brain-tasks` says there which of its requests are for the brain's folder.
+
+**What the upgrade does with the old names:**
+1. **The brain's trees and each linked folder:** as §6.2 and §6.3 already say. A skill the new snapshot lacks is retired: its folder goes, and a name in `.brain`'s `skills.names` too.
+2. **A skill you made your own stays,** whatever became of the product's. The upgrade names it and says what does its work now: `Your ultimate-assistant stays. The product does that in brain-tasks now.` `data.skills.yours` has it in `replaced_by`, `null` for a skill that is still the product's and for `brain-wait-what`, whose line says that the rules do it. The same line follows a `retired_edited` item. The list is `RETIRED_SKILLS` (`src/lib/own-skills.ts`).
+3. **Your own skills, sub-agents, commands, rules and Factories that name an old one** are listed with the new name, and the upgrade goes on (upgrade.md §5.15.1). It says which of them stop working until changed: one that has the path of the old skill's folder, and your own version of a skill that a scheduled job uses. A skill's name is part of the surface from 0.26.0 ([surface.md](surface.md) §1.5).
+4. **The schedule is paused, changed, tried and started again:**
+   - **Paused.** From before its first write until its end, the upgrade holds the lock of the scheduled runs, `_runs/lock`, so a run that comes due waits for the next quarter of an hour and loses nothing (run-due.md §5.21.3). When a scheduled run is going on, the upgrade writes nothing and stops: `BRAIN_BUSY` (exit 5). `brain upgrade --back` does the same.
+   - **Changed.** The computer's entry names no skill: it calls `brain run-due`. Which skills a job needs is the installed version's list (§13.5), so nothing on the computer is rewritten, on macOS or Windows.
+   - **Tried.** After the commit, each job with a time is checked as a run checks itself before it starts (run-due.md §5.21.3 step 6): its skill is there, each skill it uses is defined once, yours may run, the agent is found. No agent is started, so it costs nothing. `data.schedule` has one `{ "job", "ready", "reason", "skill" }` for each, `[]` with no schedule. When a check fails, one line says so plainly, and the schedule stays as it was found. "Test my schedule" still makes a real test.
+   - **Started again.** The lock goes. The next pass runs the latest time that was missed, if any.
+
+**Older text that names an old skill.** A migration before 0036, a decision, a finished release and a recorded result keep the name they were written with. The migrations' README says which skill does it now. Anywhere else `tests/old-skill-names.test.mjs` fails on an old name, and it lists the places where one may stay:
+- the sub-agent `.claude/agents/ultimate-assistant.md`, which a user starts by that name, and `agent:ultimate-assistant/…`, the source written in proposals that exist;
+- `.brain-workflow.json` and the lock `brain-workflow.lock`, which are files;
+- this section, §8.4, surface.md §2 and the code's one list, `RETIRED_SKILLS`.
+
+**If a chat app can't use a page in Skills** (trial 4 of [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md)), 14 skills are shipped, by one separate change:
+1. `brain-query`'s `references/grilling.md` and `references/research.md` go back to `brain/brain-grilling/SKILL.md` and `brain/brain-research/SKILL.md` with the frontmatter they had; their phrases leave `brain-query`'s description, and their two rows come back to the Operations table.
+2. `references/questions.md` stays in `brain-query`, as 0195 §1 says.
+3. The three pages leave `notion/brain-assistant.md` and its Spanish copy.
+4. The two lines of surface.md §2 and of `RETIRED_SKILLS` for them go, and the lists of names in the tests.
+
+Nothing else changes: not `brain-tasks`, `brain-connect-notion`, the schedule or the linked folders.
+
+### 9.16 Releases use the product repository alone (CC-789, 0.26.0)
+
+The release builds the managed skills from the product commit that passed preflight. It checks that the committed copy agrees with the source, that the declared CLI range includes the requested version and that the release manifest and files are valid. The snapshot version uses the product version with one added to its major number, so `0.26.0-rc.1` ships `1.26.0-rc.1` and `0.26.0` ships `1.26.0`. That keeps the version above the last shipped fork snapshot, `1.21.0`, and preserves version order for future releases. The manifest identifies the commit of `brain/` in its `source`. The shipped archive keeps the installed snapshot name, format, integrity calculation, original credits and licences. The fork's previous version numbers are historical. The installed CLI reads the bundled copy and its range and integrity as before.
+
+A dry run prints the `Skills:` changelog line for the snapshot it built. A release commits the same bytes with the version and publishes them in npm. The product tag and npm package supply the released snapshot. There is no separate publication or asset to retry, and the product release does not read or write the fork. The archived fork and its already published releases remain available. Upgrading from 0.25.0 and stepping back use the two product packages and the saved record (§8).
+
 ## 10. The fork: sentina-pcs-skills (CC-101)
+
+Historical through 0.25.0. Starting in 0.26.0, §9.16 supersedes the fork release steps below.
 
 **What CC-101 delivers:**
 - The public repository on GitHub, created only after the user says yes (0059; grill 2026-11-03). It holds the upstream repository's full Git history but isn't a GitHub fork: the account's one GitHub fork of upstream is already used by another collection, so the user chose a standalone repository (2026-11-03). `LICENSE` and `NOTICE.md` carry the attribution.
@@ -800,9 +968,9 @@ The public repository holds what each product release publishes, with the tools 
 
 | Job | Credential | Scope |
 |---|---|---|
-| Fork: release, CI checks | the fork's `GITHUB_TOKEN` | its own repository |
+| Fork: release, CI checks | the fork's `GITHUB_TOKEN` | its own repository for its historical tooling |
 | Fork: upstream sync (retired in 0.25.0, §10.5: nothing reads this token) | `UPSTREAM_SYNC_TOKEN`, a fine-grained token or GitHub App installation | the fork only; contents, pull requests, issues and workflows write. Workflows write is needed because the pushed upstream commits may touch `.github/`, even though the merge keeps the fork's version. A PR opened with `GITHUB_TOKEN` would not start the fork's CI, so the impact check would never run on it. |
-| Product: release | the user's `gh` login, through `release.mjs` | the product repo, and the public repository it publishes the skills to (§10.7) |
+| Product: release | the user's `gh` login, through `release.mjs` | the product repo (§9.16); releases through 0.25.0 also used the fork (§10.7) |
 
 Credentials live only in the repositories' Actions secrets or the user's `gh` login. They are never stored in a file, an issue, a snapshot or a log. A lost credential is recovered by reauthorising (a new token in the secret), never by committing one. A missing or rejected credential is a failed check, never a pass.
 
@@ -964,7 +1132,7 @@ Two skills have one name when a skill that isn't your version of the other (§13
 | Job | Its skills |
 |---|---|
 | `catch-up` | brain-catch-up, brain-ingest, brain-sync, brain-apply, brain-query |
-| `weekly-review` | brain-weekly-review, brain-sync, brain-reflect, brain-query, ultimate-assistant |
+| `weekly-review` | brain-weekly-review, brain-sync, brain-reflect, brain-query, brain-tasks (ultimate-assistant before 0.26.0) |
 
 - One is your version without `unattended: "yes"` → the run is `not-run`, reason `skill-not-allowed`, with the key `skill`. `status` says it (cli.md §5.2, `run-problem:<job>`): `The catch-up at <when> didn't run: your version of <skill> isn't allowed in scheduled runs yet; say "let my <skill> run on schedule".`
 - One has a second definition in the two trees (§13.4) → `not-run`, reason `skill-duplicate`, with the key `skill`: `The catch-up at <when> didn't run: two skills are named <skill>; say "check my skills".`

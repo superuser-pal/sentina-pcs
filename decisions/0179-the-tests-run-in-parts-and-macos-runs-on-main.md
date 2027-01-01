@@ -7,6 +7,7 @@
 **Keeps:** 0143 otherwise (one CI run per push, beside the review; auto-merge by the author only, §6); every test on Linux and Windows for every PR; 0174's Intel runner; [0176](0176-a-cancelled-duplicate-run-does-not-count-against-a-job-that-passed.md); [0177](0177-a-commit-of-the-task-list-only-keeps-the-tests-that-passed.md); [0073](0073-main-requires-merge-ready.md)'s ruleset; `release.mjs` refusing while CI on `main` isn't green
 **Amended by:** [0183](0183-tasks-of-0-24-0-that-do-one-kind-of-work-share-a-pr.md) (2026-12-25; 0.24.0): "Not taken": in 0.24.0 only, tasks that do one kind of work share a PR
 **Amended by:** [0184](0184-the-macos-tests-run-in-parts-too.md) (2026-12-26; 0.24.0): macOS runs in four parts and a package job, `test-macos` sums them up, and a cancelled part starts again
+**Amended by:** [0200](0200-a-run-you-cancel-stays-cancelled-and-a-stack-may-land-through-its-top-pr.md) (2027-01-01; 0.26.0): §3: a run that someone cancelled by hand stays cancelled
 
 ## Context
 A PR waited one to three hours for its tests. From 2026-12-22 to 12-23 a passed `test` took a median of 20 minutes, `test-windows` 41 and `test-macos` 53, and `test-macos` waited up to 67 minutes for a runner. In the 18 PR runs since 12-20 with a red test job, macOS alone was never the reason; in 8 of them it was cancelled before it ended. Windows alone was red on 4 PRs. The author decided on 2026-12-23 to split the suite, to take macOS off most PRs and to keep Windows whole.

@@ -15,11 +15,10 @@ Decisions referenced: 0003, 0006, 0007, 0009, 0011, 0013, 0014, 0015, 0016, 0017
 The CLI does the **deterministic** work: IDs, file writes, validation, index, views, applying decided proposals, and turning Notion snapshots into plans. The **skills** (Claude Code / Codex) do the judgment and the Notion I/O: they read minutes, extract knowledge, call the Notion MCP (0015), and call the CLI to write.
 
 Rules for every command:
-- **No network.** The CLI never calls Notion or any other service. Notion data enters only as JSON files written by a skill. From 0.20.0 `run-due` starts the brain's agent for a scheduled job, through one module (§5.21.4); the agent makes its own calls. From 0.26.0 `run-due` and `status-line --session` ask the brain's own backup for newer changes, with Git and a time limit (§5.42). From 0.22.0 the commands that use your saved Notion token call Notion (§5.57), and from 0.25.0 `inputs fetch` downloads a file attached there (§5.50.12).
+- **No network.** The CLI never calls Notion or any other service. Notion data enters only as JSON files written by a skill. From 0.20.0 `run-due` starts the brain's agent for a scheduled job, through one module (§5.21.4); the agent makes its own calls. From 0.26.0 `run-due` and `status-line --session` ask the brain's own backup for newer changes, with Git and a time limit (§5.42). From 0.22.0 the commands that use your saved Notion token call Notion (§5.57), from 0.25.0 `inputs fetch` downloads a file attached there (§5.50.12), and from 0.26.0 `notion save` and `notion compare` read the whole space (§5.61).
 - **No Git, except `init`, `upgrade`, `repo`, `source extract`, `recover`, `run-due` and `status-line --session`.** Commands write files; the skill commits. From 0.22.0 `run-due` saves your uncommitted changes in one commit before it launches a scheduled run (§5.21.3 step 6.3). From 0.26.0 `run-due` and `status-line --session` fetch the backup's working branch and move the brain forward to it, only when nothing has to be merged (§5.42). `source extract` and `recover` commit and restore their own journaled files (§5.23, §5.24). `init` creates the repository and its first commit, `upgrade` commits its own files (§5.15), and `repo` reads a linked repo with read-only Git commands (§5.16, 0042). `status` reads the brain's own Git identity and `origin` with read-only Git commands for its `setup` block (§5.2, 0078), and from 0.20.0 its uncommitted notes and its last known upstream for `backup` (0142 §3.9). `repo new` runs `git init` in the repo it creates and makes its first commit there, and never pushes (§5.29). The `workflow` write commands commit their own records under `_workflows/` as one journaled operation, and never push (connected-workflows.md §12). `factory overview` commits its one change to `brain.json` the same way, and `factory read` reads a Factory's plan files, at `HEAD` with read-only Git when the folder is a linked repo (§5.39, 0113). From 0.20.0 `run-due` reads what a run changed with read-only Git (`git rev-parse`, `git diff --name-only`, `git status --porcelain`) to check its write list (§5.21.3). From 0.22.0 `schedule show --run` reads a run's commits with read-only Git (`git log`, `git show`, `git status`) to say what it changed (§5.21.10).
 - **No LLM.** Same input and same brain give the same output, except for new random IDs and the clock (see `--now`).
-- **The local server for Claude Desktop (§5.54, from 0.21.0)** is no command: it answers over standard input and output, opens no connection, and writes only a capture, outside the brain (§5.54.6), and this computer's count of the memories it delivered (memory.md §9).
-- **Writes only inside the brain**, except `init` (the new brain folder, and the global config file with `--set-default`), `link` (three files in the target repo), `repo kit write` (`brain-kit.json` in a linked repo) and `repo new` (the new repo's folder) (§5.29, 0066), and `workflow new` and `workflow set --pointer` (the pointer `.brain-workflow.json` in the working folder, connected-workflows.md §3.2).
+- **Writes only inside the brain**, except `init` (the new brain folder, and the global config file with `--set-default`), `link` (three files in the target repo), `repo kit write` (`brain-kit.json` in a linked repo) and `repo new` (the new repo's folder) (§5.29, 0066), and `workflow new` and `workflow set --pointer` (the pointer `.brain-workflow.json` in the working folder, connected-workflows.md §3.2). From 0.26.0 `notion save` writes one file, always outside every brain (§5.61).
 
 ### 1.1 Skill commands vs CLI commands
 
@@ -28,11 +27,11 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | User-facing (0024) | Runs as | CLI commands it calls |
 |---|---|---|
 | `brain init` | CLI | `init` |
-| "set up my brain" (0078) | skill `brain-setup` (CC-191, [setup.md](setup.md)) | `status`, `config set`, `modules`, `log` (`setup` lines), `schedule install`; and the calls of brain-connect-notion, Ultimate Assistant's ramble (seeding), brain-workflow-adopt and the ingest |
+| "set up my brain" (0078) | skill `brain-setup` (CC-191, [setup.md](setup.md)) | `status`, `config set`, `modules`, `log` (`setup` lines), `schedule install`; and the calls of brain-connect-notion, Ultimate Assistant's ramble (seeding), brain-tasks and the ingest |
 | `brain connect-notion` | skill (CC-08) | `config set`, `modules` (the onboarding checklist, 0048) |
 | `brain ingest` | skill (CC-06) | `status`, `index`, `id new`, `note new`, `proposal new`, `views`, `lint`, `log`, `sync tasks`, `sync render`, `sync record`; the to-do tidy: `question drop` (0071); tracking a question or risk: `sync tasks --question`, `sync record` (0099, capture-and-review §6.4); a changed document checked before it goes in: `source check` (0098 §4, capture-and-review §12); from 0.17.0 (0101 §8), the minutes for a meeting with a transcript and none: `minutes check`, `log` (`minutes-written`), and a transcript file in the drop folder: `minutes row`, `log` (`meeting-file`) (capture-and-review §3.4.2, §3.4.3) |
 | `brain apply`, "what needs my decision" (0096) | skill (CC-09) | `proposal list --waiting`, `apply` (decisions given in chat, capture-and-review §7), `index`, `views`, `lint`, `sync render`, `sync record`; from 0.25.0 `sync shows` (the Notion pages that show a note, §5.14.19) |
-| `brain sync` | skill (CC-08) | `sync tracked` (the tracked tasks to read, 0101 §6), `sync wording` (the accepted-wording candidates and their `since`, §5.14.11), `sync properties` (the properties each query asks for, §5.14.12), `sync snapshot` (the snapshot from the saved query replies, §5.14.10), from 0.22.0 with the brain's Notion token `sync pull` (the program reads Notion and writes that snapshot itself, §5.14.15; 0169), `sync plan`, `sync apply`, `index`, `views`, `sync render`, `sync record`; from 0.22.0 with the token `sync publish` (the program writes the render's properties and records them, §5.14.16; 0169), with `--tasks` the kept tasks too, and `sync sends` (the tasks kept until each is in Notion, given out to the agent with no token, your answer about a task it can't place, your word to drop a kept task whose note was never saved, and a task's Scope body once the agent wrote it, §5.14.17; 0146); from 0.23.0 `sync closed`, `sync closed-question` and `sync closed-record` (the closed tasks a catch-up reads, its one question about them, and the bookmark and offers, §5.14.18; 0165); from 0.26.0 `sync brief` (an Area's or a project's brief, read in Notion and changed line by line around what you wrote, §5.14.20; 0191) |
+| `brain sync` | skill (CC-08) | `sync tracked` (the tracked tasks to read, 0101 §6), `sync wording` (the accepted-wording candidates and their `since`, §5.14.11), `sync properties` (the properties each query asks for, §5.14.12), `sync snapshot` (the snapshot from the saved query replies, §5.14.10), from 0.22.0 with the brain's Notion token `sync pull` (the program reads Notion and writes that snapshot itself, §5.14.15; 0169), `sync plan`, `sync apply`, `index`, `views`, `sync render`, `sync record`; from 0.22.0 with the token `sync publish` (the program writes the render's properties and records them, §5.14.16; 0169), with `--tasks` the kept tasks too, and `sync added` (text you add to a document, §5.14.25; 0.26.0) and `sync sends` (the tasks kept until each is in Notion, given out to the agent with no token, your answer about a task it can't place, your word to drop a kept task whose note was never saved, and a task's Scope body once the agent wrote it, §5.14.17; 0146); from 0.23.0 `sync closed`, `sync closed-question` and `sync closed-record` (the closed tasks a catch-up reads, its one question about them, and the bookmark and offers, §5.14.18; 0165); from 0.26.0 `sync brief` (an Area's or a project's brief, read in Notion and changed line by line around what you wrote, §5.14.20; 0191) and `sync waiting` (the Documents whose text in Notion the brain doesn't have yet, §5.14.21; 0194), `sync places`, `sync places-fill`, `sync places-question` and `sync places-record` (the open rows with no Area: the sure ones placed, one question about the others, and what each answer writes, §5.14.22; 0193), `sync list`, `sync list-again`, `sync take` and `sync undo` (a Notion filled before the brain, shown as one list, taken in with one yes and out with one undo, §5.14.23; 0197) |
 | `brain query` | skill (CC-10) | `query --candidates`, `query --read`, `index`; report mode (0043, 0045): `report new` (with `refresh`), `report fix`, `sync render`, `sync record` |
 | refresh an area's brief (0.19.0, 0121 §3) | skill `brain-weekly-review` (weekly-review.md §16.3) | `status`, `area read`, `area brief --by session`, `sync render --ids`, `sync record`; from 0.26.0 `sync brief` |
 | catch up | skill (0037) | from 0.18.0 with Factories on, `factory list`, `factory read` and `factory overview` (§6); the calls of ingest, apply and sync, plus `proposal backlog` (once, 0041), `repo changes` and `repo record` (0042), `source diff` (re-reads, 0045). (`source full-text`, 0043, is retired in 0.6.0, 0049) |
@@ -44,12 +43,13 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | `brain upgrade` | CLI | `upgrade` |
 | `brain lint` / index | CLI | `lint`, `index` |
 | `brain notion-change` | skill (CC-11) | none |
-| "check my Notion space", and before a migration deletes a view or a tab (0.22.0, 0167 §1, §3) | skill `brain-notion-change` (the skill's words are CC-638's) | `notion check` (§5.56), then `config set notion.properties` when its binding changed |
-| "set up my brain", step 4c, for the workspace's owner; "move my Notion token" (0.22.0, 0169) | skill `brain-setup` (the skill's words are CC-638's, [setup.md](setup.md) §17) | the user runs `notion token set` in a terminal of their own; the skill reads `status`'s `notion_token` and writes the `setup` line `step=notion-token` |
-| run work as standard or connected (0059) | skill `brain-workflow` (CC-104) | `workflow new`, `find`, `show`, `set`, `resolve`, `item put`, `item claim`, `artifact put`, `render`, `op state`, `reconcile`, `summary`, `publish-history`; `note new`, `proposal new`, `sync render`, `sync record` for artifacts (connected-workflows.md §6.3); from 0.18.0, in a Factory: `modules`, `factory add`, `factory set`, `factory read`, `factory overview`, `sync render`, `sync record` for its row, `sync tasks --direct` and `link` (connected-workflows.md §3.5, §15) |
-| adopt an existing project (0059) | skill `brain-workflow-adopt` (CC-104) | `workflow adopt preview`, `workflow adopt apply`, `repo tasks` (its parsing rules), `workflow reconcile` |
+| "check my Notion space", and before a migration deletes a view or a tab (0.22.0, 0167 §1, §3) | skill `brain-connect-notion` (the skill's words are CC-638's) | `notion check` (§5.56), then `config set notion.properties` when its binding changed |
+| "set up my brain", once the map was seen in Notion; "set up my Notion token" (0.22.0, 0169; 0.26.0, 0199) | skill `brain-setup` ([setup.md](setup.md) §17) | `notion token set --window`, where the user pastes the token in a password window, or the user runs `notion token set` in a terminal of their own; the skill reads `status`'s `notion_token` and writes the `setup` line `step=notion-token` |
+| run work as standard or connected (0059) | skill `brain-tasks` (CC-104) | `workflow new`, `find`, `show`, `set`, `resolve`, `item put`, `item claim`, `artifact put`, `render`, `op state`, `reconcile`, `summary`, `publish-history`; `note new`, `proposal new`, `sync render`, `sync record` for artifacts (connected-workflows.md §6.3); from 0.18.0, in a Factory: `modules`, `factory add`, `factory set`, `factory read`, `factory overview`, `sync render`, `sync record` for its row, `sync tasks --direct` and `link` (connected-workflows.md §3.5, §15) |
+| a task that names a process you approved; "I no longer approve …" (0.26.0, 0192 §2) | skill `brain-tasks` (capture-and-review §21) | `process read`, `process approve`, `process withdraw` (§5.62) |
+| adopt an existing project (0059) | skill `brain-tasks` (CC-104) | `workflow adopt preview`, `workflow adopt apply`, `repo tasks` (its parsing rules), `workflow reconcile` |
 | tidy the brain: contradictions, duplicates, stale facts, themes (0052, 0076) | skill `brain-reflect` (CC-67, §6.2; also loaded by the Ultimate Assistant sub-agent) | `status`, `reflect --candidates`, `proposal list`, `proposal new`, `apply`, `id new`, `note new`, `index`, `views`, `lint`, `sync render`, `sync record`, `log` |
-| review the structure of your work (0064, 0072) | skill `ultimate-assistant` (CC-109, [assistant.md](assistant.md)) | `status`, `repo tasks`, `assistant findings`, `assistant dismiss`, `proposal list`, `proposal new`, `apply`, `proposal settle`, `note new`, `sync tasks --direct`, `index`, `views`, `lint`, `sync render`, `sync record`, `log` |
+| review the structure of your work (0064, 0072) | skill `brain-tasks` (CC-109, [assistant.md](assistant.md)) | `status`, `repo tasks`, `assistant findings`, `assistant dismiss`, `proposal list`, `proposal new`, `apply`, `proposal settle`, `note new`, `sync tasks --direct`, `index`, `views`, `lint`, `sync render`, `sync record`, `log` |
 | a rule about how the brain works, kept in "My rules" (0.20.0, 0112 §1) | the closing review ([memory.md](memory.md) §3.4) | `status` (the brain's path), `recall --list` (the rules there, to find a contradiction) |
 | "what do you use about me here?" (0.20.0, 0112 §2) | the session, in any folder ([memory.md](memory.md) §3.5) | `recall --list` |
 | "I know" about a warning (0.20.0, 0112 §4) | any skill that shows `status`'s `attention` | `ack` |
@@ -60,15 +60,13 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | "show my brain in the status line", "remove it" (0.20.0, 0112 §6) | setup (setup.md §7 item 14), or any session in the brain | `status-line on`, `status-line off` |
 | "report this problem" (0.20.0, 0112 §14) | the session | `problem-report`, then `gh issue create` (§5.43) |
 | "bring in my emails labelled For the brain", "pull what I tagged" (0.20.0, 0123 §2, 0125 §1 and §2) | the session, at its catch-up or on request (capture-and-review §14.4; the skills' words are CC-381's) | `switch check`, `switch on`, `pull rule`, `pull plan`, `pull record`, and the ingest's calls (`note new` takes the keys out, §5.5) |
-| "make my context pack for ChatGPT", "… for Claude" (0.20.0, 0142 §5.1) | the session (the skill's words are CC-381's) | `pack` (§5.48) |
 | "show my key context", or "show my key layer" (0.21.0, 0116 §4; 0188 §3) | the session (the skill's words are CC-527's) | `recall --key-layer` (§5.55) |
 | "review my memories" (0.23.0, 0172; [memory.md](memory.md) §6.5) | the session in the brain (brain-query's references/memory.md) | `memory review`, then `memory retire`, `memory keep` or `memory review-on` for each answer (§5.58) |
-| "grill me on the Atlas launch", "what do I need to ask Marta?", "research this", "wait, what?" (0.25.0, 0188 §8; [thinking.md](thinking.md)) | skills `brain-grilling`, `brain-to-questionnaire`, `brain-research` and `brain-wait-what` | `query` and `recall`; research also makes one Inbox row through the MCP. Any other write is another skill's, after a yes |
+| "grill me on the Atlas launch", "what do I need to ask Marta?", "research this", "wait, what?" (0.25.0, 0188 §8; [thinking.md](thinking.md)) | skill `brain-query` for the first three, and the rules block for the last (until 0.26.0, four skills of their own) | `query` and `recall`; research also makes one Inbox row through the MCP. Any other write is another skill's, after a yes |
 | "audit my knowledge" (0.23.0, 0123 §8; [knowledge-upkeep.md](knowledge-upkeep.md) §4) | the session (brain-reflect's references/audit.md) | `audit questions read`, `query`, `reflect`, `repo health`, `audit repos`, `audit questions write` (§5.60) |
 | a checked draft, a split (0.23.0, 0123 §8; knowledge-upkeep.md §1.1, §2) | skills `brain-weekly-review` and `brain-reflect` | `weekly mark-checked`, `weekly checked` (§5.34); `proposal new` with a `split_note`, `apply` (§5.6, §5.7) |
-| "show my captures", what you saved from Claude Desktop (0.21.0, 0152 §3) | the session (§5.54.6; the skill's words are CC-527's) | `status` (`captures`), then `inputs list --file` and the ingest's calls for each one you say yes to |
 | making a database, a database met in the session, "connect it", "ignore it", "move it to another Area", "take it off the list" (0.20.0, 0134 §2, §3, §7; `change` and `remove` 0.22.0, 0167 §2) | the session (capture-and-review §14.9) | `database add`, `database connect`, `database known`, `database ignore`, `database change`, `database remove`, `database list`, `switch on`, `index` |
-| "what stage is Acme in?" on a connected database; a change to one of its rows (0.20.0, 0123 §2) | the session (capture-and-review §14.9.3, §14.9.6) | `switch check`, `database show`, and `log` (`row-write`) after a write |
+| "what stage is Acme in?" on a connected database; a change to one of its rows (0.20.0, 0123 §2) | the session (capture-and-review §14.9.3, §14.9.6, §14.11) | `switch check`, `database read` (0.26.0, §14.11; a sheet or no token: `database show`), and `log` (`row-write`) after a write |
 
 ---
 
@@ -129,7 +127,7 @@ Failure:
 - `ok` is `true` when the command **completed**, even if it found problems (lint errors, a drifted `--check`, some apply items failed). Findings are in `data` and the exit code is 1.
 - `command` is the command path joined by a space (`"sync plan"`).
 - `brain` is the absolute resolved brain path, or `null` when not resolved (e.g. `init`, resolution failed).
-- `warnings` is always present (may be empty). Each has `code`, `message`, optional `path` and `id`. Commands that write notes (`note new`, `proposal new`, `apply`, `sync apply`) also list every lint warning in the files they wrote, including warnings those files already had, so the agent sees each written file's full state.
+- `warnings` is always present (may be empty). Each has `code`, `message`, optional `path` and `id`. Commands that write notes (`note new`, `proposal new`, `apply`, `sync apply`) also list every lint warning in the files they wrote, including warnings those files already had, so the agent sees each written file's full state. From 0.26.0 any command can also list `TAKEN_IN_FINISHED`, in an error's reply too: something came in from Notion or was undone, and no reply had said it yet, since the command that did it was cut. The command finished what was missing before its own work, and the message says what was done (§5.14.23).
 - Paths inside `data` are **relative to the brain root** with forward slashes, unless named `*_abs`.
 - Diagnostics for humans go to stderr; nothing but the JSON document goes to stdout.
 
@@ -155,34 +153,36 @@ Failure:
 | `BRAIN_NOT_CONFIGURED` | 3 | no `--brain`, no `BRAIN_DIR`, no config file |
 | `BRAIN_NOT_FOUND` | 3 | resolved path missing, or has no `brain.json` |
 | `WRONG_BRAIN` | 5 | a writing command run inside a brain other than the one §4 resolved, which neither `--brain` nor `BRAIN_DIR` chose; `details` `{ brain, inside }`, both absolute; nothing is written (§4.1; 0.20.0) |
-| `NOT_IN_A_JOB` | 5 | a governing command, or an `inputs move` that follows your answer (§5.50.8), or a `sync sends --answer`, `--drop` or `--body-written` (§5.14.17; 0.22.0), or `inputs look` (§5.50.9; 0.25.0), run while a scheduled job runs; `details` `{ command, job }`; nothing is changed (§4.2; 0.20.0) |
-| `GIT_IDENTITY_MISSING` | 3 | `init`, and `upgrade` and (0.21.0, §5.48.4) `pack` when they have something to commit: Git has no name or email to commit with; nothing is written (§5.1; 0.15.2; §5.15, 0103) |
+| `NOT_IN_A_JOB` | 5 | a governing command, or an `inputs move` that follows your answer (§5.50.8), or a `sync sends --answer`, `--drop` or `--body-written` (§5.14.17; 0.22.0), or `inputs look` (§5.50.9; 0.25.0), or `database read` or `database look` (§5.47; 0.26.0), or a `sync added --answers` (§5.14.25; 0.26.0), run while a scheduled job runs; `details` `{ command, job }`; nothing is changed (§4.2; 0.20.0) |
+| `GIT_IDENTITY_MISSING` | 3 | `init`, and `upgrade` when they have something to commit: Git has no name or email to commit with; nothing is written (§5.1; 0.15.2; §5.15, 0103) |
 | `BRAIN_IS_PRODUCT_REPO` | 3 | the resolved path itself contains `spec/cli.md` and `src/cli.ts` |
 | `BRAIN_CONFIG_INVALID` | 3 | the global config, or `brain.json` where a command needs it (§4), fails its schema |
 | `SCHEMA_VERSION_UNSUPPORTED` | 3 | `brain.json` `schema_version` ≠ 1 |
+| `BRAIN_VERSION_UNSUPPORTED` | 3 | the brain records an installed PCS version before 0.25.0, or `brain upgrade` can't know it: the record is missing or damaged and the Git history gives none (§4) |
+| `DESKTOP_CAPTURES_PENDING` | 3 | the upgrade cannot clear the retired extension’s capture queue |
 | `UNRELEASED_BUILD` | 3 | `upgrade` run from a source checkout of the CLI, not a published package (0038) |
 | `INPUT_UNREADABLE` | 4 | input file missing or not JSON |
 | `INPUT_INVALID` | 4 | input fails its shape or the note/proposal schema; `details` lists `{pointer, message}` (JSON Pointer into the input). Also `schedule token set` when what was pasted isn't a sign-in token: `details` `{ reason }`, never the value (§5.21.8; 0.21.0); and `notion token set` when the pasted value isn't a Notion token or Notion refuses it: `details` `{ reason }`, with `unreached` for `top-page-not-shared` (§5.57.2; 0.22.0) |
 | `UNKNOWN_ID` | 4 | an input refers to an ID that does not exist |
 | `ID_IN_USE` | 4 | an input supplies an ID that already exists |
 | `BEFORE_MISMATCH` | 4 | `proposal new` got a `before` that differs from the note's current value |
-| `GIT_UNREADABLE` | 5 | `upgrade`, `pack` (§5.48.4), and a `repo` or `factory` command on a linked repo: Git is there and a read of it fails, such as a damaged repository, a folder Git doesn't trust, or Git itself missing where the folder has a `.git` (for `upgrade` and `pack`, also a `.git` there and Git answering that the folder isn't in a work tree); `details` `{ path, reason }`, `reason` the first line of Git's error. Never read as no Git, no commit yet, nothing ignored or a missing folder; nothing is written (§5.15, §5.29; 0.21.0) |
-| `PATH_UNREADABLE` | 5 | a file of a context pack (§5.48.4), a linked repo's or a Factory's folder, or a linked repo's `brain-kit.json`, exists and can't be read (no permission, an I/O error); `details` `{ path, reason }`. Never read as missing (§5.29, §5.39; 0.21.0). Also a journaled write (§5.24) whose month's log is there and can't be read: the journal needs it, so nothing is written. A write without a journal finds it out after its files, puts them back and answers `INTERNAL` (§5.24.1) |
+| `GIT_UNREADABLE` | 5 | `upgrade` and a `repo` or `factory` command on a linked repo: Git is there and a read of it fails, such as a damaged repository, a folder Git doesn't trust, or Git itself missing where the folder has a `.git` (for `upgrade`, also a `.git` there and Git answering that the folder isn't in a work tree); `details` `{ path, reason }`, `reason` the first line of Git's error. Never read as no Git, no commit yet, nothing ignored or a missing folder; nothing is written (§5.15, §5.29; 0.21.0) |
+| `PATH_UNREADABLE` | 5 | a linked repo's or a Factory's folder, or a linked repo's `brain-kit.json`, exists and can't be read (no permission, an I/O error); `details` `{ path, reason }`. Never read as missing (§5.29, §5.39; 0.21.0). Also a journaled write (§5.24) whose month's log is there and can't be read: the journal needs it, so nothing is written. A write without a journal finds it out after its files, puts them back and answers `INTERNAL` (§5.24.1) |
 | `FOLDER_NO_ANSWER` | 5 | `inputs move` on the drop folder or a file in it, and a `repo` or `factory` command on a linked repo's or a Factory's folder: it said nothing within the limit (20 seconds in a scheduled run, 60 in a session, §5.50.2), and nothing was read or moved; `details` `{ path }` (0.24.0, CC-725). `inputs look` on a folder you named (§5.50.9; 0.25.0) |
 | `TARGET_NOT_EMPTY` | 5 | `init` target is non-empty and `--force` not given |
 | `ALREADY_A_BRAIN` | 5 | `init` target already has `brain.json` |
-| `OUTSIDE_ROOT` | 5 | a write would land outside its allowed root; `inputs key`, `inputs text` and `inputs fetch --from`: the file is not in a place the command may read, and was not read (§5.50.3, §5.50.11, §5.50.12; 0.25.0) |
+| `OUTSIDE_ROOT` | 5 | a write would land outside its allowed root; `notion save`: `--output` is inside a brain's folder, any brain's (§5.61; 0.26.0); `inputs key`, `inputs text` and `inputs fetch --from`: the file is not in a place the command may read, and was not read (§5.50.3, §5.50.11, §5.50.12; 0.25.0) |
 | `REPLY_NOT_SAVED` | 2 | `run-due reply`: the folder isn't a run's, a link leads out of it, the input isn't one whole Notion reply (one too large for the agent's tool is named as such, with the smaller query to send; 0.23.0), or no free name was found; with `--name`, a name `sync snapshot` doesn't read, a file the hook didn't save, or a target already there; nothing is written. Exit 2 because Claude Code shows a `PostToolUse` hook's standard error to the agent only on exit 2 (§5.21.9; 0.22.0) |
-| `BRAIN_DIRTY` | 5 | `upgrade`: uncommitted work conflicts with what the upgrade would write; `details` lists every conflicting path, why and how to resolve it, and the unrelated paths it would leave alone (§5.15, 0103; before 0.16.1, any uncommitted change, 0038). `pack`: `.gitignore` ignores a file of the pack (§5.48.4; 0.21.0) |
-| `GIT_OPERATION_IN_PROGRESS` | 5 | `upgrade`, and `pack` (§5.48.4; 0.21.0): Git is in the middle of a merge, cherry-pick, revert, rebase or bisect, or has unresolved conflicts; nothing is written (§5.15, 0103) |
-| `BRAIN_CHANGED` | 5 | `upgrade`: a file it planned from, or Git's `HEAD` or uncommitted work, changed between planning and the first write; nothing is written, run it again (§5.15, 0103). `pack`: a file of the pack changed after the scan, so nothing was committed (§5.48.4; 0.21.0) |
+| `BRAIN_DIRTY` | 5 | `upgrade`: uncommitted work conflicts with what the upgrade would write; `details` lists every conflicting path, why and how to resolve it, and the unrelated paths it would leave alone (§5.15, 0103; before 0.16.1, any uncommitted change, 0038). |
+| `GIT_OPERATION_IN_PROGRESS` | 5 | `upgrade`: Git is in the middle of a merge, cherry-pick, revert, rebase or bisect, or has unresolved conflicts; nothing is written (§5.15, 0103) |
+| `BRAIN_CHANGED` | 5 | `upgrade`: a file it planned from, or Git's `HEAD` or uncommitted work, changed between planning and the first write; nothing is written, run it again (§5.15, 0103). |
 | `UPGRADE_NOT_COMMITTED` | 5 | `upgrade`: Git refused the upgrade's commit (a hook, or `HEAD` moved); its files are back as they were, and the index too unless the message names what is still staged (§5.15, 0103) |
 | `MIGRATION_0027_FIRST` | 5 | `upgrade` (`--dry-run` included) and `sync plan` on a brain whose `brain.json` still has `notion.databases.review` or `notion.databases.questions`: the 0.16.0 Notion migration (0027) hasn't run, and only a 0.16.x CLI can do its one read of those databases. The message says to install the latest 0.16.x, run migration 0027 with it, then upgrade; `details` `{ keys }` names the keys found; nothing in the brain is changed (§5.15, §5.14.2; 0.22.0, CC-347) |
 | `REPO_NOT_FOUND` | 4 | a `repo` command's repo isn't in `brain.json`, or its `path` isn't a Git working tree (0042) |
 | `REPO_IS_BRAIN` | 4 | `repo add` was given the brain itself (0042) |
 | `INSTRUCTIONS_SYMLINK` | 4 | `link`: the repo's `CLAUDE.md` is a symbolic link that doesn't resolve to its own `AGENTS.md` (§5.12) |
 | `REPO_COMMIT_UNKNOWN` | 4 | a commit given to, or recorded for, a `repo` command doesn't exist in the repo, or isn't an ancestor of the commit it is compared with |
-| `MODULE_OFF` | 4 | a command needs a module that `brain.json` `modules` turns off (0048, schema §12): `sync tasks` with Tasks off, and from 0.23.0 `sync closed`, `sync closed-question` and `sync closed-record` (§5.14.18); from 0.18.0 the `factory` write commands, `factory read` and a Factory's workflow with Factories off (§5.39, connected-workflows.md §12) |
+| `MODULE_OFF` | 4 | a command needs a module that `brain.json` `modules` turns off (0048, schema §12): `sync tasks` with Tasks off, and from 0.23.0 `sync closed`, `sync closed-question` and `sync closed-record` (§5.14.18); from 0.18.0 the `factory` write commands, `factory read` and a Factory's workflow whose module was turned off later, with Factories off (§5.39, connected-workflows.md §12) |
 | `KIT_MISSING` | 4 | a `repo` command needs a linked repo's `brain-kit.json` and there is none; or `kit write --replace` names a kit that isn't there (§5.29) |
 | `KIT_INVALID` | 4 | a link kit fails its schema or a check of linked-repos.md §2.2; `details` lists `{pointer, message}` (§5.29) |
 | `KIT_EXISTS` | 4 | `kit write` without `--replace` found a `brain-kit.json` (§5.29) |
@@ -195,16 +195,17 @@ Failure:
 | `MEMORY_CHANGED` | 4 | `memory retire`, `keep` or `review-on`: the memory file's hash isn't the `--hash` the user answered about; `details` `{ id, version }` names the current one; nothing is written (§5.58; 0.23.0) |
 | `STALE_RECORD` | 4 | a workflow record changed since the caller read it (`--rev`, or a change between the command's read and write); nothing is written (connected-workflows.md §10.1) |
 | `CLAIMED` | 4 | `workflow item claim` on an item another session holds; `details` `{ holder }` (§10.1) |
-| `NOT_APPROVED` | 4 | `workflow item claim` on an item whose scope and criteria aren't approved (§7) |
+| `NOT_APPROVED` | 4 | `workflow item claim` on an item whose scope and criteria aren't approved (§7); `workflow item put` with a `process` that isn't approved as it is now, and `process approve` of a page not read whole (§5.62; 0.26.0) |
 | `DESTINATION_TAKEN` | 4 | `workflow new` for a destination, or a linked repo, that an open workflow already has (§3.1); from 0.18.0 `workflow set` with a Factory that has one (§3.5); from 0.21.0 `inputs move` for a capture whose name is taken where it would go (§5.50.8) |
 | `TASK_TAKEN` | 4 | `workflow item put` with `task`: another work item, or another clone's, holds that task; `details` `{ workflow, item, holder }`, each `null` when unknown here (connected-workflows.md §8.4; 0.18.0) |
 | `FACTORY_NOT_FOUND` | 4 | a `factory` command's id or name is no entry of `brain.json` `factories` (§5.39; 0.18.0) |
 | `FACTORY_EXISTS` | 4 | `factory add`: the folder is a linked repo, or a Factory that isn't archived has it, or the name is another entry's (§5.39; 0.18.0) |
 | `POINTER_EXISTS` | 4 | `workflow new` in a folder whose pointer names an open workflow (§3.1) |
 | `WORKFLOW_NOT_FOUND` | 4 | a `workflow` command names no workflow in the brain (§12) |
-| `WORKFLOW_UNREADABLE` | 5 | a record under `_workflows/` exists and can't be read, or isn't a JSON record: every command that looks a workflow up or loads its records refuses, so an open workflow is never taken for none; `details` `{ path, reason }`; nothing is written (`lint` flags it, `workflow-record`; connected-workflows.md §12; 0.21.0) |
+| `WORKFLOW_UNREADABLE` | 5 | a record under `_workflows/` or, from 0.26.0, `_tasks/` exists and can't be read, or isn't a JSON record: every command that looks a workflow up or loads its records refuses, so an open workflow is never taken for none; `details` `{ path, reason }`; nothing is written (`lint` flags it, `workflow-record`; connected-workflows.md §12; 0.21.0) |
+| `WORK_NOT_MOVED` | 4 | a `workflow` command that would write on work still tied to a Project or an Area, other than the move, the end and bringing back what an AI finished; `details` `{ workflow, folder, destination }`; nothing is written (connected-workflows.md §3.6; 0.26.0) |
 | `WORKFLOW_ENDED` | 4 | a `workflow` command other than `find` and `show` on an ended workflow (§12) |
-| `BRAIN_BUSY` | 5 | Git's index stayed locked for 10 seconds; run the command again (connected-workflows.md §10.1). |
+| `BRAIN_BUSY` | 5 | Git's index stayed locked for 10 seconds; run the command again (connected-workflows.md §10.1). `upgrade` and `upgrade --back` (0.26.0): a scheduled run is going on; nothing is written (§5.15). |
 | `RETIRED` | 2 | a command retired in this version (`source full-text`, 0049; `proposal revise`, 0096); the message names what replaces it |
 | `SNAPSHOT_INCOMPLETE` | 4 | `sync snapshot`, `sync plan`: a database the pull was to read has no finished read (§5.14.10, §5.14.2; 0.20.0) |
 | `CUT_OFF_NOT_RECORDED` | 4 | `sync snapshot --since`: the pull record has no cut-off, or a time it gives is after it; read every database whole, with no `--since` (§5.14.10; 0.22.0) |
@@ -213,10 +214,11 @@ Failure:
 | `PLAN_OTHER_SNAPSHOT` | 5 | `sync apply`: the plan was made from another snapshot than the newest pull's (§5.14.3; 0.20.0) |
 | `PLAN_APPLIED` | 5 | `sync apply`: the plan is already fully applied (§5.14.3; 0.20.0) |
 | `PLAN_STALE` | 5 | `sync apply`: the brain changed since the plan was made, or a later plan was started (§5.14.3; 0.20.0), or another `sync apply` applies the plan (0.22.0); `sync closed-record`: the plan's bookmark isn't the file's (§5.14.18; 0.23.0) |
+| `PULL_FIRST` | 5 | `sync edits on`: this computer has no pull whose plan was applied to its end (§5.14.24; 0.26.0) |
 | `PULL_REQUIRED` | 5 | `sync render` for a publication without the run's pull behind it (§5.14.4; 0.20.0); `sync publish` on a render whose pull is no longer the one in force (§5.14.16; 0.22.0) |
 | `LEDGER_NOT_OPEN` | 5 | `inputs close`, `inputs finish`: the run has no ledger that can be read, or the run's log line closed it; `inputs list` gives one (§5.50; 0.20.0) |
 | `INPUT_NOT_SETTLED` | 4 | `inputs close`: the program doesn't see the outcome given, such as a source that isn't there or a budget that isn't spent; `details` `{ id, missing }`; the input stays open (§5.50.4; 0.20.0). `inputs move`: the brain hasn't taken the file in; the file stays where it is (§5.50.8; 0.21.0). `sync tasks --keep`: the note has a kept task `sending` or `unsure`; `details` `{ id, keys }`; nothing is saved (§5.14.5; 0.22.0) |
-| `WRITE_CONFLICT` | 5 | a file appeared at a path the command was creating, after it read the brain (another writer), or a file that `pack` or `link` was replacing changed since it was read (0.21.0), or a run's record changed since it was read, or its lock stayed held (§3.6 item 8; 0.22.0), or `sync publish`, or a form of `sync sends` that changes the send list, found another holding `_runs/publish.lock` (§5.14.16, §5.14.17; 0.22.0). Nothing is kept (§3.6); re-run the command |
+| `WRITE_CONFLICT` | 5 | a file appeared at a path the command was creating, after it read the brain (another writer), or a file that `link` was replacing changed since it was read (0.21.0), or a run's record changed since it was read, or its lock stayed held (§3.6 item 8; 0.22.0), or `sync publish`, or a form of `sync sends` that changes the send list, found another holding `_runs/publish.lock` (§5.14.16, §5.14.17; 0.22.0). Nothing is kept (§3.6); re-run the command |
 | `AGENT_NOT_FOUND` | 3 | `schedule install` found no executable of the brain's agent (`claude`, or `codex` from 0.17.0) to schedule, on `PATH` or, for `claude` from 0.25.0, where Anthropic's installer puts it (0051, 0110 §9, §5.21); `schedule sign-in` the same for `claude`; it replaces `CLAUDE_NOT_FOUND`, with the same exit code |
 | `FOLDER_PROTECTED` | 3 | `schedule install` on macOS, for a brain in a folder macOS protects and with no entry on this computer yet: a scheduled run may never start there, so nothing is written (§5.21; 0.25.0) |
 | `BRAIN_NOT_GIT` | 3 | `schedule install` with agent `codex` in a brain folder that is not a Git working tree: `codex exec` refuses to run there (§5.21; 0.17.0); from 0.20.0 `secrets scan` there, which has no commit to check (§5.45) |
@@ -235,6 +237,9 @@ Failure:
 | `SKILLS_DOWNGRADE` | 5 | `upgrade` would lower the pin's version under the same snapshot name (§5.28) |
 | `RECOVERY_NEEDED` | 5 | an interrupted multi-file write left `_journal/<op>.json`, or `_journal/` can't be read: every command except `recover` refuses until `brain recover` ran; from `recover` itself, what stopped it, with `details` `{ op, outcome, paths }`; from a write that failed and couldn't put every file back, the same with `cause`, the first error (§5.24.1; 0.21.0) (§5.24, capture-and-review §7.11) |
 | `CLOSED_TASKS_UNREADABLE` | 5 | `_assistant/closed-tasks.json` cannot be read or isn't of its shape and version: `sync closed`, `sync closed-question` and `sync closed-record` refuse rather than offer a task again or replace the file (§5.14.18; 0.23.0) |
+| `PROCESS_UNREADABLE` | 5 | a file of `_assistant/processes/` cannot be read, isn't of its shape and version, or is another page's: `process read`, `approve` and `withdraw`, and `workflow item put` with `process`, refuse rather than take it for an approval or replace it (§5.62; 0.26.0) |
+| `PLACES_UNREADABLE` | 5 | `_assistant/places.json` cannot be read or isn't of its shape and version: the `sync places` commands and `assistant findings` refuse rather than ask again about what the user left without a place, or replace the file (§5.14.22; 0.26.0) |
+| `TAKEN_IN_UNREADABLE` | 5 | `_assistant/taken-in.json`, or the `taken-in-unfinished.json` beside it, cannot be read or isn't of its shape and version: every command that reads Notion's new rows refuses, rather than take a row in twice or ask again about one the user left in Notion (§5.14.23; 0.26.0) |
 | `DISMISSALS_UNREADABLE` | 5 | `_assistant/dismissals.json` cannot be read or fails its schema: `assistant findings`, `assistant dismiss` and `area read`/`area brief` (§5.40) refuse rather than show skipped findings again or replace the file (`lint` flags it; [assistant.md](assistant.md) §8) |
 | `LOG_UNREADABLE` | 5 | `log find`: `log/` or a month's file exists and can't be read; `details` `{ path }`; no line is shown, so a log that can't be read is never taken for one with no such line (§5.51; 0.20.0) |
 | `WEEKLY_STATE_UNREADABLE` | 5 | `_weekly/state.json` cannot be read or fails its schema: `weekly plan` and `weekly record` refuse rather than show every finding again or replace the file, and from 0.21.0 `area read` and `area brief` rather than leave out the Clean-up line (§5.40) (`lint` flags it; [weekly-review.md](weekly-review.md) §9.5; 0.15.0) |
@@ -248,33 +253,25 @@ Failure:
 | `NOTION_UNREACHABLE` | 3 | `notion token set`: Notion didn't answer the check (a `429`, a `5xx`, no answer in 10 seconds, no network); nothing was saved and a token saved before stays in use (§5.57.2). A command's `notionCall` with no answer at all: `details` `{ method, path }`, whether the call reached Notion unknown (§5.57.4) (0.22.0) |
 | `NOTION_TOKEN_REFUSED` | 3 | a command calling Notion with the brain's token got `401`: the refusal is recorded, no other call is made, and runs take today's path until `notion token set` (§5.57.4, §5.57.5; 0.22.0) |
 | `NOTION_TEST_API_SET` | 2 | `notion token set` while `UB_TEST_NOTION_API` is set: a token is checked only with Notion itself; nothing is asked or called (§5.57.2; 0.22.0) |
-| `NOTION_TOKEN_NOT_IN_USE` | 3 | `sync pull`, `sync publish`: `notionAccess` gave today's path (no token, none on this computer, no store, unreadable, or refused); `details` `{ reason }`; nothing is called, and the skill reads or writes Notion through the agent (§5.14.15, §5.14.16; 0.22.0) |
-| `NOTION_READ_INCOMPLETE` | 3 | `sync pull`: a database's read stopped before its last page (a `400`, `403` or `404`, or retries that ran out); `details` `{ database, query, pages, status }`; no snapshot is written and the pull record stays as it was (§5.14.15; 0.22.0) |
-| `NOT_A_TERMINAL` | 2 | `schedule sign-in` too (§5.21.11; 0.23.0); `notion token set` too (§5.57.2; 0.22.0); `schedule token set` without a terminal on standard input and output: the token is typed only by the user, never through an agent's tool (§5.21.8; 0.20.0) |
+| `NOTION_TOKEN_NOT_IN_USE` | 3 | `notion save`, `notion compare`, `database read`, `database look` and `database connect --field` too, which have no path without the token (§5.61; 0.26.0); `sync pull`, `sync publish`: `notionAccess` gave today's path (no token, none on this computer, no store, unreadable, or refused); `details` `{ reason }`; nothing is called, and the skill reads or writes Notion with the local connection's tools, or says that it can't on the hosted one (§5.14.15, §5.14.16, §5.57.7; 0.22.0) |
+| `NOTION_READ_INCOMPLETE` | 3 | `database read`, `database look`, `database connect --field`: the table couldn't be read (`details` `{ database, why, status }`); no row is printed (§5.47; 0.26.0). `notion save`, `notion compare`: Notion stopped answering (`details` `{ pages, databases, status }`), didn't give the page of `--page` (`{ page, why, status }`), or opened nothing of the space (`{ unread }`); no file is written (§5.61.2; 0.26.0). `sync pull`: a database's read stopped before its last page (a `400`, `403` or `404`, or retries that ran out); `details` `{ database, query, pages, status }`; no snapshot is written and the pull record stays as it was (§5.14.15; 0.22.0) |
+| `NOT_A_TERMINAL` | 2 | `schedule sign-in` too (§5.21.11; 0.23.0); `notion token set` without `--window` too (§5.57.2; 0.22.0); `schedule token set` without a terminal on standard input and output: the token is typed only by the user, never through an agent's tool (§5.21.8; 0.20.0) |
 | `SECRET_STORE_UNAVAILABLE` | 3 | `notion token set` and `remove` as `schedule token`'s (§5.57; 0.22.0); `schedule token set` on a system with no secure store the product uses (neither macOS nor Windows), or whose store didn't save or confirm the token (§5.21.8), or `schedule token remove` whose delete the store refuses (§5.21.8; 0.20.0) |
+| `WINDOW_NOT_OPENED` | 3 | `notion token set --window`: the password window couldn't open, or nobody would see it; `details` `{ reason, error }`, `reason` `sandbox`, `remote` or `system`; nothing was asked or saved (§5.57.2.1; 0.26.0) |
 | `REPORT_NOT_SAFE` | 5 | `problem-report`: the private-content scan found something private after redaction; `details` lists `{ line, kind }`, never the value; nothing is offered for sending (§5.43; 0.20.0) |
-| `PACK_NOT_SAFE` | 5 | `pack`: the private-content scan found something private in the pack; `details` names the note or rule and the kind, never the value; no file is written (§5.48; 0.20.0) |
-| `PACK_EDITED` | 5 | `pack`: a file it would replace holds an edit, or a text it has no record of writing; `details` `{ replace, files: [{ path, reason, saved }] }`; nothing is written until `--replace <sha256>` gives the user's yes (§5.48.4; 0.21.0) |
-| `PACK_NOT_COMMITTED` | 5 | `pack`: Git refused the pack's commit, or the commit it made wasn't the scanned files alone and was undone; the earlier files are back; `details` `{ reason, undone, staging_restored }` (§5.48.4; 0.21.0) |
-| `NOTE_WITHHELD` | 4 | the local server: the eligibility rule keeps the note from an app; `reason` `restricted` or `not_eligible`, and nothing else of the note (§5.54.8; 0.21.0) |
-| `NOT_CURRENT` | 4 | the local server: the note is no Area or project of the key layer (§5.54.8; 0.21.0) |
-| `ANSWER_NOT_SAFE` | 5 | the local server: the private-content scan stopped the answer; the kinds and the note's id, never the value (§5.54.5; 0.21.0) |
-| `ANSWER_CHANGED` | 5 | the local server: what the call continues changed since; no text is given (§5.54.4; 0.21.0) |
-| `DROP_FOLDER_NOT_SET` | 4 | the local server's Capture: no `Drop folder:` line, or its folder isn't there; nothing is saved (§5.54.6; 0.21.0) |
-| `CAPTURE_KEY_USED` | 5 | the local server's Capture: another capture has this key; nothing is saved (§5.54.6; 0.21.0) |
-| `CAPTURE_NOT_SAVED` | 5 | the local server's Capture: the file couldn't be written, and none is left (§5.54.6; 0.21.0) |
 | `SWITCH_OFF` | 4 | what the command was asked to do reaches outside the computer through a switch that is off; `details` `{ switch, label, turn_on }`; nothing is read or written (§5.44; 0.20.0) |
 | `SECRET_FOUND` | 5 | `secrets scan`: what is being committed holds a key or token; `details` lists `{ path, line, rule, fingerprint }`, never the value; the brain's pre-commit hook stops the commit (§5.45; 0.20.0). Also `audit questions write`, before it writes (§5.60.2; 0.23.0) |
 | `TEST_QUESTIONS_UNREADABLE` | 5 | `audit questions read`: `test-questions.md` isn't of the form `audit questions write` writes; `details` `{ line }` (§5.60.3; 0.23.0) |
 | `RULE_NOT_FOUND` | 4 | `pull plan` or `pull record` for an app with no source rule (`_connected/<app>.json`), or `pull rule --remove` with none (§5.46; 0.20.0) |
 | `RULE_REFUSED` | 4 | `pull plan` under a rule, or a connected database, whose tag check refused it; `details` `{ rule, at, untagged }`; nothing is planned until `pull rule` (or `database connect`) gives it a new tag (§5.46.2; 0.20.0) |
 | `CONNECTED_UNREADABLE` | 5 | a file of `_connected/` cannot be read or fails its schema: `pull` refuses rather than read the rule wrongly or replace the file (`lint` flags it, `connected-record`; §5.46; 0.20.0) |
-| `DATABASE_NOT_FOUND` | 4 | a `database` or `pull` command names no entry of `brain.json` `databases`, or, for `pull plan` and `pull record`, one whose `state` isn't `source`; `details` `{ name, state }` (§5.46, §5.47; 0.20.0) |
+| `DATABASE_NOT_FOUND` | 4 | a `database` or `pull` command names no entry of `brain.json` `databases`, or, for `pull plan` and `pull record`, one whose `state` isn't `source`, and for `database read` one that isn't `reference` (0.26.0); `details` `{ name, state }` (§5.46, §5.47; 0.20.0) |
 | `DATABASE_EXISTS` | 4 | `database add`: another entry has the name, or the same `app`, `id` (and `sheet`); or `--id` alone for an entry that already has one (§5.47; 0.20.0) |
 | `PARENT_NOT_PUBLISHED` | 4 | `database add` without `--id` (a Notion database about to be made), or `database change` of an entry with no `id` yet, whose Area or Project has no Notion page to make it under; nothing is written; publish the Area or Project first (§5.47; 0.20.0) |
 | `TASK_BOUND` | 4 | `sync tasks --source` on a source with `pulled_by`: more than 3 items without `--asked`; `details` `{ source, items, bound: 3 }`; nothing is rendered (§5.14.5; capture-and-review §14.8; 0.20.0) |
 | `AGREED_UNREADABLE` | 5 | `_agreed/state.json` cannot be read or fails its schema: the commands §5.10.1 names refuse rather than lose what was agreed (`lint` flags it, `agreed-state`; 0.20.0) |
-| `UPGRADE_NEEDS_YOU` | 5 | `upgrade`: an edit, a file or a name of yours would be lost, or a skill or Factory of yours uses a name the release changed; `details` `{ items }` names each with its answers; nothing is written (§5.15.1; 0.21.0) |
+| `UPGRADE_NEEDS_YOU` | 5 | `upgrade`: an edit, a file or a name of yours would be lost, or a skill or Factory of yours uses a name the release changed; `details` `{ items }` names each with its answers; nothing is written (§5.15.1; 0.21.0). `upgrade --back` (0.26.0): also what still waits in Notion (§5.15.2) |
+| `BACK_NOT_POSSIBLE` | 5 | `upgrade --back`: this brain can't go back to 0.25.0; `details.reason` says why; nothing is written (§5.15.2; 0.26.0) |
 | `SKILL_NOT_FOUND` | 4 | a `skills` command's name is no product skill, or there is nothing of it in the brain to act on (§5.52; 0.21.0) |
 | `SKILL_TREES_DIFFER` | 4 | `skills own`: the two trees hold different edits, or two folders have the name; the message says how to choose (§5.52; 0.21.0) |
 | `SKILL_VERSION_MOVED` | 4 | `skills looked`: the package has another version of the skill than the one named (§5.52; 0.21.0) |
@@ -283,7 +280,6 @@ Failure:
 | `MIGRATION_RECORD_INVALID` | 5 | `migration`: the record of a Notion migration is there and can't be read; nothing is written over it (§5.53; 0.21.0) |
 | `INTERNAL` | 10 | unexpected failure |
 
-**`CAPTURES_UNREADABLE` is a warning, not an error** (0.21.0): `status`, when the folder of the captures from Claude Desktop is there and can't be read. `captures.waiting` is then `null`, never 0 ([status](cli/status.md), §5.54.6).
 
 **`LOG_UNREADABLE` is also a warning** (0.25.0), from `status`: a month file of the log can't be read (`path`), so no setup step recorded up to then counts as done ([status](cli/status.md)). `log find` still stops on it.
 
@@ -369,7 +365,7 @@ The rule for every secret the product holds: a token, a key or a password the CL
 - **Only in the computer's secure store.** The macOS Keychain, through `/usr/bin/security`; on Windows, the Credential Manager, a generic credential kept on this computer (`CRED_PERSIST_LOCAL_MACHINE`). Never in a file, in the brain, in `brain.json`, in a scheduler entry, in a log, in `_runs/`, on a command line or in any output. On a system with neither store the feature that needs the secret isn't offered, and the command that would save one fails with `SECRET_STORE_UNAVAILABLE`.
 - **One item per secret, per brain, per computer,** named after the secret and the brain's `<folder>-<hash>` (§5.21): on macOS service `eu.ultimate-brain.<secret>` and account `<folder>-<hash>`; on Windows target `eu.ultimate-brain/<secret>/<folder>-<hash>`. Each computer holds its own item; another computer's is saved there.
 - **The brain holds the name only,** in the setting of the feature that uses it (schema §12), so every computer knows a secret is expected, and none holds its value.
-- **Typed only by the user,** in a terminal of their own: the command that saves it refuses without a terminal (`NOT_A_TERMINAL`), and the store's own prompt reads the value, so neither the CLI's arguments nor the agent session ever hold it. From 0.23.0 `schedule sign-in` (§5.21.11) takes the token from `claude setup-token`'s output in that terminal instead, holds it in memory only to check and save it, and replaces it with `(the token: kept, not shown)` in what it passes on to the screen. From 0.21.0 the same command checks the value before it replaces the one in use ([0160](../decisions/0160-the-command-that-saves-the-scheduled-sign-in-checks-it-first.md)), and puts it on no command line and in no output. An agent sees a name and a state (saved, missing), never the value.
+- **Typed only by the user,** in a terminal of their own: the command that saves it refuses without a terminal (`NOT_A_TERMINAL`), and the store's own prompt reads the value, so neither the CLI's arguments nor the agent session ever hold it. From 0.26.0 the Notion token alone can also be typed in the system's password window, which the agent's command opens and whose text the agent never sees: `notion token set --window` (§5.57.2.1, [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §2). From 0.23.0 `schedule sign-in` (§5.21.11) takes the token from `claude setup-token`'s output in that terminal instead, holds it in memory only to check and save it, and replaces it with `(the token: kept, not shown)` in what it passes on to the screen. From 0.21.0 the same command checks the value before it replaces the one in use ([0160](../decisions/0160-the-command-that-saves-the-scheduled-sign-in-checks-it-first.md)), and puts it on no command line and in no output. An agent sees a name and a state (saved, missing), never the value.
 - **Read only by the one command that uses it,** at the moment it is used, and passed only in the environment of the one process that needs it; dropped from memory once that process has started. Nothing else reads it, besides the check of the command that saves it: `status` checks that the item exists, without its value.
 - **A store that can't be read never falls back** to a file, to a value in the environment or to another sign-in: the use fails with a keyed problem (§5.2), which the next good use withdraws.
 - **Replaced** by saving again; **removed** by the feature's remove command, which also removes the name from the brain's settings, and on one computer by `brain schedule remove --here` for the schedule's item there (a `notion-token` stays: it isn't the schedule's, §5.57.3). When the store refuses the delete, the feature's remove command fails with `SECRET_STORE_UNAVAILABLE` and changes nothing; `schedule remove --here` still removes the entries and reports the item as `refused` (§5.21).
@@ -377,9 +373,9 @@ The rule for every secret the product holds: a token, a key or a password the CL
 | Secret | Its name in the brain | Saved, removed | Read by |
 |---|---|---|---|
 | `claude-token`, from `claude setup-token` (0.20.0) | `settings.schedule.token` | `brain schedule token set` and `remove` (§5.21.8) | `brain run-due`, for a scheduled Claude Code run |
-| `notion-token`, an internal integration's token that the workspace's owner makes (0.22.0, [0169](../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md)) | `notion.token` | `brain notion token set` and `remove` (§5.57) | `notionAccess`, for the program's own Notion reads and property writes, in the command that makes them (§5.57.4), and for the address of an attached file (§5.50.12) |
+| `notion-token`, the API token of an internal connection that the workspace's owner makes, or from 0.26.0 a personal access token (0.22.0, [0169](../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md)) | `notion.token` | `brain notion token set` and `remove` (§5.57) | `notionAccess`, for the program's own Notion reads and writes (§5.14), in the command that makes them (§5.57.4), and for the address of an attached file (§5.50.12) |
 
-From 0.22.0 the program calls one service with a secret, Notion, with `notion-token` (0169 amends 0137's "the brain's program calls no service"). From 0.25.0 `inputs fetch` also downloads an attached file from the hosts where Notion keeps them, without the token (§5.50.12). A token Notion refuses is kept no longer in use: the command stops, and runs take today's path, through the agent's own connection, until the user saves a new one (§5.57.5). That is the one case where a run goes on without the secret, since today's path needs none of the product's.
+From 0.22.0 the program calls one service with a secret, Notion, with `notion-token` (0169 amends 0137's "the brain's program calls no service"). From 0.25.0 `inputs fetch` also downloads an attached file from the hosts where Notion keeps them, without the token (§5.50.12). A token Notion refuses is kept no longer in use: the command stops, and runs take today's path, with what the agent's own connection can do (§5.57), until the user saves a new one (§5.57.5). That is the one case where a run goes on without the secret.
 
 A later secret adds a row here, in the decision or contract that brings it, and is built in the store module of §5.21.8.
 
@@ -398,6 +394,7 @@ The first one present wins; later ones are not consulted even if the first is in
 - path missing, not a directory, or no `brain.json` → `BRAIN_NOT_FOUND`
 - the path itself contains both `spec/cli.md` and `src/cli.ts` → `BRAIN_IS_PRODUCT_REPO`. Only the path itself is checked, so a test fixture brain inside the product repo (`tests/fixtures/brain-acme/`) resolves normally
 - `brain.json` is not a JSON object → `BRAIN_CONFIG_INVALID`; `schema_version` ≠ 1 → `SCHEMA_VERSION_UNSUPPORTED`
+- From 0.26.0, a valid `skills.lock.json` whose `installed_by` precedes 0.25.0 → `BRAIN_VERSION_UNSUPPORTED` before any writes, even for an upgrade or a dry run. The message in the brain’s language says to upgrade the brain with 0.25.0 first, then install 0.26.0 and run the upgrade again. When the lock is absent or invalid, the version is read from the brain's Git history: the newest commit that added or changed `skills.lock.json` and holds a valid one gives its `installed_by`. The brain's creation, every upgrade and every step back commit that file, and a `git revert` of an upgrade brings the earlier one back, so the newest is the version the brain is on. No commit message is read, since a person can write one. 0.25.0 or later → the command goes on, to the existing pin checks and repair path. An earlier version → `BRAIN_VERSION_UNSUPPORTED` for every command that opens a brain, with the same two steps and nothing written. When no version is found (no such commit, no Git, or a history that can't be read), `brain upgrade` refuses the same way, with `installed_by: null` in the error's details, so an old brain is never marked as a new one; the other commands go on to the existing pin checks, which say that the brain isn't pinned or that its lock is damaged. Git is read only when the lock is absent or invalid.
 
 Resolution does not run the full [brain.schema.json](schemas/brain.schema.json) check, so `lint` can still report a bad `brain.json` (rule `brain-config`). Commands that use a section of it (`config set`, `sync …`, `status` for `notion`) validate the whole file first and fail with `BRAIN_CONFIG_INVALID`.
 
@@ -405,7 +402,7 @@ Global config schema: `{"brain": string}`, no other keys.
 
 ### 4.1 Writing commands, and the brain you are in (0.20.0, decision [0142](../decisions/0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §3.2)
 
-Every command is in exactly one of two lists. A **writing command** can change a file, the schedule's entry or the secure store, in the brain or outside it. A **reading command** changes nothing, with one exception: `query` and `recall` count the memories they deliver in `_runs/memory-deliveries.json`, on this computer only (memory.md §9, 0.21.0). The local server (§5.54) is no command, and counts the same way. A command is listed by its name, whatever its options: `index --check` and `note new --dry-run` are writing commands. The lists are kept once in the code, in `src/lib/command-lists.ts`, and every rule about writing commands uses them; a new command is added there and here, and a test fails while it is in neither. Here and in the code, each list holds one command per line, in alphabetical order.
+Every command is in exactly one of two lists. A **writing command** can change a file, the schedule's entry or the secure store, in the brain or outside it. A **reading command** changes nothing, with one exception: `query` and `recall` count the memories they deliver in `_runs/memory-deliveries.json`, on this computer only (memory.md §9, 0.21.0). A command is listed by its name, whatever its options: `index --check` and `note new --dry-run` are writing commands. The lists are kept once in the code, in `src/lib/command-lists.ts`, and every rule about writing commands uses them; a new command is added there and here, and a test fails while it is in neither. Here and in the code, each list holds one command per line, in alphabetical order.
 
 - **Writing:**
   - `ack`
@@ -445,9 +442,11 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `modules off`
   - `modules on`
   - `note new`
+  - `notion save`
   - `notion token remove`
   - `notion token set`
-  - `pack`
+  - `process approve`
+  - `process withdraw`
   - `proposal backlog`
   - `proposal new`
   - `proposal settle`
@@ -485,15 +484,24 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `status-line on`
   - `switch off`
   - `switch on`
+  - `sync added`
   - `sync apply`
   - `sync brief`
   - `sync closed-record`
+  - `sync edits`
+  - `sync edits off`
+  - `sync edits on`
+  - `sync list-again`
+  - `sync places-fill`
+  - `sync places-record`
   - `sync publish`
   - `sync pull`
   - `sync record`
   - `sync sends`
   - `sync snapshot`
+  - `sync take`
   - `sync tasks`
+  - `sync undo`
   - `upgrade`
   - `views`
   - `weekly corrections done`
@@ -521,6 +529,8 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `cleanup plan`
   - `config get`
   - `database list`
+  - `database look`
+  - `database read`
   - `database show`
   - `factory list`
   - `factory read`
@@ -537,7 +547,9 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `minutes row`
   - `modules`
   - `notion check`
+  - `notion compare`
   - `problem-report`
+  - `process read`
   - `proposal list`
   - `proposal revise`
   - `pull plan`
@@ -565,11 +577,15 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `switch check`
   - `sync closed`
   - `sync closed-question`
+  - `sync list`
+  - `sync places`
+  - `sync places-question`
   - `sync plan`
   - `sync properties`
   - `sync render`
   - `sync shows`
   - `sync tracked`
+  - `sync waiting`
   - `sync wording`
   - `weekly checked`
   - `weekly corrections list`
@@ -594,7 +610,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
 
 ### 4.2 What an unattended run may not change (0.20.0, decision [0142](../decisions/0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §3.5)
 
-A **governing command** is a writing command (§4.1) that can change what governs the brain: `brain.json` (its settings, switches, modules, allowed secrets, acknowledged warnings, linked repos, Factories and the databases you keep), the sources' rules, the schedule with its entry and its token, your Notion token (0.22.0), the installed version, or which brain is the default; or one that makes a copy of the brain meant to leave it, or that records what only the user can say: that a change is theirs (`mine`), or their answers about the tasks they closed (`sync closed-record`, 0.23.0). Those are a person's to change, to ask for or to say. Every writing command is in exactly one of these lists, by its name, whatever its options; a new one gets its line here, and in `GOVERNING_COMMANDS` in `src/lib/command-lists.ts` when it governs, and a test fails while it has no line.
+A **governing command** is a writing command (§4.1) that can change what governs the brain: `brain.json` (its settings, switches, modules, allowed secrets, acknowledged warnings, linked repos, Factories and the databases you keep), the sources' rules, the schedule with its entry and its token, your Notion token (0.22.0), the installed version, or which brain is the default; or one that makes a copy of the brain meant to leave it, or of your whole Notion (`notion save`, 0.26.0), or that records what only the user can say: that a change is theirs (`mine`), or their answers about the tasks they closed (`sync closed-record`, 0.23.0), about what has no place (`sync places-record`, 0.26.0), which processes they approve (`process approve`, `process withdraw`, 0.26.0) and about what a Notion filled before the brain holds (`sync take`, `sync undo`, `sync list-again`, 0.26.0). Those are a person's to change, to ask for or to say. Every writing command is in exactly one of these lists, by its name, whatever its options; a new one gets its line here, and in `GOVERNING_COMMANDS` in `src/lib/command-lists.ts` when it governs, and a test fails while it has no line.
 
 - **Refused while a job runs:**
   - `ack`
@@ -618,9 +634,11 @@ A **governing command** is a writing command (§4.1) that can change what govern
   - `mine`
   - `modules off`
   - `modules on`
+  - `notion save`
   - `notion token remove`
   - `notion token set`
-  - `pack`
+  - `process approve`
+  - `process withdraw`
   - `pull rule`
   - `repo add`
   - `repo new`
@@ -644,6 +662,12 @@ A **governing command** is a writing command (§4.1) that can change what govern
   - `switch off`
   - `switch on`
   - `sync closed-record`
+  - `sync edits off`
+  - `sync edits on`
+  - `sync list-again`
+  - `sync places-record`
+  - `sync take`
+  - `sync undo`
   - `upgrade`
   - `workflow set`
 - **Allowed while a job runs:**
@@ -678,8 +702,11 @@ A **governing command** is a writing command (§4.1) that can change what govern
   - `skills check`
   - `source cleanup-propose`
   - `source extract`
+  - `sync added`
   - `sync apply`
   - `sync brief`
+  - `sync edits`
+  - `sync places-fill`
   - `sync publish`
   - `sync pull`
   - `sync record`
@@ -704,7 +731,7 @@ A **governing command** is a writing command (§4.1) that can change what govern
   - `workflow resolve`
   - `workflow summary`
 
-`workflow set` is in the first list because ending a workflow archives its Factory in `brain.json`, and it changes the workflow's own settings; `init`, because it writes a `brain.json` and, with `--set-default`, the global config. `pull rule` is there too: a source's rule (`_connected/<app>.json`, §5.46.1) chooses what comes into the brain. So is `pack`: a pack (§5.48) is a copy of the brain meant to leave it, so a person asks for it. And `source forget`: forgetting a pulled item can't be undone (§5.59), so only you ask for it. And `mine`, because only you can say a change is yours (§5.49). `sync sends` is allowed, for the run's own tasks, except `--answer`, `--drop` and `--body-written`, which record what only you can say or what only a session writes and is refused as a governing command is (§5.14.17). `inputs move` is allowed, for a file the run took in; with `--skipped`, or on a capture from Claude Desktop, it follows your answer and is refused too (§5.50.8). `skills own`, `skills looked` and `skills product` decide whose instructions the brain runs (§5.52), and `migration record` goes with a change of your Notion space's structure (§5.53); `skills check` is allowed, since the commit hook runs it on a job's own commit.
+`workflow set` is in the first list because ending a workflow archives its Factory in `brain.json`, and it changes the workflow's own settings; `init`, because it writes a `brain.json` and, with `--set-default`, the global config. `pull rule` is there too: a source's rule (`_connected/<app>.json`, §5.46.1) chooses what comes into the brain. And `source forget`: forgetting a pulled item can't be undone (§5.59), so only you ask for it. And `mine`, because only you can say a change is yours (§5.49). `sync edits` is allowed, and in a run it only reads: the edits it would ask about stay queued (§5.14.24). `sync sends` is allowed, for the run's own tasks, except `--answer`, `--drop` and `--body-written`, which record what only you can say or what only a session writes and is refused as a governing command is (§5.14.17). `inputs move` is allowed, for a file the run took in; with `--skipped` it follows your answer and is refused too (§5.50.8). `skills own`, `skills looked` and `skills product` decide whose instructions the brain runs (§5.52), and `migration record` goes with a change of your Notion space's structure (§5.53); `skills check` is allowed, since the commit hook runs it on a job's own commit.
 
 **The refusal.** While a job runs, a governing command stops with `NOT_IN_A_JOB` (exit 5) before it reads its input or changes anything, also when it would have changed nothing. The message names the command and the job and says to leave it for a session with the user; `details` is `{ "command": "switch on", "job": "catch-up" }`. `WRONG_BRAIN` (§4.1) comes first when both apply. `--help` still prints the help.
 
@@ -727,7 +754,7 @@ Every command has one of three marks:
 - **Answer:** `query`, `reflect`, `recall`. What they print may be used as evidence, since each reads through an answer surface ([eligibility.md](eligibility.md) §1).
 - **Administrative:** every other reading command. They only read, but what they print is never answer evidence (eligibility.md §7): `status` and `proposal list` count and name things the rule would withhold.
 
-The marks add one list to the code, `ANSWER_COMMANDS` in `src/lib/command-lists.ts`; the other two follow from §4.1's lists, and a test fails when an answer command isn't a reading one. **What serves an app** (the local server, §5.54, the one app there is) **may offer only what answers, and Capture.** It is never offered an administrative command, also when the command changes nothing, and never one that acts.
+The marks add one list to the code, `ANSWER_COMMANDS` in `src/lib/command-lists.ts`; the other two follow from §4.1's lists, and a test fails when an answer command isn't a reading one.
 
 ---
 
@@ -777,8 +804,14 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.14.18 | `brain sync closed`, `closed-question` and `closed-record`: what a finished task taught you | [sync-closed.md](cli/sync-closed.md) |
 | 5.14.19 | `brain sync shows`: the Notion pages that show a note | [sync-shows.md](cli/sync-shows.md) |
 | 5.14.20 | `brain sync brief`: a brief is read before it is written | [sync-brief.md](cli/sync-brief.md) |
+| 5.14.21 | `brain sync waiting` | [sync-waiting.md](cli/sync-waiting.md) |
+| 5.14.22 | `brain sync places`, `places-fill`, `places-question` and `places-record`: what has no place | [sync-places.md](cli/sync-places.md) |
+| 5.14.23 | `brain sync list`, `list-again`, `take` and `undo`: a Notion filled before the brain | [sync-list.md](cli/sync-list.md) |
+| 5.14.24 | `brain sync edits` and `sync apply --take-edits`: your edits in Notion count, listed with an undo | [sync-edits.md](cli/sync-edits.md) |
+| 5.14.25 | `brain sync added`: text you add to a document the brain already took in | [sync-added-text.md](cli/sync-added-text.md) |
 | 5.15 | `brain upgrade` | [upgrade.md](cli/upgrade.md) |
 | 5.15.1 | What needs your answer first | [upgrade.md](cli/upgrade.md) |
+| 5.15.2 | `brain upgrade --back`: one step back to 0.25.0 | [upgrade.md](cli/upgrade.md) |
 | 5.16 | `brain repo` | [repo.md](cli/repo.md) |
 | 5.17 | `brain source full-text` | [source-full-text.md](cli/source-full-text.md) |
 | 5.18 | `brain report new` and `brain report fix` | [report.md](cli/report.md) |
@@ -835,11 +868,6 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.46.2 | `pull plan` | [pull.md](cli/pull.md) |
 | 5.46.3 | `pull record` | [pull.md](cli/pull.md) |
 | 5.47 | `brain database` | [database.md](cli/database.md) |
-| 5.48 | `brain pack` | [pack.md](cli/pack.md) |
-| 5.48.1 | The key layer, as a pack reads it | [pack.md](cli/pack.md) |
-| 5.48.2 | The text | [pack.md](cli/pack.md) |
-| 5.48.3 | The destinations | [pack.md](cli/pack.md) |
-| 5.48.4 | Replacing, saving and backing up a pack | [pack.md](cli/pack.md) |
 | 5.49 | `brain mine` | [mine.md](cli/mine.md) |
 | 5.50 | `brain inputs`: the run ledger | [inputs.md](cli/inputs.md) |
 | 5.50.1 | The ledger file | [inputs.md](cli/inputs.md) |
@@ -853,23 +881,13 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.50.9 | `inputs look`: what a folder holds, before anything is read | [inputs.md](cli/inputs.md) |
 | 5.50.10 | `inputs leave`: what you left out isn't proposed again | [inputs.md](cli/inputs.md) |
 | 5.50.11 | `inputs text`: the whole text of a Word, PowerPoint or Excel file | [inputs.md](cli/inputs.md) |
-| 5.50.12 | `inputs fetch`: a file attached in Notion | [inputs.md](cli/inputs.md) |
+| 5.50.12 | `inputs fetch`: a file attached in Notion, or a linked repo's | [inputs.md](cli/inputs.md) |
 | 5.50.13 | A file that fails doesn't use up the run | [inputs.md](cli/inputs.md) |
 | 5.51 | `brain log find` | [log-find.md](cli/log-find.md) |
 | 5.52 | `brain skills` | [skills.md](cli/skills.md) |
 | 5.52.1 | What the agent does with them | [skills.md](cli/skills.md) |
 | 5.52.2 | `skills check`: the commit hook's second check | [skills.md](cli/skills.md) |
 | 5.53 | `brain migration`: the record of a Notion migration | [migration.md](cli/migration.md) |
-| 5.54 | The local server for Claude Desktop | [mcp.md](cli/mcp.md) |
-| 5.54.1 | On every call | [mcp.md](cli/mcp.md) |
-| 5.54.2 | The tools | [mcp.md](cli/mcp.md) |
-| 5.54.3 | What an answer carries | [mcp.md](cli/mcp.md) |
-| 5.54.4 | Bounded reads and pages | [mcp.md](cli/mcp.md) |
-| 5.54.5 | What the scan stops | [mcp.md](cli/mcp.md) |
-| 5.54.6 | Capture | [mcp.md](cli/mcp.md) |
-| 5.54.7 | The extension, and the version | [mcp.md](cli/mcp.md) |
-| 5.54.8 | Errors | [mcp.md](cli/mcp.md) |
-| 5.54.9 | Where later work hooks in | [mcp.md](cli/mcp.md) |
 | 5.55 | The key layer, shown and checked | [key-layer.md](cli/key-layer.md) |
 | 5.55.1 | Where the user sees it | [key-layer.md](cli/key-layer.md) |
 | 5.55.2 | Maintain's checks | [key-layer.md](cli/key-layer.md) |
@@ -890,6 +908,7 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.57.4 | How another command reads the token | [notion-token.md](cli/notion-token.md) |
 | 5.57.5 | A token that stopped working, and `brain status` | [notion-token.md](cli/notion-token.md) |
 | 5.57.6 | Tests | [notion-token.md](cli/notion-token.md) |
+| 5.57.7 | With no token: what each connection does, and what you are told | [notion-token.md](cli/notion-token.md) |
 | 5.58 | `brain memory`: the retirement review | [memory.md](cli/memory.md) |
 | 5.59 | `brain source forget`: a pulled item left out for good | [source-forget.md](cli/source-forget.md) |
 | 5.60 | `brain audit`: the helpers of "Audit my knowledge" | [audit.md](cli/audit.md) |
@@ -897,6 +916,14 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.60.2 | `audit questions write` | [audit.md](cli/audit.md) |
 | 5.60.3 | `audit questions read` | [audit.md](cli/audit.md) |
 | 5.60.4 | Tests | [audit.md](cli/audit.md) |
+| 5.61 | `brain notion save` and `notion compare`: a saved file of your Notion | [notion-save.md](cli/notion-save.md) |
+| 5.61.1 | What is read | [notion-save.md](cli/notion-save.md) |
+| 5.61.2 | Complete, incomplete, stopped | [notion-save.md](cli/notion-save.md) |
+| 5.61.3 | The file | [notion-save.md](cli/notion-save.md) |
+| 5.61.4 | `notion compare` | [notion-save.md](cli/notion-save.md) |
+| 5.61.5 | Restoring from the file | [notion-save.md](cli/notion-save.md) |
+| 5.61.6 | Tests | [notion-save.md](cli/notion-save.md) |
+| 5.62 | `brain process`: the processes you approve | [process.md](cli/process.md) |
 
 ## 6. Standard sequences (for skills)
 
@@ -904,7 +931,7 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 |---|---|
 | **Ingest one meeting** (CC-06) | `status` → `index` (JSON, for matching) → `note new --dry-run` with the source (check `DUPLICATE_SOURCE`; a meeting set back to Ready after an ingest is a re-read: the source gets `replaces`, then `source diff`, and only the changed lines are extracted, 0045) → `id new` for the new notes → `note new` (source, meeting, people, decisions, questions) → the preview and its yes (capture-and-review §4.4, §7.3) → `proposal new` (one `review_notes` for the source, which takes in its `add_link` and `add_to_note` items and its `update_fact` items with no `before`; each other change its own proposal, 0041, 0043, 0045, 0096) → attended: the flags asked, `apply` of the `review_notes` with `decided_by: chat` (its notes become `reviewed`), then the asked changes in rounds (capture-and-review §7.3, §7.5) → `index` → `views` → `lint` → `log ingest <mtg> created=… proposals=… tasks=…` → `git commit` → `sync tasks` + MCP → the pull, when the session has no current one (§5.14.4) → `sync render --changed --plan plan.json` + MCP → `sync record` → `git commit` |
 | **Ingest a document, email, chat, note or capture** (0032, 0037) | as above, with the source's own procedure (brain-ingest `sources.md`); the source records the row's Project, Area and Only keep (0049, 0050); with Keep as document, the same batch writes a `whole` reference (Only keep empty), one per attached file when the row has files (0049); with Only keep set, or a change asked before it goes in, the source alone is written and the changed text goes to a checked row instead (`source check`, §5.35; capture-and-review §12, 0098 §4), taken in on "go" or when set Ready; owner action items → `sync tasks --source` + MCP; the source is published to the Inbox by `sync render --changed --plan plan.json`, behind the same pull |
-| **Catch up** (0037, 0041–0043, 0045, 0048, 0049) | read-only pass (`status` for the modules; MCP reads of Meetings, the Inbox's **Ready** rows, with Reports on the Ask rows and the Report rows (Documents, 0071) with Refresh asked ticked or a What to fix, and the Inbox rows with Keep as document ticked, the checked rows (Changed from set, no Brain ID, §5.35), with Tasks on and `document_asked` mapped the Tasks rows with Document asked ticked (§5.14.1), and from 0.18.0 the unfinished tasks with a Project or a Factory and no Area (§5.14.1); `sync plan`; drop-folder listing, asking for each file "keep as document? no / all / only …" (from 0.17.0, a transcript file of capture-and-review §3.4.3, or one the user marks "meeting", becomes a Meetings row: `minutes row` + MCP + `log meeting-file`); from 0.17.0 the New meetings with a transcript and no minutes, offered (capture-and-review §3.4.2); `repo changes` per linked repo; attachments on the Ready rows and Ready meetings; from 0.17.0 the to-dos and Your note lines of each **Ready Weekly row**, weekly-review.md §15.4; one batch of questions) → `proposal backlog` → `sync apply` of the plan → from 0.17.0 `cleanup ticks --attended` per Ready Weekly row (§5.38), its notes asked with the batch's questions, its Notion writes made through the MCP and settled → from 0.17.0, for each meeting the user said yes to, the minutes written after `minutes check` + MCP + `log minutes-written` → **Ingest one meeting** for each Ready meeting → **Ingest a …** for each Ready Inbox row, each attachment, each chosen drop-folder file and each changed repo file, then `repo record` → `note new` per `document_requests` (a `whole` reference; with Only keep, a checked row of the part, §5.35) and per `task_documents` (the `task` source and its `whole` Document, then the From the brain question, capture-and-review §13), then the boxes unticked through the MCP → with Reports on, `report new` with `refresh` per `refresh_requests`, `proposal new` + `report fix` per `report_fixes`, **Report** for each new Ask row → `views` → `sync render --changed --plan plan.json` + MCP → `sync record` → from 0.18.0 the Area of each `task_areas` item + MCP (§5.14.2), when the run publishes → commit → from 0.18.0 with Factories on, per Factory that isn't archived: `factory read` (with `--issues` when its tasks are issues) → when `changed`, the Plan sentences → `factory overview` + MCP (the Overview toggle and Overview as of) → `factory overview --written` (§5.39, connected-workflows.md §9.1); it takes the place of `repo tasks` and its toggle, which run only with Factories off → push per `settings.push` → `log catch-up - notes_read=<n> seconds=<s>` (0045) → the session's questions: this run's first, then a round of the waiting ones (`proposal list --waiting`, capture-and-review §7.5). Steps of a module that is off are skipped, and so are its questions (0048) |
+| **Catch up** (0037, 0041–0043, 0045, 0048, 0049) | read-only pass (`status` for the modules; MCP reads of Meetings, the Inbox's **Ready** rows, with Reports on the Ask rows and the Report rows (Documents, 0071) with Refresh asked ticked or a What to fix, and the Inbox rows with Keep as document ticked, the checked rows (Changed from set, no Brain ID, §5.35), with Tasks on and `document_asked` mapped the Tasks rows with Document asked ticked (§5.14.1), and from 0.18.0 the unfinished tasks with a Project or a Factory and no Area (§5.14.1); `sync plan`; drop-folder listing, asking for each file "keep as document? no / all / only …" (from 0.17.0, a transcript file of capture-and-review §3.4.3, or one the user marks "meeting", becomes a Meetings row: `minutes row` + MCP + `log meeting-file`); from 0.17.0 the New meetings with a transcript and no minutes, offered (capture-and-review §3.4.2); `repo changes` per linked repo; attachments on the Ready rows and Ready meetings; from 0.17.0 the to-dos and Your note lines of each **Ready Weekly row**, weekly-review.md §15.4; one batch of questions) → `proposal backlog` → `sync apply` of the plan → from 0.17.0 `cleanup ticks --attended` per Ready Weekly row (§5.38), its notes asked with the batch's questions, its Notion writes made through the MCP and settled → from 0.17.0, for each meeting the user said yes to, the minutes written after `minutes check` + MCP + `log minutes-written` → **Ingest one meeting** for each Ready meeting → **Ingest a …** for each Ready Inbox row, each attachment, each chosen drop-folder file and each changed repo file, then `repo record` → `note new` per `document_requests` (a `whole` reference; with Only keep, a checked row of the part, §5.35) and per `task_documents` (the `task` source and its `whole` Document, then the From the brain question, capture-and-review §13), then the boxes unticked through the MCP → with Reports on, `report new` with `refresh` per `refresh_requests`, `proposal new` + `report fix` per `report_fixes`, **Report** for each new Ask row → `views` → `sync render --changed --plan plan.json` + MCP → `sync record` → from 0.18.0 the Area of each `task_areas` item + MCP (§5.14.2), when the run publishes → from 0.26.0 what has no place: `sync places` in the pass, its question in the batch, `sync places-fill` and `sync places-record` after the questions of the apply, and once more over the notes this run wrote before the render (§5.14.22, capture-and-review §20) → commit → from 0.18.0 with Factories on, per Factory that isn't archived: `factory read` (with `--issues` when its tasks are issues) → when `changed`, the Plan sentences → `factory overview` + MCP (the Overview toggle and Overview as of) → `factory overview --written` (§5.39, connected-workflows.md §9.1); it takes the place of `repo tasks` and its toggle, which run only with Factories off → push per `settings.push` → `log catch-up - notes_read=<n> seconds=<s>` (0045) → the session's questions: this run's first, then a round of the waiting ones (`proposal list --waiting`, capture-and-review §7.5). Steps of a module that is off are skipped, and so are its questions (0048) |
 | **Catch up unattended** (0051) | as **Catch up**, with no batch of questions: each takes its default or skips its input, within a budget of inputs, publishing only with `settings.publish: auto`; nothing written when nothing waits. §6.1 |
 | **Report** (0043) | `query --candidates` and the notes → the skill writes its subject's sections (schema §16.4) → `report new` → commit → the pull, when the session has no current one (§5.14.4) → `sync render --changed --plan plan.json` + MCP (the Report row; the Ask row's Brain Status set to Done) → `sync record` → commit |
 | **What needs my decision** (CC-09; 0096) | `proposal list --waiting` → a round of at most five questions, in its order → `apply` with `decided_by: chat`, `note` = the user's words, `fixes` or `exclude` as they answered (capture-and-review §7.5, §7.6) → "more": the next round → `index` → `views` → `lint` → commit → the pull, when the session has no current one (§5.14.4) → `sync render --changed --plan plan.json` + MCP → `sync record` → commit. The one apply flow |
@@ -926,13 +953,13 @@ The skill brain-catch-up, started by the prompt `catch up unattended` (a schedul
 
 **Off the working branch (0086 §2).** The run's first command is `brain status`. When its `branch` has `on_working` `false` (another branch checked out, a detached `HEAD`) or `working` `null` (§5.2), the run stops there: no read, no Notion call, no commit, no push and no log line, nothing written in the brain or in Notion. Its last line of output, which the scheduler's log keeps (§5.21), is `Not run: off-working-branch. The brain is not on its working branch; say "fix my backup" in a session in the brain.`, with `off-working-branch` the reason. The next attended session sees the warning `BRAIN_OFF_WORKING_BRANCH` in `status` and offers the fix (setup.md §15). A branch with commits the working branch lacks, while the brain is on its working branch (`unmerged` alone), doesn't stop the run: its writes land on the working branch, and the warning waits for the attended session.
 
-**Sequence.** read-only pass (as **Catch up**; a failed read, such as an expired Notion login, is a failure: the parts that need it are skipped, the rest goes on; a failed Notion read skips every Notion write of the run, below) → if nothing is waiting (a Ready Weekly row with an item not yet decided counts, 0.17.0; so does a `task_areas` item with `settings.publish: auto`, 0.18.0; a `task_areas_unset` item does not; so does a Factory whose overview would be rewritten, with `publish: auto`, 0.18.0; so does a weekly review with no `notion`, with `publish: auto`, 0.20.0, weekly-review.md §1 step 10, found in `brain index --json` as a view whose `fields.view_kind` is `weekly_review`; so does a page in `old_text_in_notion` of `brain status`, with `publish: auto` and `notion_token.path` `agent`, 0.24.0, weekly-review.md §15.8, unless the plan holds that page back or it is no longer in Notion) and nothing failed, stop: **no commit, no Notion call, no log line** → `proposal backlog` → `sync apply --input plan.json --skip-conflicted` (without `--record-only`) → from 0.17.0 `cleanup ticks` (without `--attended`) per Ready Weekly row, then `index`, `views`, `lint` and a commit, with `settings.publish: auto` its Notion writes through the MCP and `proposal settle` → the inputs within the budget, oldest first, each as **Ingest one meeting** or **Ingest a …** → `note new` per `document_requests` → with Reports on, `report new` with `refresh` per report to refresh (the table below: `refresh_requests` and the reports whose fixes are all decided; none for a report with a `report_fixes` item) and **Report** per Ask row → `views` → with `settings.publish: auto`, `sync render --changed --plan plan.json --skip-conflicted` + MCP → `sync record` → commit, and the boxes cleared → with Reports on and something for the user (below), the Report row → `log catch-up - mode=unattended …` (§3.9) → commit → push per `settings.push`.
+**Sequence.** read-only pass (as **Catch up**; a failed read, such as an expired Notion login, is a failure: the parts that need it are skipped, the rest goes on; a failed Notion read skips every Notion write of the run, below) → if nothing is waiting (a Ready Weekly row with an item not yet decided counts, 0.17.0; so does a `task_areas` item with `settings.publish: auto`, 0.18.0; a `task_areas_unset` item does not; so does an item of `sync places`'s `sure.notes`, whatever `settings.publish` is, 0.26.0, §5.14.22; so does a Factory whose overview would be rewritten, with `publish: auto`, 0.18.0; so does a weekly review with no `notion`, with `publish: auto`, 0.20.0, weekly-review.md §1 step 10, found in `brain index --json` as a view whose `fields.view_kind` is `weekly_review`; so does a page in `old_text_in_notion` of `brain status`, with `publish: auto` and `notion_token.path` `agent`, 0.24.0, weekly-review.md §15.8, unless the plan holds that page back or it is no longer in Notion; so does an entry of `new_texts` in `brain status` with `waits`, with `publish: auto` and `notion_token.path` `program`, 0.26.0, cli/status.md) and nothing failed, stop: **no commit, no Notion call, no log line** → `proposal backlog` → `sync apply --input plan.json --skip-conflicted` (without `--record-only`) → from 0.17.0 `cleanup ticks` (without `--attended`) per Ready Weekly row, then `index`, `views`, `lint` and a commit, with `settings.publish: auto` its Notion writes through the MCP and `proposal settle` → from 0.26.0 `sync places` for its `pages`, and `sync places-fill` (§5.14.22) → the inputs within the budget, oldest first, each as **Ingest one meeting** or **Ingest a …** → `note new` per `document_requests` → with Reports on, `report new` with `refresh` per report to refresh (the table below: `refresh_requests` and the reports whose fixes are all decided; none for a report with a `report_fixes` item) and **Report** per Ask row → `views` → with `settings.publish: auto`, `sync render --changed --plan plan.json --skip-conflicted` + MCP → `sync record` → commit, and the boxes cleared → with Reports on and something for the user (below), the Report row → `log catch-up - mode=unattended …` (§3.9) → commit → push per `settings.push`.
 
 **Every question of the batch** (brain-catch-up, "One batch of questions"):
 
 | Question | Unattended |
 |---|---|
-| A sync conflict (`BOTH_CHANGED`, `MISSING_REQUIRED`, `UNRESOLVED_RELATION`, `UNKNOWN_BRAIN_ID`, `NOTION_ID_MISMATCH`, `REQUIRED_EMPTY`) | **skip** the whole row, in and out: `sync apply --skip-conflicted` leaves its corrections unwritten and its updates and decisions unapplied, and `sync render --plan … --skip-conflicted` publishes nothing to it (both `ROW_CONFLICTED`), and from 0.20.0 `sync apply` leaves out any `document_requests`, `refresh_requests` or `report_fixes` item with that `page_id` (§5.14.3; the skill dropped them before); named under Needs you |
+| A sync conflict (`BOTH_CHANGED` on a Lifecycle, `MISSING_REQUIRED`, `UNRESOLVED_RELATION`, `UNKNOWN_BRAIN_ID`, `NOTION_ID_MISMATCH`, `REQUIRED_EMPTY`) | **skip** the whole row, in and out: `sync apply --skip-conflicted` leaves its corrections unwritten and its updates and decisions unapplied, and `sync render --plan … --skip-conflicted` publishes nothing to it (both `ROW_CONFLICTED`), and from 0.20.0 `sync apply` leaves out any `document_requests`, `refresh_requests` or `report_fixes` item with that `page_id` (§5.14.3; the skill dropped them before); named under Needs you |
 | A meeting's pre-check blocker | **skip** the meeting: it stays Ready |
 | An Inbox row's pre-check blocker | **skip** the row: it stays Ready, with its attachments |
 | A capture that repeats a source the brain has | **default**: skipped, set to Done with "Skipped: same as <title>" when the run publishes; without a publish it stays Ready and is skipped again |
@@ -960,7 +987,8 @@ A request that asks no question runs as attended: a re-read, a `document_request
 
 | In the plan | Unattended |
 |---|---|
-| `corrections`: a brain-owned property changed in Notion (Key Facts, Role, Name, Summary, Why, Deadline, Area, Goal, Client, Org, People) | **waits**, as attended: written as a pending `notion_correction` and applied by nobody (0101 §4); the next attended session asks it with the others as one question, and `sync render` doesn't publish over it meanwhile (§5.14.4) |
+| `corrections`: a brain-owned property changed in Notion (Key Facts, Role, Name, Summary, Why, Deadline, Area, Goal, Client, Org, People) | **waits**, as attended: written as a pending `notion_correction` and applied by nobody (0101 §4); the next attended session asks it with the others as one question, and `sync render` doesn't publish over it meanwhile (§5.14.4). With your edits counting (0.26.0, §5.14.24) it is also noted as queued, and that session takes it in and lists it, when there are five or fewer |
+| Text added to a Document the brain already took in (0.26.0, §5.14.25) | **waits**: no page is read for it, and `@text_waits` keeps its place, so the next attended catch-up asks. A page the run replaces keeps the lines typed on it |
 | `withdrawn`: a waiting correction or tracked task that Notion no longer shows | **closed**, as attended (`closed_reason: withdrawn`) |
 | `tracked_tasks`: the task that tracks an open question is finished, in the trash or unreadable | **waits**, as attended: written as a pending `tracked_task`; the next attended session asks whether the question is answered (0101 §6) |
 | `updates`: Lifecycle you set (Reviewed, Archived), Notion-owned fields (Status, Priority, Dates, Progress, Archived, Email, Relationship, Website, Type, Key Results), a `notion` page id | **applied** |
@@ -993,7 +1021,8 @@ A request that asks no question runs as attended: a re-read, a `document_request
 | The original of a checked row that waits, set back to Ready (capture-and-review §12.7) | **skip**; named under Needs you |
 | A task with Document asked ticked (`task_documents`, 0100 §4) | **kept** as a `whole` Document, box cleared; its From the brain question written pending (capture-and-review §13.7) |
 | An unfinished task with no Area and a Project or a Factory (`task_areas`, 0.18.0, capture-and-review §6.5) | with `settings.publish: auto`: its Area **set**, with no question, counted in the report; with `ask`: nothing is written, reported or kept as waiting, and it doesn't by itself make a run go on; the next attended catch-up reads the task again. Not an input: it doesn't count in the budget |
-| … whose Projects, or Factories, are in different Areas (`task_areas_unset`) | nothing set; named under Check of a run that had other work |
+| Any other open row with no Area (0.26.0, capture-and-review §20.4) | a meeting, Document or source with one sure place: its Area **written** in the brain (`sync places-fill`), named in the report and committed with the run. Every other row: nothing asked, suggested or recorded; the next attended catch-up asks. The pages that `sync places` names are read first, never its queries. Not an input. A sure place is waiting work: it makes a run go on; the others don't |
+| … whose Projects, or Factories, are in different Areas, or in an archived one (`task_areas_unset`) | nothing set; named under Check of a run that had other work |
 | A New meeting with a transcript and no minutes (0.17.0, capture-and-review §3.4.2) | with `settings.publish: auto`: **minutes written** after `minutes check` (§5.36) passes, oldest first by Date, at most `max_inputs` pages, not counted as inputs; logged `minutes-written`; named in the report as written. One that doesn't pass after one rewrite: nothing written, named under Needs you. With `publish: ask`: nothing written to Notion, named under Needs you |
 | A New meeting with unmarked text and no minutes (capture-and-review §3.4.1) | read as a summary: no minutes, nothing asked; named under Needs you |
 | A Factory whose folder or tasks changed (`factory read` `changed`; 0.18.0, Factories on; connected-workflows.md §9.1) | with `settings.publish: auto`: its overview **written**, as attended, with no question; it is not an input and not counted in the budget. With `ask`: nothing written, nothing recorded, and it waits for the next attended run. A folder that isn't on this machine, a `DIRTY_TREE` brain, or issues that can't be fetched: **skip**; named under Check |
@@ -1012,6 +1041,8 @@ A request that asks no question runs as attended: a re-read, a `document_request
 
 **A refused command isn't a failed input (0.24.0, CC-751).** One command that isn't allowed refuses the whole call it is in, the allowed ones included ([schedule.md](cli/schedule.md) §5.21.4, "One command a call"). The run leaves the refused command out, runs the others again, one a call, and goes on with the input. It closes the input as `failed` only when it can't be taken in without the refused command.
 
+**No Notion token on the hosted connection** (0.26.0, CC-805; cli/notion-token.md §5.57.7) is no failed read: nobody tried. The run makes no pull and no publication, lists its inputs with `--notion-failed no-token`, and does the rest: the drop folder, the linked repos, the files, the notes, and with `settings.publish` `auto` the tasks `sync sends --start` gives out. It makes no Catch-up row. A weekly review, a new Document or old text that waits for a publication isn't waiting work there. Its report says once that Notion wasn't read or updated, and so does its last line when nothing else waited: never `Nothing waited.` alone.
+
 **A failed Notion read (CC-471).** The run's Notion read fails when Notion can't be read at all: the Notion MCP is missing or not logged in (a login that expired), or a database query of the read-only pass fails after one retry, as assistant.md §2.3 has it. The run then skips **every Notion write**: no publish, no other write through the MCP (minutes, a Meetings row, a task's Area, a box cleared, a row set Done or Skipped) and **no Catch-up row**. Every part that needs Notion is skipped with it (the plan, `sync apply`, the Notion inputs and their rows, which stay as they are), what needs only the brain still runs, and the run ends with its log line, its commit and the push. The failure is in the log line's `failures` (`Notion unreachable`, or `Notion login`) and in the run's report, and the next attended `brain status` shows it (`unattended.catch_up.failures`, §5.2), with which the next attended catch-up opens (below). **One page whose read fails** while the database reads succeed (a timeout on one meeting, Inbox row, attachment or tracked task) is not this case: only that page's input or item is skipped, as a step that fails (above): the input stays as it is in Notion and counts in the budget as failed ("The budget"), a tracked task passes no row (§5.14.1, "Tracked tasks"), the page is named in `failures` and the report, and the run's other Notion writes go on. **From 0.22.0** a scheduled run that logs `Notion unreachable`, ran out of time or was cut off is tried once more about an hour later, and then waits for its next slot; one that logs `Notion login` gets no retry and waits for you (§5.21.3, "One retry about an hour later"; [0146](../decisions/0146-staged-publication-your-changes-saved-first-an-unsure-task-asked-one-retry-after-an-hour-and-sessions-alike.md) §3). A write whose end was unknown is read before anything is sent again, by the next pull or publication (§5.14.16, "Settled by reading").
 
 **The run ledger (0.20.0, §5.50).** Three commands join the sequence. `inputs list --unattended` is the last step of the read-only pass, with the snapshot, or with `--notion-failed` after a failed Notion read; "nothing is waiting" also means that no place failed and that every input listed closed as a duplicate or empty, and such a run ends with `inputs finish`, still with no commit, Notion call or log line. `inputs close` follows each input's commit, and each input skipped, failed or left by the tables and the budget above. `inputs finish` comes after the publish and before the report; a run it calls incomplete goes back for the inputs it names. The log line's counts are the ledger's. From 0.21.0 a drop-folder file is moved to `processed/` with `inputs move` (§5.50.8), after its input is closed and, with Notion, published: a scheduled run is allowed no `mv` (0153 §2).
@@ -1021,7 +1052,7 @@ A request that asks no question runs as attended: a re-read, a `document_request
 - **in one Inbox row of Kind Catch-up** (Kind Report before 0.9.1, 0071), only with Reports on (`modules.reports`), with `settings.publish: auto` (an unattended run with `ask` writes nothing to Notion, 0051), and when something needs the user or failed. The skill creates it through the MCP in the publish step: Name `Catch-up <D Mon>: <n> in, <n> need you` (`, <n> failed` added when one did; "1 meeting in, 1 needs you"), Kind = Catch-up, Brain Status = Done, no Brain ID, the report as its body. It is not a note and has no file in Git; its facts are in the log line. It is history, not a living report, so it stays in the Inbox (0071). A Refresh asked or What to fix on it (an Inbox that still has them) is ignored (`NOT_A_REPORT`, §5.14.2). A Notion failure can't write it, and after a failed Notion read (above) none is made; the log line still holds the run;
 - with Reports off or `publish: ask`, nowhere else: what needs the user waits where they act on it (the meeting or the row Ready, the decisions in `_proposals/`), and the next attended catch-up opens with the summary below. The skill's "Run on a schedule" section says so when it sets a schedule (CC-64): the summary row needs Reports on and `publish: auto`.
 
-**The backup in the report (0.20.0, decision 0142 §3.9).** After its push (or, with `settings.push` `remind`, its last commit) a run that isn't a no-op calls `brain status` again, and the report it prints ends, just before the outcome line, with one line about the backup: when its own push failed, setup.md §15.1's `Not backed up: <reason>. Say "fix my backup".`; else the message of `backup.worst` (§5.2), in place of §15.1's `remind` line; nothing when `worst` is `null`. The Catch-up row is written before the push, so it doesn't carry it. The unattended weekly review does the same after its own push.
+**The backup in the report (0.20.0, decision 0142 §3.9).** After its push (or, with `settings.push` `remind`, its last commit) a run that isn't a no-op calls `brain status` again, and the report it prints ends, just before the outcome line, with one line about the backup: `backup.line` (0.26.0, [status.md](cli/status.md)) when it isn't `null`; when its own push failed, setup.md §15.1's `Not backed up: <reason>. Say "fix my backup".`; else the message of `backup.worst` (§5.2), in place of §15.1's `remind` line; nothing when `worst` is `null`. The Catch-up row is written before the push, so it doesn't carry it. The unattended weekly review does the same after its own push.
 
 **The next attended catch-up** opens with the summary of the unattended runs since the last attended one, from `brain status` `unattended.catch_up` (§5.2), before its batch: "Since last time: 4 scheduled runs, 6 inputs in, 1 skipped, 3 decisions waiting, 1 failed: Notion login". Nothing when `catch_up` is `null`. Its own log line has no `mode`, which starts the count again.
 

@@ -230,6 +230,15 @@ test("the page's texts: yours, nothing for empty template headings, and an agent
   assert.equal(refused.json.error.code, "INPUT_INVALID", "a block's children are read too");
 });
 
+test("all the text of a task done by an AI is the agent's, also what a chat app wrote in the user's name (CC-779)", async (context) => {
+  const space = await started(context);
+  const byAi = task(2, "2026-12-21T08:00:00.000Z", { agent: true });
+  const mine = task(4, "2026-12-21T08:01:00.000Z");
+  const page = (n: number) => [block(`d0000000-0000-4000-8000-0000000000${n}1`, "heading_2", "Result"), block(`d0000000-0000-4000-8000-0000000000${n}2`, "paragraph", "Hosting costs 40 a month.")];
+  const { plan } = await space.plan([byAi, mine], "2026-12-22T10:00:00Z", { [byAi.id]: page(2), [mine.id]: page(4) });
+  assert.deepEqual(plan.read.map((item: { text: { yours: string; agents: string } }) => [item.text.yours, item.text.agents]), [["", "## Result\n\nHosting costs 40 a month.\n"], ["## Result\n\nHosting costs 40 a month.\n", ""]]);
+});
+
 test("one question of at most 10, the Won't Do ones first, with more waiting and the agent's marked", async (context) => {
   const space = await started(context);
   const tasks = Array.from({ length: 14 }, (_, i) => task(i + 1, minutes("2026-12-21T08:00:00Z", i), { project: true }));

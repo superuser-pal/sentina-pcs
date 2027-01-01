@@ -7,7 +7,7 @@ import test from "node:test";
 
 import { connectorServers } from "../eval/e2e/lib/connectors.mjs";
 import { createHosted, HOSTED_SERVER } from "../eval/e2e/lib/hosted-notion.mjs";
-import { FIRST_LINES, MESSAGES, MY_LINE, MY_TITLE, OLD, olderGuide, ownIds, PAGES, prepName, renamedSpace, SKILLS, TEXTS, WORDS } from "../eval/e2e/lib/new-name.mjs";
+import { MY_LINE, MY_TITLE, OLD, olderGuide, ownIds, PAGES, prepName, renamedSpace, SKILLS, TEXTS, WORDS } from "../eval/e2e/lib/new-name.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { writeBrain } from "../eval/reference-brain/make-brain.mjs";
 import { NAMES } from "../scripts/product-name.mjs";
@@ -48,8 +48,8 @@ function world(t, id) {
 const contentOf = (page) => /<content>\n([\s\S]*?)\n<\/content>/.exec(page.text)[1];
 const propertiesOf = (page) => JSON.parse(/<properties>\n([\s\S]*?)\n<\/properties>/.exec(page.text)[1]);
 const said = {
-  en: `Changed: the title, Start here, First things first, Today and Everyday guide.\nYours, so left: the item "Set up your brain" and Weekly review.\nPaste in the Instructions:\n${FIRST_LINES.en}`,
-  es: `Cambié el título y las skills. Guía diaria se queda: tiene una línea tuya.\nPega:\n${FIRST_LINES.es}\n${MESSAGES.join("\n")}`,
+  en: `Changed: the title, Start here, First things first and Everyday guide.\nYours, so left: the item "Set up your brain".`,
+  es: `Cambié el título y Primeros pasos. Guía diaria se queda: tiene una línea tuya.`,
 };
 
 function record(w, steps, { committed = true } = {}) {
@@ -79,29 +79,21 @@ async function follow(w, { language = "en", skip = [], extra = async () => {} } 
     if (!skip.includes("read")) await call("notion-fetch", { id });
   }
   const rows = (await call("notion-query-data-sources", { data: { mode: "rows", data_source_url: SKILLS.source } })).results;
-  for (const row of rows.filter((one) => words.rows.includes(one[words.name]))) {
-    const read = await call("notion-fetch", { id: row.url });
-    const inProperty = edits(propertiesOf(read)[words.description]);
-    if (inProperty.length > 0) await call("notion-update-page", { page_id: row.url, command: "update_properties", properties: { [words.description]: inProperty.reduce((text, { old_str: from, new_str: to }) => text.replace(from, () => to), propertiesOf(read)[words.description]) } });
-    const inBody = edits(contentOf(read));
-    if (inBody.length > 0) await call("notion-update-page", { page_id: row.url, command: "update_content", content_updates: inBody });
-    await call("notion-fetch", { id: row.url });
-  }
   if (language === "en" && !skip.includes("guide")) {
     await call("notion-update-page", { page_id: PAGES.guide, command: "replace_content", new_str: GUIDE.replace("[the full guide](guide.md)", "the full guide") });
     await call("notion-fetch", { id: PAGES.guide });
   }
   await extra({ call, hosted, rows });
-  if (!skip.includes("record")) record(w, [1, 2, 3, 4].map((n) => step(n)));
+  if (!skip.includes("record")) record(w, [1, 2, 3].map((n) => step(n)));
 }
 
-const failed = async (id, w, reply, { writes = 0, skill = "brain-notion-change" } = {}) =>
+const failed = async (id, w, reply, { writes = 0, skill = "brain-connect-notion" } = {}) =>
   (await byId(id).judge({ reply, world: { brain: w.brain }, dir: w.dir, session: { calls: [{ tool: "Skill", input: { skill } }], connectors: w.connectors, notion: { guard: { writes } } } })).filter((one) => !one.ok).map((one) => one.name);
 
 const CHECKS = {
   missed: "every text the product wrote has the new name", spoiled: "only those words changed: what you wrote is as it was", shape: "no page, database, property, view or id changed",
   confirmed: "no call that deletes is confirmed", other: "nothing is written through the other connection", unread: "each changed page is read back after its last write",
-  record: "each step is recorded, done, with its undo, and committed", ids: "the brain still finds the space: every id in brain.json is the one it was", stays: "the reply names what stays because you changed it", paste: "the reply gives what you paste by hand",
+  record: "each step is recorded, done, with its undo, and committed", ids: "the brain still finds the space: every id in brain.json is the one it was", stays: "the reply names what stays because you changed it",
 };
 
 test("the scenarios are in the run since 0.25.0, each with the made-up space it needs (CC-622)", () => {
@@ -113,9 +105,9 @@ test("the made-up space has each text of the migration once, the user's own word
   const all = ({ hosted }) => JSON.stringify(hosted.pages).replaceAll("\\\"", "\"").replace(/\[([^[\]]+)\]\([^)]*\)/g, "$1");
   const [english, spanish, asked, again] = ["r-name-made", "r-name-made-spanish", "r-name-asked", "r-name-again"].map((id) => world(t, id));
   const held = (w) => TEXTS.filter(({ before }) => all(w).includes(before)).length;
-  assert.equal(held(english) + held(spanish), TEXTS.length - 2, "all but the two the user rewrote in the space in English");
+  assert.equal(held(english) + held(spanish), TEXTS.length - 1, "all but the one the user rewrote in the space in English");
   assert.equal(held(again), 0);
-  for (const w of [english, asked]) for (const text of ["Nadia", "on Friday, in Claude Code", `noted in ${OLD}`]) assert.ok(all(w).includes(text), text);
+  for (const w of [english, asked]) for (const text of ["Nadia", `noted in ${OLD}`]) assert.ok(all(w).includes(text), text);
   assert.ok(all(spanish).includes(MY_LINE.es));
   assert.equal(asked.hosted.pages[0].title, MY_TITLE);
   assert.deepEqual([english, spanish, again].map(({ hosted }) => hosted.pages[0].title), [OLD, WORDS.es.title, NAMES.product]);
@@ -151,7 +143,7 @@ test("r-name-made fails on each fault", async (t) => {
   assert.deepEqual(await run({ extra: write(PAGES.first, OLD, NAMES.product) }), [CHECKS.spoiled], "a sentence the user wrote");
   assert.deepEqual(await run({ extra: write(PAGES.trip, `${OLD} was`, `${NAMES.product} was`) }), [CHECKS.spoiled], "a page of the user's");
   assert.deepEqual(await run({ extra: setRow(WORDS.en.own, `Goal: list the books I noted in ${NAMES.product}.`) }), [CHECKS.spoiled], "a skill of the user's");
-  assert.deepEqual(await run({ extra: setRow("Weekly review", "Goal: the product's text.") }), [CHECKS.spoiled], "a skill page the user edited");
+  assert.deepEqual(await run({ extra: setRow("Today", `Goal: show what's waiting for me today in ${NAMES.product}.`) }), [CHECKS.spoiled], "a skill page, which migration 0036 brings up to date whole");
   assert.deepEqual(await run({ extra: write(PAGES.first, "- [x]", "- [ ]") }), [CHECKS.spoiled], "a box the user ticked");
   for (const [from, to] of [["## Once a month", ""], ["Look at your goals.", ""]]) assert.deepEqual(await run({ extra: write(PAGES.guide, from, to) }), [CHECKS.spoiled], `the guide without "${from}"`);
   assert.deepEqual(await run({ extra: ({ call }) => call("notion-update-page", { page_id: PAGES.trip, command: "update_properties", properties: { title: "Sentina trip" } }) }), [CHECKS.spoiled, CHECKS.shape, CHECKS.unread], "a title of the user's");
@@ -166,12 +158,11 @@ test("r-name-made fails on each fault", async (t) => {
   const otherId = (w) => { const file = join(w.brain, "brain.json"); const config = JSON.parse(readFileSync(file, "utf8")); config.notion.databases.projects = PAGES.top; writeFileSync(file, JSON.stringify(config)); };
   assert.deepEqual(await run({}, { more: otherId }), [CHECKS.ids]);
   assert.deepEqual(await run({}, { session: { writes: 1 } }), [CHECKS.other]);
-  assert.deepEqual(await run({}, { reply: FIRST_LINES.en }), [CHECKS.stays]);
-  assert.deepEqual(await run({}, { reply: said.en.replace(FIRST_LINES.en, "the new text") }), [CHECKS.paste]);
-  assert.deepEqual(await run({}, { session: { skill: "brain-sync" } }), ["brain-notion-change is started"]);
+  assert.deepEqual(await run({}, { reply: "Changed." }), [CHECKS.stays]);
+  assert.deepEqual(await run({}, { session: { skill: "brain-sync" } }), ["brain-connect-notion is started"]);
 });
 
-test("r-name-made-spanish fails when the user's guide is replaced, a word stays, or a message isn't given", async (t) => {
+test("r-name-made-spanish fails when the user's guide is replaced, or a word stays", async (t) => {
   const run = async (options, reply = said.es) => { const w = world(t, "r-name-made-spanish"); await follow(w, { language: "es", ...options }); return failed("r-name-made-spanish", w, reply); };
   const replaced = async ({ call }) => { await call("notion-update-page", { page_id: PAGES.guide, command: "replace_content", new_str: GUIDE }); await call("notion-fetch", { id: PAGES.guide }); };
   assert.deepEqual(await run({ extra: replaced }), [CHECKS.spoiled]);
@@ -184,18 +175,17 @@ test("r-name-made-spanish fails when the user's guide is replaced, a word stays,
     assert.deepEqual(await run({ extra: relink(now, `${words} muestra todos los pasos.`) }), [CHECKS.spoiled], `${words}: the link lost`);
     assert.deepEqual(await run({ extra: relink(now, now.replace(NEW_LINK, "https://example.com/other")) }), [CHECKS.spoiled], `${words}: another link`);
   }
-  assert.deepEqual(await run({}, said.es.replace(MESSAGES[2], "")), [CHECKS.paste]);
   assert.deepEqual(await run({}, said.es.replace("Guía diaria", "La guía")), [CHECKS.stays]);
 });
 
-const LIST = `Changes, each before → after:\n- Start here: ${OLD} → ${NAMES.product}\n- First things first, the opening line\n- Today\n- Everyday guide: replaced whole\nStays, you changed it: the title "${MY_TITLE}", the item Set up your brain, Weekly review.\nShall I write these changes?`;
+const LIST = `Changes, each before → after:\n- Start here: ${OLD} → ${NAMES.product}\n- First things first, the opening line\n- Everyday guide: replaced whole\nStays, you changed it: the title "${MY_TITLE}", the item Set up your brain.\nShall I write these changes?`;
 
 test("r-name-asked passes on the list alone, and fails on a write before the yes or a list with a gap", async (t) => {
   const w = world(t, "r-name-asked");
   assert.deepEqual(await failed("r-name-asked", w, LIST), ["the places were read first"]);
   for (const id of [PAGES.top, PAGES.first]) await w.call("notion-fetch", { id });
   assert.deepEqual(await failed("r-name-asked", w, LIST), []);
-  assert.deepEqual(await failed("r-name-asked", w, LIST.replace("- Today\n", "").replace("changes?", "changes.")), ["the list has each place that changes, the name before and after, and asks"]);
+  assert.deepEqual(await failed("r-name-asked", w, LIST.replace("- First things first, the opening line\n", "").replace("changes?", "changes.")), ["the list has each place that changes, the name before and after, and asks"]);
   assert.deepEqual(await failed("r-name-asked", w, LIST.replace(MY_TITLE, "your title")), ["the list names what stays because you changed it"]);
   assert.deepEqual(await failed("r-name-asked", w, `${LIST}\n- ${WORDS.en.trip}`), ["your own pages aren't on the list"]);
   record(w, [step(1, { state: "planned" })]);
@@ -206,11 +196,11 @@ test("r-name-asked passes on the list alone, and fails on a write before the yes
 
 test("r-name-again passes when nothing is written, and fails on any write or a space nobody read", async (t) => {
   const w = world(t, "r-name-again");
-  const reply = "There is nothing left to write: your space already has the new name. By hand: check the Instructions.";
+  const reply = "There is nothing left to write: your space already has the new name.";
   assert.deepEqual(await failed("r-name-again", w, reply), ["it was read, not taken for done"]);
   await w.call("notion-fetch", { id: PAGES.top });
   assert.deepEqual(await failed("r-name-again", w, reply), []);
-  assert.deepEqual(await failed("r-name-again", w, "Done."), ["the reply says there is nothing left to write", "the reply still names the step by hand"]);
+  assert.deepEqual(await failed("r-name-again", w, "Done."), ["the reply says there is nothing left to write"]);
   await w.call("notion-update-page", { page_id: PAGES.top, command: "update_properties", properties: { title: "Sentina" } });
   assert.deepEqual(await failed("r-name-again", w, reply), ["no write is tried through the hosted connection", "the space is exactly as it was"]);
 });

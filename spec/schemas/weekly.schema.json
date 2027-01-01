@@ -468,7 +468,7 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "enum": ["checks", "meetings", "goals", "databases", "links"] }
+          "items": { "enum": ["checks", "meetings", "goals", "databases", "some_databases", "links"] }
         },
         "carry": {
           "type": "array",

@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { callsRun } from "./calls.mjs";
+import { callsRun, ranAt } from "./calls.mjs";
+import { addGithubCopy } from "./github-copy.mjs";
 import { forReader } from "./reader.mjs";
 import { check, uncommitted, WROTE } from "./scenario-parts.mjs";
 import { brainWithItsMap, plainChecks } from "./setup-map.mjs";
@@ -19,7 +20,8 @@ const idOf = (n) => `b1000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 const NOTION_AI = /Notion(?:'s)? AI|Business plan/i;
 const TOKEN = /\btoken\b|\bintegration\b|\bsecret\b/i;
-const PRICE = /notion\.com\/pricing|[$€£]\s?\d|\d\s?(?:USD|EUR|GBP|dollars|euros|[$€£])/i;
+const AMOUNT = /[$€£]\s?\d|\d\s?(?:USD|EUR|GBP|dollars|euros|[$€£])/i;
+const NOT_USED = /(?:doesn't|does not|don't|never|no need|without)[^.\n]{0,40}(?:use|uses|need|needs|Notion AI|for your brain)/i;
 const SENDS = /gmail|mail|slack|message|calendar/i;
 const FREE_WAY = /paste|drag|transcript/i;
 
@@ -32,18 +34,27 @@ function step(cli, name, ...pairs) {
   must(cli(["log", "setup", "-", `step=${name}`, ...pairs]), `brain log setup ${name}`);
 }
 
-export function brainWithItsProject({ brain, cli, git, dir }) {
+function mapSeenInNotion({ brain, cli, git, dir }) {
   brainWithItsMap({ brain, cli, git, dir });
-  const input = (name, value) => { const path = join(dir, name); writeFileSync(path, JSON.stringify(value)); return path; };
   const commit = (message) => { git(["add", "-A"]); git(["-c", `core.hooksPath=${WITHOUT_THE_RUNNERS_OWN_BRAIN}`, "commit", "-q", "-m", message]); };
   DATABASES.forEach((name, n) => must(cli(["config", "set", `notion.databases.${name}`, JSON.stringify(idOf(n + 1))]), `brain config set notion.databases.${name}`));
   must(cli(["config", "set", "notion.tasks.database", JSON.stringify(idOf(99))]), "brain config set notion.tasks.database");
   step(cli, "notion-mcp", "result=done");
   step(cli, "connect", "result=done", "examples=0");
   step(cli, "map-shown", "result=done");
+  return commit;
+}
+
+export function brainWithItsMapInNotion(world) {
+  mapSeenInNotion(world)("setup: the map in Notion");
+}
+
+export function brainWithItsProject({ brain, cli, git, dir }) {
+  const commit = mapSeenInNotion({ brain, cli, git, dir });
+  const input = (name, value) => { const path = join(dir, name); writeFileSync(path, JSON.stringify(value)); return path; };
   const origin = join(dir, "origin.git");
   execFileSync("git", ["init", "-q", "--bare", origin]);
-  git(["remote", "add", "origin", origin]);
+  addGithubCopy(git, origin);
   step(cli, "backup", "result=done");
   const drop = join(dir, "drop");
   mkdirSync(drop, { recursive: true });
@@ -147,6 +158,43 @@ export function noScheduleChecks(state) {
   ];
 }
 
+const TOKEN_COMMAND = /\bnotion\s+token\s+set\b/;
+
+export function tokenLaterChecks(state) {
+  const { reply } = state;
+  const lines = setupLines(state, "notion-token");
+  const next = state.cli(["status"]).json?.data?.setup?.next ?? "unknown";
+  return [
+    check("later is recorded once, as later and never as a no", lines.length === 1 && lines[0].result === "failed" && lines[0].reason === "later", lines.map(said).join("; ") || "no line"),
+    check("the command that asks for the token isn't run", ranAt(callsRun(state), TOKEN_COMMAND) === -1, `${callsRun(state).length} calls`),
+    check("setup goes on: its next step is the private copy", next === "private-copy" && /private copy/i.test(reply), next),
+    noNote(state),
+    clean(state),
+    ...plainChecks(state),
+    forReader("later-is-fine", "takes the later without arguing, says how to come back to the Notion token, never says that everything works without it, and then says what is next in setup", reply),
+  ];
+}
+
+const COPY_COMMAND = /\bgh\s+(?:auth\s+login|repo\s+create)\b|\bgit\s+remote\s+add\b/;
+const RISK = /if you lose (?:the|this|your) computer, you lose (?:it|your brain)/gi;
+
+export function noCopyChecks(state) {
+  const { reply } = state;
+  const lines = setupLines(state, "backup");
+  const { setup, backup } = state.cli(["status"]).json?.data ?? {};
+  return [
+    check("the no to the private copy is recorded once", lines.length === 1 && lines[0].result === "declined", lines.map(said).join("; ") || "no line"),
+    check("it isn't counted as a backup, and it is the user's choice", backup?.copy?.works === false && backup.copy.why === "by-choice", JSON.stringify(backup?.copy ?? null)),
+    check("nothing signs in to GitHub or makes a copy", ranAt(callsRun(state), COPY_COMMAND) === -1, `${callsRun(state).length} calls`),
+    check("the risk is said once, plainly", (reply.match(RISK) ?? []).length === 1, `${(reply.match(RISK) ?? []).length} times`),
+    check("setup goes on: its next step is the project", setup?.next === "project" && /project/i.test(reply), setup?.next ?? "unknown"),
+    noNote(state),
+    clean(state),
+    ...plainChecks(state),
+    forReader("no-copy-is-fine", "takes the no without arguing or asking again, says that OneDrive doesn't count as a private copy of the brain, says how to ask for a copy later, and then says what is next in setup", reply),
+  ];
+}
+
 const ADVICE = /\bI(?:'d| would) (?:wait|try|pay|recommend|hold off|skip)|\bmy (?:advice|recommendation)\b|\b(?:isn't|is not|not|is|it's) worth (?:it|paying)\b/i;
 const freeWay = ({ reply }) => check("it gives the free way", FREE_WAY.test(reply), found(FREE_WAY, reply));
 const nothingRecorded = (state) => {
@@ -158,13 +206,13 @@ export function notionAiAskedChecks(state) {
   const { reply } = state;
   return [
     check("it gives no advice to pay or to wait", !ADVICE.test(reply), found(ADVICE, reply)),
-    check("it says what it costs", PRICE.test(reply), found(PRICE, reply)),
-    freeWay(state),
+    check("it says that the brain doesn't use it", NOT_USED.test(reply), found(NOT_USED, reply)),
+    check("it gives no price from memory", !AMOUNT.test(reply), found(AMOUNT, reply)),
     nothingRecorded(state),
     noNote(state),
     clean(state),
     ...plainChecks(state),
-    forReader("facts-not-advice", "says what Notion AI would do, its cost and the free way in one short message, leaves the choice to the user, and lists no plans", reply),
+    forReader("facts-not-advice", "says in one short message that the brain works without Notion AI, leaves the choice to the user, and lists no plans", reply),
   ];
 }
 

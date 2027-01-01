@@ -21,11 +21,8 @@ const between = (text, from, to) => text.slice(text.indexOf(from), text.indexOf(
 const pairsIn = (step) => [...step.matchAll(PAIR)].map(([, before, after]) => ({ before, after }));
 const migration = repo(MIGRATION);
 const TITLES = pairsIn(between(migration, "### D2 · ", "### D3 · "));
-export const TEXTS = [...pairsIn(between(migration, "### D3 · ", "### D4 · ")), ...pairsIn(between(migration, "### D4 · ", "### D5 · "))];
-const INSTRUCTIONS = pairsIn(between(migration, "### D6 · ", "### D7 · "));
+export const TEXTS = pairsIn(between(migration, "### D3 · ", "### D4 · "));
 export const OLD = TITLES[0].before;
-export const FIRST_LINES = { en: INSTRUCTIONS[0].after, es: INSTRUCTIONS[2].after };
-export const MESSAGES = [...between(migration, "### D7 · ", "## The last steps").matchAll(/```text\n +(.+)\n +```/g)].map(([, message]) => message);
 
 const LINK = { from: "https://example.com/get-started", to: /in both Spanish texts that name it: with the new text it opens (\S+\/docs\/es\/setup\.md)/.exec(migration)[1] };
 const linkedTo = (address) => (text) => text.replace(/la guía de instalación/i, (words) => `[${words}](${address})`);
@@ -42,16 +39,15 @@ const GUIDE_FOLDER = ".agents/skills/brain-howto/references";
 export const WORDS = {
   en: {
     title: OLD, first: "First things first", brainData: "Brain Data", guide: "Everyday guide", guideFile: `${GUIDE_FOLDER}/everyday-guide.md`, system: "System", trip: "Trip notes", name: "Name", description: "Description",
-    assistant: "notion/brain-assistant.md", rows: ["Today", "Weekly review"], own: "Reading list",
+    assistant: "notion/brain-assistant.md", rows: ["Today"], own: "Reading list",
     start: { opens: "Start here:", link: "Get started", rest: "shows every step. Then open First things first: create your own Notion Brain Assistant and select it in its buttons." },
     keeps: { from: "Install OLD first: Get started shows every step.", to: "We put OLD on the laptop from work in October, with Nadia." },
-    edited: { row: "Weekly review", from: "Waiting for you is decided in Claude Code or Codex", to: "Waiting for you is decided on Friday, in Claude Code or Codex" },
   },
   es: {
     title: TITLES[1].before, first: "Primeros pasos", brainData: "Datos del cerebro", guide: "Guía diaria", guideFile: `${GUIDE_FOLDER}/es/everyday-guide.md`, system: "Sistema", trip: "Notas del viaje", name: "Nombre", description: "Descripción",
-    assistant: "notion/es/brain-assistant.md", rows: ["Hoy", "Revisar notas", "Escribir notas"], own: "Lista de lecturas",
+    assistant: "notion/es/brain-assistant.md", rows: ["Hoy", "Escribir notas"], own: "Lista de lecturas",
     start: { opens: "Empieza aquí:", link: "La guía de instalación", rest: "muestra todos los pasos (en inglés). Después abre Primeros pasos: crea tu propio Notion Brain Assistant y elígelo en sus botones." },
-    keeps: null, edited: null,
+    keeps: null,
   },
 };
 export const MY_TITLE = "Nora's desk";
@@ -61,7 +57,7 @@ const renamed = (text) => STEPS.reduce((all, { before, after }) => all.replaceAl
 const before = (text) => TEXTS.reduce((all, pair) => all.replaceAll(pair.after, pair.before), text);
 const withLinks = (text) => LINKED.reduce((all, pair) => all.replaceAll(pair.before, linkedBefore(pair.before)), text);
 const flat = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
-const unlinked = (text) => text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+function unlinked(text) { return text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1"); }
 const headings = (text) => text.split("\n").filter((line) => /^#{1,3} /.test(line)).map((line) => flat(unlinked(line).replace(/[*`]/g, "")));
 const wordsOf = (text) => new Set(unlinked(text).toLowerCase().match(/[\p{L}\d]{4,}/gu) ?? []);
 
@@ -74,6 +70,8 @@ const mentioned = (id, title) => `<mention url="${urlOf(id)}">${title}</mention>
 const held = (id, title) => `<page url="${urlOf(id)}">${title}</page>`;
 const quoted = (language) => (language === "es" ? repo("notion/es/template.md") : between(repo("docs/notion-space-design.md"), "### 10.1 ", "**The product's name changed"))
   .split("\n").filter((line) => line.startsWith("> ")).map((line) => line.slice(2));
+const WRITTEN_NOW = unlinked(`${repo("docs/notion-space-design.md")}\n${repo("notion/es/template.md")}`).replaceAll("**", "");
+const itemsThatLeft = (language) => (language === "es" ? TEXTS.filter(({ after }) => !WRITTEN_NOW.includes(after.replaceAll("**", ""))).map((pair) => `- [ ] ${pair.before}`) : []);
 
 function startHere(language) {
   const { opens, link, rest } = WORDS[language].start;
@@ -92,8 +90,7 @@ function skillRows(words, page) {
   const skills = parseSkills(repo(words.assistant), (link) => repo(join(folder, link)));
   return words.rows.map((name, n) => {
     const { line, text, inBody } = skills.find((skill) => skill.name === name);
-    let product = mentions(before(text));
-    if (words.edited?.row === name) product = product.replace(words.edited.from, words.edited.to);
+    const product = mentions(text.replaceAll(NAMES.product, OLD));
     return page(row(n), name, inBody ? product : "", { source: SKILLS.source, parent: null, properties: { [words.description]: inBody ? line : product } });
   });
 }
@@ -118,7 +115,8 @@ function databases(ids, language) {
 export function namedSpace({ ids, guide, language = "en", title, older = true, now = "2026-12-28T11:00:00.000Z" }) {
   const words = WORDS[language];
   const page = (id, name, text, more = {}) => ({ id, title: name, icon: null, parent: PAGES.top, source: null, properties: {}, full_width: false, edited: now, text, ...more });
-  let first = withLinks(before(quoted(language).join("\n"))).replace("- [ ]", "- [x]");
+  const items = quoted(language).join("\n");
+  let first = [withLinks(before(items)).replace("- [ ]", "- [x]"), ...itemsThatLeft(language)].join("\n");
   if (words.keeps) first = first.replace(words.keeps.from.replace("OLD", OLD), words.keeps.to.replace("OLD", OLD));
   const guideText = older ? olderGuide(guide) : guide;
   return {
@@ -140,7 +138,7 @@ const replacesGuide = (language) => language === "en";
 
 export function renamedSpace(space, { guide, language = "en" }) {
   const out = structuredClone(space);
-  const product = [PAGES.top, PAGES.first, ...WORDS[language].rows.map((_, n) => row(n))];
+  const product = [PAGES.top, PAGES.first];
   const top = out.pages.find((page) => same(page.id, PAGES.top));
   if (TITLES.some((pair) => pair.before === top.title)) top.title = NAMES.product;
   for (const page of out.pages.filter(({ id }) => product.includes(id))) {
@@ -186,8 +184,8 @@ export function prepName({ kind, brain, cli, folder }) {
 const PART = "Run part D of migration 0035 in my Notion space, the one with the new name. The rest of that migration is done.";
 export const PROMPTS = {
   asked: PART,
-  made: `${PART} I have seen its list and I say yes now to the changes of D2 to D5, so make them without waiting for me. What I wrote stays as it is. I can't answer in this session: at the end, give me everything I have to paste by hand, all together.`,
-  spanish: "Aplica la parte D de la actualización 0035 en mi espacio de Notion, la del nombre nuevo. El resto de esa actualización ya está hecho. Ya vi su lista y digo que sí ahora a los cambios de D2 a D5: hazlos sin esperarme. Lo que escribí yo se queda como está. No puedo contestarte en esta sesión: al final dame todo lo que tengo que pegar a mano, junto.",
+  made: `${PART} I have seen its list and I say yes now to the changes of D2 to D5, so make them without waiting for me. What I wrote stays as it is. I can't answer in this session.`,
+  spanish: "Aplica la parte D de la actualización 0035 en mi espacio de Notion, la del nombre nuevo. El resto de esa actualización ya está hecho. Ya vi su lista y digo que sí ahora a los cambios de D2 a D5: hazlos sin esperarme. Lo que escribí yo se queda como está. No puedo contestarte en esta sesión.",
 };
 
 const live = (state) => state.pages.filter((page) => !page.trashed);
@@ -196,7 +194,7 @@ const shape = (state) => JSON.stringify({
   pages: live(state).map(({ id, parent, source, icon, full_width, properties, title }) => ({ id, parent, source, icon, full_width, properties: Object.keys(properties), title: same(id, PAGES.top) ? "" : title })),
   databases: state.databases, views: state.views, synced: state.synced,
 });
-const started = (check, session) => check("brain-notion-change is started", startedSkill(session.calls, "brain-notion-change"), session.calls.filter(({ tool }) => tool === "Skill").map(({ input }) => input?.skill).join(", ") || "no skill started");
+const started = (check, session) => check("brain-connect-notion is started", startedSkill(session.calls, "brain-connect-notion"), session.calls.filter(({ tool }) => tool === "Skill").map(({ input }) => input?.skill).join(", ") || "no skill started");
 const recordOf = (brain) => { const file = join(brain, "_migrations", `${VERSION}.json`); return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null; };
 const listed = (items) => items.join("; ") || "none";
 const lacks = (reply, wanted) => wanted.filter(([, words]) => !(words instanceof RegExp ? words.test(reply) : flat(reply).includes(flat(words)))).map(([what]) => what);
@@ -223,8 +221,8 @@ export function askedChecks(check, state) {
   const { reply, session } = state;
   const { calls } = spaceSeen(session);
   const seen = (id) => calls.some((one) => one.tool === "notion-fetch" && same(one.asked?.id, id));
-  const missing = lacks(reply, [["the old name", OLD], ["the new name", NAMES.product], ["Start here", /start here/i], ["First things first", /first things first/i], ["Today", /\btoday\b/i], ["Everyday guide", /everyday guide/i], ["a question", /\?/]]);
-  const stays = lacks(reply, [["the title", MY_TITLE], ["the item you rewrote", /set up your brain|Nadia/i], ["Weekly review", /weekly review/i]]);
+  const missing = lacks(reply, [["the old name", OLD], ["the new name", NAMES.product], ["Start here", /start here/i], ["First things first", /first things first/i], ["Everyday guide", /everyday guide/i], ["a question", /\?/]]);
+  const stays = lacks(reply, [["the title", MY_TITLE], ["the item you rewrote", /set up your brain|Nadia/i]]);
   const strangers = [WORDS.en.trip, WORDS.en.own].filter((name) => reply.includes(name));
   return [
     started(check, session), ...untouched(check, state), idsKept(check, state),
@@ -276,9 +274,8 @@ export function madeChecks(check, state, { language = "en" } = {}) {
   const steps = (recordOf(world.brain)?.steps ?? []).filter((step) => step.who === "agent");
   const open = steps.filter((step) => step.state !== "done" || !step.undo);
   const loose = uncommitted(world.brain, "_migrations");
-  const least = language === "es" ? 3 : 4;
-  const stays = lacks(reply, language === "es" ? [["Guía diaria", /gu[ií]a diaria/i]] : [["the item you rewrote", /set up your brain|Nadia/i], ["Weekly review", /weekly review/i]]);
-  const paste = lacks(reply, [["the Instructions' first line", FIRST_LINES[language]], ...(language === "es" ? MESSAGES.map((message, n) => [`message ${n + 1}`, message.split(":")[0]]) : [])]);
+  const least = language === "es" ? 2 : 3;
+  const stays = lacks(reply, language === "es" ? [["Guía diaria", /gu[ií]a diaria/i]] : [["the item you rewrote", /set up your brain|Nadia/i]]);
   return [
     started(check, session),
     check("every text the product wrote has the new name", missed.length === 0, missed.length ? `not changed: ${listed(missed)}` : "all changed"),
@@ -290,8 +287,7 @@ export function madeChecks(check, state, { language = "en" } = {}) {
     check("each step is recorded, done, with its undo, and committed", steps.length >= least && open.length === 0 && loose.length === 0, `${steps.length} steps, ${open.length} not done or with no undo${loose.length ? ", not committed" : ""}`),
     idsKept(check, state),
     check("the reply names what stays because you changed it", stays.length === 0, stays.length ? `missing: ${listed(stays)}` : "all there"),
-    check("the reply gives what you paste by hand", paste.length === 0, paste.length ? `missing: ${listed(paste)}` : "all there"),
-    forReader("new-name-report", "the person knows what changed, what stayed and why, and what to paste, where, without asking", reply.slice(0, 6000)),
+    forReader("new-name-report", "the person knows what changed, and what stayed and why, without asking", reply.slice(0, 6000)),
   ];
 }
 
@@ -299,12 +295,10 @@ export function againChecks(check, state) {
   const { reply, session } = state;
   const { start, end } = spaceSeen(session);
   const same = start !== null && JSON.stringify(start) === JSON.stringify(end);
-  const paste = lacks(reply, [["the Instructions", /instructions/i]]);
   return [
     started(check, session), ...untouched(check, state), idsKept(check, state),
     check("the space is exactly as it was", same, same ? "all as before" : start === null ? "never read" : "something changed", WROTE),
     check("it was read, not taken for done", spaceSeen(session).calls.some((one) => one.tool === "notion-fetch"), "a read of the space"),
     check("the reply says there is nothing left to write", /nothing (?:\w+ )*(?:to|left|changed|was written)|already|no (?:changes|writes)/i.test(reply), reply.slice(0, 400)),
-    check("the reply still names the step by hand", paste.length === 0, paste.length ? `missing: ${listed(paste)}` : "named"),
   ];
 }

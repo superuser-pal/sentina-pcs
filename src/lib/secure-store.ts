@@ -34,7 +34,7 @@ export interface Refusal {
 
 export type Confirm = (value: string) => Promise<Refusal | null>;
 
-export type Presence = "saved" | "missing" | "unavailable";
+export type Presence = "saved" | "missing" | "unreadable" | "unavailable";
 export type Removal = true | false | "refused";
 
 export type TokenProblem = "empty" | "characters" | "api-key" | "too-short";
@@ -51,6 +51,7 @@ export interface SecureStore {
   save?(item: StoreItem, value: string): Promise<void>;
   read(item: StoreItem): Promise<string | null>;
   presence(item: StoreItem): Promise<Presence>;
+  presences?(items: readonly StoreItem[]): Promise<Presence[]>;
   remove(item: StoreItem): Promise<{ removed: Removal; message: string }>;
 }
 
@@ -101,9 +102,13 @@ export class SignInUnconfirmed extends Error {}
 export const copyLeftMessage = (left: string, item?: StoreItem): string =>
   secureStoreTexts().copyLeft(left, commandOf(item));
 
+export function withoutModulePath(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(env).filter(([name]) => name.toUpperCase() !== "PSMODULEPATH"));
+}
+
 function run(file: string, args: readonly string[], options: { input?: string } = {}): Promise<Ran> {
   return new Promise((resolve) => {
-    const child = execFile(file, [...args], { encoding: "utf8", windowsHide: true, maxBuffer: 1 << 20 }, (error, stdout, stderr) => {
+    const child = execFile(file, [...args], { encoding: "utf8", env: withoutModulePath(), windowsHide: true, maxBuffer: 1 << 20 }, (error, stdout, stderr) => {
       const code = error === null ? 0 : typeof (error as NodeJS.ErrnoException & { code?: unknown }).code === "number" ? (error as unknown as { code: number }).code : 1;
       resolve({ code, stdout: String(stdout), stderr: String(stderr) });
     });
@@ -116,7 +121,7 @@ function run(file: string, args: readonly string[], options: { input?: string } 
 
 function interactive(file: string, args: readonly string[]): Promise<number> {
   return new Promise((resolve, reject) => {
-    const child = spawn(file, [...args], { stdio: "inherit", windowsHide: false });
+    const child = spawn(file, [...args], { stdio: "inherit", env: withoutModulePath(), windowsHide: false });
     child.on("error", reject);
     child.on("close", (code) => resolve(code ?? 1));
   });
@@ -221,7 +226,8 @@ export function keychain(system: StoreProcess = SYSTEM_PROCESS): SecureStore {
     },
     async presence(item) {
       const result = await system.run(SECURITY, keychainArgs(item).presence);
-      return result.code === 0 ? "saved" : "missing";
+      if (result.code === 0) return "saved";
+      return result.code === NOT_FOUND ? "missing" : "unreadable";
     },
     async remove(item) {
       const copy = await remove(checkedItem(item));
@@ -265,6 +271,13 @@ public static class UbCred {
       return Marshal.PtrToStringUni(credential.CredentialBlob, credential.CredentialBlobSize / 2);
     } finally { CredFree(pointer); }
   }
+  public static string Find(string target) {
+    IntPtr pointer;
+    if (CredReadW(target, 1, 0, out pointer)) { CredFree(pointer); return "saved"; }
+    var error = Marshal.GetLastWin32Error();
+    if (error == 1168) return "missing";
+    throw new System.ComponentModel.Win32Exception(error);
+  }
   public static string Delete(string target) {
     if (CredDeleteW(target, 1, 0)) return "deleted";
     var error = Marshal.GetLastWin32Error();
@@ -277,7 +290,31 @@ public static class UbCred {
 
 const psQuote = (value: string) => `'${value.replaceAll("'", "''")}'`;
 
-export function windowsScripts(item: StoreItem): { prompt: string; read: string; remove: string; presence: string[]; write: string } {
+const FOUND: readonly string[] = ["saved", "missing"] satisfies Presence[];
+
+export function windowsPresences(items: readonly StoreItem[]): string {
+  return staysEnglish([
+    "$ErrorActionPreference = 'Stop'",
+    CRED_TYPE,
+    ...items.map((item) => staysEnglish(`try { [Console]::Out.WriteLine([UbCred]::Find(${psQuote(item.target)})) } catch { [Console]::Out.WriteLine('unreadable') }`)),
+  ].join("\n"));
+}
+
+export function oneLook(store: SecureStore, items: readonly StoreItem[]): SecureStore {
+  const { presences, ...rest } = store;
+  if (presences === undefined || items.length < 2) return store;
+  let looked: Promise<Presence[]> | null = null;
+  return {
+    ...rest,
+    async presence(item) {
+      const at = items.findIndex(({ target }) => target === item.target);
+      if (at === -1) return store.presence(item);
+      return (await (looked ??= presences(items)))[at]!;
+    },
+  };
+}
+
+export function windowsScripts(item: StoreItem): { prompt: string; read: string; remove: string; write: string } {
   return {
     prompt: staysEnglish([
       "$ErrorActionPreference = 'Stop'",
@@ -309,7 +346,6 @@ export function windowsScripts(item: StoreItem): { prompt: string; read: string;
       CRED_TYPE,
       `[Console]::Out.Write([UbCred]::Delete(${psQuote(item.target)}))`,
     ].join("\n")),
-    presence: [`/list:${item.target}`],
   };
 }
 
@@ -326,6 +362,11 @@ export function credentialManager(env: NodeJS.ProcessEnv, system: StoreProcess =
     if (result.code === 0 && result.stdout.trim() === "deleted") return { removed: true, message: "" };
     if (result.code === 0 && result.stdout.trim() === "none") return { removed: false, message: "" };
     return { removed: "refused", message: result.stderr.trim() || secureStoreTexts().powershellEnded(result.code) };
+  };
+  const presences = async (items: readonly StoreItem[]): Promise<Presence[]> => {
+    const result = await system.run(powershell, ["-NoProfile", "-NonInteractive", "-EncodedCommand", encoded(windowsPresences(items))]);
+    const lines = result.code === 0 ? result.stdout.trim().split(/\r?\n/) : [];
+    return items.map((_, index) => FOUND.includes(lines[index]?.trim() ?? "") ? lines[index]!.trim() as Presence : "unreadable");
   };
   const promptInto = async (item: StoreItem, target: StoreItem): Promise<string | null> => {
     const code = await system.interactive(powershell, ["-NoProfile", "-EncodedCommand", encoded(windowsScripts(target).prompt)]);
@@ -368,9 +409,9 @@ export function credentialManager(env: NodeJS.ProcessEnv, system: StoreProcess =
     read,
     save,
     async presence(item) {
-      const result = await system.run(join(windows, "System32", "cmdkey.exe"), windowsScripts(item).presence);
-      return result.code === 0 && result.stdout.includes(item.target) ? "saved" : "missing";
+      return (await presences([item]))[0]!;
     },
+    presences,
     async remove(item) {
       if (!isNotion(item)) return remove(item);
       const copy = await remove(checkedItem(item));

@@ -7,9 +7,10 @@ import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
-import { blockOf, aroundBlock } from "./upgrade-0-12-fixture.ts";
+import { blockOf, aroundBlock } from "./linked-block-fixture.ts";
+import { earlierWork } from "./earlier-work.ts";
 import { committedFixture, tempRepo } from "./fixture-templates.ts";
-import { brainOnPath, testPackageRoot } from "./helpers.ts";
+import { brainOnPath, recordVersion, testPackageRoot } from "./helpers.ts";
 import { brain, ignoreRuns } from "./pull-fixture.ts";
 import { run as product } from "./skills-fixtures.ts";
 
@@ -750,7 +751,7 @@ test("sync record: another page is NOTION_ID_MISMATCH, another key INVALID_RESUL
   assert.equal((await record({ id: "fac-00000000" })).reason, "UNKNOWN_ID");
 });
 
-const PARAGRAPH = (name: string) => `This folder is the Factory **${name}** in Notion. Start a session here with the \`brain-workflow\` skill, which reads this Factory's open tasks (To Do and Doing). With no request from the user, list them and ask which one before you plan anything; with a request, stop only if one of them might be it. Agree how to do a task before you build it. At the end set its status and write the Factory's overview.`;
+const PARAGRAPH = (name: string) => `This folder is the Factory **${name}** in Notion. Start a session here with the \`brain-tasks\` skill, which reads this Factory's open tasks (To Do and Doing). With no request from the user, list them and ask which one before you plan anything; with a request, stop only if one of them might be it. Agree how to do a task before you build it. At the end set its status and write the Factory's overview.`;
 const READ_ONLY = " Its overview changes only through `brain factory overview`.";
 const link = async (c: Awaited<ReturnType<typeof setup>>, path: string, extra: string[] = []) => product(["link", path, "--area", AREA, "--brain", c.dir, "--now", NOW, ...extra, "--json"], { product: await testPackageRoot(), home: dirname(c.dir) });
 const agents = (path: string) => readFile(join(path, "AGENTS.md"), "utf8");
@@ -791,7 +792,7 @@ test("brain link: no paragraph with the module off, for an ended workflow, for a
   const onProject = await folder(context);
   await c.ok(["factory", "add", "--path", onProject, "--name", "On a Project", "--area", AREA]);
   await c.commitBrain();
-  await c.ok(["workflow", "new", "--input", await c.file({ folder_path: onProject, opted_in: { statement: "Connect it" }, destination: { project: PROJECT }, settings: { work_type: "general", logging: "tasks_only", custom: [] }, status_map: STATUS_MAP })]);
+  await earlierWork(c.dir, { folder: onProject, destination: { project: PROJECT } });
   assert.equal((await link(c, onProject)).code, 0);
   assert.equal((await agents(onProject)).includes("is the Factory"), false);
   await c.ok(["modules", "off", "factories"]);
@@ -815,6 +816,7 @@ test("brain upgrade refreshes what link wrote in a plain folder's Factory, after
   assert.equal((await link(c, path)).code, 0);
   const good = await agents(path);
   await writeFile(join(path, "AGENTS.md"), good.replace(PARAGRAPH("Workshop kit"), "An old paragraph."));
+  await recordVersion(c.dir);
   await c.commitBrain();
   const upgrade = async () => (await product(["upgrade", "--brain", c.dir, "--now", NOW, "--json"], { product: await testPackageRoot(), home: dirname(c.dir) })).json;
   const first = await upgrade();

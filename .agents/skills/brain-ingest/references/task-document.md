@@ -20,7 +20,7 @@ What a task gathers (the research done for it, the answer to the question it tra
    - its title the task's Name. The CLI writes it `reviewed`: it is the user's own text, not the brain's claim.
 
    In Notion the Documents row's **Task** relation points back to the task when it is published (Tasks off: no relation).
-4. **Publish** the Document behind a current pull (brain-sync references/publishing.md): `brain sync render --changed --plan <plan.json>`, MCP, `sync record`. Then untick Document asked (its mapped name) on the task through the MCP. Nothing else of the task is read or changed: its status, due date and relations stay the user's.
+4. **Publish** the Document behind a current pull (brain-sync references/publishing.md): `brain sync render --changed --plan <plan.json>`, written and recorded as its step 3 says (with a token the program makes the page: type none of the text into Notion). Then untick Document asked (its mapped name) on the task through the MCP, also when its page couldn't be made: the Document is in the brain, so say that its page isn't, with the reason. Nothing else of the task is read or changed: its status, due date and relations stay the user's.
 
 ## Kept again
 
@@ -32,7 +32,7 @@ What a task gathers (the research done for it, the answer to the question it tra
 
 After keeping it, ask one question: whether to add what the brain already holds on the subject. Candidates, at most five, each one line that says what the note holds on the subject, with its title:
 1. the tracked question's answer, when it has one (read the question with `brain query --read`: cite the question, or its `answer_note`);
-2. the decisions, Documents and other notes `brain query --candidates "<the task's title>" --limit 5` returns, read with `brain query --read`. **Eligible only:** a note in its awaiting-cleanup form is no candidate (a line couldn't name it), and neither is this Document or its source.
+2. the decisions, Documents and other notes `brain query --candidates '<title of the task>' --limit 5` returns, read with `brain query --read`. **Eligible only:** a note in its awaiting-cleanup form is no candidate (a line couldn't name it), and neither is this Document or its source.
 
 ```
 Keep "Check go-live with hosting" as a document: done (Website refresh).

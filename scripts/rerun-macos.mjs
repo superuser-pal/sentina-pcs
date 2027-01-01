@@ -5,6 +5,8 @@ import { fail, isPartOf, MACOS_CI_JOB, readList, REQUIRED_CI_JOBS, tryCommand } 
 
 const LAST_ATTEMPT = 3;
 
+const CANCELLED_BY_HAND = /^The run was canceled (?:forcefully )?by /;
+
 const failedStep = ({ steps = [] }) => (steps ?? []).some(({ conclusion }) => conclusion === "failure");
 
 export function rerunRefusal({ run, jobs, heads, otherRuns, otherJobs }) {
@@ -18,6 +20,11 @@ export function rerunRefusal({ run, jobs, heads, otherRuns, otherJobs }) {
   if (otherJobs.some(({ status, conclusion }) => status !== "completed" || conclusion === "success")) return `another ${MACOS_CI_JOB} of this commit is running or has passed`;
   if (run.run_attempt >= LAST_ATTEMPT) return `this was attempt ${run.run_attempt} of ${LAST_ATTEMPT}`;
   return undefined;
+}
+
+export function handRefusal(messages) {
+  const reason = messages.find((message) => CANCELLED_BY_HAND.test(message));
+  return reason === undefined ? undefined : `someone cancelled it by hand ("${reason}"): rerun it by hand if you want it back`;
 }
 
 function read(path) {
@@ -37,13 +44,17 @@ function currentHeads(repo, { event, head_sha: sha }) {
   return listed(`repos/${repo}/commits/${sha}/pulls`).filter(({ state }) => state === "open").map(({ head }) => head.sha);
 }
 
+function cancelMessages(repo, jobs) {
+  return jobs.filter(({ conclusion }) => conclusion === "cancelled").flatMap(({ id }) => listed(`repos/${repo}/check-runs/${id}/annotations?per_page=100`)).map(({ message }) => message);
+}
+
 function main(repo, id) {
   const run = read(`repos/${repo}/actions/runs/${id}`);
   const jobs = listed(`repos/${repo}/actions/runs/${id}/jobs?per_page=100`).flatMap((page) => page.jobs);
   const job = jobs.find(({ name }) => name === MACOS_CI_JOB);
   const otherRuns = listed(`repos/${repo}/actions/workflows/ci.yml/runs?head_sha=${run.head_sha}&per_page=100`).flatMap((page) => page.workflow_runs).filter((other) => other.id !== run.id);
   const otherJobs = listed(`repos/${repo}/commits/${run.head_sha}/check-runs?check_name=${MACOS_CI_JOB}&per_page=100`).flatMap((page) => page.check_runs).filter((other) => other.id !== job?.id);
-  const refusal = rerunRefusal({ run, jobs, heads: currentHeads(repo, run), otherRuns, otherJobs });
+  const refusal = rerunRefusal({ run, jobs, heads: currentHeads(repo, run), otherRuns, otherJobs }) ?? handRefusal(cancelMessages(repo, jobs));
   if (refusal !== undefined) return process.stdout.write(`Not rerun: ${refusal}\n`);
   const rerun = tryCommand("gh", ["api", "--method", "POST", `repos/${repo}/actions/runs/${id}/rerun-failed-jobs`]);
   if (!rerun.ok) throw new Error(`cannot rerun ${MACOS_CI_JOB}: ${rerun.message}`);

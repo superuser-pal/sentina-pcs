@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { comparePages, parseSkills } from "../scripts/skills-pages-check.mjs";
+import { comparePages, fingerprint, pagesToChange, parseSkills } from "../scripts/skills-pages-check.mjs";
 
 const ROOT = join(import.meta.dirname, "..");
 const SCRIPT = join(ROOT, "scripts", "skills-pages-check.mjs");
@@ -158,47 +158,105 @@ function productPages(folder = "") {
   }));
 }
 
-test("run on the product's eleven skills: all the same, exit 0; one changed and one retired, exit 1", (t) => {
-  const pages = productPages();
-  assert.equal(pages.length, 11);
-  assert.deepEqual(pages.filter((page) => page.body !== "").map((page) => page.name), ["Write minutes"]);
-  const good = check(t, `﻿${JSON.stringify(pages)}`);
-  assert.equal(good.status, 0, good.stderr);
-  assert.match(good.stdout, /same {5}Voice summary \(the text in Description\)\n/);
-  assert.match(good.stdout, /\n11 same · 0 differs · 0 missing · 0 extra\n$/);
+const SETS = [["", ["Today", "Prep", "Write minutes", "Test my plan", "Questions for someone", "Research"]], ["es", ["Hoy", "Preparar reunión", "Escribir notas", "Poner a prueba mi plan", "Preguntas para alguien", "Investigar"]]];
+const tail = (result) => result.stdout.trimEnd().split("\n").at(-1);
 
-  pages[0].description = pages[0].description.replace("Overdue first", "Overdue last");
-  pages.push({ name: "Grill review", description: "Goal: grill.", body: "" });
-  const bad = check(t, JSON.stringify(pages));
-  assert.equal(bad.status, 1);
-  assert.match(bad.stdout, /differs {2}Today \(the text in Description\): Description, line 4 of the product's text\n {11}product: .*Overdue first.*\n {11}page: {4}.*Overdue last/);
-  assert.match(bad.stdout, /extra {4}Grill review: no skill of notion\/brain-assistant\.md\n10 same · 1 differs · 0 missing · 1 extra\n$/);
-});
-
-test("the Spanish skills are compared with the Spanish set: eleven the same, however their accents are written", (t) => {
-  const pages = productPages("es");
-  assert.equal(pages.length, 11);
-  for (const form of ["NFC", "NFD"]) {
-    const good = check(t, JSON.stringify(pages).normalize(form));
-    assert.equal(good.status, 0, good.stdout + good.stderr);
-    assert.match(good.stdout, /^Compared with the Spanish skills, notion\/es\/brain-assistant\.md\nsame {5}Hoy \(/);
-    assert.match(good.stdout, /\n11 same · 0 differs · 0 missing · 0 extra\n$/);
+test("run on the product's six skills, in each language: all the same, exit 0, however accents are written", (t) => {
+  for (const [folder, names] of SETS) {
+    const pages = productPages(folder);
+    assert.deepEqual(pages.map((page) => page.name), names);
+    assert.deepEqual(pages.filter((page) => page.body !== "").map((page) => page.name), [names[2]]);
+    for (const form of ["NFC", "NFD"]) {
+      const good = check(t, `﻿${JSON.stringify(pages).normalize(form)}`);
+      assert.equal(good.status, 0, good.stdout + good.stderr);
+      assert.equal(tail(good), "6 same · 0 earlier · 0 retired · 0 yours · 0 missing");
+      assert.equal(good.stdout.startsWith("Compared with the Spanish skills, notion/es/brain-assistant.md\n"), folder === "es");
+    }
   }
-  pages[0].description = pages[0].description.replace("Primero las atrasadas", "Al final las atrasadas");
-  pages[9] = productPages()[9];
-  const bad = check(t, JSON.stringify(pages));
-  assert.equal(bad.status, 1);
-  assert.match(bad.stdout, /differs {2}Hoy /);
-  assert.match(bad.stdout, /missing {2}Actualizar reporte\n/);
-  assert.match(bad.stdout, /extra {4}Refresh report: no skill of notion\/es\/brain-assistant\.md\n9 same · 1 differs · 1 missing · 1 extra\n$/);
 });
+
+const EVERY_TEXT = JSON.parse(readFileSync(join(ROOT, "notion", "skill-texts.json"), "utf8"));
+const FIXTURES = JSON.parse(readFileSync(join(ROOT, "tests", "fixtures", "skill-pages-of-earlier-versions.json"), "utf8"));
+
+test("a page as an earlier version shipped it is the product's, in both languages, both layouts and either product name", (t) => {
+  assert.ok(FIXTURES.length >= 8);
+  for (const { version, name, line, text } of FIXTURES) {
+    const [, inUse] = SETS.find(([folder]) => (folder === "es") === /[áéíóúñ]|^Hoy|^Redactar/.test(name + text.slice(0, 400)));
+    const status = inUse.includes(name) ? "earlier" : "retired";
+    for (const page of [
+      { name, description: text, body: "" }, { name, description: line, body: text }, { name, description: text.replace("Ultimate Brain", "Sentina PCS"), body: "" },
+      { name, description: `${text.replace(/\[@([^\]]+)\]/g, "$1").replaceAll("\n", "\r\n")}  \n`, body: "" },
+    ]) {
+      const beside = productPages(inUse[0] === "Hoy" ? "es" : "").filter((other) => other.name !== name);
+      const result = check(t, JSON.stringify([page, ...beside]));
+      assert.match(result.stdout, new RegExp(`^${status.padEnd(7)}  ${name}: the product's own text`, "m"), `${version} ${name}: ${result.stdout}`);
+    }
+  }
+});
+
+test("a page the user changed is named and left: one word, one line more, one line less, text in both places, a block that isn't text", (t) => {
+  for (const { name, line, text } of FIXTURES) {
+    const lines = text.split("\n");
+    for (const page of [
+      { name, description: text.replace(/\b(?:Show|show|Muestra|the|la|page)\b/, "MINE"), body: "" },
+      { name, description: `${text}\nAnd one more line of mine.`, body: "" },
+      { name, description: lines.slice(0, -1).join("\n"), body: "" },
+      { name, description: text, body: "A note of mine." },
+      { name, description: text, body: "[image]" },
+      { name, description: line, body: `${text}\n[table]` },
+      { name, description: "My own line.", body: text },
+      { name, description: "", body: text },
+      { name, description: "", body: "" },
+    ]) {
+      const result = check(t, JSON.stringify([page]));
+      assert.match(result.stdout, new RegExp(`^yours {4}${name}\\b`, "m"), `${name}: ${JSON.stringify(page).slice(0, 200)}\n${result.stdout}`);
+      assert.equal(result.status, 1);
+    }
+  }
+});
+
+test("a page of your own, a second page of a name and one in the other language are yours, whatever they say", (t) => {
+  const today = FIXTURES.find(({ name }) => name === "Today");
+  const page = { name: "Today", description: today.text, body: "" };
+  const result = check(t, JSON.stringify([page, { ...page }, { name: "Packing list", description: today.text, body: "" }]));
+  assert.equal(tail(result), "0 same · 0 earlier · 0 retired · 3 yours · 5 missing", result.stdout);
+  const hoy = productPages("es")[0];
+  assert.match(check(t, JSON.stringify([...productPages(), hoy])).stdout, /^yours {4}Hoy: no skill of notion\/brain-assistant\.md, or not the product's text: leave it$/m);
+  assert.equal(pagesToChange(SKILLS, { constructor: { lines: [], texts: [] } }, [{ name: "toString", description: "", body: "" }], "x").at(-1).status, "yours");
+});
+
+test("capitals in a title don't count: the product's text is the product's, a changed one is yours, and an exact title goes first", () => {
+  const everyText = { Today: { texts: [fingerprint("Goal: earlier.")], lines: [] }, "Voice summary": { texts: [fingerprint(VOICE)], lines: [] } };
+  const skills = SKILLS.filter((skill) => skill.name === "Today");
+  const statuses = (...pages) => pagesToChange(skills, everyText, pages.map(([name, description]) => ({ name, description, body: "" })), "the file").map(({ name, status }) => [name, status]);
+  assert.deepEqual(statuses(["today", TODAY]), [["Today", "same"]]);
+  assert.deepEqual(statuses(["TODAY", "Goal: earlier."]), [["Today", "earlier"]]);
+  assert.deepEqual(statuses(["TODAY", "Goal: mine."]), [["Today", "yours"]]);
+  assert.deepEqual(statuses(["Today", TODAY], ["Voice Summary", VOICE]), [["Today", "same"], ["Voice Summary", "retired"]]);
+  assert.deepEqual(statuses(["Today", TODAY], ["Voice Summary", `${VOICE} Mine.`]), [["Today", "same"], ["Voice Summary", "yours"]]);
+  assert.deepEqual(statuses(["today", "Goal: mine."], ["Today", "Goal: earlier."]), [["Today", "earlier"], ["today", "yours"]]);
+  assert.deepEqual(statuses(["today", "Goal: earlier."], ["TODAY", "Goal: earlier."]), [["Today", "yours"], ["TODAY", "yours"]]);
+});
+
+test("skill-texts.json holds every text of today, so the next version knows them", () => {
+  for (const [folder] of SETS) for (const { name, description, body } of productPages(folder)) {
+    const known = EVERY_TEXT[name];
+    const [line, text] = body === "" ? [parsed(folder, name).line, description] : [description, body];
+    assert.ok(known.texts.includes(fingerprint(text)) && known.lines.includes(fingerprint(line)), `${name}: run node scripts/skill-texts.mjs`);
+  }
+});
+
+function parsed(folder, name) {
+  const read = (file) => readFileSync(join(ROOT, "notion", folder, file), "utf8");
+  return parseSkills(read("brain-assistant.md"), read).find((skill) => skill.name === name);
+}
 
 test("the set is the one that holds most of the names, and English when none does", (t) => {
   const pages = productPages();
   const mixed = check(t, JSON.stringify([...pages.slice(1), productPages("es")[0]]));
   assert.match(mixed.stdout, /^missing {2}Today\n/);
-  assert.match(mixed.stdout, /extra {4}Hoy: no skill of notion\/brain-assistant\.md\n10 same · 0 differs · 1 missing · 1 extra\n$/);
-  assert.match(check(t, "[]").stdout, /^missing {2}Today\n[\s\S]*\n0 same · 0 differs · 11 missing · 0 extra\n$/);
+  assert.equal(tail(mixed), "5 same · 0 earlier · 0 retired · 1 yours · 1 missing");
+  assert.equal(tail(check(t, "[]")), "0 same · 0 earlier · 0 retired · 0 yours · 6 missing");
 });
 
 test("a file it can't read is refused with the usage line", (t) => {
@@ -213,8 +271,8 @@ test("a file it can't read is refused with the usage line", (t) => {
   assert.match(none.stderr, /\nUsage: /);
 });
 
-test("it opens no socket: it imports node:fs and node:path only", () => {
+test("it opens no socket: it imports node:crypto, node:fs and node:path only", () => {
   const code = readFileSync(SCRIPT, "utf8");
-  assert.deepEqual([...code.matchAll(/^import .* from "([^"]+)";$/gm)].map((match) => match[1]), ["node:fs", "node:path"]);
+  assert.deepEqual([...code.matchAll(/^import .* from "([^"]+)";$/gm)].map((match) => match[1]), ["node:crypto", "node:fs", "node:path"]);
   assert.doesNotMatch(code, /\bimport\s*\(|\brequire\b|\bfetch\b|WebSocket|getBuiltinModule|\bprocess\.env\b/);
 });

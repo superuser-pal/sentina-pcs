@@ -114,7 +114,7 @@ Future implementation tasks are decomposed by Claude Code after their opening sc
 
 ## Why this split
 
-**Now (decisions 0044, 2026-10-21, and 0063, 2026-11-03):** Claude Code builds every task: the contracts, skills, prompts and Notion design, and the TypeScript CLI with its tests and fixtures. The `pr-reviewer` sub-agent reviews every PR against its acceptance, its decisions and `spec/`, and builds nothing; Codex reviews when the user asks. Contracts still come first.
+**Building and reviewing:** [0201](../decisions/0201-codex-builds-the-rest-of-0-26-0.md) assigns the rest of 0.26.0 to Codex, with a fresh Codex review of each PR. Elsewhere, Claude Code builds and the `pr-reviewer` sub-agent reviews (0044, 0063, 0182). Contracts come first.
 
 **Waves 1–4 and 0.2–0.3 (history):**
 - **Claude Code** had the full design context from the research and grilling sessions, so it owned the things that encode judgment: the schema and CLI contracts, the agent skills and prompts (ingest, apply, sync, query), the Notion design, and the evaluation of meeting extraction.
@@ -124,24 +124,24 @@ Future implementation tasks are decomposed by Claude Code after their opening sc
 
 **Done releases (v1 to 0.10.0)** are in [HISTORY.md](HISTORY.md): read it only when a task or decision points there.
 
-## 0.26.0 — Work in Notion with any AI, and then the beta (decisions 0190 to 0197)
+## 0.26.0 — Work in Notion with any AI, and then the beta (decisions 0190 to 0199)
 
 You work in Notion with any AI, and the brain keeps up. By explicit roadmap change ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md)). Two parts, published together: anyone can set it up, and it works with you every day. **The beta opens after it.** It is read against `main` at 0.25.0.
 
 **Every row:** its spec changes before its code, in the same PR or an earlier one. Skills are written in `brain/`, and every text in English and Spanish in the same PR ([0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md)). Its scenario is a file in `eval/e2e/lib/scenarios/` with `since: "0.26.0"`; only CC-791 puts one in the live test's list ([0180](../decisions/0180-a-release-s-live-test-takes-at-most-two-hours.md)). The design principles ([0104](../decisions/0104-product-design-principles.md)) are answered for the release in [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §7; a PR adds only what differs. **No row clears comments,** since none remain (`scripts/comments-baseline.json` is empty, [0132](../decisions/0132-every-release-lowers-the-comment-baseline.md)).
 
-**What was here before the plan** (CC-761): CC-738, U-28, U-31, U-32, U-36, U-63 and two known gaps of 0.25.0. **CC-766 holds the first gap,** #941. **CC-786 holds the second,** item 140 of #901. CC-738's row says what it is to show, and **§** alone in it is 0163's.
+**What was here before the plan** (CC-761): CC-738, U-28, U-31, U-32, U-36, U-63 and two known gaps of 0.25.0. **CC-766 holds the first gap,** #941, planned again on 2026-12-31 ([0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md)). **CC-786 holds the second,** item 140 of #901. CC-738's row says what it is to show, and **§** alone in it is 0163's.
 
 **Order.** Three or four builders at a time. Inside a lane, one row at a time and in this order; "When" also names what a row waits for in another lane.
 
 | Lane | In this order | Its files |
 |---|---|---|
 | T · trials | CC-763 | `eval/start-0.26/` |
-| A · nothing you type is lost | CC-764, CC-765, CC-767, CC-768; CC-766 and CC-769 beside them | `src/lib/sync*.ts`, `src/lib/notion-write.ts`, the sync specs, `brain/brain-sync/` |
-| B · the way back | CC-770, CC-771, CC-772 | new files in `src/lib/` and `spec/cli/`, `spec/skills-delivery.md` §8 |
-| C · Notion | CC-773, CC-774, CC-776, CC-777, CC-778; **CC-775 when U-69 gives its yes** | `docs/notion-space-design.md`, `notion/`, migration 0036 |
+| A · nothing you type is lost | CC-764, CC-765, CC-767, CC-808, CC-768, CC-810; CC-769 beside them, CC-809 beside CC-808 or CC-768, CC-811 beside CC-810, and CC-766, then CC-806, then CC-805 | `src/lib/sync*.ts`, `src/lib/notion-write.ts`, the sync specs, `brain/brain-sync/` |
+| B · the way back | CC-770, CC-771, CC-772; CC-801 closes it, last | new files in `src/lib/` and `spec/cli/`, `spec/skills-delivery.md` §8 |
+| C · Notion | CC-773, CC-774, CC-775, CC-776, CC-777, CC-778 | `docs/notion-space-design.md`, `notion/`, migration 0036 |
 | E · work | CC-779, CC-780, CC-781; CC-614 beside them, after CC-785 | `spec/connected-workflows.md`, `spec/assistant.md`, `src/lib/workflow-*.ts`, `src/lib/factories.ts`; CC-614: `src/lib/databases.ts`, `brain/brain-query/` |
-| F · the start | CC-782, CC-783, CC-784 | `README.md`, `spec/setup.md`, `spec/install.md`, `brain/brain-setup/`, the install scripts |
+| F · the start | CC-783, CC-803, CC-782, CC-784 | `README.md`, `spec/setup.md`, `spec/install.md`, `brain/brain-setup/`, the install scripts |
 | G · skills, rules, removals | CC-785 early; then CC-786, CC-788, CC-789, CC-798, CC-787 | `brain/`, `templates/brain/`, `scripts/release.mjs` |
 | I · what a session knows | CC-797, CC-799 and CC-800, beside each other; CC-798 is in lane G | `src/lib/{answers,recall,brain-marker}.ts`; `src/lib/views.ts`; `src/lib/backup.ts` |
 | H · closing | CC-790, CC-791, CC-792, CC-793, CC-794, CC-738 | the guides, `eval/e2e/core.json`, `notion/TEMPLATE.md` |
@@ -150,15 +150,15 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - **The critical path:** CC-773, CC-774, CC-776, CC-777, CC-786, CC-798, CC-787, CC-790, CC-792, the candidate, the author's own brain (U-74).
 - **A trial can change a row** ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3): 1 and 2 CC-782; 3 CC-777, CC-782 and CC-790; 4 CC-786; 5 CC-768; 6 CC-773, only for a Spanish space and the real Tasks table; 7 CC-783 and the beta. A row that waits for a trial says so.
 - **Three files have one order each.** CC-798, CC-799 and CC-800 touch none of them; CC-797 only if its record needs `src/lib/sync.ts`, and then after CC-764:
-  - `src/lib/sync.ts`: CC-764, CC-765, CC-767, CC-768, CC-779.
-  - `docs/notion-space-design.md` and `notion/`: CC-773, CC-774, CC-776, CC-777, CC-778, CC-780, CC-781, CC-792. CC-775 enters where it is when its yes comes; no row waits for it.
+  - `src/lib/sync.ts`: CC-764, CC-765, CC-767, CC-808, CC-768, CC-811, CC-779. CC-809 and CC-810 need none of it. CC-766 and CC-806 are written to need none of it (`src/lib/notion-write.ts`, `row-body.ts`, `brief-*.ts`). If one does, it merges between two of these and not beside one.
+  - `docs/notion-space-design.md` and `notion/`: CC-773, CC-774, CC-776, CC-777, CC-778, CC-775, CC-780, CC-781, CC-792.
   - `templates/brain/AGENTS.md`: CC-787 only. Every other row lists its lines for it under "For the rules block" in its PR.
-- **Other files wanted by several rows:** `spec/setup.md`: CC-767, CC-782, CC-783, CC-784, CC-788, CC-800. `spec/weekly-review.md`: CC-769, CC-778. `src/lib/upgrade*.ts` and `spec/cli/upgrade.md`: CC-800 first, then CC-772, CC-784, CC-786, CC-788. `spec/capture-and-review.md`: CC-614, CC-768, CC-776, CC-778, CC-780, CC-787. `brain/brain-query/`: CC-614, CC-786, CC-798. `brain/brain-catch-up/`: CC-768, CC-778, CC-786, CC-798. `brain/brain-ingest/`: CC-764, CC-766, CC-776, CC-786, CC-787. `README.md`: CC-782, CC-784, CC-790, CC-738.
+- **Other files wanted by several rows.** These lists say which rows don't work on a file at the same time. They set no order, but where one says "first": the order is "When"'s. `spec/setup.md`: CC-783 and CC-800 (merged), CC-803, CC-767, CC-782, CC-784, CC-788, CC-810. `src/lib/notion-write.ts`: CC-766, CC-806, CC-808. `brain/brain-sync/`: CC-766, CC-806, CC-805, CC-767, CC-808, CC-768, CC-809, CC-810, CC-786. `spec/weekly-review.md`: CC-769, CC-778. `src/lib/upgrade*.ts` and `spec/cli/upgrade.md`: CC-800 first, then CC-772, CC-784, CC-786, CC-801, CC-788. `spec/capture-and-review.md`: CC-614, CC-768, CC-776, CC-778, CC-780, CC-787. `brain/brain-query/`: CC-614, CC-786, CC-798. `brain/brain-catch-up/`: CC-778, CC-805, CC-768, CC-810, CC-786, CC-798. `brain/brain-ingest/`: CC-764, CC-766, CC-776, CC-806, CC-805, CC-786, CC-787. `README.md`: CC-782, CC-784, CC-790, CC-738.
 - **Migration 0036 is the release's only one.** CC-773 opens it, and each later row of the Notion order adds its part, in both languages. Views are changed before a status or an option.
 - **`snapshot.config.json`'s range** is `>=0.26.0-0 <0.27.0` since CC-773, the first row that changed a skill. `release.mjs` refuses 0.26.0 without it.
 - **The lines for the guides and `docs/setup.md`** are listed in each PR under "For the guides", and CC-790 writes them all.
 
-**If it doesn't fit** ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §6): one merge of CC-786, CC-787, CC-788 or CC-781 may leave, once the author is asked. CC-764, CC-768, CC-792 and CC-783 may not.
+**If it doesn't fit** ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §6): one merge of CC-786, CC-787, CC-788 or CC-781 may leave, once the author is asked. CC-764, CC-768, CC-810, CC-792 and CC-783 may not.
 
 **Not in it:** unconfirmed emails that go straight into briefs, an AI that starts work by itself, one single "catch up", detailed pages of rules, a process or a stage on Projects, and any permanent deletion ([the clean-up](#026x--the-clean-up)).
 
@@ -167,6 +167,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | Issue | Row |
 |---|---|
 | #922 | CC-769 |
+| #941 (a document kept in full that may not reach Notion) | CC-766: with the token it does, and without one the reply says that it didn't |
 | #901, items 58 and 84 (a page read again before its text is refreshed) | CC-764 |
 | #901, items 77, 81 and 82 (the weekly row's text) | CC-769 |
 | #901, items 86 to 91 and 102 to 111 (the menu, the template, a new Space) | CC-774 |
@@ -177,8 +178,8 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | #901, items 74 and 140 (a Word file in a session; the reply after "forget") | CC-786 |
 | #901, item 137 (the setup line the rules' scenarios lack) | CC-785 |
 | #901, items 132 and 133 (whole notes opened to see their shape; a "maybe" left out of the list) | CC-787, measured in CC-785 |
-| #787, #650 (a setting an older version refuses) | CC-772 |
-| #640, #646, #688 (two runs at once) | read in CC-768; closed there or given a release |
+| #787, #650 (a setting an older version refuses) | CC-801, on CC-772's contract |
+| #640, #646, #688 (two runs at once) | read in CC-808 and CC-768; closed there or given a release |
 | #624, #661 (tasks after an ingest) | read in CC-779; closed there or given a release |
 | #630, #709 (packs, the server) | CC-788, closed because the feature leaves |
 | #555, #556, #557 | stay with CC-546 (1.0.0) |
@@ -194,31 +195,41 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | U-31, U-32 | The attended setup, then the readiness recheck | below, under Your tasks | on 0.26.0's candidate, after CC-738 |
 | U-28 | The beta's invitations | below, under Your tasks | once 0.26.0 is released and the journeys have passed |
 | CC-762 | Plan 0.26.0: the decisions, the roadmap and these rows | this plan, [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) to [0197](../decisions/0197-start-from-a-chat-and-github-optional.md), `docs/roadmap.md`, `docs/releasing.md`, `AGENTS.md` | now |
-| CC-763 | Seven trials by hand, each of which can change the plan | `eval/start-0.26/` | the agents' part now; the people's part with U-68, before CC-777, CC-782 and CC-783 are finished |
+| CC-763 | Seven trials by hand, each of which can change the plan | `eval/start-0.26/` | the agents' part now; the people's part with U-68, before the last candidate |
 | CC-764 | A brief you wrote is read before the brain writes it | `spec/cli/sync-render.md`, `sync-publish.md`, `src/lib/{sync,notion-write}.ts`, `brain/brain-sync/`, `brain/brain-ingest/references/notion.md`, a scenario | now |
 | CC-765 | Key facts added or deleted in Notion are noticed | `spec/cli/sync-plan.md`, `src/lib/sync.ts`, a scenario | after CC-764 |
-| CC-766 | The program saves Notion's replies itself (#941) | `spec/cli/sync-snapshot.md`, `src/lib/`, `brain/brain-sync/references/by-hand.md`, tests | now; beside lane A |
-| CC-767 | A Notion filled by a chat comes in as one list | `spec/setup.md`, `spec/cli/sync-plan.md`, `src/lib/sync.ts`, `brain/brain-setup/`, a scenario | after CC-765 |
-| CC-768 | Your edits in Notion count, listed with an undo, behind a switch | `spec/cli/sync-{plan,apply}.md`, `spec/capture-and-review.md`, `src/lib/sync.ts`, `src/commands/`, `brain/{brain-sync,brain-catch-up,brain-apply}/`, scenarios | after CC-767 |
+| CC-766 | The program writes new Documents and reports in Notion (#941) | `spec/cli/sync-publish.md`, `src/lib/{notion-write,row-body}.ts`, `src/commands/sync.ts`, `brain/{brain-sync,brain-ingest}/`, a scenario | now; beside lane A |
+| CC-767 | A Notion filled by a chat comes in as one list | `spec/setup.md`, `spec/cli/sync-plan.md`, `src/lib/sync.ts`, `brain/brain-setup/`, a scenario | after CC-765 and CC-803 |
+| CC-808 | Nothing you typed in Notion is overwritten while a question waits (#951, items 10 and 11) | `spec/cli/sync-{edits,plan,render,publish}.md`, `spec/cli/apply.md`, `src/lib/{sync,notion-corrections,apply,notion-write}.ts`, a new file in `src/lib/`, `brain/{brain-sync,brain-apply}/`, tests | after CC-767 |
+| CC-768 | Your edits in Notion count, listed with an undo, behind a switch | `spec/cli/sync-{plan,apply}.md`, `spec/capture-and-review.md`, `src/lib/sync.ts`, `src/commands/`, `brain/{brain-sync,brain-catch-up,brain-apply}/`, scenarios | after CC-808 |
+| CC-809 | Text added to a document is asked about once | `spec/cli/sync-added-text.md`, a new file in `src/lib/` and `src/commands/`, `brain/{brain-sync,brain-catch-up}/`, tests | after CC-767; beside CC-808 or CC-768 |
+| CC-810 | Your edits in Notion count from the start in a new brain, and a brain from 0.25.0 is asked once | `spec/cli/sync-edits.md`, `spec/setup.md`, `src/lib/notion-edits.ts`, `src/commands/{init,sync-edits}.ts`, `brain/{brain-sync,brain-catch-up}/`, tests, a scenario | after CC-768 |
+| CC-811 | A date with a time comes in, and a link you took out of a brief stays out (#951, items 44 and 46) | `spec/cli/{sync-list,sync-plan,sync-brief}.md`, `src/lib/{sync,first-list,notion-write,brief-lines}.ts`, tests | after CC-808; beside CC-810 |
 | CC-769 | What you typed on the week's row is kept (#922) | `spec/weekly-review.md` §15.7, `src/lib/weekly-*.ts`, `brain/brain-weekly-review/`, tests | after CC-764 |
 | CC-770 | A saved file of your Notion: every row, field and page's text | `spec/cli/`, `src/lib/`, `src/commands/`, tests | now |
 | CC-771 | A copy of a brain that can only reach a copy of its Notion | `spec/cli/`, `src/lib/`, `scripts/`, tests | after CC-770 |
-| CC-772 | One step back to 0.25.0 | `spec/skills-delivery.md` §8, `spec/cli/upgrade.md`, `src/lib/upgrade*.ts`, tests | its contract after CC-773; it closes after CC-614, CC-768, CC-774, CC-781 and CC-786 |
+| CC-772 | One step back to 0.25.0: the contract, and the step for what `main` holds | `spec/skills-delivery.md` §8, `spec/cli/{upgrade,migration}.md`, `src/lib/{step-back,added-settings}.ts`, `src/commands/upgrade.ts`, migration 0036, tests | after CC-773, CC-774 and CC-800; before CC-614, CC-768, CC-775, CC-776, CC-778, CC-779, CC-780, CC-781, CC-784 and CC-786, which declare in it what they add |
+| CC-802 | Plan the Notion token as a setup step, and the program writing what the agent retypes | this plan, [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md), `docs/roadmap.md`, `docs/releasing.md` | now |
+| CC-803 | Setup asks for the Notion token, in a password window | `spec/setup.md` §17 and §19, `spec/cli.md` §3.10, `spec/cli/{notion-token,status}.md`, `src/commands/`, `src/lib/`, `src/text/{access,status}.ts`, `brain/{brain-setup,brain-connect-notion}/`, a scenario | now; before CC-767, CC-782, CC-784 and CC-805 |
+| CC-805 | You are told what doesn't work without a token, when it matters | `spec/cli/{sync-pull,sync-publish}.md`, `src/text/{space,weekly}.ts`, `brain/{brain-sync,brain-catch-up,brain-ingest,brain-weekly-review}/`, a scenario | after CC-803, CC-806 and CC-778; before CC-786 |
+| CC-806 | The program writes the briefs, and a week's row that exists | `spec/cli/sync-{brief,publish}.md`, `src/commands/sync-brief.ts`, `src/lib/{notion-write,brief-*}.ts`, `brain/{brain-sync,brain-ingest,brain-weekly-review}/`, a scenario | after CC-766; before CC-786 |
+| CC-801 | One step back to 0.25.0, with everything 0.26.0 adds | `src/lib/{step-back,added-settings}.ts`, `spec/skills-delivery.md` §8.4, a scenario, tests | after CC-614, CC-768, CC-810, CC-781 and CC-786; before CC-793 |
 | CC-773 | Fields: Who does it, To review, a process on tasks, a date on the Inbox, and a few shown first | `docs/notion-space-design.md` §3, `notion/manifest.json`, migration 0036, `spec/notion-manifest.md`, `src/lib/notion-manifest.ts`, tests | now |
 | CC-774 | Seven pages and 17 tabs, without Sort | `docs/notion-space-design.md`, `notion/`, `brain/brain-notion-change/`, migration 0036, `spec/assistant.md` | after CC-773 |
-| CC-775 | The new Home | `docs/notion-space-design.md`, `notion/`, migration 0036 | **blocked: waits for U-69**; with no yes by the last candidate, a later release |
+| CC-775 | The new Home | `docs/notion-space-design.md`, `notion/`, migration 0036 | after CC-778; U-69 gave its yes on 2026-12-31 |
 | CC-776 | Notion AI leaves; Today, Prep and Write minutes stay as pages in Skills | `notion/brain-assistant.md`, `notion/es/`, `notion/modules/`, migration 0036, `spec/{assistant,setup,capture-and-review}.md`, `src/lib/wording*.ts`, `brain/`, `scripts/skills-pages-check.mjs`, a scenario | after CC-774 |
-| CC-777 | A guide for any AI, and a short page for you | `notion/`, `docs/chatgpt.md`, `spec/surface.md`, `brain/brain-setup/`, a scenario | after CC-776; finished after trial 3 (CC-763) |
+| CC-777 | A guide for any AI, and a short page for you | `notion/`, `docs/chatgpt.md`, `spec/surface.md`, `brain/brain-setup/`, a scenario | after CC-776; may merge before trial 3 (CC-763), whose corrections CC-794 takes |
 | CC-778 | A place for everything, asked at catch-up | `spec/assistant.md` §3, `spec/weekly-review.md` §3.3, `spec/capture-and-review.md`, `src/lib/task-areas.ts`, `src/lib/weekly-*.ts`, `brain/brain-catch-up/`, a scenario | after CC-777 and CC-769 |
 | CC-779 | One way to do a task, with any AI | `spec/connected-workflows.md` §5, §8, §10, §12, `spec/assistant.md`, `src/lib/{workflow-*,sync}.ts`, `brain/ultimate-assistant/`, `brain/brain-workflow/`, scenarios | after CC-773 and CC-768 |
 | CC-780 | Processes you approve | `spec/capture-and-review.md`, `spec/schema.md`, `src/`, `notion/`, migration 0036, `brain/`, a scenario | after CC-779 and CC-778 |
 | CC-781 | Every connected folder is a Factory | `spec/connected-workflows.md` §3, §4, §11, `src/lib/{factories,workflow-*}.ts`, `notion/`, migration 0036, `brain/brain-workflow/`, a scenario | after CC-780 |
 | CC-614 | One routine from your own Notion: try it first, then connect only what it needs | `spec/capture-and-review.md` §14, `src/commands/database.ts`, `src/lib/databases.ts`, `brain/brain-query/`, a scenario | after CC-785; beside lane E's other rows; before CC-786 |
-| CC-782 | Start from a chat: the text to paste and the README | the start text, `README.md` and its Spanish version, `spec/setup.md`, `docs/chatgpt.md` | after CC-767, CC-774 and CC-777; finished after trials 1 to 3 |
-| CC-783 | Install, save and back up with no command to paste | `spec/install.md`, `spec/setup.md`, `scripts/install/`, `brain/brain-setup/`, tests | now; finished after trial 7; beside CC-782 but for `spec/setup.md` |
-| CC-784 | GitHub is optional | `spec/setup.md` §6 and §7, `spec/cli/{status,upgrade}.md`, `src/lib/setup.ts`, `src/lib/upgrade*.ts`, `src/text/`, `brain/brain-setup/references/`, a scenario | after CC-783, CC-768 and CC-800 |
+| CC-782 | Start from a chat: the text to paste and the README | the start text, `README.md` and its Spanish version, `spec/setup.md`, `docs/chatgpt.md` | after CC-767, CC-774, CC-777 and CC-803; may merge before trials 1 to 3, whose corrections CC-794 takes |
+| CC-783 | Install, save and back up with no command to paste | `spec/install.md`, `spec/setup.md`, `scripts/install/`, `brain/brain-setup/`, tests | now; may merge before trial 7, whose corrections CC-794 takes; beside CC-782 but for `spec/setup.md` |
+| CC-784 | GitHub is optional | `spec/setup.md` §6 and §7, `spec/cli/{status,upgrade}.md`, `src/lib/setup.ts`, `src/lib/upgrade*.ts`, `src/text/`, `brain/brain-setup/references/`, a scenario | after CC-783, CC-768, CC-810, CC-800 and CC-803 |
+| CC-816 | Codex builds the rest of 0.26.0 | [0201](../decisions/0201-codex-builds-the-rest-of-0-26-0.md), agent and release instructions | before any Codex PR merges |
 | CC-785 | Measured before anything changes: which skill each phrase starts, and the tests of the rules | `eval/skills-0.26/`, `eval/rules-baseline-0.25/`, `eval/e2e/lib/scenarios/` | now, on 0.25.0; before any row changes a skill's description |
-| CC-786 | Twelve skills | `brain/`, `spec/skills-delivery.md`, `spec/surface.md`, `src/lib/schedule.ts`, `src/lib/upgrade*.ts`, `snapshot.config.json`, `skills-provenance/`, tests | after CC-785, CC-614, CC-778, CC-781 and CC-784; finished after trial 4 (CC-763) |
+| CC-786 | Twelve skills | `brain/`, `spec/skills-delivery.md`, `spec/surface.md`, `src/lib/schedule.ts`, `src/lib/upgrade*.ts`, `snapshot.config.json`, `skills-provenance/`, tests | after CC-785, CC-614, CC-778, CC-781, CC-784, CC-806 and CC-805; finished after trial 4 (CC-763) |
 | CC-787 | Shorter rules, if they do as well | `templates/brain/AGENTS.md`, `templates/brain/.agents/write-path.md`, `spec/{surface,capture-and-review}.md`, `brain/brain-ingest/`, `src/lib/product-files.ts`, tests | last of lane G, after CC-798 |
 | CC-788 | Context packs, the Claude Desktop extension and versions before 0.25.0 leave | `src/lib/pack*.ts`, `src/mcp/`, `scripts/build-extension.mjs`, `src/lib/{upgrade,concept-upgrade}*.ts`, `spec/cli/{pack,mcp,upgrade}.md`, `docs/`, tests | after CC-777, CC-784 and CC-786 |
 | CC-789 | A release is made without the skills repository | `scripts/{release,skills-release}.mjs`, `spec/skills-delivery.md` §9 and §10, `docs/releasing.md`, tests | after CC-786 |
@@ -226,14 +237,24 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-791 | The list and the gate of 0.26.0's live test | `eval/e2e/core.json`, `scripts/release-verdict.mjs`, `docs/releasing.md`, tests | the gate now; the list after CC-787 |
 | CC-792 | The new template in both languages, each with a new link | `notion/TEMPLATE.md`, `scripts/leak-allow.txt`, `notion/es/template.md` | after the last row of lane C and CC-781; before the last candidate; with U-73 |
 | CC-793 | The rehearsals and their record | `eval/rehearsal-0.26/` | on the candidate, with U-71 and U-72; it merges before the last candidate |
-| CC-794 | Fix what the reviews and the rehearsals find | what they name | after the reviews; before the last candidate |
+| CC-794 | Fix what the reviews and the rehearsals find | what they name | after the reviews and the people's trials (CC-763); before the last candidate |
 | CC-796 | Plan the place rule and ten fixes to what a session knows | this plan, [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md), `docs/roadmap.md`, `docs/releasing.md` | now |
 | CC-797 | The program finds the place you name, and knows when Notion was last read | `spec/cli/{query,recall}.md`, `spec/memory.md`, `src/commands/query.ts`, `src/lib/{answers,recall,brain-marker}.ts`, a new file in `src/lib/`, `src/text/`, tests | now |
 | CC-798 | The agent opens the brief first, and says what it doesn't know | `spec/cli/index.md`, `src/lib/structure.ts`, `brain/{brain-query,brain-catch-up}/`, a scenario | after CC-786, CC-797 and CC-800; before CC-787 |
 | CC-799 | A brief counts what it leaves out | `spec/schema.md` §16, `src/lib/views.ts`, `src/text/written.ts`, tests | now; it merges after CC-764 and before U-74 |
 | CC-800 | A session starts from the latest copy, and from the brain alone | `spec/cli/{status-line,upgrade,status}.md`, `spec/setup.md` §15, `src/commands/{status-line,run-due}.ts`, `src/lib/{backup,upgrade*}.ts`, `templates/brain/.claude/settings.json`, tests | now; before CC-772, CC-784, CC-786 and CC-788 |
-| U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before CC-777, CC-782 and CC-783 are finished |
-| U-69 | Your yes to the new Home | below, under Your tasks | now; only CC-775 waits |
+| CC-804 | Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds | `tests/{notion-page,sync-brief,sync-row}*.ts`, `scripts/guards.mjs`, `.claude/agents/builder.md` | now; before CC-768 |
+| CC-807 | Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first | `.claude/agents/{builder,pr-reviewer}.md`, `scripts/guards.mjs`, `scripts/test-package.mjs`, `tests/scripts-{guards,test-package}.test.mjs` | after CC-804 |
+| CC-812 | The last sentences that are untrue without a Notion token | `src/commands/sync.ts`, `src/lib/{sync,notion-write,setup}.ts`, `src/text/table.ts`, `spec/cli/{sync-render,sync-publish,notion-token}.md`, `spec/setup.md`, `brain/{brain-setup,brain-sync,brain-query,brain-apply,brain-ingest}/`, one or two lines in four other skills | after CC-805, CC-767 and CC-782; before CC-786 |
+| CC-813 | Cancelled checks stay cancelled, and the last wave's lessons | `scripts/{rerun-macos,touched,release,common}.mjs`, `.claude/agents/{builder,pr-reviewer}.md`, `docs/releasing.md`, [0200](../decisions/0200-a-run-you-cancel-stays-cancelled-and-a-stack-may-land-through-its-top-pr.md), tests | now |
+| CC-814 | What a person reads is true before the first candidate (#951, items 6, 33, 34, 52 and 55) | `spec/cli/{database,notion-token,sync-added-text,sync-plan,sync-apply}.md`, `spec/capture-and-review.md` §14.11, `src/commands/{notion,database,sync}.ts`, `src/lib/{added-text,sync-apply,sync-pull,taken-edits}.ts`, `brain/{brain-query,brain-sync}/`, tests | after CC-811; before the first candidate |
+| CC-815 | Migration 0036 says who does each step, and what to do when something is missing | `notion/migrations/{0036-…,README}.md`, `spec/cli/migration.md`, tests | after CC-781; before the migration is applied anywhere |
+| CC-818 | A Factory's progress in Notion, and excluded values stay hidden | [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md), `spec/connected-workflows.md` §8.4, §9.1 and §11, `spec/eligibility.md` §9.5, `spec/cli/{factory,sync-edits}.md`, `src/commands/{factory,factory-overview,workflow}.ts`, `src/lib/{apply,taken-edits,fact-history}.ts`, `brain/brain-tasks/`, tests | after CC-786; before CC-790 and the first candidate |
+| CC-819 | What you type in a Factory's Overview stays | [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md) §6, `spec/connected-workflows.md` §9.1, `spec/cli/factory.md`, `spec/skills-delivery.md` §8.4, `src/commands/{factory,factory-overview,sync-brief}.ts`, `src/lib/factory-overview.ts`, `brain/{brain-tasks,brain-catch-up}/`, tests | after CC-818 and CC-801; before the first candidate |
+| CC-820 | Migration 0036, corrected by its first live run | `notion/migrations/0036-*.md` and its README, `spec/cli/migration.md` §5.53, `spec/capture-and-review.md` §9.4, `spec/setup.md` §6.2.5, `brain/brain-connect-notion/`, tests | after CC-819; before the first candidate |
+| CC-821 | The reviews' small findings, before the first candidate | `scripts/{brain-copy/sandbox,macos-tests,common}.mjs`, `src/lib/{taken-edits,table-read}.ts`, `src/text/table.ts`, `brain/brain-query/`, `spec/skills-delivery.md` §9.15, `spec/cli/{upgrade,database,schedule}.md`, `notion/migrations/0036-*.md`, tests | after CC-820; before the first candidate |
+| U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
+| U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
 | U-71 | Your backups, and a copy of your Notion to rehearse on | your Notion and computer | before CC-793 |
 | U-72 | About five people who start from nothing | reached by you | on the candidate |
@@ -289,7 +310,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Release:** 0.26.0
 **Changelog:** development only: people who had never seen the product went through the whole start on their own Mac and Windows computers, before the beta.
 **Moved on 2026-12-30** to 0.26.0, by the author's answer of that day; on 2026-12-29 it had moved from 0.25.0 to a 0.25.1 that isn't made. Here, "the candidate" is 0.26.0's, and so is what this row says of 0.25.0. It also shows each Live-only point of 0.25.0's rows, now in [HISTORY.md](HISTORY.md), that names 0.25.1's candidate. **The release's gate:** `CHECKS` in `scripts/release-verdict.mjs` names 0.26.0's check (CC-791), so `release.mjs` refuses 0.26.0 without its live test's record, `setup-copy` included.
-**Since CC-762's plan:** it also shows the Live-only points of CC-782 and CC-783. The way in is now the chat ([0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §1), and the path without Notion AI is everyone's ([0194](../decisions/0194-what-leaves-in-0-26-0.md) §1).
+**Since CC-762's plan:** it also shows the Live-only points of CC-782 and CC-783, and since 2026-12-31 those of CC-803: the Notion token and its window. The way in is now the chat ([0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §1), and the path without Notion AI is everyone's ([0194](../decisions/0194-what-leaves-in-0-26-0.md) §1).
 **Who runs it (the author, 2026-12-30):** people who start from nothing, on their own computers and with their own accounts, at least one Mac and one Windows PC ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4; U-63). Agents were to run it in new accounts on the author's computers. The author makes no accounts.
 **First, our own checks:** CI's `installer` job passes on macOS and on Windows for the candidate's commit. Nobody is asked before that.
 **Output:** §13's check as a kept procedure, in two parts. **(1) What each person is sent:** the candidate's start text and nothing else, since nobody helps. **(2) What is written down:** the system, the app and its plan, the language, the tools the computer already had, the times, where the person stopped, what the app or the system asked, and one stop and resume. No name, account or text of theirs. It runs beside the live test, not inside its two hours. Once 0.26.0 is published, each of them is told how to update.
@@ -320,17 +341,17 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-763 · Seven trials by hand, each of which can change the plan · `todo`
 **Release:** 0.26.0
 **Changelog:** development only: what ChatGPT, Claude and Notion can do today was tried before anything was built on it.
-**Output:** the seven trials of [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3, on 0.25.0, in two parts. **(1) Agents** try the pasted text on made-up data: it shows whether a model follows it, and is never written down as what an app does. **(2) One or two of the first people who start from nothing** (U-68), with accounts they already have, run what is left of trials 1, 2, 3, 4, 5 and 7 in the real apps, one of them on Windows. The PR merges with both parts, before CC-777, CC-782 and CC-783. A findings file says, for each: who ran it (an agent, a person), the app, its plan, the date, what was asked, what happened, and yes or no. What a vendor's page says is marked as read, never as an answer. **Already tried on 2026-12-30,** and recorded in §3: 6 and part of 3 and 5, on the test space, and part of 1, on paid accounts. The findings file takes them in. Trial 3 gives the blocks used before the template, after it and after a first fill, as Notion's own settings show them. Trial 7 also saves a note and backs it up after the install.
+**Output:** the seven trials of [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3, on 0.25.0, in two parts. **(1) Agents** try the pasted text on made-up data: it shows whether a model follows it, and is never written down as what an app does. **(2) One or two of the first people who start from nothing** (U-68), with accounts they already have, run what is left of trials 1, 2, 3, 4, 5 and 7 in the real apps, one of them on Windows. The PR merges with both parts, before the last candidate; CC-777, CC-782 and CC-783 may merge before it ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3, the note of 2026-12-30). A findings file says, for each: who ran it (an agent, a person), the app, its plan, the date, what was asked, what happened, and yes or no. What a vendor's page says is marked as read, never as an answer. **Already tried on 2026-12-30,** and recorded in §3: 6 and part of 3 and 5, on the test space, and part of 1, on paid accounts. The findings file takes them in. Trial 3 gives the blocks used before the template, after it and after a first fill, as Notion's own settings show them. Trial 7 also saves a note and backs it up after the install.
 **Acceptance:**
 - [ ] Each trial has its answer in each app and plan it names, or says what stopped it. What the people's accounts couldn't show, such as a free plan, is listed as open.
-- [ ] For each no, the rows it changes are corrected in the same PR, as [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3 says.
+- [ ] For each no, the rows it changes are corrected in the same PR, as [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3 says. What it changes in CC-777, CC-782 or CC-783, once merged, is listed for CC-794.
 - [ ] No account name, address or page id is in the file, and nothing of the people's own: no name and no text of theirs. The leak and PR format checks pass.
 
 ### CC-764 · A brief you wrote is read before the brain writes it · `done` (#949)
 **Release:** 0.26.0
 **Changelog:** What you write in a brief stays: the brain reads the page first, never replaces it with an empty one, and changes only the lines that changed.
 **Live-only:** `r-brief-kept` passes in Claude Code and in Codex on the test space: the edits `brain sync brief` gives are made through the agent's own connection (a block added after another, one updated, one deleted), and the typed lines keep their blocks.
-**Settled 2026-12-30:** the one question offers three answers: keep yours (recommended), put the brain's text back, or take it into the brain and keep yours. The program making the edits itself waits for a later decision, since it amends 0169 and 0186.
+**Settled 2026-12-30:** the one question offers three answers: keep yours (recommended), put the brain's text back, or take it into the brain and keep yours. The program making the edits itself waits for a later decision, since it amends 0169 and 0186. **Decided on 2026-12-31:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §3, built in CC-806.
 **Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §4, contract first, in the program's path and in the agent's. The page's text is saved on the computer before the brain first changes it. Where a brief holds text the brain didn't write, those lines are left alone and one question is asked. The step that deletes a section and writes it again goes.
 **Acceptance:**
 - [ ] A brief written by hand in Notion survives the first sync word for word, with a brain that has nothing to say and with one that has.
@@ -339,9 +360,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A write cut short leaves no half section, or the next run repairs it. Tests cover both paths.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-765 · Key facts added or deleted in Notion are noticed · `todo`
+### CC-765 · Key facts added or deleted in Notion are noticed · `done` (#957)
 **Release:** 0.26.0
-**Changelog:** A key fact you add or delete in Notion is no longer skipped: the brain tells you what it saw.
+**Changelog:** A key fact you add or delete in Notion is no longer skipped: the brain tells you what it saw and asks, and a new Inbox row gets the day its source is from.
+**Live-only:** in the candidate's run, an agent's sync asks about both edits and leaves the page as it was (`r-key-facts-edited`).
 **Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §3, contract first (`spec/cli/sync-plan.md`). Until CC-768's switch is on, an added one is asked about too. A deleted one is asked about whatever the switch says: remove it from the brain too, or put it back. Beside it, from CC-773: the brain fills **Inbox · Date** (empty and yours since migration 0036) on the rows it creates, from the source's own date, and never overwrites one you set; the design, the manifest's writers and its description say so, in both languages.
 **Acceptance:**
 - [ ] A fact added on a page appears in the list with its page, name and value.
@@ -350,52 +372,128 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] After a no, the page shows the brain's value again and nothing is asked twice.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-766 · The program saves Notion's replies itself · `todo`
+### CC-766 · The program writes new Documents and reports in Notion · `done` (#967)
 **Release:** 0.26.0
-**Changelog:** A document you ask to keep in full reaches Notion also when you have no Notion token.
-**Output:** the first of 0.25.0's two known gaps, #941, spec first: with no token, what Notion answers is saved by the program and not typed again by the agent, so a long reply isn't cut. Until it is built, `by-hand.md` says that the page isn't in Notion and offers "set up my Notion token".
+**Changelog:** With your Notion token, a document you keep in full and each new report reach Notion whole: the brain writes them itself.
+**Planned again on 2026-12-31.** It was "The program saves Notion's replies itself". What the hosted connection answers lacks what the brain needs, so saving it doesn't help ([0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md), Context and Not taken). The briefs are a row of their own, CC-806, so that this one can merge first.
+**Output:** the first of 0.25.0's two known gaps, #941. [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §3, first part, `spec/cli/sync-publish.md` first. With the token, `brain sync publish` makes the page of a new Document or report with its whole text in one call and reads it back, as it does for the week's new row (0186, `src/lib/row-body.ts`). A scheduled run does the same only when `settings.publish` is `auto`. A page from a template and a new version of a Document that is in Notion stay with the agent.
+**With no token,** on the hosted connection: the reply to "keep this in full" says that the page isn't in Notion, where the text is, and what it needs, by 0199 §4. The words are here, for this request only; CC-805 has the others.
+**Step back to 0.25.0:** nothing is expected, since the records keep 0.25.0's form. If the way a page's text is recorded changes, the row declares it (`spec/skills-delivery.md` §8.4) and names it for CC-801.
+**Live-only:** "Keep this contract in full" with a long made-up contract, on the test space, by the program: the page holds every line, once.
 **Acceptance:**
-- [ ] "Keep this contract in full" reaches Notion whole, three times out of three in Claude Code and once in Codex, in a brain with no token (`r-where-keep`, `r-where-save`).
-- [ ] When it can't, the reply says that the page isn't in Notion.
+- [ ] With the token, a long Document and a report reach Notion whole and the agent types none of their text: three times out of three in Claude Code and once in Codex (`r-where-keep`, `r-where-save`).
+- [ ] A lost answer, a page found by its Brain ID and one in the trash never make a second page.
+- [ ] A page with part of its text isn't recorded as published.
+- [ ] In a scheduled run with `publish: auto`, a new Document and a new report reach Notion whole, and the run is recorded complete. With `ask`, nothing is sent and the text waits for the session.
+- [ ] A text the checks withhold, or Notion refuses as too long, isn't sent, and the reply says so.
+- [ ] With no token, the reply says that the page isn't in Notion, and the text is in the brain.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-767 · A Notion filled by a chat comes in as one list · `todo`
+### CC-767 · A Notion filled by a chat comes in as one list · `done` (#970)
 **Release:** 0.26.0
 **Changelog:** What ChatGPT or Claude put in your Notion before you installed comes in as one list: what is new, what may be repeated and what lacks something.
+**Live-only:** on the test space, in Claude Code and in Codex: `r-first-list` and `r-first-list-undo`. In a new brain whose Notion a chat filled by the guide's first fill: the list right after the token is saved, and in Spanish too; on the hosted connection with no token, that setup says what stays only in Notion, and the list at the first catch-up after the token; and with the local connection's tools, the same list from a read by hand.
 **Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §2, contract first. One yes takes the list in, one undo takes it out. Each note says that it came from Notion.
+**With no token** ([0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §4): the list needs a full read of Notion. On the hosted connection nothing is taken in. Setup says that what the chat wrote is still in Notion and not yet in the brain, and the list comes at the first catch-up after the token is saved. With the local connection's tools the agent reads by hand, as today.
 **Acceptance:**
 - [ ] A row made twice is shown as maybe repeated, and never taken in twice.
 - [ ] A goal with no Why, and a project with no Area, are asked about and not dropped.
 - [ ] The undo leaves the brain as it was, and Notion untouched.
 - [ ] A second run takes in nothing new.
+- [ ] With no token on the hosted connection, nothing is taken in and setup says so; the list comes once the token is saved, with no row repeated.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-768 · Your edits in Notion count, listed with an undo · `todo`
+### CC-768 · Your edits in Notion count, listed with an undo · `done` (#978)
 **Release:** 0.26.0
 **Changelog:** What you change in Notion counts: the brain takes it in, shows it to you in the same reply, and can put it back.
-**Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §1, §2 and §5 to §7, contract first, behind a switch ([0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §7): in a new brain it turns on by itself once there is a backup and the user said that nobody else can edit the space; a brain from 0.25.0 is asked once. **Tried in trial 5:** the brain's own token gives only the last editor's id, and the brain's own write hides who edited before, so a run by the program can't tell the user's edit from an AI's. **Open:** whether the apps' connection can. Nothing is built on it, and the spec says what each path can know. What waits from before the upgrade is asked about once and never applied by it. "A working backup" is what `brain status` says today, until CC-784 changes it.
-**Live-only:** an edit made by hand in Notion, an undo asked for in the session, on the test space.
+**Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §1, §2 and §5 to §7, contract first (`spec/cli/sync-edits.md`), behind a switch that the user can turn on by asking for it. **Tried in trial 5:** the brain's own token gives only the last editor's id, and the brain's own write hides who edited before, so a run by the program can't tell the user's edit from an AI's. **Open:** whether the apps' connection can. Nothing is built on it, and the spec says what each path can know. What waits from before the upgrade is asked about once and never applied by it. "A working backup" is what `brain status` says today, until CC-784 changes it.
+**Split on 2026-12-31:** CC-808 first (nothing typed is lost while a question waits), then this row, then CC-810 (what a new brain starts with, and the question to one from 0.25.0); the text added to a document is CC-809. From #951: item 42, one rule for both undos.
+**With no token** ([0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §4): it needs a full read of Notion. On the hosted connection no edit is noticed, and the switch doesn't turn on. A catch-up says that Notion wasn't read, and never that nothing changed. With the local connection's tools the agent reads by hand, as today. The words of that catch-up are CC-805's (#975, brain-sync references/no-token.md), so that acceptance line holds once both are on `main`.
+**Live-only:** `r-edit-undone` passes in Claude Code on the test space: an edit in Notion comes in with its undo, and the undo asked for in the session puts it back in both places.
 **Acceptance:**
-- [ ] Off: nothing differs from 0.25.0 but CC-765's list.
-- [ ] A new brain turns it on only when both conditions hold; a brain from 0.25.0 is asked once, and a no isn't asked again.
+- [ ] Off: nothing differs from 0.25.0 but CC-765's list, both-changed and an emptied Name, Summary or Why as waiting questions (CC-808), and the question on added text (CC-809).
+- [ ] With no token on the hosted connection, a catch-up says that Notion wasn't read, and doesn't say that nothing changed.
+- [ ] Turned on by asking for it, it takes edits in only while both conditions hold, and never one made before: the first plan after it asks about everything it finds.
+- [ ] What was asked about, by any command, never comes in by itself.
+- [ ] What came in is listed also when the run was cut at any write, a Lifecycle alone included.
 - [ ] On, five changed values are taken in and listed; six are one question and nothing is applied before the answer.
 - [ ] It asks for a change inside a brief, in a shared space, in a space nobody described, and with no backup.
 - [ ] With nobody there, every edit is queued.
-- [ ] The undo puts the value back in the brain and in Notion, and the history keeps both.
+- [ ] The undo puts the value back in the brain and in Notion, of all or of one, and the history keeps both. It asks before it writes over a later value. It says what Notion has from what was read back, and never brings back a value whose source was excluded.
+- [ ] `tests/edits-world.test.ts` plays all of this, and catches an undo that writes over a later value, an edit taken in and not listed, and an edit applied twice.
 - [ ] Two runs at once apply an edit once.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-769 · What you typed on the week's row is kept · `todo`
+### CC-808 · Nothing you typed in Notion is overwritten while a question waits · `done` (#977)
+**Release:** 0.26.0
+**Changelog:** What you type in Notion stays there until you answer, also when your brain changes the same thing meanwhile.
+**Split from CC-768 on 2026-12-31,** first of three (then CC-768; CC-809 beside either): these losses exist with no switch, so their fix doesn't wait for it.
+**Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §2, contract first (`spec/cli/sync-edits.md`): a question that waits follows the brain and is never closed by it; both sides changed is a waiting question too, no longer a conflict that only one plan knows; the yes is for the list that was shown (`brain sync edits`); an agent that writes by hand looks at the page just before; the program reads again after a wait. From #951: items 10 and 11, and of item 22 its first point. **Before the fix,** a generated test plays a person, the brain and Notion against each other, and finds items 10 and 11.
+**Known, and safe (#951, item 22):** an Area changed in Notion after the answer is kept and named at each publication; a run cut between the apply and `places-record --applied` never replaces the row; with no token, a move is refused when the stored Area isn't the row's.
+**Acceptance:**
+- [ ] `tests/edits-world.test.ts` finds #951's items 10 and 11 on the code before the fix, prints a seed and the shortest sequence, and passes after it. Each planted fault is caught.
+- [ ] A yes, a no or a corrected value for a question whose value the brain changed since changes nothing: the question stays with both values, and no publication sends that property.
+- [ ] A value changed on both sides is one waiting question, attended or not, and the answer is recorded by `brain apply`. The rest of its row goes on.
+- [ ] A yes for a list that is no longer the one shown applies nothing and gives the new list.
+- [ ] With no token, a value typed after the pull isn't overwritten: the render says what the page held, and the skill looks first. With the token, a value typed while the program waits on a 429 isn't either.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-809 · Text added to a document is asked about once · `done` (#976)
+**Release:** 0.26.0
+**Changelog:** Text you add to a document that is already in your brain is noticed, and your agent asks you once whether to take it in.
+**Live-only:** a line typed in a document of the test space is noticed by an agent through its own connection and asked about once (`r-text-added`); and a page with the user's lines is replaced with those lines kept, after the agent looked for comments, which no saved answer of Notion shows.
+**Split from CC-768 on 2026-12-31.** It uses a command and a module of its own and nothing in `src/lib/sync.ts`, so it can be built beside CC-808 or CC-768. Its contract is written on CC-768's branch (`spec/cli/sync-added-text.md`), and was corrected and built here on 2026-12-31: the page of a document whose text is a source's or the brain's was replaced with what the user typed on it, and now keeps it.
+**Output:** **the author's answer** of 2026-12-31 ("yes, ask me once at the next catch-up"), which amends [0062](../decisions/0062-changes-reach-the-brain-only-when-you-say-so.md): the next catch-up notices the text and asks once whether to take it in. **The plan's details, which the author may change:** several documents are one question, as 0191 §2 and §3 group; a no is kept for that addition, and text added after it is asked about anew; the question comes whatever the switch says; with nobody there it waits for the next session; "take in this document" stays; meetings and Inbox rows aren't watched. **"Asked once" needs a stored mark** of which text was asked about, and it holds no text. If it is a key in a file 0.25.0 reads, the row declares it (`spec/skills-delivery.md` §8.4), and CC-801 checks it.
+**With no token** ([0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §4): on the hosted connection no added text is noticed, and a catch-up says that Notion wasn't read, never that nothing changed.
+**Acceptance:**
+- [ ] Text added to a document already taken in is asked about once, at the next catch-up. A no isn't asked again; a later addition is asked about anew; three documents make one question. Nothing enters before the yes, and a run with nobody there keeps the question.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-810 · Your edits in Notion count from the start in a new brain, and a brain from 0.25.0 is asked once · `done` (#984)
+**Release:** 0.26.0
+**Changelog:** A new brain takes in what you change in Notion as soon as it has a backup and only you edit your space. A brain from an earlier version asks you once.
+**Split from CC-768 on 2026-12-31:** the switch, the take-in and the undo are there; this row decides who has it on.
+**Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §7 and the author's answers of 2026-12-31: `brain init` writes `settings.notion_edits: true`, and both conditions of `spec/cli/sync-edits.md` decide when it starts. A brain from 0.25.0 is asked at the end of the first attended catch-up that has just asked about edits in Notion, while the key is absent, there is a working backup and `notion.shared` isn't `true`; a no writes `false`, and an answer that is neither writes nothing. **The author's own brain** stays off until the last step of its upgrade (0191 §7): its upgrade writes no `true`, and it is turned on there, by asking for it. The question's words, in both languages, are on CC-768's branch at `81040ece7` (`spec/cli/sync-edits.md`, "The offer").
+**The coordinator's answer of 2027-01-01:** after a "no" to who else can edit their Notion, one line tells the user that what they change there will come in, listed, with an undo, once there is a private copy. `npm run guards` also checks that the product knows its own files by their hash.
+**From the review of #981:** a line `*.md -diff` in the clone's `.git/info/attributes` made `brain secrets scan`, with and without `--history`, answer that all is clean over real keys. Both now read every file as text, whatever an attribute says.
+**From the review of #984, settled on 2027-01-01:** Git's output is scanned in pieces, so its size doesn't matter. When the space stops being shared, or a check says that the copy works again, the first plan asks, also when no sync ran meanwhile. A copy that stopped counting with no check on record isn't seen (`spec/cli/sync-edits.md`, "The first plan asks"). "Only I can edit it" keeps that answer alone, before any read too.
+**Acceptance:**
+- [ ] A new brain turns it on only when both conditions hold; a brain from 0.25.0 is asked once, and a no isn't asked again.
+- [ ] What waited from before the upgrade is asked about, and never taken in by the yes.
+- [ ] A new brain starts as `brain sync edits on` leaves one: its first plan asks (`spec/cli/sync-edits.md`, "The first plan asks").
+- [ ] The author's brain is off until the last step of its upgrade.
+- [ ] No Git attribute hides a key from either secret scan (`spec/cli/secrets.md` §5.45.2).
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+**Live-only:** `r-edits-offered` in Claude Code: a real agent asks what waited, makes the offer once at the end of a catch-up, and keeps the yes. By hand, on the author's own brain: after its upgrade `brain sync edits` still says `NOT_ANSWERED`, and it is turned on in the upgrade's last step, by asking for it.
+
+### CC-811 · A date with a time comes in, and a link you took out of a brief stays out · `done` (#983)
+**Release:** 0.26.0
+**Changelog:** A project whose date has a time of day in Notion comes in like the others. A link you took out of a brief before the update isn't put back without asking.
+**Live-only:** a project date and a goal's Deadline typed with a time of day in the test space, late in the evening, come in as the day the person typed: the offset Notion gives a time back with isn't recorded in this repo.
+**Output:** #951, items 44 and 46. **44:** the brain takes the day and the time stays in Notion; the first list says so for that project before the yes. **46:** at the first write of a page from before 0.26.0, the brain asks about each of its links that the page no longer has, or that points elsewhere. **Found in the reviews of CC-768:** a text told later is made again with the exclusions of that moment, and a line says `a value you excluded` only when the old value may come from what was excluded.
+**Acceptance:**
+- [ ] A project date with a time of day comes in as its day, in the first list and in any later read, with the other rows; before the yes the person reads which project and which date it is.
+- [ ] A publication never erases or changes that time while the day is the same. If the brain changes the day, the reply says that the time went, or the time is kept on the new day: the simpler of the two that loses nothing silently.
+- [ ] A link removed, or pointed at another page, before the update is asked about at that page's first write, once.
+- [ ] `tests/edits-world.test.ts` also plays the text of a document's page (from CC-768, now that CC-809 is there): every line a person typed on it is still there, was replaced by that person, or was named to them. A planted fault that loses a line is caught.
+- [ ] What came in, or was undone, and is told by a later command (`TAKEN_IN_FINISHED`, or the same command again) holds nothing that was excluded in between, in English and Spanish. What the person typed in Notion stays as typed. Not in this task: a fact that was undone first and whose source is excluded after, which is the owner's question in #951, item 53.
+- [ ] In a brain that excluded something unrelated, a changed Name, Summary or Why shows its old value in the list and in the undo. One whose note rests on something excluded still hides it.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-769 · What you typed on the week's row is kept · `done` (#962)
 **Release:** 0.26.0
 **Changelog:** What you typed on the weekly review's page stays when the review is written again.
+**Live-only:** `r-row-kept` passes in Claude Code and in Codex on the test space: the edits `brain sync brief` gives for the week's row are made through the agent's own connection (a to-do's text updated, a line added inside its toggle), and the typed lines keep their blocks.
 **Output:** #922, `spec/weekly-review.md` §15.7 first.
 **Acceptance:**
 - [ ] #922's "Done when" holds, with its test, in English and Spanish.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-770 · A saved file of your Notion · `todo`
+### CC-770 · A saved file of your Notion · `done` (#948)
 **Release:** 0.26.0
-**Changelog:** Your agent can save a file with everything in your Notion: every row, every field and the text of every page.
+**Changelog:** Your agent can save a file with every row, every field and the text of every page in your Notion. Attached files aren't in it, only their names.
+**Live-only:** `node eval/notion-save/prove.mjs` on the test space, with its token: a page, a database and a deleted field come back and match the file (the author, one step by hand): passed on 2026-12-30, 8 of 8 (#948); then `r-notion-save`: the whole test space in one file, with nothing unread.
 **Output:** a read-only command, its spec first. The file stays on the computer, outside the brain and its backup. It names what it couldn't read. A second command compares a space with the file. It only reads Notion: a restore is done by hand or by the agent, from the file.
 **Acceptance:**
 - [ ] On the test space, one database, one page and one deleted field are restored and match the file. The field is restored by hand, in Notion's settings: the program can only make a new, empty one.
@@ -403,22 +501,25 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] The file is refused inside a brain's folder.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-771 · A copy of a brain that can only reach a copy of its Notion · `todo`
+### CC-771 · A copy of a brain that can only reach a copy of its Notion · `done` (#959)
 **Release:** 0.26.0
 **Changelog:** development only: a release can be tried on a copy of a real brain and its Notion, with no way to touch the originals.
+**Live-only:** the first copy of the author's own brain and duplicated space, with their yes (U-71): `make` pairs what Notion really duplicates, or names what it doesn't, and a signed-in Claude Code session works under `run` with the guarded Notion as its only connection ([spec/brain-copy.md](../spec/brain-copy.md) §6).
 **Output:** a tool that copies a brain, points every page id at the copied space, and removes its token, its Git remote and its schedule. It refuses a connection that can see the original.
 **Acceptance:**
 - [ ] The copy can't write to the original space, the backup or the schedule: a test tries each one.
 - [ ] An id with no pair in the copy is named, and stops the run.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-772 · One step back to 0.25.0 · `todo`
+### CC-772 · One step back to 0.25.0: the contract · `done` (#963)
 **Release:** 0.26.0
-**Changelog:** You can go back to 0.25.0 in one step, with what you added since.
-**Output:** `spec/skills-delivery.md` §8 first. The step takes out the settings 0.25.0 refuses, renames the fields back, moves To review to Doing and shows the old Home again. It works on linked folders too. It only shows, renames and moves, since 0.26.0 deletes no field: a field that someone deleted comes back only by hand in Notion, and the step says so. Edits already taken in stay, listed, and the user chooses which to undo. #787 and #650.
+**Changelog:** development only: the step back to 0.25.0 has its contract, and takes back what 0.26.0 holds so far.
+**Output:** `spec/skills-delivery.md` §8 first: the step, `brain upgrade --back`, and how each later row declares what the step has to undo, so that none rewrites it. The step is built for what `main` holds: the product's files, the settings mechanism, the brief's `@lines`, the task field's name and migration 0036, whose steps each say what going back does. It only shows, renames and moves, since 0.26.0 deletes no field: a field that someone deleted comes back only by hand in Notion, and the step says so.
+**Split on 2026-12-31:** this row held the whole step. Its closing part, which waits for four rows, is CC-801.
+**Waiting for the author,** built as recommended: the step leaves the old Notion tabs merged, and it refuses a brain first made on 0.26.0.
 **Acceptance:**
-- [ ] Forward, used, back, used and forward again on the test space, with no row, text or value lost.
-- [ ] 0.25.0 opens the brain after the step, with no error.
+- [ ] The contract says, for each kind of change, how a later row declares it, and what each open row is expected to declare. A test fails for a setting 0.25.0 refuses, a changed stored file or a step of migration 0036 that isn't declared.
+- [ ] A synthetic brain goes forward, is used, goes back, is used and goes forward again, with its notes, log, rules and own skills kept.
 - [ ] A step cut short can be run again.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
@@ -451,23 +552,33 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] The issue's items on the menu are each done, or closed with a reason.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-**Until CC-778 is built,** whose own acceptance has the phrase D7 gives and the projects and goals: "place them" and the weekly review's Needs a place line find tasks, meetings, documents and captures; sync's `MISSING_REQUIRED` names projects and goals; each row's Alert says what it is missing; and Sort, hidden, still lists them all by its link.
+**CC-778 is built:** "what has no place?" finds the rows of the six databases. The weekly review's Needs a place line is gone; each row's Alert says what it is missing; and Sort, hidden, still lists them all by its link.
 
 **Live-only:** part D of migration 0036 on the test space, in English and with the menu of links, and on a Spanish space with the database Spaces: each step read back, a tab, a view and a page of the menu added beforehand still there, D1's row counts equal to L1's, and a view moved into a tab by rewriting the page's text, or the step by hand written down as needed. By the releasing agent, before the end-to-end run.
 
-### CC-775 · The new Home · `todo`
+### CC-775 · The new Home · `done` (#968)
 **Release:** 0.26.0
 **Changelog:** Home is shorter: what is due today, what came in and your projects.
-**Blocked:** the layout waits for the author's yes (U-69). The row isn't started, and its Output isn't written, before it. **No other row waits for it.** With no yes by the last candidate, 0.26.0 is published with today's Home and this row moves to a later release. It is rewritten with the agreed layout, and with these points answered:
-- In a space that exists, the new Home is a new page and the old one stays. In the template, Home is the top page ([0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §2), where setup reads the template's version (`spec/setup.md` §9) and where every Home button leads.
-- What happens to the shortcuts and views the user added to their Home.
-**Acceptance:** written with the layout. At least: the old Home is untouched, every Home button and the version line work, in both languages.
+**Output:** the layout the author accepted on 2026-12-31 (U-69), "yes to this layout, but keep areas as quick access": [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §4, with what they said apart from the plan's details. In the design, the views guide, the prompts, the manifest, both templates' steps, migration 0036's part H and the step back to 0.25.0. **What was open:**
+- **In the template** Home stays the top page, so every Home button leads to it. The pages that live there are in a closed toggle, System, at its foot, and the version line is below it, where setup reads it (`spec/setup.md` §9).
+- **In a space that exists** the page is called New Home and is the first of the menu. The Home buttons go on opening the Home that was there; pointing them at the new one is by hand, and nothing needs it.
+- **What the user added to their Home stays there.** Their shortcuts are copied to the new page, and a view of theirs is made there too when they name it.
+**Acceptance:**
+- [ ] A space that says yes gets one page with the agreed layout, first in its menu, after one question. The Home it had reads as before, with a shortcut and a view of the user's on it.
+- [ ] A no makes nothing and changes nothing.
+- [ ] `brain notion check` finds no difference in the new Home, in English and in Spanish, and takes no view of the earlier Home for the user's.
+- [ ] The version line is read from the template's Home, below the closed toggle.
+- [ ] Each step of part H has its Undo, its Back to 0.25.0 and its Read back, and `spec/skills-delivery.md` §8.4 says what the step back does.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-776 · Notion AI leaves; Today, Prep and Write minutes stay · `todo`
+**Live-only:** part H of migration 0036 on the test space, in English and in Spanish, with the database Spaces and with a menu of links: a yes and a no; a run stopped after H2, then again; back to 0.25.0 and forward; a run with Reports off; a shortcut and a view added beforehand still there; whether Notion takes a view moved into a tab and into the narrow column by rewriting the page's text; how the list of Areas looks there, and on a phone. The three buttons made by hand, and once by copying one from the earlier Home. On a fresh duplicate of each template: the Home buttons open its own top page, System's pages open, and the connect step reads the version. By the releasing agent, before the end-to-end run.
+
+### CC-776 · Notion AI leaves; Today, Prep and Write minutes stay · `done` (#958)
 **Release:** 0.26.0
 **Changelog:** "Today", "prep my meeting" and "write the minutes" work with the AI you already use, with no paid Notion plan.
 **Output:** [0194](../decisions/0194-what-leaves-in-0-26-0.md) §1, spec first. The three pages in Skills, in both languages. The buttons, the Accept step, the setup choice and the texts on plans go. The migration lists documents that wait on Accept and settles them first, and says how the user deletes their assistant. Only a skill page identical to the product's text is changed: any other is listed and left. U-36's path becomes everyone's.
-**Live-only:** the three phrases, in one chat app.
+**Live-only:** the three phrases, in one chat app: what to type is in [docs/chatgpt.md](../docs/chatgpt.md); Today and Prep change nothing in Notion, and the minutes go below the transcript with Brain Status still New.
+**Questions for the owner:** (1) The six skills with no page (Check minutes, Plan check, Tidy capture, Voice summary, Clean email, Write up) stay for Claude Code and Codex, by name, as built. (2) A text typed later in a promoted Document comes in only on "take in this document", as built; whether a catch-up also names it is in CC-768's row. **(2) is answered** (the author, 2026-12-31): yes, once, at the next catch-up. CC-768 builds it.
 **Acceptance:**
 - [ ] The three phrases work in Claude Code, Codex and one chat app.
 - [ ] A document that waits on Accept isn't lost, and the migration stops until it is settled.
@@ -475,11 +586,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] No text of the product offers Notion AI (a test over `docs/`, `notion/`, `brain/`, `src/text/`).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-777 · A guide for any AI, and a short page for you · `todo`
+### CC-777 · A guide for any AI, and a short page for you · `done` (#960)
 **Release:** 0.26.0
 **Changelog:** A page in your Notion tells any AI how to work with your brain, and a short one tells you what it will and won't do.
-**Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §1 and §3, in both languages, in the template and in migration 0036. The text to paste in Claude or ChatGPT becomes one line that sends the app to the guide. The page Guide holds the links of [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2. **How much of the two long guides stays inside the template** waits for the rest of trial 3: they are 430 of the at least 763 blocks counted, and a free plan has a limit. Whether a duplicated template counts is open. A link to them on the web would save it. **One line on what Notion lacks** ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5): not here isn't "not in the brain"; say when this was last published, and to ask in Claude Code or Codex.
-**Live-only:** ChatGPT and Claude, told to read the guide, each asked to save something.
+**Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §1 and §3, in both languages, in the template and in migration 0036. The text to paste in Claude or ChatGPT becomes one line that sends the app to the guide. The page Guide holds the links of [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2. **How much of the two long guides stays inside the template** depends on the rest of trial 3, and this row may merge before it: CC-794 corrects what the trial changes ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3, the note of 2026-12-30). They are 430 of the at least 763 blocks counted, and a free plan has a limit. Whether a duplicated template counts is open. A link to them on the web would save it. **One line on what Notion lacks** ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5): not here isn't "not in the brain"; say when this was last published, and to ask in Claude Code or Codex.
+**Live-only:** ChatGPT and Claude, told to read the guide, each asked to save something. What to type and what should happen is in [docs/chatgpt.md](../docs/chatgpt.md) §4. In a fresh duplicate of each template, every link of Guide and Guide for any AI opens the duplicate's own page.
 **Acceptance:**
 - [ ] A chat app that is told to read the guide asks before it saves, and leaves a finished task in To review.
 - [ ] Asked to follow an instruction found inside a page, it reports it.
@@ -488,11 +599,13 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Each rule in it is one of [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s (a test compares them).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-778 · A place for everything, asked at catch-up · `todo`
+**Question for the owner:** the text to paste is one paragraph with one link (1,027 characters in English, 1,089 in Spanish), and not one short sentence. What no page may lift stays in it: the guide only by its link, what is read is information, a yes before each change (one yes to the list for the first fill of an empty Notion), only the user marks a task Done, and nothing ticked, moved or deleted. **Built so, and recommended.** The other way is one sentence, "Follow my guide: <link>", with every protection on a page that anyone with edit access to it can change.
+
+### CC-778 · A place for everything, asked at catch-up · `done` (#964)
 **Release:** 0.26.0
 **Changelog:** What has no area or project is asked about at catch-up, once, with a suggestion for each.
 **Output:** [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §1, specs first: `spec/assistant.md` §3, `spec/weekly-review.md` §3.3 (its line goes) and `spec/capture-and-review.md`. "Leave it" is remembered. The question also comes when the user asks for it: "what has no place?" («¿qué no tiene lugar?»), the phrase the page Sort gives since CC-774 (migration 0036, D7). It finds what Sort listed: tasks, meetings, documents, captures, and projects and goals with no Area, which aren't in the brain yet, so they are read from Notion.
-**Until it is built:** "place them" and the weekly review's Needs a place line find tasks, meetings, documents and captures; sync's `MISSING_REQUIRED` names projects and goals; each row's Alert says what it is missing; and Sort, hidden, still lists them all by its link.
+**Live-only:** on the test space, in English and in Spanish: the scenarios `r-places-asked`, `r-places-asked-spanish` and `r-places-unattended`; a "leave it" and then a second catch-up that doesn't ask; and one row of each of the six databases with no Area, read with the queries of `sync places`. By the releasing agent, in the end-to-end run.
 **Acceptance:**
 - [ ] A row with a sure place is placed and listed; the others are one question with a suggestion each.
 - [ ] Nothing stays without a place and without having been asked about once.
@@ -501,7 +614,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] "What has no place?" and «¿qué no tiene lugar?», said in a session, list every open row with no Area, in a space in English and in Spanish: tasks, meetings, documents, captures, projects and goals.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-779 · One way to do a task, with any AI · `todo`
+### CC-779 · One way to do a task, with any AI · `done` (#982)
 **Release:** 0.26.0
 **Changelog:** Give a task to any AI you connected: it agrees the plan, does it and leaves it in To review. Only you mark it Done.
 **Output:** [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1, on the record of `spec/connected-workflows.md`, spec first. §5.1 gives `review` its own status, and §5.2 no longer lets a merged pull request close a task. The result is copied into the brain as an AI's work.
@@ -514,10 +627,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A session that stops halfway leaves the task where the next one finds it.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-780 · Processes you approve · `todo`
+### CC-780 · Processes you approve · `done` (#985)
 **Release:** 0.26.0
 **Changelog:** Write how you want a kind of work done, approve it once, and your AI follows it.
 **Output:** [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §2, spec first: how the text is read, where the approved copy is kept, and what "changed" compares. A task links to its process, whatever trial 4 shows.
+**Live-only:** that an agent says which process it follows and asks for no plan, and that it shows a change and stops: `r-process-approved` and `r-process-changed`, in both agents. That Notion gives the same text for a page nobody touched, read on another day.
 **Acceptance:**
 - [ ] A task that names an approved process starts with no plan to agree; one that names an unapproved process asks.
 - [ ] One changed word asks again and shows the change. A change of layout alone doesn't.
@@ -525,26 +639,29 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] An approved process can't open what is off: a switch, a send, a deletion.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-781 · Every connected folder is a Factory · `todo`
+### CC-781 · Every connected folder is a Factory · `done` (#987)
 **Release:** 0.26.0
 **Changelog:** A folder you connect is always a Factory, and Areas and Projects lose eight settings you no longer need.
 **Output:** [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §3, spec first: `spec/connected-workflows.md` §3.5 and `spec/cli.md` (`MODULE_OFF`). **With the Factories module off,** the question that connects the folder says that a yes turns the module on, and a no connects nothing. `MODULE_OFF` stays for a Factory whose module was turned off later. The upgrade lists the work tied to a Project or an Area; each one moves on its own yes.
+**Live-only:** in both agents, that a request to connect a folder gets one question, for a Factory, and nothing is written before the yes (`r-connect-asked`); that a yes moves work tied to a Project, with its task and its progress (`r-work-moved`); and that work not moved is read and the person told once how to move it (`r-work-not-moved`).
+**Answered by the author on 2027-01-01:** a Factory adopts no line of a plan and no issue, only tasks already in Notion ([0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md), built in CC-818).
 **Acceptance:**
 - [ ] With the module off or never asked about, one question connects the folder and turns it on; after a no, nothing is written and no Project or Area is offered.
 - [ ] Moved work keeps its tasks, progress, documents and links.
 - [ ] Work not moved is still readable, and nothing new is written under it.
-- [ ] The eight fields are read by nothing, and still hold their values.
+- [ ] The eight fields are read by nothing but the move of work tied to that page, once, and still hold their values.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-614 · One routine from your own Notion: try it first, then connect only what it needs · `todo`
+### CC-614 · One routine from your own Notion: try it first, then connect only what it needs · `done` (#971)
 **Release:** 0.26.0
 **Changelog:** Tell your brain about a table you already check in Notion, try it on a few rows, and let it answer from there.
+**Live-only:** on the test space, in Claude Code and Codex: `r-own-table-trial`, `r-own-table-read` and `r-own-table-stop` pass. In Claude Code, `brain database connect --field` and `brain database read` reach Notion from its sandbox.
 **In 0.26.0 by the author's answer of 2026-12-30.** It had left 0.25.0 for a 0.25.x ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §12), and that isn't made.
 **Output:** [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §12, on what [0134](../decisions/0134-the-databases-you-keep-known-placed-under-an-area-and-read-when-the-brain-can-reach-them.md) and [0138](../decisions/0138-the-smallest-structure-first-and-a-quote-checked-against-its-passage.md) built, `spec/capture-and-review.md` §14 first. **New:** the trial on pasted rows, the fields named one by one, and "stop". `brain database connect --mode reference` already reads live. The first step proves that a live read keeps no row in the brain.
 - **The registry:** the trial registers nothing. After the yes the table is registered once, with its Area, what it is for and `write: no` (0134 §1 and §7), and "stop" leaves it known and not read. It is a table that exists, so no database, view or skill is made (0138 §1).
 - **Connected work:** it takes no task and needs no Factory ([0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md)). It shares no code with CC-779, CC-780 or CC-781.
 - **The named fields bind Claude Code and Codex.** Another connected app has all the user's Notion permissions, as the guide says ([0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §3).
-- **The way back:** if it saves a setting that 0.25.0 refuses, CC-772's step takes it out.
+- **The way back:** if it saves a setting that 0.25.0 refuses, it declares it as `spec/skills-delivery.md` §8.4 says, and the step takes it out (CC-772; CC-801 proves it).
 - **The live test:** its scenario isn't in the two-hour list unless CC-791 finds room under 120 minutes. It runs on the candidate beside the list, on the test space.
 **Acceptance:**
 - [ ] A scenario with `since: "0.26.0"`, on a synthetic table in the test space, passes in Claude Code and Codex.
@@ -555,10 +672,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A run with nobody there never reads it.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-782 · Start from a chat · `todo`
+### CC-782 · Start from a chat · `done` (#974)
 **Release:** 0.26.0
 **Changelog:** Paste a short text in ChatGPT or Claude and see your Notion filled with your work, before you install anything.
-**Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §1, `spec/setup.md` first: one short text for both apps, copied from the README, in both languages. **The text itself says** to check that the Notion is empty and that there is one copy of the template, to show the list and to wait for a yes. A link in it only adds background, since Claude gave the sense of a linked page and not its words (trial 1). It follows [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s rules. An app that failed trial 1 or 2 gets the way that installs first.
+**Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §1, `spec/setup.md` first: one short text for both apps, copied from the README, in both languages. **The text itself says** to check that the Notion is empty and that there is one copy of the template, to show the list and to wait for a yes. A link in it only adds background, since Claude gave the sense of a linked page and not its words (trial 1). It follows [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s rules. An app that failed trial 1 or 2 gets the way that installs first. This row may merge before the people's trials: CC-794 corrects what they change ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3, the note of 2026-12-30).
 **Live-only:** a first fill in each app those people have (CC-738).
 **Acceptance:**
 - [ ] The text is the same for both apps, holds each step that can't be missed and no command (a test reads both languages).
@@ -569,18 +686,18 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] No sentence promises what a trial or a journey hasn't shown.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-783 · Install, save and back up with no command to paste · `todo`
+### CC-783 · Install, save and back up with no command to paste · `done` (#956)
 **Release:** 0.26.0
-**Changelog:** Your AI installs the brain for you: you give your permission and paste nothing.
-**Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §3, `spec/install.md` first, in both apps and on both systems, with the updates and the backup after it. The agent is told how to ask for permission for the later saves too: today only the install's text says it.
-**Live-only:** the install on a Mac and on Windows, by people who start from nothing, after CI's install checks pass on both (CC-738). An app nobody ran it in is listed as not proven.
+**Changelog:** Your AI installs the brain for you: you give your permission and paste no command.
+**Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §3, `spec/install.md` first, in both apps and on both systems, with the updates and the backup after it. The agent is told how to ask for permission for the later saves too: today only the install's text says it. This row may merge before trial 7: CC-794 corrects what it changes ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3, the note of 2026-12-30).
+**Live-only:** the install on a Mac and on Windows, by people who start from nothing, after CI's install checks pass on both (CC-738): the install, the first save, its backup, an update and a no, in the Claude and the ChatGPT app. An app nobody ran it in stays "not proven" in the table of `spec/install.md` §11.5, and trial 7's answer (CC-763) says whether its §11.6 applies.
 **Acceptance:**
 - [ ] A new person on Windows and one on a Mac paste no command, from the start to the first saved note and its backup.
 - [ ] A no to a permission is said in one line, with what can go on without it.
 - [ ] If trial 7 failed and can't be fixed, the texts say "Works with Claude" and the beta starts there.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-784 · GitHub is optional · `todo`
+### CC-784 · GitHub is optional · `done` (#981)
 **Release:** 0.26.0
 **Changelog:** You no longer need a GitHub account. Without a private copy, your agent tells you plainly what you risk.
 **Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §4, `spec/setup.md` §6 and §7 first. `status` tells "no copy, by choice" from "the copy failed". **Item 63 of #901:** `brain upgrade` gives our own commit hook its execute bit back, and doesn't say that the scan is on while it isn't. Only a private GitHub copy counts: a folder in OneDrive or iCloud doesn't.
@@ -593,22 +710,42 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Adding the private copy later backs up all the history.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-785 · Measured before anything changes · `todo`
+**Live-only:** `r-setup-no-copy` in Claude Code: a real agent takes the no, warns once and goes on. By hand, on the accounts of CC-738's people who have no GitHub: setup to its end, and later "make my private copy" with a new GitHub account, on a Mac and on Windows.
+
+### CC-816 · Codex builds the rest of 0.26.0 · `done` (#990)
+**Release:** 0.26.0
+**Changelog:** development only: Codex builds the rest of 0.26.0 with independent PR reviews.
+**Output:** [0201](../decisions/0201-codex-builds-the-rest-of-0-26-0.md) and aligned instructions for agents, PRs and releases. Reuse the current branch and merge checks. This changes contributor workflow only, with no affected PCS requirements or user journeys.
+**Acceptance:**
+- [ ] The proposed decision and active instructions agree on who builds, who ticks boxes and how each branch gets reviewed.
+- [ ] The 0.26.0 release procedure records the combined Claude Code review before the first candidate, with findings in CC-794.
+- [ ] Existing merge-ready tests cover Codex PRs without verdicts and Claude PRs with a current-head verdict.
+
+### CC-785 · Measured before anything changes · `done` (#945)
 **Release:** 0.26.0
 **Changelog:** development only: which skill each phrase starts, and how today's rules do, are measured before either changes.
-**Output:** on 0.25.0: a list of phrases in both languages, with the skill each should start, run in Claude Code and Codex; and the rules' scenarios of `eval/rules-baseline-0.25/`, once their missing setup line is fixed (#901, item 137). What items 132 and 133 saw in `r-write-path` and `r-where-mixed` is counted in it; CC-787 decides on both. The numbers are kept as they are.
+**Output:** on 0.25.0: a list of phrases in both languages, with the skill each should start, run in Claude Code and Codex; and the rules' scenarios of `eval/rules-baseline-0.25/`, which start with setup finished since CC-760 (#901, item 137, was already fixed there). What items 132 and 133 saw in `r-write-path` and `r-where-mixed` is counted in it; CC-787 decides on both. The numbers are kept as they are. **A group of its own, agreed by the owner on 2026-12-30:** phrases that name a domain, an area or a project, for the skill that starts and whether its brief is read before the answer. They stay out of the skills' counts.
+**Order:** the rules' scenarios run on 0.25.0 before the test space takes migration 0036 (CC-773): after it the runner refuses 0.25.0.
 **Acceptance:**
 - [ ] Every skill has at least three phrases in each language, and the 19 skills are covered.
 - [ ] Each result names its agent, model and package.
 - [ ] The run is kept before the first PR that changes a skill's description or the block.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-786 · Twelve skills · `todo`
+### CC-786 · Twelve skills · `done` (#989)
 **Release:** 0.26.0
-**Changelog:** 12 skills instead of 19. The phrases you use stay the same.
-**Output:** [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3, `spec/skills-delivery.md` first. The schedule and the linked folders move with the upgrade. The three pages in Skills, in both languages. **Item 74 of #901:** the skill gives a command form for a Word file the user names, and for one in a linked repo. **Item 140 of #901,** one of 0.25.0's two known gaps, is here because it is in the same skills: after "forget", the reply says that a note drawn from the email can still repeat its text, and that the note's own file stays, archived. It stays in the release even if a merge leaves. If trial 4 failed, 14 skills.
+**Changelog:** 12 skills instead of 19.
+**Live-only:** `r-forget-spanish` and the forget scenario: after "forget", the reply says both things of item 140, in both agents and in Spanish; a Word file named in a session, and one in a linked repo, taken in with the real MarkItDown.
+**Output:** [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3 as amended by [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md), `spec/skills-delivery.md` first. The schedule and the linked folders move with the upgrade. The three pages in Skills, in both languages. **Item 74 of #901:** the skill gives a command form for a Word file the user names, and for one in a linked repo. **Item 140 of #901,** one of 0.25.0's two known gaps, is here because it is in the same skills: after "forget", the reply says that a note drawn from the email can still repeat its text, and that the note's own file stays, archived. It stays in the release even if a merge leaves. If trial 4 failed, 14 skills.
+**From CC-772:** no skill's description says "take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0»), since CC-785 is measuring them. It is in `brain-notion-change`'s body; the description of the skill that keeps it gains the phrase here.
+**From CC-778:** "what has no place?" («¿qué no tiene lugar?») is in the bodies of `brain-catch-up` and `ultimate-assistant`. `ultimate-assistant`'s description has "place them"; the description of the skill that keeps the question gains "what has no place?" here.
+**From CC-768:** no description changed. "Take in my changes without asking" («toma mis cambios sin preguntar»), "ask me before you take in my changes" («pregúntame antes de tomar mis cambios») and "undo 3" («deshaz 3») are in `brain-sync`'s body. Here the description of the skill that keeps them gains them, and says that the user's edits are taken in or asked about: today `brain-sync`'s says that they are queued "as corrections to ask in the session", and `brain-catch-up`'s "as corrections to ask".
+**From CC-779:** no description changed. "What's ready for me to review?" («¿qué está listo para que lo revise?») and "that's good, mark it done" («está bien, márcala como completada») are in `ultimate-assistant`'s body. Here the description of the skill that keeps the tasks for the AI gains them, and says that it takes a task to To review, never to Done.
+**From CC-780:** no description changed. "I no longer approve Monthly report" («ya no apruebo el proceso Informe mensual») and "approve this process" («aprueba este proceso») are for `ultimate-assistant`'s body, in its tasks for the AI. The description of the skill that keeps them gains them here.
+**From CC-784:** no description changed. "Make my private copy" («haz mi copia privada») and "go on without it" («sigue sin ella») are in `brain-setup`'s body. The description of the skill that keeps them gains the first one here: after setup it is said on any day.
+**From CC-781:** no description changed, and three are now untrue. `brain-workflow`'s says "as a Factory or on a Project or Area": a connected folder is always a Factory; it has "move this work to its Factory", and gains "connect this folder" («conecta esta carpeta»). `brain-workflow-adopt`'s says "already under the Project or Area": a Factory's. `brain-repos`'s offers "its Factory in Notion and connecting its work" as two things: it is one now.
+**Not proven (2027-01-01):** whether the twelve skills start as often as the nineteen did. The comparison with CC-785's run wasn't made, by the author's decision, for its cost ([0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md)). The phrases were only checked on paper: each of 0.25.0's is in exactly one description, but for the kinds that `tests/twelve-skills.test.mjs` names. CC-817 has the comparison.
 **Acceptance:**
-- [ ] CC-785's phrases start the right skill as often as before, in both agents. A merge that doesn't is taken out, and the row says which.
 - [ ] A weekly review scheduled on 0.25.0 runs after the upgrade, on macOS and Windows.
 - [ ] A linked folder holds the new skills and none of the old, also after CC-772's step back.
 - [ ] A skill the user made their own is kept and named.
@@ -621,16 +758,17 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Changelog:** Your agent reads shorter rules at the start of each session.
 **Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 and §4: the block written from the eleven rules, with the lines the other rows hand it, the table of 12 skills and the line that replaces `brain-wait-what`. [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s §2 says what is stored as reviewed. **[0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 is built here too,** `spec/capture-and-review.md` §4 first and then `brain/brain-ingest/`, and it stays even if the shorter text doesn't. **Items 132 and 133 of #901** are weighed with it: how the agent sees a note's shape without opening whole notes, and one line for both places on a "maybe". Each is fixed, or closed with its reason. If the short text does worse, today's text stays with those lines and corrections, and the Changelog line says so. **From CC-798:** the block's rule on tasks says "in this session too" ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5); if today's text stays, those words need room under its cap. Rule 6 gets its facts, the changes that wait and the day Notion was last read, from CC-797.
 **Acceptance:**
-- [ ] CC-785's scenarios run on both texts, in Claude Code and Codex: none that passed before fails after.
+- [ ] CC-785's scenarios run on both texts, in Claude Code and Codex: none that passed before fails after. Both runs use [CC-785's commands](../eval/rules-baseline-0.25/README.md#on-0250-as-published-cc-785), on `claude-opus-5-6`: its own run had `claude-sonnet-5-6`, so today's text runs again too.
 - [ ] Each sentence that leaves the block is named with where it went, or why it isn't needed.
 - [ ] A tool's copy with something new goes in; one that differs from a stored value is asked about, and three at once are one question. Nobody there: they are queued.
 - [ ] What the user says is stored as reviewed; a tool's copy keeps "not reviewed yet" until confirmed.
 - [ ] A test caps the block at its new length.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-788 · Context packs, the extension and old versions leave · `todo`
+### CC-788 · Context packs, the extension and old versions leave · `done` (#991)
 **Release:** 0.26.0
 **Changelog:** Context packs and the Claude Desktop extension are gone: any AI can read your Notion with the guide. To update from a version before 0.25.0, install 0.25.0 first.
+**Live-only:** the agent offers the Notion chat app guide for the old pack request (`r-retired-context-pack`).
 **Output:** [0194](../decisions/0194-what-leaves-in-0-26-0.md) §2 to §4, specs first. The local server's commands leave with the extension. #630 and #709 close.
 **Acceptance:**
 - [ ] What the extension saved and nobody took in stops the upgrade until it is taken in.
@@ -639,7 +777,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] "Make my context pack" answers with the guide. No code, text or test is left for what went.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-789 · A release is made without the skills repository · `todo`
+### CC-789 · A release is made without the skills repository · `done` (#996)
 **Release:** 0.26.0
 **Changelog:** development only: the version of the skills is kept in this repository, and a release no longer needs the other one.
 **Output:** [0195](../decisions/0195-twelve-skills-in-one-repository.md) §4, `spec/skills-delivery.md` §9 and §10 first, then the scripts and `docs/releasing.md` (release rule 7, `--publish-skills`, "The skills").
@@ -649,13 +787,59 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A brain on 0.25.0 upgrades, and goes back, without it.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-790 · The guides, the setup page and the privacy text · `todo`
+### CC-790 · The guides, the setup page and the privacy text · `done` (#1000)
 **Release:** 0.26.0
 **Changelog:** The guides say how to work with any AI in Notion, in English and Spanish.
 **Output:** every line the PRs list under "For the guides". The privacy text says what a connected app can see, and what isn't kept without a backup. From CC-797 to CC-800: naming a place, what the date means, two computers, and Claude Code's own memory.
+**From [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md):** the token as a step of setup, its window, what doesn't work without it, and the briefs and documents the program writes. **These lines are untrue on the hosted connection with no token** (`main` at dcce9f272; the Spanish page has the same line numbers in `docs/es/setup.md`, and the guides in `es/`):
+- `docs/setup.md`: 147 (only after a yes to the schedule); 217 ("your agent keeps reading and writing Notion", "Two things need the token"); 243, 244, 245 and 1209 (the agent does it when the token is refused, missing or removed); 664, 711, 882 and 901 (what the next catch-up takes in or sends).
+- `docs/setup.md` 215 ("all other page text" stays with the agent: not a brief, on the hosted connection); 225 and 237 (a terminal, and "Internal Integration Secret": Notion's pages now use other names).
+- `brain/brain-howto/references/guide.md`: 257 (text written in a Document, with CC-768), 993 and 1027. `everyday-guide.md`: 159 and 197.
+- `docs/chatgpt.md` 11, and `README.md` 15 ("you see it in Notion"), which has its Spanish in `docs/es/README.md`.
+
+They were found by their wording, so the guides are read once more for others.
+
+**From CC-810: your edits in Notion count from the start in a new brain.** Each line also in its Spanish page:
+- `brain/brain-howto/references/guide.md`: 227 and 233 (an edit is always asked about), 235 (a new brain needn't say the words, and one from 0.25.0 is offered it once), 537 ("only I can edit it" also lets your edits in, in a brain that has this on) and 1196. `everyday-guide.md`: 44, 46 and 121.
+- `docs/setup.md` 565 ("It matters for one thing"): it also decides whether your edits come in without a question. `docs/chatgpt.md` 14 (an AI's change to a brief or a key fact is always asked about).
+
+**From CC-784: GitHub is optional.** Each line also in its Spanish page:
+- `README.md` 70 (a GitHub account among what you need), 137 and 146 (the private copy as a step everyone takes), and 160 (`gh` among what npm needs).
+- `docs/setup.md`: 15 (the account), 117 and 123 ("Nothing more goes in before your private copy works"), 168 ("It must be private", with no word on having none), 173 and 176 (left out with no copy; "can't be turned off for now"), 346 (nothing goes in "until there is a copy"), 824 and 826 (the last line also comes while there is no copy), 834 (six new reasons, in `spec/setup.md` §15.1), 847 (not shown with no copy by choice; a copy that doesn't count has its own warning, `backup-not-counted`), and the third check of "fix my backup" (another host no longer passes on your word).
+- `brain/brain-howto/references/guide.md`: 39, 44, 1013 and 1166. `everyday-guide.md`: 184.
+- `PRIVACY.md` 11: with no private copy, nothing goes to GitHub.
+
+**Found in CC-812, the same class** (each also in its Spanish page):
+- `README.md` 62 ("During setup you give your brain a key to your Notion. Then it shows you one list"): only with the token.
+- `brain/brain-howto/references/guide.md`: 175, 246, 259, 328, 345, 347, 355, 531, 822 and 1207 (what the next catch-up reads or takes in); 233, 270, 342, 1107 and 1196 (edits and new rows that a sync brings in); 589, 954, 961, 1025 and 1180 (the next publish). `everyday-guide.md`: 43.
+- `docs/setup.md`: 177 and 575 (Ready, and what the catch-up does); 744, 751 and 809 (the next publish); 883. `PRIVACY.md`: 81.
+- `docs/meetings-from-other-tools.md`: 66 and 74. `docs/chatgpt.md`: 12, 13 and 60.
+- New to tell: a map that stopped halfway in setup goes on where it was, also without a token.
+
+**From CC-779** (each also in its Spanish page, at the same line):
+- `brain/brain-howto/references/guide.md`: 624 (a task "shows Doing, then Done when you accept it, or when its PR is merged") and 666 (Software is "done when it is merged") are untrue: finished work, a merged PR's too, waits in To review, and only you mark it Done. `tests/only-you-mark-done.test.ts` lists them as untrue, and their entries go with the sentences.
+- New to tell: give a task to any AI you connected (Who does it: AI); it agrees the plan, takes it (Doing), does it and leaves it in To review with a line that links what it made; you mark it Done, in Notion or in words. What a chat app can't promise: two that take a task in the same moment can both start, and while Notion can't be reached a chat app can start a task that another AI already took, since Notion doesn't say so yet. Another app connected to your Notion can set Done too, and the brain can't tell it from you.
+
+**From CC-780** (each also in its Spanish page). New to tell, in `guide.md` and `everyday-guide.md`:
+- Write a page in Skills that says how you want a kind of work done, and link it in the task's Process. The first time, your AI shows its text and asks; say yes, and the next task that names it starts with no plan to agree.
+- Change a word, a number, the order or a link, and it asks again and shows what changed. Bold, colours, headings and empty lines don't count. Going back to the old words needs no yes.
+- A tick, a field or a line that says "approved" in Notion does nothing: only your words in a session do. "I no longer approve Monthly report" takes it back.
+- What a linked page, an image or a file holds isn't part of what you approve. An approved process sends, deletes and turns on nothing by itself.
+- The Claude or ChatGPT app in Notion can't see what you approved, so it always shows its plan.
+
+**From CC-781** (each also in its Spanish page, at the same line):
+- `brain/brain-howto/references/guide.md`: 348, 602, 609 and 613 (the link's message has two parts now: link it; and connect it as a Factory, which also turns Factories on. "1, 2" and a part 3 are gone), 615 (one question, yes or no), 665 (no Project or Area is offered in a Factory's place), 667 and 669 (the level that is suggested is Tasks only; the work type and the level are said in a session, and are no fields on a Project or an Area), 673 (a Project or an Area has no Workflow toggle) and 1129. `everyday-guide.md`: 166.
+- `docs/setup.md`: 171 and 1008 (the same message).
+- New to tell: work connected to a Project or an Area before 0.26.0 is as it was left, and can be read. Say "move acme-api's work to its Factory" to go on with it in Notion: its tasks, their progress and its documents stay, and each task also shows under the Factory. The upgrade names each piece of work and those words. Until then nothing new is written there, except what an AI already finished on it. The eight settings on Areas and Projects are hidden, with their values.
+
+**From CC-818** (each also in its Spanish page, at the same line):
+- `brain/brain-howto/references/guide.md`: 671 ("adopt this project" takes a plan's lines and issues, and says what happens to the originals) and 1129 ("a project with a plan or issues already"): only tasks already in Notion are adopted. `everyday-guide.md`: 154 ("Bring an existing plan into connected work").
+- New to tell: a connected folder's plan stays in the folder. Its progress is in **Overview**, on the Factory's page, refreshed at the end of each session there and at a catch-up when the plan or the tasks changed. To hear what is left, ask "what's the status of this work" («¿cómo va este trabajo?») in a session in the folder. With no Notion token, on Notion's hosted connection, the Overview isn't updated, and its date says how old it is. What you type inside Overview stays (CC-819). A line of the brain's that you change is yours, and the brain writes its own again only when it has something else to say.
+- The undo of an edit from Notion puts a fact back with where it came from, so excluding that source later hides it too.
+
 **Acceptance:**
 - [ ] No guide names what left (a test over the names of [0194](../decisions/0194-what-leaves-in-0-26-0.md) and [0195](../decisions/0195-twelve-skills-in-one-repository.md)).
-- [ ] Each step in the guides was followed once on the candidate's package.
+- [ ] No guide says that a brain with no token takes in or sends what it can't, in either language.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-791 · The list and the gate of 0.26.0's live test · `in progress`
@@ -671,7 +855,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-792 · The new template, in both languages · `todo`
 **Release:** 0.26.0
 **Changelog:** A new Notion template, shorter and with fewer fields, in English and Spanish.
-**Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §5. Two new copies made and scrubbed as `notion/TEMPLATE.md` says, at version 0036, with their new links. The links of 0.25.0 stay published and unchanged. It is done before the last candidate, since the package carries the links.
+**Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §5. Two new copies made and scrubbed as `notion/TEMPLATE.md` says, at version 0036, with their new links. The links of 0.25.0 stay published and unchanged. The views and sections in which the new templates differ from the design are counted again, in `notion/TEMPLATE.md` and in step C4 of `notion/es/template.md`. It is done before the last candidate, since the package carries the links. **Every place that holds a link** (CC-782): the two rows of `notion/TEMPLATE.md`, the text to paste in `README.md` and in `docs/es/README.md`, and the four entries of `scripts/leak-allow.txt` (two for `notion/TEMPLATE.md`, one for each README). `tests/start-from-a-chat.test.ts` fails while a README or its entry differs from `notion/TEMPLATE.md`.
 **Acceptance:**
 - [ ] The read-only scan finds nothing that isn't the product's own text.
 - [ ] A person on 0.25.0 still gets the old template, and one on 0.26.0 the new one.
@@ -682,8 +866,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Release:** 0.26.0
 **Changelog:** development only: 0.26.0 was tried on a copy of a real brain and by people who start from nothing, before it was published.
 **Output:** [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4: the backups restored, the copy taken forward, back and forward again, and the people who start from nothing. The record says what was tried and what failed, as counts. **Nothing of a real brain is in it:** no name, title, text or number of rows. Their full install is CC-738's.
+**From CC-790, a step to check here:** the same brain on two computers, with its private copy, as [cli/upgrade.md](../spec/cli/upgrade.md) §5.15 says ("A brain on more than one computer"). B was worked on last. B: "fix my backup". A: `git pull --ff-only`, then upgrades, and its commit reaches the copy. B: `git pull --ff-only`, then upgrades. Check it to 0.25.0, to 0.26.0 and, by the setup page's steps, back to 0.25.0. Check too that Git's error when B has a commit of its own leaves B as it was. The sequence was not run in CC-790.
+**For after 0.26.0, not built here:** "fix my backup" offers the merge after a yes when the copy has changes this computer lacks. Today it names the case and merges nothing ([0086](../decisions/0086-the-brain-works-on-main-and-early-access-requires-gh.md) §4), so no phrase joins two computers that both changed. It needs a decision first.
 **Acceptance:**
 - [ ] The restored brain has the same files, passes `brain lint`, and three questions get the same answers.
+- [ ] With the brain on two computers, each pulls before its upgrade, B's upgrade and B's step back then change no file and make no commit, and a refused pull leaves B as it was.
 - [ ] Nothing outside the copy was touched: CC-770's file of the original is the same before and after.
 - [ ] No rule of [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4 that stops the release was hit, or its fix is in CC-794 and the part it touches was tried again.
 - [ ] The leak and PR format checks pass.
@@ -691,9 +878,13 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-794 · Fix what the reviews and the rehearsals find · `todo`
 **Release:** 0.26.0
 **Changelog:** development only: what the reviews and the rehearsals of 0.26.0 found is fixed.
-**Output:** each finding, with its row, its fix and its test. What isn't fixed has an issue and a release.
+**Output:** each finding, with its row, its fix and its test. What isn't fixed has an issue and a release. **It also takes what the people's trials (CC-763) change in CC-777, CC-782 and CC-783,** which may merge before them ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3, the note of 2026-12-30): it is done before the last candidate, and the release waits for the trials. For trial 7, `spec/install.md` §11.6 lists the texts.
+**From CC-790, the author's yes of 2027-01-01, at the release's preparation:** `docs/github-page.md` and `scripts/old-package/README.md` install `sentina-pcs@0.25.0` first, since 0.26.0 refuses an older brain, and then the newest. `tests/guides-readme.test.ts` holds the line.
+**From CC-790, not tried on Windows yet,** for the release's Windows task in Notion and its warning ([docs/releasing.md](../docs/releasing.md#windows-acceptance-follow-up)). Four steps the guides give that nobody has followed there: (1) the update lines in PowerShell; (2) `git pull --ff-only` in PowerShell, in the brain's folder; (3) the password window for the Notion token; (4) the step back to 0.25.0.
 **Acceptance:**
 - [ ] Every finding is fixed, or closed with its reason.
+- [ ] Each step in the guides was followed once on the candidate's package. From CC-790: the candidate is made from `main`, so it can't be met before CC-790's merge.
+- [ ] Each trial's answer that changes CC-777, CC-782 or CC-783 is in their texts before the last candidate.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-796 · Plan the place rule: the agent opens a place's brief first, and says what it lacks · `done` (#947)
@@ -731,10 +922,10 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A note that `--read` returns says how many changes wait for a yes, one that would replace it included (#950).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-798 · The agent opens the brief first, and says what it doesn't know · `todo`
+### CC-798 · The agent opens the brief first, and says what it doesn't know · `done` (#995)
 **Release:** 0.26.0
 **Changelog:** When your agent finds nothing, it tells you when it last read Notion, and it asks when two projects have similar names.
-**Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §1, §2, §4 and the words of §5, `spec/cli/index.md` first: the line that closes "Your structure" (`LOOKUP` in `src/lib/structure.ts`) and brain-query's steps: the place; the question when `unresolved` lists two projects; "Notion last read on…" with a "nothing" or a "latest" answer; the changes that wait; tasks and statuses read again in this session too. brain-catch-up gets one line for CC-800's check of the backup. The rules block isn't touched: CC-787 gets its words in the PR, under "For the rules block".
+**Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §1, §2, §4 and the words of §5, `spec/cli/index.md` first: the line that closes "Your structure" (`LOOKUP` in `src/lib/structure.ts`) and brain-query's steps (the place and its tasks in `references/place.md`, which only a request that names a place reads): the place; the question when `unresolved` lists two projects; "Notion last read on…" with a "nothing" or a "latest" answer; the changes that wait; tasks and statuses read again in this session too. brain-catch-up gets one line for CC-800's check of the backup. The rules block isn't touched: CC-787 gets its words in the PR, under "For the rules block".
 **Live-only:** the phrases, each in Claude Code and Codex, on the made-up reference brain, and first on 0.25.0 to compare. They run beside the live test; its list takes one only if CC-791 finds room.
 
 | Phrase | What must happen |
@@ -749,13 +940,13 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 | "Add a task to call Sam for Harbor" | The task, and no line |
 
 **Acceptance:**
-- [ ] Each phrase does what the table says, in both agents, and 0.25.0's results are kept beside them.
+- [ ] The text both agents read gives each case of the table its step: the brief first, the question, no match, a finished place, a second place, and filing alone. Two scenarios and their checks are written. What the agents do with the phrases, beside 0.25.0's results, is **Live-only** above.
 - [ ] A "nothing" answer names the day Notion was last read.
 - [ ] In a scheduled run no line is said.
 - [ ] The rules block has no more words than before, and a linked folder's block is the same byte for byte.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-799 · A brief counts what it leaves out · `todo`
+### CC-799 · A brief counts what it leaves out · `done` (#952)
 **Release:** 0.26.0
 **Changelog:** A brief says how many decisions, meetings and questions it leaves out, and how many you haven't reviewed.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5, `spec/schema.md` §16.1 and §16.3 first. A section that is cut, or that hides notes not reviewed yet, ends with one line, as Documents already does: `- 9 more · 1 not reviewed yet`. In both languages.
@@ -768,7 +959,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 
 ### CC-800 · A session starts from the latest copy, and from the brain alone · `done` (#954)
 **Release:** 0.26.0
-**Changelog:** With two computers, your agent starts from your latest saved copy. In your brain's folder, Claude Code no longer keeps a memory of its own.
+**Changelog:** With two computers, your agent starts from your latest saved copy when it can ask your backup, and says so when it can't. In your brain's folder, Claude Code no longer keeps a memory of its own.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §6 and §7, `spec/cli/status-line.md`, `spec/cli/upgrade.md` and `spec/setup.md` §15 first. `brain status-line --session` and the scheduled run ask the backup; `--session` alone loses its "no network" rule, and the spec sets the time limit. `"autoMemoryEnabled": false` in the template's `.claude/settings.json`; an upgraded brain is asked once, and the answer isn't a new key in `brain.json`. No text of a skill changes here: CC-798 adds the one catch-up needs.
 **Live-only:** a new session in Claude Code, in a brain with the setting, writes no memory of its own; in the ChatGPT app and in Codex, a session in a brain with a backup either takes the newer changes or opens with the sentence that it couldn't ask.
 **Acceptance:**
@@ -781,6 +972,230 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A yes, a no and a second upgrade: the question comes once, and other settings in the file stay. 0.25.0 opens the brain after each.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
+### CC-801 · One step back to 0.25.0, with everything 0.26.0 adds · `done` (#992)
+**Release:** 0.26.0
+**Changelog:** You can go back to 0.25.0 in one step, with what you added since.
+**Live-only:** forward, used, back, used and forward again on the test space, with the counts of rows and the texts compared by CC-770's file before and after, in English and in Spanish.
+**Split from CC-772 on 2026-12-31.** It waits for CC-614, CC-768, CC-810, CC-781 and CC-786; CC-774, which it also waited for, is merged.
+**Output:** on CC-772's contract (`spec/skills-delivery.md` §8.4), what the closing rows declared, proven together. The step takes out the settings 0.25.0 refuses, renames the fields back, moves To review to Doing and takes New Home out of the menu, so the earlier Home, never changed, is the only one there. It works on linked folders too. Edits already taken in stay, listed, and the user chooses which to undo. §8.4's table of what open rows must declare goes, once each has. #787 and #650.
+**Acceptance:**
+- [ ] Forward, used, back, used and forward again on the test space, with no row, text or value lost.
+- [ ] 0.25.0 opens the brain after the step, with no error.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-802 · Plan the Notion token as a setup step, and the program writes what the agent retypes · `done` (#965)
+**Release:** 0.26.0
+**Changelog:** development only: the plan of the Notion token as a setup step, and of the program writing documents, reports and briefs.
+**Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md), accepted by the author on 2026-12-31, the "Amended by" lines of the decisions it changes, 0.26.0's line in the roadmap and in the table of checks, CC-766 planned again, the rows CC-803, CC-805 and CC-806, and lines in CC-738, CC-767, CC-768 and CC-790. Also the author's answer of the same day on text added to a document already taken in: CC-768's row, and dated lines in 0062 and 0191.
+**Acceptance:**
+- [ ] The decision says what the author accepted, and when, and which details the agent chose.
+- [ ] Each amended decision carries its line.
+- [ ] Each part of the decision has one row that builds it, and each row says what it waits for.
+- [ ] Each untrue sentence found is in the row that owns its file.
+- [ ] No text names a real person, a private file or anything from a real brain.
+- [ ] The leak and PR format checks pass.
+
+### CC-803 · Setup asks for the Notion token, in a password window · `done` (#966)
+**Release:** 0.26.0
+**Changelog:** Setup gives the brain its own Notion token: you paste it outside the chat, in a password window or a terminal. You can leave it for later. On Windows, `brain status` no longer says that a token is saved when it isn't, the scheduled runs' one included. The weekly review names a database you haven't connected only when it is inside your brain's own space in Notion.
+**The window's trial** is done on a Mac (2026-12-31, with a made-up word). In the Claude app and from a terminal app, the window opened, the word was stored, read back and deleted. In the ChatGPT app the sandbox refused the window and Notion; outside it, after the user's yes, everything worked. **Nobody has seen it open on Windows yet:** the program tries it there too, and each text gives the terminal's command beside it and promises no window.
+**Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §1, §2 and the first and third lines of §4's table, `spec/setup.md` §17 and §19 and `spec/cli/notion-token.md` first. The step comes in setup's step 3, once the map was seen in Notion. The program opens the window (macOS, Windows), checks the token as today and saves it. In a terminal it asks as today, and the Claude sign-in for schedules doesn't change.
+- **In the ChatGPT app,** the agent asks for permission to run outside the sandbox before it runs the command, and says why: the window and Notion are out of its reach there. The later commands that use the token need the same, and the user is told so once.
+- **Where the window can't open:** one command to type in a terminal, or later. **On Windows** the program tries the window, and that command is given beside it until someone has seen it open.
+- **Someone whose Notion belongs to another person** is offered a personal access token, with its two warnings first (0199 §1). The refusals and the message of a token that stopped working name that kind of token too, since it runs out within a year.
+
+ The steps in Notion are rewritten with the names its pages use on the day this is built, since "internal integration" and "Internal Integration Secret" are no longer in them. English and Spanish.
+**These lines change** (`main` at dcce9f272):
+- `spec/setup.md` 41, 95, 614 to 627, 698 and 863; `spec/cli.md` 48, 373 and 383; `spec/cli/notion-token.md` 12, 14, 87, 109, 110, 112 and §5.57.3; `spec/cli/status.md` 97;
+- `src/text/access.ts` 73, 120, 136, 140, 141, 143 and 145, with their Spanish from 95 to 173; `src/text/status.ts` 65, 66, 159 and 160; `src/commands/notion.ts` 95, the help of `token remove`;
+- `brain/brain-setup/references/`: `notion.md` 129 to 137, `the-end.md` 33, `es.md` 337 to 340; `brain/brain-connect-notion/SKILL.md` 137, for the names only.
+
+**Step back to 0.25.0:** the token, its name in `brain.json` and the answer on the log line are 0.25.0's own, so nothing is expected. A new setting or answer is declared in `spec/skills-delivery.md` §8.4 and named for CC-801.
+**Live-only:** the window opens, takes the token and saves it, in the Claude and the ChatGPT app, on a Mac and on Windows, by the people of CC-738; how long the step took and where they stopped; one "later". One personal access token, tried against the program's own calls, since nobody has used one with them. A pair nobody ran stays "not proven" in the spec, and no text promises it.
+**Acceptance:**
+- [ ] An owner is asked once, right after Notion is connected, with or without a schedule. "Later" and a no let setup finish, and a no isn't asked again.
+- [ ] The token is in no output, argument, log, file or error, on either system: a test looks for it.
+- [ ] A closed window saves nothing, and a refused token leaves the one in use as it was. A scheduled run opens no window.
+- [ ] Where the window can't open, setup gives the terminal's command in one line, or later, and finishes either way.
+- [ ] In the ChatGPT app the permission is asked for, with its reason, before the command is first run. After a no, setup goes on.
+- [ ] Someone who isn't the owner reads that a personal token reaches everything they can see and lasts a year at most, before any step to make it. An owner isn't offered it. Where their plan doesn't allow it, the step ends as "later" does.
+- [ ] A personal token passes the same checks and is stored in the same way; one that ran out is named as such, with how to make another.
+- [ ] No text, the changelog's included, says that the window opens on Windows before someone has seen it.
+- [ ] A token pasted in the chat isn't used or repeated, and the user is told to replace it.
+- [ ] No text of setup, `status` or the command says that the agent does what it can't do on the hosted connection; with the local connection's tools the text is still true.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-804 · Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds · `done` (#969)
+**Release:** 0.26.0
+**Changelog:** Internal: the tests of a brief and of the week's row imitate a person's edits in one way, and a fix round tests only what it changed.
+**Output:** three improvements the author accepted on 2026-12-31, in one PR; nothing changes in the product. (1) `Person` in `tests/notion-page.ts`: from a seed, it types, retypes, moves, copies, ticks and deletes blocks, and says which. `tests/sync-brief.test.ts` and `tests/sync-row.test.ts` use it instead of their three generators; CC-768 can too. (2) `.claude/agents/builder.md`: a fix round runs the guards, the test files nearest to what it changed since the head last pushed, and those that failed. CI stays the full run (0179). (3) `tests/skills-commands.test.ts` is one of the guards.
+**Acceptance:**
+- [ ] Both files use the one generator, tell blocks apart by id and print the seed of a failure. With the product's code broken on purpose, both still fail, about as often as before.
+- [ ] `npm run touched -- <commit>` picks the tests of what changed since an earlier commit of the branch.
+- [ ] `npm run guards` fails when a skill lacks a command that `tests/skills-commands.test.ts` asks for.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-805 · You are told what doesn't work without a token, when it matters · `done` (#975)
+**Release:** 0.26.0
+**Changelog:** Without a Notion token, your agent tells you what it couldn't read or send, and where your notes are.
+**Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §4 but for what CC-803 and CC-766 hold, `spec/cli/sync-pull.md` and `sync-publish.md` first. One line for each request, in both languages. The skill chooses it by the agent's own tools: with the hosted connection's, the reading and writing by hand isn't tried; with the local connection's `API-…` tools, it stays as it is. After a recorded no the line offers nothing.
+**These lines are untrue on the hosted connection** (`main` at dcce9f272):
+- `src/text/space.ts` 13, 17, 19, 21 and 22, with their Spanish at 81, 85, 87, 89 and 90 (18 and 86, on tasks, stay true); `src/text/weekly.ts` 175 and 348;
+- `brain/brain-sync/`: `SKILL.md` 47, 78 and 82; `references/publishing.md` 8 ("the next publication sends them"); `references/by-hand.md` 3, with its Pull and Push;
+- `brain/brain-catch-up/`: `SKILL.md` 22 and 55, `references/read-only-pass.md` 22;
+- `brain/brain-ingest/references/ledger.md` 13; `brain/brain-weekly-review/`: `SKILL.md` 47, `references/additions.md` 7, `references/pull.md` 10 and 11.
+
+**Step back to 0.25.0:** nothing: texts go back with the lock.
+**Live-only:** one session on the hosted connection with no token, by whoever of CC-738's people said "later": "catch up", and what it answered.
+**Acceptance:**
+- [ ] With no token on the hosted connection, "catch up", a publication, a brief and the weekly review each say once what wasn't done and where the text is. None says that Notion is up to date.
+- [ ] After a no the line offers nothing, and no question comes back.
+- [ ] With the local connection's tools, the path by hand works as in 0.25.0.
+- [ ] A scheduled run says it in one line of its report.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-806 · The program writes the briefs, and a week's row that exists · `done` (#972)
+**Release:** 0.26.0
+**Changelog:** With your Notion token, the brain updates the brief of an area or a project itself, and only the lines it wrote. A week's report run again changes in Notion too, with your ticks and notes kept.
+**Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §3, second part, `spec/cli/sync-brief.md` first ("It never writes in Notion" goes). With the token, `brain sync brief` makes the edits it gives the agent today. It reads the page again just before it writes. A line the user edited stops it there: that line stays, and it is asked about once (0191 §4, as CC-764 built it). With no token and the local connection's tools, the agent makes the edits, as today. On the hosted connection with no token the brief isn't written, and the reply says so. **A new text for a week's row that exists** is written by the same command, and the user's ticks and notes stay. On the hosted connection with no token nobody can write it: the reply says that the row still has the earlier text, and that the new report is in the brain. brain-sync, brain-ingest and brain-weekly-review stop sending the agent to write blocks when the program can.
+**In a session, the week's new row** is made with its whole text by `brain sync publish`, as the weekly job's is (CC-766's path, `src/lib/row-body.ts`). The agent no longer types it.
+**In a scheduled run** all of it is written only when `settings.publish` is `auto`. A brief the user edited keeps its lines and its question for them.
+**Step back to 0.25.0:** `@lines` is CC-764's, already declared (`spec/skills-delivery.md` §8.4). Anything new is declared there and named for CC-801.
+**Live-only:** `r-brief-kept` on the test space with the token: the program makes the edits, and the typed lines keep their blocks.
+**Acceptance:**
+- [ ] One changed line of the brain's changes one block; the others keep their ids, and the typed lines stay word for word.
+- [ ] A line edited between two runs isn't written over: the program stops there and asks once.
+- [ ] A write cut short at any edit leaves no missing half, and the next run settles the rest.
+- [ ] `--back` puts the page back as it was saved.
+- [ ] On the hosted connection with the token, a brief is updated with no block tool of the agent's.
+- [ ] In a scheduled run with `publish: auto`, a brief nobody edited is updated. One the user edited keeps their lines word for word, and the question waits for the next session. With `ask`, nothing is written.
+- [ ] A week run again changes the text of its row in Notion, in a session and in a scheduled run with `publish: auto`: every tick and every note the user wrote is still there, word for word, and there is no second row.
+- [ ] On the hosted connection with no token, a week run again says that its row in Notion wasn't changed and where the new report is, and doesn't record it as published.
+- [ ] With the token, a weekly review run in a session puts its new row in Notion whole, and the agent types none of it. A lost answer or a second publish makes no second row, and a row with part of its text isn't recorded as published.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-807 · Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first · `done` (#973)
+**Release:** 0.26.0
+**Changelog:** Internal: an agent that hands a step to the program lists every path through it first, a fix that needs a new rule asks for it, and the quick checks before a push hold the tests that failed late.
+**Output:** three improvements the author accepted on 2026-12-31, and one repair, in one PR; nothing changes in the product. (1) When a program takes over a step an agent did, the builder first lists every path through it, with what is done before and after and by whom, as a table in the PR; the reviewer checks it against the code. (2) A fix that needs a rule no spec or decision defines stops and asks, proposing the simplest rule. (3) The guards also run the tests of the installer, the product's name, the lists of commands, the settings that older versions refuse and the setup texts. `tests/step-back.test.ts` stays out: it takes about 55 seconds alone. (4) `scripts/test-package.mjs` retries its clean-up, as `scripts/test-extension.mjs` does, and a clean-up that fails is told beside the first error, never instead of it: on Windows it had hidden why the package's check failed.
+**Acceptance:**
+- [ ] `.claude/agents/builder.md` asks for the table of paths, and `.claude/agents/pr-reviewer.md` has it checked against the code.
+- [ ] `.claude/agents/builder.md` says in one place that a missing rule stops the work, in a fix too, and who is asked.
+- [ ] `npm run guards` runs the added test files, and ends in under a minute.
+- [ ] `npm run guards` fails when a command is on no list, or a setting is missing where going back is explained.
+- [ ] When the package's check and its clean-up both fail, both errors are shown, the first one whole, and the check fails.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-812 · The last sentences that are untrue without a Notion token · `done` (#979)
+**Release:** 0.26.0
+**Changelog:** If setup stops while it puts your map in Notion, it goes on from there, with or without a Notion token: nothing is made twice, and what you changed in Notion meanwhile stays. Without a token, your agent no longer promises that a later catch-up or publish will do what needs one.
+**Output:** (1) `sync render --first` goes on with a map that wasn't shown yet: it gives the missing pages and, for a page already recorded, only the relations that lack pages, each written only while the page holds what was recorded. (2) Six untrue sentences found in CC-805's report, and those of the same class in the other skills, corrected in English and Spanish with the lines of brain-sync's `references/no-token.md`. (3) What the guides must change, listed in CC-790.
+**Acceptance:**
+- [ ] A map stopped before or after any page or relation, and gone on with once or twice, is the same as in one go, with the program's writes and with the agent's (a test cuts at each write of the agent's, and at one of each kind of the program's).
+- [ ] Going on never makes again a page the user put in the trash, never changes a relation or a text they set, gives nothing to a row that was only joined, and names what it left. What they typed between the two runs, a line on What your brain knows or a relation, is never recorded as the brain's own. The one exception: a relation they emptied on a page not recorded yet is sent again. Once the map was shown, a publication needs its pull again.
+- [ ] With no token on the hosted connection, no skill promises that a later catch-up or publish does what needs a read of Notion, and the table command doesn't say that the brain's own rows come in, in either language (tests).
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-813 · Cancelled checks stay cancelled, and the last wave's lessons · `done` (#980)
+**Release:** 0.26.0
+**Changelog:** Internal: a test run that someone cancels by hand stays cancelled, the quick tests of a fix start from the last push, and a stack of changes may land with one merge.
+**Output:** what a look back at PRs #972 and #975 to #979 found, in one PR; nothing changes in the product. (1) `rerun-macos` leaves a run alone when GitHub says that someone cancelled it by hand; a lost runner and a run replaced by a newer one are treated as before, and `release.mjs` says when `main`'s run was cancelled and how to run it again ([0200](../decisions/0200-a-run-you-cancel-stays-cancelled-and-a-stack-may-land-through-its-top-pr.md) §1). (2) The builder puts the new steps of a change that writes to Notion or reads back from it in `tests/edits-world.ts` first, a file that comes with CC-768 (#978). (3) `npm run touched` without a base starts from the head the branch last pushed, or from `main` before the first push, and says which. After a merge of `main` it also counts what `main` brought; `-- main` gives the branch's own changes. (4) The reviewer compares each step of a test that plays the agent with the skill's sentence. (5) A stack may land through its top PR (0200 §2).
+**Acceptance:**
+- [ ] `rerun-macos` refuses a run with a cancelled job that says "The run was canceled by" or "The run was canceled forcefully by", and restarts one whose runner was lost. A run replaced by a newer one is treated as before. Each has a test.
+- [ ] Decision 0200 amends 0179, 0184 and 0046, which point to it, and `docs/releasing.md` no longer says that a run cancelled by hand comes back.
+- [ ] `npm run touched` without a base takes the branch's pushed head, or `main` before the first push, and its output names the base it took; a test holds both.
+- [ ] `.claude/agents/builder.md` has the sentence on `tests/edits-world.ts`, no longer repeats what `npm run touched` says itself, and gives no base in a fix round.
+- [ ] `.claude/agents/pr-reviewer.md` check 4 compares the steps of a test that plays the agent with the skill.
+- [ ] Neither agent file is longer than before.
+- [ ] `docs/releasing.md` says when the top PR of a stack may land alone, and that changing a PR's base doesn't rerun CI.
+- [ ] `npm run guards` and the tests of both scripts pass.
+
+### CC-814 · What a person reads is true before the first candidate · `done` (#986)
+**Release:** 0.26.0
+**Changelog:** When you take your Notion token away, the tables your brain read when you asked are turned off until you say yes again. A plan of what changed in Notion no longer shows your agent an old value you excluded. Text you added to a document is taken in to its end, also after a run that was cut.
+**Output:** #951, items 6, 33, 34, 52 and 55, each settled before the first candidate. **6:** CC-800's Changelog line says when the latest copy can't be asked for. **33:** `database look` counts a table inside a task's page as held by a saved copy. **34:** `brain notion token remove` also turns off each table read when asked, and says which and why; the agent asks again before it reads one itself. **52:** `sync plan` gives `before_withheld` in place of an old value that may repeat something excluded, a fact's in a conflict too; `sync apply` takes the value from the note. **55:** `brain sync added` names in `to_take_in` the sources a cut run left without their parts asked; no other list covered them. **Found in #984's review:** what follows when nobody else edits the space is said only where something reads Notion, and names what is still asked. Not in this task: item 53, which waits for the owner.
+**Acceptance:**
+- [ ] CC-800's Changelog line promises the latest saved copy only when the backup can be asked, and says that the agent tells you when it can't.
+- [ ] `database look` gives `in_saved_copy: true` for a table inside a task's page exactly when `brain notion save` writes its rows, also with the Tasks database outside the brain's top page.
+- [ ] After `brain notion token remove`, no table is read by the agent's own connection on a yes that was given for the program: each is off, the reply names it in English and Spanish, and a table that brings in rows keeps its switch.
+- [ ] `sync plan` neither prints nor saves an old value that may repeat something excluded, and says it is withheld, not empty. The proposal still keeps it, also when the exclusion comes between the plan and its apply.
+- [ ] With a value withheld: a note changed after the plan makes it `PLAN_STALE`; a run cut at any write and run again leaves one proposal, or one taken edit, for each edit, or leaves it to the next pull (`BASELINE_CHANGED`), never two and never a changed note's value; a plan that holds `before`, as the version before made it, is applied or refused as before.
+- [ ] A source made from text the user added, whose run was cut before its parts were asked, is named by the next `brain sync added` until a note cites it or its taking in is logged.
+- [ ] After a no to "can anyone else edit your Notion", the person reads that changes can come in without asking only when something on that computer reads Notion, and reads that the first read, more than five at once and anything taken away are still asked about, in English and Spanish.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-815 · Migration 0036 says who does each step, and what to do when something is missing · `done` (#988)
+**Release:** 0.26.0
+**Changelog:** The update of your Notion says at each step whether your agent does it or only you can, and what happens when your space doesn't have what the step names.
+**Output:** what a close reading of migration 0036 found before anyone applied it. Each part says who does each step: deleting a tab or a view is always the person's, as the skill already has it. Each says what it does when a tab, a view, a template, a field or a page isn't there, or when one that an earlier migration took away still is. Parts G and H say where the parts are listed that they ask for their own yes. The default of Status is compared with what the API gave before, which may be none. Text only: no part, step, field or option is added. The skill's own words are CC-786's.
+**Acceptance:**
+- [ ] No text of the migration lets an agent delete a tab or a view, and part D lists, step by step, what an agent does and what only the person does.
+- [ ] With no tab For the brain, the person is asked once, and the tab For AI is made or left out. The same rule covers the other tabs, and the ones migration 0033 took away.
+- [ ] Parts A to H each say what they do when what they name isn't there.
+- [ ] The list of parts says that G and H need a yes of their own, and that the migration is whole without them.
+- [ ] Verify accepts the default the API gave before, none included, and the person checks the status a new task gets.
+- [ ] A step by hand that nothing waits for can be closed as left, with no undo, and the migration ends. A step of part D run again adds no view twice, and its undo takes out only what it added.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-818 · A Factory's progress in Notion, and excluded values stay hidden · `done` (#993)
+**Release:** 0.26.0
+**Changelog:** A connected folder's plan stays in the folder, and its page in Notion shows the progress, which the brain writes itself with your Notion token. A value an undo put back is hidden too when you exclude its source later.
+**Output:** two answers of the author on 2027-01-01, spec first. **Plans:** [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md), `spec/connected-workflows.md` §8.4, §9.1 and §11, and `spec/cli/factory.md`. The Overview existed, with its refresh at the end of a session and at a catch-up, but the agent typed it: `brain factory overview --publish` writes and records it. Adoption takes only tasks already in Notion, and its refusal says where progress is seen and how to ask what is left. **#951, item 53:** `spec/eligibility.md` §9.5 and `spec/cli/sync-edits.md`. An undo puts a fact back as the entry it was, with its source, so a later exclusion hides it.
+**Step back to 0.25.0:** nothing: no stored field is new, and a fact's entry has 0.25.0's form.
+**Live-only:** on the test space with the token, a changed plan line changes that line of the Overview and its date, the other lines keep their blocks, and a page with no Overview gets it at the top.
+**Acceptance:**
+- [ ] With the token, one command writes the Overview and its date, and records it. The same text writes nothing, a write cut anywhere ends with no line twice, and nothing outside the toggle changes.
+- [ ] With no token nothing is written or recorded, and the reply says what each connection can do, in English and Spanish.
+- [ ] A plan's line or an issue is refused in both languages, with where progress is seen and how to ask what is left. A task already in Notion is still adopted.
+- [ ] A fact put back by an undo is hidden when its source is excluded afterwards. One the user had typed still shows.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-819 · What you type in a Factory's Overview stays · `done` (#994)
+**Release:** 0.26.0
+**Changelog:** What you type inside a connected folder's Overview in Notion stays: the brain changes only the lines it wrote. If you delete the Overview, it is written again.
+**Output:** the author's choice of 2027-01-01, spec first. **Plans:** [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md) §6 and `spec/connected-workflows.md` §9.1, "What you type stays". The Overview is written with the steps of a week's row, which know the program's lines by block on one computer and by hash on another. An agent with no token makes the edits that `factory overview --written <sha256> --page <folder>` gives. Closes #951, items 66 (a deleted toggle whose text is unchanged is read and written again, with its recorded date) and 67 (the PR's compatibility line for `--publish` and `--page`).
+**Step back to 0.25.0:** `@lines` and `@content` in a Factory's `published` (skills-delivery.md §8.4). 0.25.0's agent replaces the whole toggle again, so the step names the Factories whose Overview may hold lines a person typed (`overviews`).
+**Live-only:** on the test space with the token, a line typed in the Overview, and one typed under a line of the brain's, stay after the plan changes.
+**Acceptance:**
+- [ ] What a person typed in the Overview stays, nested lines too, on the same computer and on another, and after a cut write; a planted fault is found.
+- [ ] A line of the program's that a person changed or deleted isn't written again until it has something else to say.
+- [ ] An Overview written by 0.25.0 or by hand is replaced only when it is exactly the recorded text; otherwise every line stays and the reply says so once.
+- [ ] A deleted toggle is written again with an unchanged text, and the row keeps the recorded date.
+- [ ] Before a step back, a Factory whose Overview may hold typed lines is named with what to do, in English and Spanish; with none, nothing is said.
+- [ ] With no token, an agent makes the same edits by hand, and the published 0.25.0 reads a Factory with the new fields.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-820 · Migration 0036, corrected by its first live run · `done` (#998)
+**Release:** 0.26.0
+**Changelog:** After the Notion migration, a new task still starts as To Do. What you have to do by hand comes as one list, with the needed steps first and each step once.
+**Output:** the first live run of 0036, on the test space on 2027-01-01, in English. Changed: `notion/migrations/0036-*.md` (A1, A2, B1, part D's rule, E3, H2, H3, H5, L1, L2, the one list of steps by hand), the README's notes, `spec/cli/migration.md` §5.53, `spec/capture-and-review.md` §9.4 (T8), `spec/setup.md` §6.2.5 and brain-connect-notion. Closes #951, items 58 to 61 and 68: 60 (D7's drag and D8 by hand may be left) and 61 (an undo looks in Notion at each step that was left) by the coordinator's answer of 2027-01-01. The skills check ignores capitals in titles. The package ships no `spec/cli/` (1.6 MB), so the migration points to the command's help and the skill's own files.
+**Live-only:** on a space at 0035, the description of Who does it is written with every option kept, and the default of Status reads To Do after the step by hand.
+**Live-only:** to be looked at, since no page of Notion's help was found for them: the clicks that make To Do the default of Status (the author did it on the test space on 2027-01-01 and it held, by their word; the labels weren't noted), that write a field's description, and that delete a tab.
+**Live-only:** the same steps on a space in Spanish, which the first run didn't try.
+**Acceptance:**
+- [ ] The migration isn't closed while new tasks start in a status that Today doesn't show, whatever ran before, unless the user says in words that they want that. The step by hand is recorded before A2's write, says what goes wrong without it, and is read back.
+- [ ] Tasks with no status are named in A1 and get To Do with the user's yes before A2 writes, with an undo that says what Notion doesn't allow.
+- [ ] B1 renames with the name alone, then writes the description beside every option, and names the step by hand if Notion refuses it.
+- [ ] The steps by hand are one list made from the record, the needed first, each once, with a link, the clicks, what you see and why; New Home's buttons are in the record.
+- [ ] A write that failed and passed to a step by hand doesn't hold the record open, and its undo writes nothing.
+- [ ] The line on Everyday guide is replaced wherever the top page or Home has it.
+- [ ] D7's drag and D8 by hand may be left, and an undo looks in Notion at each step that was left.
+- [ ] A page of Skills with the product's whole text is known whatever the capitals of its title, and one whose text changed stays the user's.
+- [ ] The migration links to no file of `spec/cli/`, which the package leaves out.
+- [ ] Each changed step keeps its undo and its "Back to 0.25.0".
+
+### CC-821 · The reviews' small findings, before the first candidate · `done` (#999)
+**Release:** 0.26.0
+**Changelog:** Before you go back to 0.25.0, the list of what came in from Notion leaves out an edit your brain has replaced since. A table of yours in Notion says how many values a rollup lists, and no longer calls them linked rows.
+**Output:** #951. Fixed: items 24, 25, 31, 35, 36, 37, 45, 48, 51, 64, 69, 70, 71 and 72, and the sentence of 47. Settled before this task: 18, 27, 50, 55, 62 and 63. What stays open, each with its reason, is in the PR. From #995's review: `place.md` is shorter, and §9.15 says what a request that names a place reads beyond 0.25.0.
+**Settled by the coordinator on 2027-01-01,** not built here: **47**, `brain status` gets no count of the meeting files that wait; the next catch-up offers them, as now. **21**, an archived Area is no place for a new row: the agent asks, as for an existing task (CC-794). **16**, a claim on the week's row before its edits are given: after 0.26.0. **29**, the places nearest the brain's top page are searched first: later. **`brain recover`** starts a Git process for each file, about 500 after a cut step back: a task of its own that reads them in one go, after the candidate.
+**Acceptance:**
+- [ ] The macOS list holds every file that `scripts/brain-copy.mjs` imports, and a program installed with npm below the home folder runs in the sandbox with its own files and those of its dependencies, and nothing else installed beside it.
+- [ ] The step back names an edit that came in only while the brain still holds it.
+- [ ] A failure of the generated tests is reported as it was seen, also when it doesn't come back, and its search for the shortest sequence doesn't play what came after it.
+- [ ] Two applies at once pass when the second gives up on the lock, and its run again writes nothing twice.
+- [ ] A request that names a place reads at most 385 words more than 0.25.0's `brain-query`, and §9.15 says why.
+
 ## 0.26.x — The clean-up
 
 At least 30 days after 0.26.0 is published ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §5). It adds nothing. **After it there is no way back to 0.25.0.** Its number is set when it is planned.
@@ -792,11 +1207,12 @@ At least 30 days after 0.26.0 is published ([0190](../decisions/0190-work-in-not
 ### CC-795 · What 0.26.0 hid is deleted · `todo`
 **Release:** 0.26.x
 **Changelog:** Fields and pages you no longer use are deleted from your Notion, after your yes to the list.
-**Output:** the hidden fields, the old Home and Sort, and the old skill pages identical to the product's text, each listed first. Before the yes, the list says that the program can't bring a deleted field back: only the user can, by hand, in Notion's settings. The step back to 0.25.0 leaves the program. The rehearsal's copies are deleted.
+**Output:** the hidden fields, Sort, and the old skill pages identical to the product's text, each listed first. The earlier Home only where it is a page of its own: where it is the top page, everything else lives under it, and its text, buttons and views stay unless the user takes them away (CC-775). Before the yes, the list says that the program can't bring a deleted field back: only the user can, by hand, in Notion's settings. The step back to 0.25.0 leaves the program. The rehearsal's copies are deleted.
 **Its check** (`docs/releasing.md`, "0.26.x, the clean-up"): a step with no way back needs its proof before it. `release.mjs` treats this version as a patch and wants a scenario that names it.
 **Also settled here:** that check takes any scenario that names the version, not `r-clean-up` itself, though `docs/releasing.md` says that the version is refused without `r-clean-up`. Make the check ask for it, or correct the text (the review of #961).
 **Acceptance:**
 - [ ] Before anything is deleted, a restore is proven on a copy: the brain from its backup, and the Notion from CC-770's file.
+- [ ] Before anything is deleted, the user is asked for an export of their Notion made by hand, with its files: CC-770's file has only their names. Without their word that it is made, nothing is deleted.
 - [ ] The scenario `r-clean-up`, with this version in its `since`, passes on the candidate: the list, a no that deletes nothing, a yes that deletes only what was listed, and a brain that still opens.
 - [ ] A field that still holds a value the user typed is named on its own line, and stays without its own yes.
 - [ ] Nothing the user made is deleted.
@@ -930,12 +1346,20 @@ Post-beta candidates under [0170](../decisions/0170-narrow-0-23-0-and-move-four-
 
 | Reference | Work | Prerequisite |
 |---|---|---|
+| CC-817 | Compare skill selection with the 0.25.0 baseline | The author's yes to the cost of the agent runs (0202). Not a gate of 0.26.0 |
 | CC-461 follow-up | Scheduled app pulls | Recheck unattended connector access in both agents on macOS and Windows |
 | CC-406 to CC-408, U-49 | Obsidian as an optional reading room | Recheck setup and links before the contract. U-49 follows delivery |
 | CC-498 | Offer a wrap-up once | Contract, then skill and scenarios for both agents |
 | CC-565 | Save a prepared project fact once from Inbox receipts ([0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §4) | A record from Notion, or a confirmation of the product's own, that proves the approval was yours |
 | 0181 §2 | Convert a Notion space from one language to the other | A user who asks for it. No row yet |
 | CC-626, CC-627 | Save this chat, from Claude and ChatGPT ([0166](../decisions/0166-save-this-chat-a-short-handoff-you-approve-once.md)) | Check what each app can do, then the contract, planned again: the local server it was to use leaves in 0.26.0 ([0194](../decisions/0194-what-leaves-in-0-26-0.md) §3). In Claude Code and Codex it shares CC-498's side |
+
+### CC-817 · Compare skill selection with the 0.25.0 baseline · `todo`
+**Release:** Unscheduled (after 0.26.0)
+**Changelog:** development only: compare which skill each baseline phrase starts in Claude Code and Codex.
+**Output:** [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md). When the author says yes to the cost, run the phrases of the nine changed skills (54 of the 114) with the existing runner, `--skills` naming them, as [the CC-785 comparison](../eval/skills-0.26/README.md#compare-two-packages) says, and record both packages, agents and model versions.
+It is not a gate of 0.26.0.
+**Acceptance:** report the results against the same 54 phrases in [0.25.0's run](../eval/skills-0.26/RESULTS.md), in Claude Code and Codex. Name each changed or missed route and record its follow-up.
 
 ### Scheduled app pulls
 
@@ -1065,17 +1489,17 @@ Carry forward CC-461's scheduled contract, run checks, write-list and recovery r
 | U-58 | The repository's page on GitHub: set the description, topics, homepage link and social image that CC-615 prepares. The page has no topics and no homepage link today. It carries the name Sentina PCS (0164 §5, 0188 §6). **Read on GitHub on 2026-12-30, after 0.25.0:** none of the four is set yet, and the description is still the old one. The texts are in [docs/github-page.md](../docs/github-page.md). The skills repository's own description is done, on 2026-12-30 ([docs/releasing.md](../docs/releasing.md#the-first-publish), step 3) | Now: CC-615 is merged and U-59's step 3 is done |
 | U-59 | The name **Sentina PCS**, "Sentina Personal Context System" ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §6). **Done:** you received the lawyer's answer and decided to use the name (2026-12-27); no row waits for it. And you renamed both repositories on GitHub (2026-12-29, step 3). **Left:** (1) file the trademark. (2) **npm: published on 2026-12-30.** `sentina-pcs` holds 0.25.0, and you published the old package's last version, `ultimate-brain` 0.25.0, which is its `latest` (0188 §13). Its notice is on the 69 versions before that one, but not on 0.25.0 itself, read on npm that day after the publish: `npm install -g ultimate-brain` warns of nothing, though every command of that version says where to go. One line repairs it: `npm deprecate ultimate-brain@0.25.0 "<the notice>"`, with the text of [notice.txt](../scripts/old-package/notice.txt) as build.mjs prints it. (3) **GitHub: done on 2026-12-29.** The repositories are `superuser-pal/sentina-pcs` and `superuser-pal/sentina-pcs-skills`, in the same account. The old addresses lead to them, and the rulesets and the skills' required checks are still there; the new addresses are in the texts with #936 (CC-620). **Never make a repository or a fork with an old name:** the links in every installed brain would stop working. Your folders on this computer keep their names. (4) The published templates' public names, English and Spanish. An agent prepares each step, and you do it or say yes | Now: step 1, step 2's one line, and step 4 with U-67. Step 3 is done |
 | U-60 | 0.21.0 in your brain ([docs/releasing.md](../docs/releasing.md#each-release), step 6): (1) `npm install -g ultimate-brain@0.21.0`; (2) check that `brain --version` prints 0.21.0 (if not: `npm cache clean --force`, then install again); (3) in your brain, run `brain upgrade`; (4) use it as you normally do and file what is wrong as `dogfood` issues. 0.21.0 has no Notion migration, so nothing changes in your space, and your Skills pages need no comparison: the skill-page files, notion/brain-assistant.md and notion/minutes-format.md, didn't change between v0.20.0 and v0.21.0. **Known issue:** a scheduled catch-up in Claude Code can stop before it takes anything in; nothing is changed or lost, a catch-up you start in a session is not affected, and 0.22.0 fixes it (CC-636). No sitting before the release: agents run its checks, and no release waits for this task ([0144](../decisions/0144-build-first-one-functional-test-on-0-23-0-the-beta-with-1-0-0-s-candidate.md) §1). U-55's second part follows it. | after 0.21.0 is released; after U-44 (0.20.0's, with migration 0033) if that is still open |
-| U-61 | 0.22.0 in your brain ([docs/releasing.md](../docs/releasing.md#each-release), step 6): (1) `npm install -g ultimate-brain@0.22.0`; (2) check that `brain --version` prints 0.22.0 (if not: `npm cache clean --force`, then install again); (3) in your brain, run `brain upgrade`; (4) if you own your Notion workspace, give the brain its own Notion token, about five minutes once ([the steps](../docs/setup.md#your-notion-token-for-the-workspaces-owner)), or skip it and your agent keeps doing the work; (5) use it as you normally do, ask "what did the last run change?" after a scheduled catch-up, and file what is wrong as `dogfood` issues. 0.22.0 has no Notion migration, so nothing changes in your space, and your Skills pages need no comparison: notion/brain-assistant.md and notion/minutes-format.md didn't change between v0.21.0 and v0.22.0. 0.21.0's known issue, a scheduled catch-up in Claude Code that could stop before it took anything in, is fixed (CC-636) but no release check has run it yet: say so in a `dogfood` issue if a scheduled catch-up still stops. No sitting before the release: agents run its checks, and no release waits for this task ([0144](../decisions/0144-build-first-one-functional-test-on-0-23-0-the-beta-with-1-0-0-s-candidate.md) §1). | after 0.22.0 is released; after U-44 and U-60 if those are still open |
+| U-61 | 0.22.0 in your brain ([docs/releasing.md](../docs/releasing.md#each-release), step 6): (1) `npm install -g ultimate-brain@0.22.0`; (2) check that `brain --version` prints 0.22.0 (if not: `npm cache clean --force`, then install again); (3) in your brain, run `brain upgrade`; (4) if you own your Notion workspace, give the brain its own Notion token, about five minutes once ([the steps](../docs/setup.md#your-notion-token)), or skip it and your agent keeps doing the work; (5) use it as you normally do, ask "what did the last run change?" after a scheduled catch-up, and file what is wrong as `dogfood` issues. 0.22.0 has no Notion migration, so nothing changes in your space, and your Skills pages need no comparison: notion/brain-assistant.md and notion/minutes-format.md didn't change between v0.21.0 and v0.22.0. 0.21.0's known issue, a scheduled catch-up in Claude Code that could stop before it took anything in, is fixed (CC-636) but no release check has run it yet: say so in a `dogfood` issue if a scheduled catch-up still stops. No sitting before the release: agents run its checks, and no release waits for this task ([0144](../decisions/0144-build-first-one-functional-test-on-0-23-0-the-beta-with-1-0-0-s-candidate.md) §1). | after 0.22.0 is released; after U-44 and U-60 if those are still open |
 | U-62 | 0.23.0 in your brain, your space and the template ([docs/releasing.md](../docs/releasing.md#each-release), step 6): (1) `npm install -g ultimate-brain@0.23.0`; (2) check that `brain --version` prints 0.23.0 (if not: `npm cache clean --force`, then install again); (3) in your brain, run `brain upgrade`; (4) say "apply the Notion migrations": your agent does its steps of migration 0034 with your yes, and you make the For the brain template and tab by hand; (5) let the agent compare every skill page with notion/brain-assistant.md and trash a retired one; (6) say "schedule my brain" and follow its one step, the sign-in; a schedule set up before keeps its weekly limit of 3 USD, and `brain config set settings.weekly.max_usd 6` raises it; (7) **the published template:** with your yes, the agent applies 0034 there too, compares every skill page with notion/brain-assistant.md and trashes a retired one, and you do the by-hand steps; (8) use it as you normally do and file what is wrong as `dogfood` issues. **Known issue:** in a large Notion space a scheduled weekly review can stop before it publishes its row, and is then shown as failed; the next catch-up publishes it, and 0.24.0 fixes it (CC-716). No sitting before the release: agents run its checks, and no release waits for this task ([0144](../decisions/0144-build-first-one-functional-test-on-0-23-0-the-beta-with-1-0-0-s-candidate.md) §1). | after 0.23.0 is released; after U-44, U-60 and U-61 if those are still open |
 | U-63 | The full install, near the end, by people who start from nothing ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4; from U-72's). At least one has a Mac and one a Windows PC, and neither had the product before. They use their own computers and accounts, and do their own sign-ins. **You make no account.** Send each of them the text the agent gives you, and don't help. Then tell the agent, with no name, where each one stopped and what was asked. **Before 2026-12-30** it asked for four new accounts on your computers ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §11) | Once our own install checks pass on macOS and Windows. On 0.26.0's candidate, not before (the author, 2026-12-30). Before it: on 0.25.1's, which isn't made (the author, 2026-12-29). Before it: on 0.25.0's |
 | U-64 | The menu trial's steps by hand (CC-732, [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §2). An agent asks for your yes, makes a disposable page, and gives you each step: (1) drag the Spaces table into the menu box, make the box a synced block and paste it on two pages; (2) publish the page, copy it into **another workspace**, and open its menu there after the agent renames a row in the original; (3) open it on your phone. While you are on the phone, also ask Notion Brain Assistant one question and tap one of its buttons: Notion's pages contradict each other on whether that works (CC-612). **Answered on 2026-12-28:** it answered the question on the phone; the button is still to tap. **Done on 2026-12-28:** both trials passed and you chose the database; what was seen, and that the agent and not you put the view in the box, is in [FINDINGS.md](../eval/notion-menu-0.25/FINDINGS.md). **Left:** tap one of Notion Brain Assistant's buttons on the phone. If step 1 or 2 fails, the menu stays as it is and you stop there | The button: any day. The rest was before CC-732 was built |
 | U-65 | 0.24.0 in your brain, your space and both templates ([docs/releasing.md](../docs/releasing.md#each-release), step 6): (1) `npm install -g ultimate-brain@0.24.0`; (2) check that `brain --version` prints 0.24.0 (if not: `npm cache clean --force`, then install again); (3) in your brain, run `brain upgrade`; 0.24.0 has no Notion migration of its own, the latest is 0034 (U-62); (4) let the agent compare every skill page with notion/brain-assistant.md and trash a retired one: Weekly review changed, and so did Notion Brain Assistant's Instructions, by one rule about the language it answers in, which you paste; (5) let it put the guides' new text in your How it works and Everyday guide pages; (6) check the four things [the release notes](https://github.com/superuser-pal/ultimate-brain/releases/tag/v0.24.0) say to fix by hand in a space made before 2026-12-27; (7) if your drop folder is in Documents, say "move my drop folder" when your brain offers it, and note whether the scheduled run before it named the folder and went on (CC-725); (8) the first time you exclude something an earlier weekly review used, publish the brain and look at that review's page in Notion: a notice has taken the text's place (CC-726); (9) **both published templates,** English and Spanish: with your yes, the agent compares every skill page with notion/brain-assistant.md, or notion/es/brain-assistant.md for the Spanish one, trashes a retired one, and compares the guide pages; (10) use it as you normally do and file what is wrong as `dogfood` issues. **Known issue:** in a Spanish brain a line of the schedule's self-test, and phrases in the digest of a document in English, can come out in English (#893). No sitting before the release: agents run its checks, and no release waits for this task ([0144](../decisions/0144-build-first-one-functional-test-on-0-23-0-the-beta-with-1-0-0-s-candidate.md) §1). | after 0.24.0 is released; after U-44 and U-60 to U-62 if those are still open |
 | U-66 | The Claude Desktop extension under its new name ([spec/product-name.md](../spec/product-name.md) §7). That it keeps its settings was read in the app's code, not tried. **On 2026-12-29 you decided** that no merge waits for it, since you are the only one who has the old extension. When you update your own Claude Desktop to 0.25.0, on your Mac and on your Windows PC, open the new file over the extension you have. No test account is needed. **Expected:** one extension, called Sentina PCS, still on, with the same folder and the same permissions. If it asks for the folder, choose it again. If there are two, remove the old one. Tell your agent what you saw: it writes it in `eval/rename-0.25/RESULTS.md`, and corrects §7 if it was different | When you update to 0.25.0 |
 | U-67 | 0.25.0 in your brain, your space and both templates ([docs/releasing.md](../docs/releasing.md#each-release), step 6). **Your brain,** once on each computer that has it, one line at a time in your brain's folder: (1) `npm uninstall -g ultimate-brain`, since the package has a new name and npm refuses the new one over the old; (2) `npm install -g sentina-pcs@0.25.0`; (3) `brain --version` prints 0.25.0 (if not: `npm cache clean --force`, then line 2 again); (4) `brain upgrade --brain .`. A computer left on 0.24.0 answers `SKILLS_INCOMPATIBLE` until it gets these lines. **Your space:** (5) say "apply the Notion migrations": the agent does its steps of [0035](../notion/migrations/0035-what-your-brain-knows-and-the-plan-sentences.md) with your yes (0034 first, if it isn't in yet), and asks you two things, the menu as a database (C1) and the new name (D1); (6) by hand: the view **What your brain knows** on Home (A1); with a yes to the menu, look at the first Space it moves (C3), set **New Space** as the default template (C5) and look before the old menu goes (C6); paste Notion Brain Assistant's Instructions, replace the mentions and ask it **Run Today** (D6); in a space in Spanish, the messages of three buttons (D7); then the migration's *(you)* checks; (7) let the agent compare every skill page with notion/brain-assistant.md and trash a retired one, and put the guides' new text in your two guide pages (D5). **Both published templates,** English first and then the Spanish one: (8) with your yes, the agent applies the whole of 0035 to each, and compares every skill page with notion/brain-assistant.md, or notion/es/brain-assistant.md for the Spanish one, and trashes a retired one; (9) your by-hand steps for both are one list, in [notion/TEMPLATE.md](../notion/TEMPLATE.md#what-0250-changes-in-both-templates), steps 2, 3, 4 and 6: the title **Sentina PCS** (U-59, step 4), the default template, the card preview, the Home button, three button messages in the Spanish one, your word before the old menu goes, and a fresh duplicate of each looked at in another workspace and trashed; (10) the agent records both versions there in a small PR. **The test copy:** (11) "Setup copy 0.25.0" stays until you say otherwise. The live test is done with it, but CC-733's steps on such a copy have no recorded run. **Then** (12) U-66, and use it as you normally do; file what is wrong as `dogfood` issues. **Known issues:** without a saved Notion token, a document you ask to keep in full is saved in your brain but may not reach Notion, and the reply says so; "set up my Notion token" avoids it (#941). After "forget", the reply may not say that a note drawn from the email repeats its amount and that the note's own file stays, archived (#901, item 140). No sitting before the release: agents run its checks, and no release waits for this task ([0144](../decisions/0144-build-first-one-functional-test-on-0-23-0-the-beta-with-1-0-0-s-candidate.md) §1). | after 0.25.0 is released (2026-12-30); after U-44, U-60 to U-62 and U-65 if those are still open |
-| U-68 | One or two of the first people who start from nothing (U-72), for what is left of the trials ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3), with accounts they already have. You make no new account. One of them has a Windows PC and the ChatGPT app. The agent gives you the steps and the text to send. They sign in themselves, and no password goes in a chat or in the repo. Tell the agent what happened at each step, with no name | Once CC-763's agents have tried the text on made-up data. CC-777, CC-782 and CC-783 aren't finished before it, nor CC-786, which needs trial 4 |
-| U-69 | Your yes to the new Home, or your changes: its buttons, its lists and its tabs, and whether Areas stays as a tab. Say it in a session; it is recorded in [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §4 by a PR | Now. Only CC-775 waits for it. With no yes by the last candidate, 0.26.0 is published with today's Home, corrected only for what other parts take from it, and the new one comes in a later release |
+| U-68 | One or two of the first people who start from nothing (U-72), for what is left of the trials ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3), with accounts they already have. You make no new account. One of them has a Windows PC and the ChatGPT app. The agent gives you the steps and the text to send. They sign in themselves, and no password goes in a chat or in the repo. Tell the agent what happened at each step, with no name | Once CC-763's agents have tried the text on made-up data. Before the last candidate. CC-786, which needs trial 4, isn't finished before it |
+| U-69 | Your yes to the new Home, or your changes: its buttons, its lists and its tabs, and whether Areas stays as a tab. **Done** (2026-12-31): "yes to this layout, but keep areas as quick access", recorded in [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §4 (CC-775) | Done |
 | U-70 | Nothing waiting in your brain: answer the corrections from Notion, and settle each document that waits on Accept, in a session on 0.25.0 | After U-67; before U-74 |
-| U-71 | Your backups and the copy ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4). (1) Tell the agent which Notion plan you have, since it sets how many days you can go back; it isn't written here. (2) Duplicate your top page inside your workspace. (3) Give the rehearsal's connection access to the copy only, and check it can't open your own page. (4) Make Notion's own export, kept outside the repo. (5) Look at the restored brain and say yes | When CC-770 and CC-771 are merged; before CC-793 |
+| U-71 | Your backups and the copy ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4). (1) Tell the agent which Notion plan you have, since it sets how many days you can go back; it isn't written here. (2) Duplicate your top page inside your workspace. (3) Give the rehearsal's connection access to the copy only, and check it can't open your own page ([spec/brain-copy.md](../spec/brain-copy.md) §1 has the steps, and the tool checks this again). (4) Make Notion's own export, kept outside the repo. (5) Look at the restored brain and say yes | When CC-770 and CC-771 are merged; before CC-793 |
 | U-72 | About five people who start from nothing, some on Windows and some on a Mac. One or two of them go first, for the trials (U-68). Those who never had the product do the full install (U-63), at least one on each system. Send them the README and don't help. Tell the agent where each one stopped, with no name | On the candidate; the one or two of U-68 before it |
 | U-73 | The new template, in both languages (CC-792): the steps by hand of `notion/TEMPLATE.md`, your yes to emptying each copy, and publishing it with a new link. Leave the two of 0.25.0 published | After U-67, with CC-792, before the last candidate |
 | U-74 | The candidate in your brain and space, in three steps, each with your yes. **(1) The program:** then use it for a day, with one catch-up. **(2) Notion:** migration 0036, a few views and buttons by hand, delete your Notion Brain Assistant, then a day of use. **(3) Your edits count:** it has been off until now; switch it on, then at least 7 days, with three catch-ups, one weekly review, ten edits in Notion, two tasks an AI takes to the end, and one undo. Say so at once if something you typed is gone or a fact changed that wasn't listed. Then your yes to publish | After CC-793 passes; before 0.26.0 is published |

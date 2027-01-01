@@ -3,7 +3,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { test, type TestContext } from "node:test";
 
-import { approveNote, brain as cli, fixtureCopy } from "./helpers.ts";
+import { approveNote, brain as cli, fixtureCopy, recordVersion } from "./helpers.ts";
 import { brain } from "./pull-fixture.ts";
 
 const NOW = "2026-12-12T09:00:00Z";
@@ -162,6 +162,7 @@ test("0099: the Brief lists open questions and risks, the risk labelled and the 
   assert.deepEqual(section.split("\n").filter((line) => line.startsWith("- ")), [
     `- [Who writes the Acme blog copy after launch?](../../${QUESTION_PATH}) · [task](https://www.notion.so/${TASK_PAGE.replaceAll("-", "")})`,
     "- [Migrating old blog posts to Contentful could delay the launch](../../knowledge/questions/migrating-old-blog-posts-to-contentful-could-delay-the.md) (risk)",
+    "- 1 not reviewed yet",
   ]);
   assert.doesNotMatch(brief, /^## Open questions$/m);
   const areaBrief = await readFile(join(dir, "areas", "briefs", "clients.md"), "utf8");
@@ -195,23 +196,11 @@ test("0099: sync plan ignores Decisions and Questions rows as RETIRED_DATABASE a
   assert.equal(await readFile(join(dir, FIXTURE_QUESTION_PATH), "utf8"), before);
 });
 
-test("0099: brain upgrade on a 0.15 brain.json with Knowledge on leaves no Knowledge key; it reports no Review or Knowledge database (CC-347)", async (context) => {
-  const dir = await fixtureCopy(context);
-  await editJson(dir, (config) => { config.modules = { domains: false, knowledge: true, orgs: true, documents: true, reports: true, tasks: true, planning: false }; config.notion.databases.decisions = OLD_DATABASES.decisions; });
-  const upgraded = await run(dir, ["upgrade"]);
-  assert.equal(upgraded.code, 0, upgraded.stdout);
-  const config = JSON.parse(await readFile(join(dir, "brain.json"), "utf8"));
-  assert.deepEqual(config.modules, { domains: false, orgs: true, documents: true, reports: true, tasks: true, planning: false });
-  assert.equal(config.notion.databases.decisions, OLD_DATABASES.decisions, "nothing reads it, and the migration removes it");
-  assert.deepEqual(Object.keys(upgraded.json.data.notion_migrations).sort(), ["newer", "template_version"]);
-  const human = await brain(["upgrade", "--dry-run", "--brain", dir, "--now", NOW]);
-  assert.doesNotMatch(human.stdout, /still has the/);
-});
-
 test("CC-347: a brain that still has its Review or Questions database is refused by upgrade and sync plan, MIGRATION_0027_FIRST, and nothing changes", async (context) => {
   const snapshot = { as_of: NOW, rows: [] };
   for (const keys of [["review"], ["questions"], ["review", "questions"]] as const) {
     const dir = await fixtureCopy(context);
+    await recordVersion(dir);
     await editJson(dir, (config) => { for (const key of keys) config.notion.databases[key] = OLD_DATABASES[key]; });
     const before = await everyFile(dir);
     for (const args of [["upgrade"], ["upgrade", "--dry-run"], ["sync", "plan"]]) {

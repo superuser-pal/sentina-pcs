@@ -34,6 +34,12 @@ export function dayRange(from: When, to: When): string {
   return `${first.month === last.month ? first.day : dayMonth(first)}–${dayMonthYear(last)}`;
 }
 
+export function asInNotion(moment: string): string {
+  const [, day, time, zone] = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2})[\d:.]*(Z|[+-]\d{2}:\d{2})?)?$/.exec(moment) ?? [];
+  if (day === undefined) return moment;
+  return `${dayMonthYear(day)}${time === undefined ? "" : `, ${time}`}${zone === undefined ? "" : ` (UTC${/^(?:Z|[+-]00:00)$/.test(zone) ? "" : zone})`}`;
+}
+
 export const weekdayDay = (when: When): string => `${said(WEEKDAY_WORDS[momentOf(when).weekday]!)} ${dayMonth(when)}`;
 
 export function clock(when: Date | Moment): string {
@@ -44,11 +50,6 @@ export function clock(when: Date | Moment): string {
 export function atClock(when: Date | Moment): string {
   const at = language() === "es" ? (momentOf(when).hour === 1 ? "a la" : "a las") : "at";
   return `${at} ${clock(when)}`;
-}
-
-export function monthRead(name: string): number | undefined {
-  const key = wordRead(MONTHS, name);
-  return key === undefined ? undefined : Object.keys(MONTHS).indexOf(key) + 1;
 }
 
 export const DAY_MONTH = `\\d{1,2} ${readPattern(...MONTH_WORDS)}`;

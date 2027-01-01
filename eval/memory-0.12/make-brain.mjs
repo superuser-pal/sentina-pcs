@@ -250,7 +250,7 @@ function linkBlock012(project, area) {
     "- answer why something was decided, who someone is, or a date, budget or owner;",
     "- rely on a fact about the client or project that this repo does not state.",
     "", LINK_0_12_HOW,
-    ...(workflow ? ["", `To track this repo's work, the standard way or connected to a Notion Project or Area, use the \`brain-workflow\` skill${adopt}`] : []),
+    ...(workflow ? ["", `To track this repo's work, the standard way or connected to Notion as a Factory, use the \`brain-workflow\` skill${adopt}`] : []),
     "", `The brain is read-only from this repo. Never edit its files from here.${workflow ? " A connected workflow's records change only through `brain workflow` commands." : ""}`,
     "<!-- ultimate-brain:end -->",
   ].join("\n");

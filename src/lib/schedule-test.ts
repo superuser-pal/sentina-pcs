@@ -7,6 +7,7 @@ import type { OutputWriter } from "./command.ts";
 import { FolderUnread, realFolderWithin } from "./drop-folder.ts";
 import { isRecord } from "./input.ts";
 import { notionAccess } from "./notion-access.ts";
+import { noCopyByChoice } from "./private-copy.ts";
 import { cutSays, lockIsLive, lockOf, lockText, newRunId } from "./run-log.ts";
 import { makeRunFolder, removeRunFolder } from "./run-folder.ts";
 import { jobModel, type Agent, type ScheduleObject } from "./schedule.ts";
@@ -223,6 +224,7 @@ export async function runScheduleTest(input: TestInput): Promise<TestResult> {
   const wrote = baseline === null ? null : await changedSince(root, baseline);
   const read = ended === null ? allUnknown("agent-not-found") : readChecks(ended);
   if (checks.notion.result === "failed") read.notion = checks.notion;
+  if (read["sign-in"].result === "passed" && await noCopyByChoice(root)) read.backup = { result: "passed", why: "not-set", says: null };
   return finish({ ...base, checks: read, wrote });
 }
 

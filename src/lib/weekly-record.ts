@@ -2,6 +2,7 @@ import type { SkillRefusal } from "./skill-refusals.ts";
 import { posix } from "node:path";
 
 import { isRecord, type InputProblem } from "./input.ts";
+import { highestOf, type Highest } from "./weekly-labels.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import type { LocalNotes } from "./reach.ts";
 import { pastTitle } from "./tidy.ts";
@@ -120,7 +121,7 @@ export function localProblems(input: RecordInput, notes: ReadonlyMap<string, Not
 }
 
 export interface RowLine { label: string; proposal: string; text: string; change?: string; fact?: boolean }
-export interface Row { A: RowLine[]; C: RowLine[]; U: RowLine[]; slots: Record<string, RowSlot>; expectations: Record<string, ExpectationSlot>; moved: Map<string, CarryEntry[]>; queuedCarried: string[]; dropped: string[] }
+export interface Row { A: RowLine[]; C: RowLine[]; U: RowLine[]; highest: Highest; slots: Record<string, RowSlot>; expectations: Record<string, ExpectationSlot>; moved: Map<string, CarryEntry[]>; queuedCarried: string[]; dropped: string[] }
 
 const clip = (text: string, room: number): string => (text.length <= room ? text : `${text.slice(0, Math.max(1, room - 1)).trimEnd()}…`);
 const titleOf = (get: (id: string) => Note | undefined, id: unknown): string => String(get(String(id))?.attributes.title ?? id);
@@ -198,27 +199,26 @@ function cleanedReason(tidy: string): string {
   return (reasons as Record<string, string>)[tidy] ?? other;
 }
 
-export function buildRow(input: RecordInput, previous: Record<string, RowSlot>, proposalOf: (item: Item) => string, get: (id: string) => Note | undefined, notes: readonly Note[], local: LocalNotes, read: (id: string) => ShownProposal, previousExpectations: Record<string, ExpectationSlot> = {}, notion: NotionNames = notionNames({})): Row {
+export function buildRow(input: RecordInput, previous: Record<string, RowSlot>, proposalOf: (item: Item) => string, get: (id: string) => Note | undefined, notes: readonly Note[], local: LocalNotes, read: (id: string) => ShownProposal, previousExpectations: Record<string, ExpectationSlot> = {}, notion: NotionNames = notionNames({}), used: readonly string[] = []): Row {
   const say = weeklyTexts().item;
   const names = new Map(notes.map((note) => [note.id, note]));
   const { selection, plan } = input;
   const reports = (id: string) => posix.relative("reports", get(id)?.path ?? "");
-  const highest: Record<string, number> = { A: 0, C: 0, U: 0 };
-  for (const label of [...Object.keys(previous), ...Object.keys(previousExpectations)]) highest[label[0]!] = Math.max(highest[label[0]!] ?? 0, Number(label.slice(1)));
+  const highest = { ...highestOf([...used, ...Object.keys(previous), ...Object.keys(previousExpectations)]) };
   const labelOf = (part: "A" | "C" | "U", proposal: string): string => {
     const kept = Object.entries(previous).find(([label, slot]) => label.startsWith(part) && slot.proposal === proposal)?.[0];
     if (kept !== undefined) return kept;
-    highest[part] = (highest[part] ?? 0) + 1;
+    highest[part] += 1;
     return `${part}${highest[part]}`;
   };
-  const row: Row = { A: [], C: [], U: [], slots: {}, expectations: {}, moved: new Map(), queuedCarried: [], dropped: [] };
+  const row: Row = { A: [], C: [], U: [], highest, slots: {}, expectations: {}, moved: new Map(), queuedCarried: [], dropped: [] };
   for (const item of selection.items) {
     if (item.part === "T") continue;
     if (item.expectation !== undefined) {
       const { question, task, due, check } = item.expectation;
       const event = input.plan.additions?.expectations.find((entry) => entry.key === item.key)?.title ?? item.subject;
       const kept = Object.entries(previousExpectations).find(([, slot]) => slot.question === question && slot.task === task && slot.due === due)?.[0];
-      const label = kept ?? `A${(highest.A = (highest.A ?? 0) + 1)}`;
+      const label = kept ?? `A${(highest.A += 1)}`;
       const note = get(question);
       const text = expectationQuestion(`[${clip(event, 120)}](${taskUrl(task)})`, dayMonth(due), clip(check, 120));
       row.A.push({ label, proposal: "", text: `${label} · ${text}` });
@@ -424,13 +424,9 @@ export function renderBody(input: RecordInput, row: Row, waiting: number, byPath
     ...refusalLine(plan.skill_refusals ?? []),
   ];
   yourWeek.push(...fittedBlocks(plan.additions === undefined ? [] : additionBlocks(plan.additions, statusName), wordCount(yourWeek.filter((line) => !line.startsWith("- [ ] ")).join("\n"))));
-  const itemKeys = new Set(selection.items.map((item) => item.key));
-  const unplaced = plan.findings.filter((finding) => finding.signal === "no_area" && !itemKeys.has(finding.key) && finding.repetition.pending === null).length;
-  const needsPlace = unplaced === 0 ? [] : [bold("needs_a_place"), say.unplaced(unplaced)];
   const parts = [
     row.U.length > 0 ? [bold("already_cleaned"), ...row.U.map((line) => `- [ ] ${line.text}`)] : [],
     row.C.length > 0 ? [bold("for_you_to_tick"), ...row.C.map((line) => `- [ ] ${line.text}`)] : [],
-    needsPlace,
   ].filter((part) => part.length > 0);
   const cleanUp = parts.length === 0 ? [say.nothing_to_clean] : parts.flatMap((part, index) => (index === 0 ? part : ["", ...part]));
   const labels = [...row.A, ...row.C, ...row.U].map((line) => line.label);

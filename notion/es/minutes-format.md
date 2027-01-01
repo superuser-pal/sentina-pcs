@@ -1,6 +1,6 @@
 # Formato de las notas de reunión
 
-Es la copia en español de [minutes-format.md](../minutes-format.md), para un espacio de Notion en español o para quien prefiera sus notas en español. El cerebro lee igual las notas escritas con cualquiera de los dos prompts, tenga el idioma que tenga. Pégalo en el chat de Notion AI de la página de la reunión, con la transcripción en la página, o ejecútalo en otra herramienta y pega el resultado; sin Notion AI, tu agente escribe las notas con este mismo texto. Los pasos para pegarlo están en [pasting-the-minutes-prompt.md](../pasting-the-minutes-prompt.md), en inglés.
+Es la copia en español de [minutes-format.md](../minutes-format.md), para un espacio de Notion en español o para quien prefiera sus notas en español. El cerebro lee igual las notas escritas con cualquiera de los dos prompts, tenga el idioma que tenga. Di «escribe las notas» y tu IA sigue este texto: Claude Code o Codex en tu cerebro, o una aplicación de Claude o de ChatGPT conectada a Notion, con la página Escribir notas de Skills. También puedes ejecutarlo en otra herramienta y pegar el resultado; los pasos están en [pasting-the-minutes-prompt.md](../pasting-the-minutes-prompt.md), en inglés.
 
 Las palabras que el cerebro reconoce (los títulos, **Solo la reunión**, **Usar en el cerebro** y las demás) están en el repo, en `src/text/words.ts`. Se cambian solo allí, y este prompt con ellas.
 
@@ -76,7 +76,7 @@ Reglas:
 
 ## Qué haces tú con ellas
 
-- **Deja la transcripción en la página** y ejecuta el prompt en el chat de Notion AI de esa página, con esta línea al final: «Escribe las notas en esta página, debajo de la transcripción, y nada más.» Las notas citan la transcripción, así que una reunión con notas y sin transcripción no se procesa.
+- **Deja la transcripción en la página** y di «escribe las notas», o ejecuta el prompt en otra herramienta con esta línea al final: «Escribe las notas en esta página, debajo de la transcripción, y nada más.» Las notas citan la transcripción, así que una reunión con notas y sin transcripción no se procesa.
 - **Marca las acciones rápidas ya hechas** antes de poner la reunión en **Listo**. Cada una que siga sin marcar se convierte en una tarea. Para dejar una fuera, márcala o bórrala.
 - **Da forma a una tarea** en su desplegable **Alcance**, antes de Listo. La **Fecha límite** se escribe como `AAAA-MM-DD`.
 - **Corrige una línea** del resumen si hace falta, y conserva la etiqueta del final: una línea sin etiqueta detiene la reunión.

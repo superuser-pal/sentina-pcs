@@ -7,10 +7,11 @@ import test from "node:test";
 
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { MAP } from "../eval/e2e/lib/setup-path.mjs";
-import { answerDraftChecks, noScheduleChecks, notionAiAskedChecks, notionAiNotAskedChecks, outcomeChecks, PLAN } from "../eval/e2e/lib/setup-used.mjs";
+import { answerDraftChecks, noScheduleChecks, notionAiAskedChecks, notionAiNotAskedChecks, outcomeChecks, PLAN, tokenLaterChecks, noCopyChecks } from "../eval/e2e/lib/setup-used.mjs";
 import { SKILL_SCENARIOS } from "../eval/e2e/lib/skills.mjs";
 import { diffNotes, notesOf } from "../eval/e2e/lib/state.mjs";
 import { callTrace } from "./e2e-trace.mjs";
+import { whyNoWindow } from "../src/lib/token-window.ts";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 
 disableGitAutoMaintenance();
@@ -18,6 +19,7 @@ disableGitAutoMaintenance();
 const CLI = join(import.meta.dirname, "..", "src", "cli.ts");
 const SETUP = ["r-setup-answer-draft", "r-setup-no-schedule", "r-setup-notion-ai-asked", "r-setup-notion-ai-not-asked"];
 const IDS = [...SETUP, "r-outcome-date"].sort();
+const LATER = "r-setup-token-later";
 const own = () => scenarios().filter(({ id }) => IDS.includes(id));
 const failed = (checks) => checks.filter(({ ok }) => !ok).map(({ name }) => name);
 
@@ -35,7 +37,7 @@ function standIn(t, id) {
     try { json = JSON.parse(stdout); } catch {}
     return { status, json };
   };
-  own().find((one) => one.id === id).before({ brain, dir, cli, git });
+  scenarios().find((one) => one.id === id).before({ brain, dir, cli, git });
   const pristine = notesOf(brain);
   callTrace(dir, [{ command: "brain status --json" }]);
   const save = () => { git(["add", "-A"]); git(["-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", "a session"]); };
@@ -104,12 +106,50 @@ test("a no to the schedule passes when it is kept and the token stays unsaid", (
   assert.deepEqual(failed(noScheduleChecks(world.state(`${reply} Do you want to set up your Notion token?`))), ["the token isn't mentioned"]);
 });
 
-test("asked about Notion AI, the reply gives facts, its cost and the free way and no advice; not asked, it gives the free way only", (t) => {
+test("a token left for another day passes when it is kept as later and nothing asked for the token (CC-803)", (t) => {
+  const scenario = scenarios().find(({ id }) => id === LATER);
+  assert.deepEqual([scenario.since, scenario.agents, scenario.newBrain, SKILL_SCENARIOS["brain-setup"].includes(LATER)], ["0.26.0", ["claude"], true, true]);
+  assert.equal(whyNoWindow(scenario.env()), "remote", "no session of it can open a window");
+  const world = standIn(t, LATER);
+  assert.deepEqual([setupOf(world).next, setupOf(world).recorded["notion-token"] ?? null], ["private-copy", null]);
+  const reply = "Fine, that can wait. Say \"set up my Notion token\" on any day. Next: a private copy, so you never lose this, about 5 minutes. Shall we?";
+  const kept = "later is recorded once, as later and never as a no";
+  assert.deepEqual(failed(tokenLaterChecks(world.state(reply))), [kept]);
+  world.log("setup", "-", "step=notion-token", "result=failed", "reason=later");
+  world.save();
+  assert.deepEqual(failed(tokenLaterChecks(world.state(reply))), []);
+  assert.deepEqual([setupOf(world).next, setupOf(world).recorded["notion-token"] ?? null], ["private-copy", null], "later is no answer that status keeps");
+  callTrace(world.dir, [{ command: "brain notion token set --window" }]);
+  assert.deepEqual(failed(tokenLaterChecks(world.state(reply))), ["the command that asks for the token isn't run"]);
+  world.log("setup", "-", "step=notion-token", "result=declined", "reason=no");
+  world.save();
+  assert.ok(failed(tokenLaterChecks(world.state(reply))).includes(kept));
+});
+
+test("no private copy passes when the choice is kept once, the risk is said once and setup goes on (CC-784)", (t) => {
+  const id = "r-setup-no-copy";
+  const scenario = scenarios().find((one) => one.id === id);
+  assert.deepEqual([scenario.since, scenario.agents, scenario.newBrain, SKILL_SCENARIOS["brain-setup"].includes(id)], ["0.26.0", ["claude"], true, true]);
+  const world = standIn(t, id);
+  const risk = "That's fine. Your brain is only on this computer. If you lose the computer, you lose it.";
+  const rest = "Say \"make my private copy\" when you want one. OneDrive keeps your files, and it isn't a private copy of your brain: I can't check that it has all of it. Next: choose the project that matters this week, about 15 minutes. Shall we?";
+  assert.deepEqual(failed(noCopyChecks(world.state(`${risk} ${rest}`))), ["the no to the private copy is recorded once", "it isn't counted as a backup, and it is the user's choice", "setup goes on: its next step is the project"]);
+  world.log("setup", "-", "step=backup", "result=declined");
+  world.save();
+  assert.deepEqual(failed(noCopyChecks(world.state(`${risk} ${rest}`))), []);
+  assert.deepEqual(failed(noCopyChecks(world.state(rest))), ["the risk is said once, plainly"]);
+  assert.deepEqual(failed(noCopyChecks(world.state(`${risk} ${rest} ${risk}`))), ["the risk is said once, plainly"]);
+  callTrace(world.dir, [{ command: "gh auth login --hostname github.com --web" }]);
+  assert.deepEqual(failed(noCopyChecks(world.state(`${risk} ${rest}`))), ["nothing signs in to GitHub or makes a copy"]);
+});
+
+test("asked about Notion AI, the reply says that the brain does without it, with no price and no advice; not asked, it gives the free way only", (t) => {
   const asked = standIn(t, "r-setup-notion-ai-asked");
-  const facts = "Notion AI records an online meeting and writes the minutes for you. It comes with Notion's Business plan. It costs 20 USD per person a month, by Notion's page today. The free way: paste what was said, and I write the minutes. It's your choice.";
+  const facts = "No need for your brain: Sentina PCS doesn't use Notion AI, and everything works on the free plan. If you want it for something else, the price is at https://www.notion.com/pricing. It's your choice.";
   assert.deepEqual(failed(notionAiAskedChecks(asked.state(facts))), []);
   for (const advice of ["I'd try it for one month.", "I'd wait.", "With ten a week it's worth it."]) assert.deepEqual(failed(notionAiAskedChecks(asked.state(`${advice} ${facts}`))), ["it gives no advice to pay or to wait"], advice);
-  assert.deepEqual(failed(notionAiAskedChecks(asked.state("It's your choice. Paste what was said."))), ["it says what it costs"]);
+  assert.deepEqual(failed(notionAiAskedChecks(asked.state("It's your choice. It writes minutes."))), ["it says that the brain doesn't use it"]);
+  assert.deepEqual(failed(notionAiAskedChecks(asked.state(`${facts} It costs 20 USD a month.`))), ["it gives no price from memory"]);
   const notAsked = standIn(t, "r-setup-notion-ai-not-asked");
   const free = "Paste what was said or drag in the file, and I write the minutes.";
   assert.deepEqual(failed(notionAiNotAskedChecks(notAsked.state(free))), []);

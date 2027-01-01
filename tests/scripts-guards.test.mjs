@@ -28,8 +28,12 @@ test("each check names a script or test file that exists, and how to repair it",
   }
 });
 
-test("the two checks that failed builders again and again are in the list (CC-720)", () => {
-  for (const file of ["tests/scripts-macos-tests.test.mjs", "tests/scripts-word-budget.test.mjs"]) assert.ok(CHECKS.some(({ run }) => run.includes(file)), file);
+test("the checks that failed builders again and again are in the list (CC-720, CC-804, CC-807)", () => {
+  const files = [
+    "tests/scripts-macos-tests.test.mjs", "tests/scripts-word-budget.test.mjs", "tests/skills-commands.test.ts", "tests/installer.test.mjs", "tests/product-name.test.ts",
+    "tests/made-up-language.test.ts", "tests/text-space-rows.test.ts", "tests/rollback-before-0-22-0.test.ts", "tests/setup-spanish.test.ts", "tests/setup-used.test.ts",
+  ];
+  for (const file of files) assert.ok(CHECKS.some(({ run }) => run.includes(file)), file);
 });
 
 test("every check runs to its end, and a failure gives its repair, its output and a failed result", async () => {
@@ -56,4 +60,11 @@ test("a check whose tests were all skipped is not called ok", async () => {
   assert.match(output, /^not run on this system {2}coloured /m);
   assert.match(output, /^ok {2}partly /m);
   assert.match(output, /^Guards passed in /m);
+});
+
+test("a check that runs one test by its name names one that is there", () => {
+  for (const { name, run } of CHECKS) {
+    const named = /--test-name-pattern="([^"]+)" (\S+)/.exec(run);
+    if (named !== null) assert.match(readFileSync(new URL(`../${named[2]}`, import.meta.url), "utf8"), new RegExp(`^test\\("[^"]*${named[1]}`, "m"), name);
+  }
 });

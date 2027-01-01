@@ -16,26 +16,26 @@ Build the Documents module first if your space doesn't have it ([documents.md](d
 
 ### 2 · Views and the Ask button
 
-**Notion AI**, on each page in turn:
-> - Home: next to the button "Quick capture", add a button "Ask the brain": Add page to "Inbox", set Kind = Ask and Brain Status = New, open the page after creation.
+**Your agent**, on each page in turn:
+> - Home, only if yours is the one of before 0.26.0 (on the new one you ask in the chat): next to the button "Quick capture", add a button "Ask the brain": Add page to "Inbox", set Kind = Ask and Brain Status = New, open the page after creation.
 > - Knowledge, in its Documents tab: add a view "Which reports do I have?" of Documents, List: Origin is Report; sort Last edited time descending; show Name, Project, Area, Refresh asked, What to fix.
+> - Home, only if yours is the one of 0.26.0 (the top page of its template, or New Home): last in the right column, the text "What your brain knows is in Knowledge.", with "What your brain knows" in bold and "Knowledge" a link to that page. It is there already: leave it.
 >
 > Don't change anything else.
 
-### 3 · The Refresh report button and the layout
+### 3 · Refreshing a report, and the layout
 
 **By hand** (the API can't create buttons or edit page layouts):
-1. **Documents → Update:** open Documents as a full page → `•••` → Properties → **New property** → **Button**, named "Update", with the label "Refresh report". Action **Send message to** Notion Brain Assistant, with the Refresh report message of [views-guide.md](../views-guide.md) §9. It shows on every Documents row; Notion Brain Assistant acts on it only on a report. To queue a full refresh from Git instead, tick **Refresh asked** by hand.
-2. **Accept** is the Documents module's button (label "Accept"): it works for a refreshed report as for a write-up.
-3. **Page layout** (open any Documents row → **Customize layout**): put Update in the heading, next to Write and Accept, and Refresh asked and What to fix first in the collapsed group More ([views-guide.md](../views-guide.md) §9).
+1. **Documents → no Update button** (0.26.0, [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1): to refresh a report, tick **Refresh asked** on its page, or say "refresh this report" in your brain.
+2. **Page layout** (open any Documents row → **Customize layout**): put Refresh asked and What to fix first in the collapsed group More ([views-guide.md](../views-guide.md) §9).
 
 ### Verify
 - [ ] `brain modules` shows `reports` and `documents` on, with nothing missing.
-- [ ] **Ask the brain** on Home creates an Inbox row with Kind Ask and Brain Status New.
+- [ ] **Ask the brain**, on a Home of before 0.26.0, creates an Inbox row with Kind Ask and Brain Status New.
 - [ ] After the next catch-up, the Ask row is Done and its Report relation links a Documents page with Origin Report, which shows in Knowledge's "Which reports do I have?", with its Project and Area (from 0.19.0 a project or area page shows no reports, docs/notion-space-design.md §4).
-- [ ] Ticking **Refresh asked** by hand on that page queues a full refresh: the next catch-up rewrites the report in place (same page) and clears the box (it waits while a Proposed refresh or an unaccepted edit is on the page).
-- [ ] Clicking **Refresh report** adds one toggle "Proposed refresh · based on Notion" at the end of the page and ticks nothing; a second click replaces only that toggle. After you replace the report text with its contents, delete the toggle and click **Accept**, the next catch-up shows the change and imports it.
+- [ ] Ticking **Refresh asked** by hand on that page queues a full refresh: the next catch-up rewrites the report in place (same page) and clears the box (it waits while a Proposed refresh or an edit of yours is on the page).
+- [ ] After you edit a report's text, "take in this document" in your brain shows the change and imports it after your yes.
 
 ## Turning it off
 
-The brain stops answering Ask rows and refreshing reports, and no longer publishes reports to Notion; "report on …" in chat still works and answers in chat. Documents stays on. You may hide: the Ask the brain button on Home, the "Reports" headings on project and area pages made before 0.19.0, the "Which reports do I have?" view, and the Update button, Refresh asked and What to fix in the Documents layout. Turning Documents off turns Reports off too.
+The brain stops answering Ask rows and refreshing reports, and no longer publishes reports to Notion; "report on …" in chat still works and answers in chat. Documents stays on. You may hide: the Ask the brain button on a Home of before 0.26.0, the "Reports" headings on project and area pages made before 0.19.0, the "Which reports do I have?" view and, with it, the last line of the new Home ("What your brain knows is in Knowledge."), which then leads to nothing, and the Update button, Refresh asked and What to fix in the Documents layout. Turning Documents off turns Reports off too.

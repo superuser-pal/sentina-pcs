@@ -29,10 +29,10 @@ One item per module, in the order above. `on` follows schema §12 (all `true` ex
 
 **Factories (0.18.0, 0113 §1).** Its list item also has `"asked"`: `true` when `modules.factories` is present. Its `databases` is `["factories"]`, and `missing` also has `tasks.factory` while `notion.tasks.properties.factory` is empty and Tasks is on.
 - `on factories` sets the key to `true` and, in the same write, gives every `repos` entry that has no Factory one (§5.16's rules, in `repos` order). `data` adds `"factories": ["fac-7k2m9q4x"]`, the ids made. Run again, it makes the missing ones, if any.
-- `off factories` writes `false` even when the key was absent (that is the recorded "no", linked-repos.md §1.2): then `changed` is `true`, with `on` false before and after. It deletes no entry.
+- `off factories` writes `false` even when the key was absent (the recorded "no" up to 0.25.0; since 0.26.0 a no writes nothing, linked-repos.md §1.2): then `changed` is `true`, with `on` false before and after. It deletes no entry.
 - The skill then follows `notion/modules/factories.md`, sets `notion.databases.factories` and `notion.tasks.properties.factory` with `config set`, publishes the rows, and writes each Factory's first overview.
 
-Turning a module on in Notion is the skill's job, with the user: it follows the module's steps in `notion/modules/<module>.md` (Notion AI prompts for its databases, buttons and layouts by hand, then `config set` for each id), and the next catch-up uses the module. Turning one off deletes nothing (schema §12).
+Turning a module on in Notion is the skill's job, with the user: it follows the module's steps in `notion/modules/<module>.md` (prompts for its databases, buttons and layouts by hand, then `config set` for each id), and the next catch-up uses the module. Turning one off deletes nothing (schema §12).
 
 **Language** (0.24.0, [language.md](../language.md)): the human lines are in the brain's language; a module's name and the keys in `missing` are what `brain.json` holds, the same in both.
 

@@ -9,6 +9,7 @@ import { processAlive, RUNS_DIR } from "./run-log.ts";
 import { warningTexts } from "../text/remaining.ts";
 
 export const RECORDS_LOCK_PATH = `${RUNS_DIR}/records.lock`;
+const WORKFLOW_LOCK = "brain-workflow.lock";
 const WAITS_MS = [10, 20, 40, 80, 160, 320, 480, 640];
 const HELD_OPEN = new Set(["EPERM", "EACCES", "EBUSY"]);
 
@@ -28,6 +29,10 @@ export async function withRecordsLock<T>(root: string, record: string, work: () 
 
 export function withPublishLock<T>(root: string, work: () => Promise<T>): Promise<T> {
   return withLockFile(root, PUBLISH_LOCK_PATH, [], work, warningTexts().publish_busy, PUBLISH_LOCK_PATH);
+}
+
+export function withWorkflowLock<T>(gitDirectory: string, work: () => Promise<T>): Promise<T> {
+  return withLockFile(gitDirectory, WORKFLOW_LOCK, [...WAITS_MS, 1000, 1000, 1000, 1000, 1000], work, warningTexts().records_busy("_workflows/"), "_workflows/");
 }
 
 async function withLockFile<T>(root: string, lock: string, waits: readonly number[], work: () => Promise<T>, message: string, record: string): Promise<T> {

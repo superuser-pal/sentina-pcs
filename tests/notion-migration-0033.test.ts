@@ -69,7 +69,7 @@ test("0033's A1 holds Sort's tabs in the author's order, and Home has none of th
   assert.ok(a1.includes(SORT_TABS.map((t) => `**${t}**`).join(", ")), "A1's order");
   assert.match(a1, /\*\*Move to\*\* → \*\*Sort\*\*/);
   const home = between(await read("notion/views-guide.md"), "## 1. Home", "## 2. Tasks");
-  assert.doesNotMatch(between(home, "| # | Tab | View name |", "\n\n"), /with no place|\| 2 \| — \| To review/);
+  assert.doesNotMatch(between(home, "| # | Block | View name |", "\n\n"), /with no place|\| 2 \| — \| To review/);
   assert.doesNotMatch(between(await read("notion/prompts/07a-home.md"), "```text", "\n```\n"), /Needs a place|Needs you|"To review"/);
   assert.doesNotMatch(between(await read("notion/prompts/01-pages.md"), "```text", "\n```\n"), /^"Home"$/m);
 });
@@ -109,7 +109,7 @@ test("the Spaces' tabs: no Questions or Risks in Tasks, Done and no Factories in
   assert.match(await read("spec/schema.md"), /- `kind` \(0099 §4, from 0\.16\.0\): a select property with the options Task, Question and Risk/);
 });
 
-test("B1 rewrites only the old gray line, in place, from the texts migrations 0003 and 0015 wrote, to the design's line", async () => {
+test("B1 rewrites only the old gray line, in place, from the texts migrations 0003 and 0015 wrote, to the line the design had until 0.26.0", async () => {
   const b1 = between(await read(MIGRATION), "### B1 · ", "\n## Part C");
   const m0003 = await read("notion/migrations/0003-look-pass.md");
   const m0015 = await read("notion/migrations/0015-workflow-settings-on-projects-and-areas.md");
@@ -120,7 +120,7 @@ test("B1 rewrites only the old gray line, in place, from the texts migrations 00
   assert.ok(m0015.includes(olds[2]!), "(c) is 0015's line");
   const current = "The brain writes only inside its toggles: Project brief and Decision log, and Workflow or Repo tasks when you connect work or link a repo.";
   assert.ok(b1.includes(`\`${current}\``));
-  assert.ok((await read("docs/notion-space-design.md")).includes(current));
+  assert.ok((await read("docs/notion-space-design.md")).includes(current.replace("Workflow or Repo tasks when you connect work or link a repo", "Repo tasks when you link a repo")));
   for (const old of olds) assert.ok(old.startsWith("Brief and Decision log") || old.startsWith("The brain writes only inside its toggles: Brief and Decision log"));
   assert.ok(!current.startsWith("The brain writes only inside its toggles: Brief and Decision log"), "the current line is never matched");
   assert.match(b1, /`PATCH \/v1\/blocks\/\{id\}`/);
@@ -142,7 +142,7 @@ test("the agent notes are in the README, and 0033 points at them", async () => {
   assert.ok(notes.includes('"annotations": <the annotations it read>'), "a rewritten text keeps its style");
   assert.match(notes, /direct `PATCH \/v1\/blocks\/\{id\}`/);
   assert.match(notes, /"archived" defaults to true, so a call through it that leaves out `archived: false` moves the block to the trash/);
-  assert.match(notes, /pick the one under the top page that holds Brain Data, as \[\.\.\/brain-assistant\.md\]\(\.\.\/brain-assistant\.md\)'s Setup step 2 does/);
+  assert.match(notes, /pick the one under the top page that holds Brain Data\./);
   assert.match(notes, /0032-alert-archive-cancelled-people-countdown-and-needs-a-place\.md\)'s A12/);
   const migration = await read(MIGRATION);
   assert.ok(migration.includes("[the agent notes](README.md#notes-for-the-agent-every-migration)"));
@@ -153,7 +153,7 @@ test("the agent notes are in the README, and 0033 points at them", async () => {
 test("the template has no Example rows; setup's search and the guard stay, for duplicates of older templates", async () => {
   const template = await read("notion/TEMPLATE.md");
   assert.match(template, /\*\*The databases on Brain Data are empty:\*\* from 0\.20\.0 it carries no Example rows/);
-  assert.match(template, /7\. \*\*No Example rows\*\* \(0\.20\.0,[^\n]*The twelve databases on Brain Data stay empty, as step 4 left them; Spaces keeps its eight rows and Skills its eleven\./);
+  assert.match(template, /7\. \*\*No Example rows\*\* \(0\.20\.0,[^\n]*The twelve databases on Brain Data stay empty, as step 4 left them; Spaces keeps its eight rows and Skills its three\./);
   assert.match(template, /^4\. \*\*Empty every database\.\*\* [^\n]*\*\*Never empty Spaces:\*\*/m);
   assert.doesNotMatch(template, /Leave every database empty/);
   assert.doesNotMatch(template, /These are examples\./);
@@ -176,22 +176,21 @@ test("the template has no Example rows; setup's search and the guard stay, for d
   assert.match(design, /\*\*From 0\.20\.0 it carries no Example rows\*\*/);
 });
 
-test("Home is the top page: the System callout, the version line looked for inside callouts and columns, and the three questions", async () => {
+test("Home is the top page: System at its foot, the version line looked for inside callouts and columns, and the two questions", async () => {
   const design = await read("docs/notion-space-design.md");
   const homeRow = design.split("\n").find((l) => l.startsWith("| **Home** |"))!;
-  assert.match(homeRow, /then the \*\*System\*\* callout \(§10: First things first, How it works, Skills, Brain Data, Archive, the line "\*\*Everyday guide\*\* · Daily actions, buttons and Notion AI prompts\."/);
-  assert.match(homeRow, /\*\*Gone from Home in 0\.20\.0\*\*/);
-  assert.match(homeRow, /\*\*Right column,\*\* top to bottom: the \*\*Start here\*\* callout \(§10; before 0\.20\.0 the top page's first block\); then a callout holding the buttons/);
-  assert.match(design, /\| \*\*Start here\*\* callout \| [^|]*the callout sits at the top of its \*\*right column\*\*, above the buttons' callout/);
-  assert.match(design, /From 0\.20\.0 \(0136 §2\) the four sentences after the bold "Start here:" are gray\./);
+  assert.match(homeRow, /\*\*At the foot of the page, below the columns, when Home is the top page:\*\* a closed toggle \*\*System\*\* with the pages that live under it, and in the template the Template version line alone below it/);
+  assert.match(homeRow, /\*\*Right column,\*\* top to bottom: in the template, the \*\*Start here\*\* callout \(§10\); then three buttons/);
+  assert.match(design, /\| \*\*Start here\*\* callout \| [^|]*the callout sits at the top of its \*\*right column\*\*, above the buttons/);
+  assert.match(design, /From 0\.20\.0 \(0136 §2\) the sentences after the bold "Start here:" are gray\./);
   assert.match(await read("notion/prompts/01-pages.md"), /add a callout with Notion's info icon\. Its text is "Start here:" in bold, then these sentences, in gray:/);
   assert.match(await read("notion/prompts/07a-home.md"), /In the right column, top to bottom:\nFirst the "Start here" callout, moved here from the top of the page, unchanged\./);
-  assert.match(await read("notion/TEMPLATE.md"), /at the top of Home's right column, above the buttons' callout/);
+  assert.match(await read("notion/TEMPLATE.md"), /at the top of Home's right column, above the buttons/);
   assert.match(await read(MIGRATION), /\*\*The right column, top to bottom:\*\* the \*\*Start here\*\* callout, the buttons' callout,/);
   for (const path of ["docs/notion-space-design.md", "notion/views-guide.md", "notion/TEMPLATE.md", MIGRATION, DECISION]) assert.doesNotMatch(await read(path), /not settled|CC-493's open question|is proposed|placeholder:/, path);
   assert.match(await read("spec/setup.md"), /including the blocks inside its callouts and its columns/);
   const labels = between(design, "**Labels on Home, the Domain home", "| Database | Template body |");
-  assert.match(labels, /\*\*Three names on Home are questions\*\*[^\n]*"What's in my inbox\?", the Projects tab's view "What's active\?" and the toggle heading "What did the brain take in\?"/);
+  assert.match(labels, /\*\*Two names on Home are questions\*\*[^\n]*"What's in my inbox\?" and the Projects tab's view "What's active\?"/);
   assert.match(await read("notion/migrations/0033-sort-home-on-the-top-page-the-areas-buttons-and-no-example-rows.md"), /rename the view \*\*Inbox\*\*, in the buttons' callout, to `What's in my inbox\?`; the view \*\*Active\*\*, in the Projects tab, to `What's active\?`; and the toggle heading \*\*Taken in\*\* to `What did the brain take in\?`/);
 });
 

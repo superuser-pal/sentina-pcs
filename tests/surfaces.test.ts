@@ -44,7 +44,7 @@ test("an older extract version or full copy of an excluded paragraph is no longe
   assert.ok((await ask(dir, "zebrafish95k", "--types", "source")).json.data.candidates.some((c: { id: string }) => c.id === id), "v1 is retrievable before the exclusion");
   const v2 = await extract(dir, "Meeting only", "--previous", id);
   assert.equal(v2.code, 0, v2.stdout);
-  const after = (await ask(dir, "zebrafish95k", "--types", "source,concept")).json.data.candidates as { id: string }[];
+  const after = (await ask(dir, "zebrafish95k", "--types", "source,reference")).json.data.candidates as { id: string }[];
   assert.deepEqual(after.filter((c) => c.id === id || c.id.startsWith("con-")), [], "neither the older source nor the claim resting on it");
 });
 

@@ -30,7 +30,7 @@ If work is unfinished, write **one** line under its task row, in the repo's task
 
 ### 3.2 Show at most five candidates
 
-Choose them in this order: reusable constraints, then decisions with their reasons, then costly lessons. When there are more, say how many. Every "remember this" from the session is shown as well, beyond the five. A candidate about how the brain works is a rule: show it with its place and apply it as §6 says.
+Choose them in this order: reusable constraints, then decisions with their reasons, then costly lessons. Rows of a table the user pasted to try, or that you read live for them ([your-table.md](your-table.md)), are never a candidate. When there are more, say how many. Every "remember this" from the session is shown as well, beyond the five. A candidate about how the brain works is a rule: show it with its place and apply it as §6 says.
 
 For each:
 
@@ -46,7 +46,7 @@ For each:
 - **Reach:** the narrowest the user's words support, from the pack's `caller` (or the folder's `.brain`). A rule said about this repo or project is `project` with the caller's project; about a whole area, `area` with its area; about a technology, `stack` with that stack. Use `general` only for explicit global wording ("always", "in every repo").
   - **When the narrow reach has no id** (the repo is linked without a project, or without that stack), don't widen it silently. Show `Reach: none yet: this repo isn't placed under a project`, and offer two answers: save it as `general`, or place the repo first (`brain link <repo> --project <prj-id> --brain <brain path>`), then save it as `project`. Decide the reach before you show the candidate, so the user approves what is saved.
 - **`inferred`** when the user didn't say it in those words, with one to three examples from the session.
-- **Replaces** when an eligible memory says something different. Find it with `brain recall --search "<the subject>" --json`.
+- **Replaces** when an eligible memory says something different. Find it with `brain recall --search '<the subject>' --json`.
 
 Then: "Say yes, an edit, or no for each (1 yes, 2 no)."
 
@@ -86,13 +86,13 @@ The decision, for each proposal id that `proposal new` returned, with the curren
 - `origin`: the `repo` of the folder's `.brain`, or `brain`.
 - **A candidate that replaces a memory:** after its `new_item` is applied, a second proposal `{ "kind": "supersede", "title": "…", "why": "…", "source": "<the session key>", "passages": ["<the session key>"], "target": "<the new mem- id>", "supersedes": "<the old mem- id>" }`, approved the same way. The old memory stays, archived.
 
-Before you write in the brain, read `<brain path>/.agents/write-path.md`: the rules for every write there. Then commit in the brain: `git -C <brain path> add -A memories _proposals _agreed/state.json log` and `git -C <brain path> commit -m "memory: <title>"` (or `memory: <n> lessons`). The brain path is `brain status --json`'s. Push per `settings.push`, never off the brain's working branch: the memory belongs on the working branch (`brain status`'s `branch.working`), and you never create a branch, a worktree or a pull request in the brain (decision 0086). With the warning `BRAIN_OFF_WORKING_BRANCH` and `on_working` `false` (or `working` `null`), commit but don't push: "fix my backup" brings the commit back. Then end with the backup line (brain-setup references/backup.md, "The report's last line"), with " in a session in your brain" before its full stop, since "fix my backup" runs only there: none after a push that succeeded; `<n> changes not backed up yet (Back up after each run: remind me).` with `remind`; `Not backed up: <reason>. Say "fix my backup" in a session in your brain.` when the push failed or wasn't made. From a linked repo, this is one of the two writes the brain gets; the other is a line of "My rules" (§6). Everything else stays read-only.
+Before you write in the brain, read `<brain path>/.agents/write-path.md`: the rules for every write there. Then commit in the brain: `git -C <brain path> add -A memories _proposals _agreed/state.json log` and `git -C <brain path> commit -m 'memory: <title>'` (or `memory: <n> lessons`), the title with only its letters, digits, spaces and `.,:?-`: each other sign, an apostrophe too, becomes a space there. The brain path is `brain status --json`'s. Push per `settings.push`, never off the brain's working branch: the memory belongs on the working branch (`brain status`'s `branch.working`), and you never create a branch, a worktree or a pull request in the brain (decision 0086). With the warning `BRAIN_OFF_WORKING_BRANCH` and `on_working` `false` (or `working` `null`), commit but don't push: "fix my backup" brings the commit back. Then end with the backup line (brain-setup references/backup.md, "The report's last line"), with " in a session in your brain" before its full stop, since "fix my backup" runs only there. From a linked repo, this is one of the two writes the brain gets; the other is a line of "My rules" (§6). Everything else stays read-only.
 
 End with one line: `Saved <n> lessons; <n> declined. Stopped line on <task>.` (or `No work left open.`).
 
 ## 4. Searching memories
 
-`brain recall --search "<words>" --json` returns the approved memories that reach this folder, ranked. When a decision needs a memory's whole text, read it with `brain query --read <mem-id> --json`: it returns a memory that reaches this folder, is approved and is replaced by nothing.
+`brain recall --search '<words>' --json` returns the approved memories that reach this folder, ranked. When a decision needs a memory's whole text, read it with `brain query --read <mem-id> --json`: it returns a memory that reaches this folder, is approved and is replaced by nothing.
 
 **History, only for a question about the past** ("what was the rule before it changed?"): add `--include-superseded` to the search, which also returns the replaced memories that reach this folder and aren't drafts, after the current ones, each marked `superseded_by`. Read a replaced memory's whole text with `brain query --read <mem-id> --historical --json`; without `--historical` it is withheld. Give the old rule as history and name what replaced it. A memory you retired (§8) has `retired_on` and nothing that replaced it: the search doesn't return it, so read it by its id with `--historical`, and call it retired. A question about how things are now, and the "Replaces" check of §3.2, never use either form.
 
@@ -123,7 +123,7 @@ The user can send it to the other place ("save it as a memory"): say the new pla
 **Write it,** after the yes:
 1. **Look for a contradiction:** read `rules` in `brain recall --list --json`. It holds the brain's rules in every folder, so never open the brain's files for this from a linked repo. When the new rule contradicts a line, show both and ask which stands: the new one replaces that line, the old one stays and nothing is written, or both stay because the user says they don't conflict.
 2. **Edit only the `## My rules` section** of `<brain path>/AGENTS.md` (the path is `brain status --json`'s): add `- <the rule>`, with no date, at the end of the section, before the next `## ` heading or at the end of the file. Never put it inside the style block, the structure block or an HTML comment. No `## My rules` heading after the rules block: add the heading at the end of the file first. The rules block's markers are missing: write nothing and say why.
-3. **Commit that file alone,** once you have read `<brain path>/.agents/write-path.md`: `git -C <brain path> commit -m "rules: <the first words of the rule>" -- AGENTS.md`. Uncommitted edits already in `AGENTS.md` would go with it: name them and ask first. Push per `settings.push`, and end with the backup line, as §3.3 says. Nothing goes to `brain.json` or to Notion.
+3. **Commit that file alone,** once you have read `<brain path>/.agents/write-path.md`: `git -C <brain path> commit -m 'rules: <the first words of the rule>' -- AGENTS.md`, those words written as §3.3 says for a title. Uncommitted edits already in `AGENTS.md` would go with it: name them and ask first. Push per `settings.push`, and end with the backup line, as §3.3 says. Nothing goes to `brain.json` or to Notion.
 
 Confirm in one line: `Added to My rules: "Keep minutes under one page."`
 

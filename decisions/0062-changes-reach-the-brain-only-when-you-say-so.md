@@ -4,6 +4,8 @@
 **Date:** 2026-11-02
 **Amends:** 0055 (selection after ingestion), 0058 (what a deleted block does)
 **Amended by:** [0191](0191-your-edits-in-notion-count-with-an-undo.md) (2026-12-30; 0.26.0): a key fact deleted in Notion is noticed, and a page's text is read before it is written, so the accepted gap is only in the lines being written. Text deleted from a page already taken in is still not a request
+**Amended by:** the author's answer of 2026-12-31 (0.26.0; CC-768), "yes, ask me once at the next catch-up": text the user **adds** to a document the brain already took in is noticed at the next catch-up and asked about once. The rest is the plan's detail, which the author may change: it is in CC-768's row. Text deleted there is still not a request, and meetings and Inbox rows are still not watched
+**Amended by:** the author's answer of 2026-12-31 (0.26.0; CC-809), "yes" to which text that covers: only added lines, in documents the brain published, leaving out reports and session notes. Words changed inside the old text aren't asked about. From the same day, a page whose text the brain replaces keeps the lines a person typed on it
 
 ## Context
 Test T4 (2026-11-02) showed that Notion's page edit time does not move when a block is deleted. Decision 0055 had the catch-up read every ingested meeting page again and compare it with a saved fingerprint, to find a changed selection. Decision 0058 said a deleted block invalidates an acceptance. Both rely on the edit time. Reading all pages again costs tokens on every run and still misses cases. The user decided on 2026-11-02 that removing text from a page is not a way to tell the brain anything, and chose this over a stored baseline with full-page comparisons after being shown both.

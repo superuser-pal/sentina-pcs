@@ -2,7 +2,7 @@
 
 > **Historical, from 0.20.0** ([decision 0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §4). The published template carries no Example rows and no Brain Data callout about them, and its copy is not seeded. This file is kept, unchanged below, as the record of the rows templates published before 0.20.0 carried: a duplicate of such a template still holds them, and setup's step 4 removes them after one yes (spec/setup.md §6.5). Nothing here is a step for the template any more, and no later release updates it.
 
-The exact content of every `Example · ` row in the published Notion template, the Notion AI prompts that create them and the step that relates them, so a maintainer can rebuild them (decisions 0084 §3, 0087). [TEMPLATE.md](TEMPLATE.md) lists the rows; "Building and updating the template", step 7, uses this file.
+The exact content of every `Example · ` row in the published Notion template, the prompts that create them and the step that relates them, so a maintainer can rebuild them (decisions 0084 §3, 0087). [TEMPLATE.md](TEMPLATE.md) lists the rows; "Building and updating the template", step 7, uses this file.
 
 Every row is invented. They tell one story with synthetic names only: a kickoff meeting with Sam Rivera of Northwind Studio, a client, about refreshing its website. Each title starts with `Example · ` (the word, a space, the middle dot `·`, a space), and each row is left in a state no skill acts on (spec/setup.md §6.5). "Set up my brain" moves them all to Notion's trash after one yes.
 
@@ -25,7 +25,7 @@ Every row is invented. They tell one story with synthetic names only: a kickoff 
 | 13 | Key Results | `Example · Sites launched` | Kind Number, Start 0, Current 1, Target 3 | Goal → 12 |
 | 14 | Factories | `Example · Northwind website` | Workflow empty, Overview as of the day you build it, Archived unticked, Brain ID empty; the Overview below | Area → 2, Projects → 5 |
 
-Rows 1 to 7 are 0084's; rows 8, 9 and 11 to 13 are 0087's; row 10 is the kickoff's open question tracked as a task (decision 0099 §3 to §5, since 0.16.0); row 14 is the folder where the website is built (decision 0113, since 0.18.0): no brain entry stands behind it, so no session or catch-up ever reads or writes it. The Skills database (Notion Brain Assistant's skills) has no Example row. Every Brain ID stays empty: no Example row is ever a brain note.
+Rows 1 to 7 are 0084's; rows 8, 9 and 11 to 13 are 0087's; row 10 is the kickoff's open question tracked as a task (decision 0099 §3 to §5, since 0.16.0); row 14 is the folder where the website is built (decision 0113, since 0.18.0): no brain entry stands behind it, so no session or catch-up ever reads or writes it. The Skills database has no Example row. Every Brain ID stays empty: no Example row is ever a brain note.
 
 There are no Decisions or Questions rows: those databases were retired in 0.16.0 (decision 0099), and the kickoff's decision and question live in the brain, shown in the project's Brief and Decision log. Row 10 is what the minutes' `Track: Waiting On —` on the question's line makes once the meeting is ingested (spec/capture-and-review.md §6.4); the examples show it at once, so the Tasks page's Questions tab has something in it.
 
@@ -136,7 +136,7 @@ Done lately: Home page (20 Nov)
 
 ## The prompts
 
-Run each prompt in Notion AI **on the copy's Brain Data page** (open Brain Data in the template copy, then ask Notion AI there), in this order, then step 7, which sets the relations. Each prompt starts by limiting itself to that page's databases, so a same-named database elsewhere in your workspace is never touched. Check the result after each prompt; run one again if something is missing: each prompt leaves alone what is already there.
+Give each prompt to your agent **for the copy's Brain Data page** (with that page's link), in this order, then step 7, which sets the relations. Each prompt starts by limiting itself to that page's databases, so a same-named database elsewhere in your workspace is never touched. Check the result after each prompt; run one again if something is missing: each prompt leaves alone what is already there.
 
 Rows 1 to 7 may already exist from U-27; prompt 2 adds only the ones missing, and prompt 3 writes the minutes only when the Meeting lacks the lines rows 8 to 11 come from.
 
@@ -180,7 +180,7 @@ Otherwise, add the minutes below at the end of the page, below every block the p
 
 ### Prompt 4: the other six rows
 
-This prompt sets no relation: Notion AI created these rows but left every relation empty. Step 7 sets them.
+This prompt sets no relation: when it was tried, every relation was left empty. Step 7 sets them.
 
 ```text
 Use only the databases on this page. Don't change any row that already exists, and don't create anything except the rows below. A row "exists" when its database has a row with exactly that title. Create each missing row with these properties, and leave every other property empty, every relation empty and every checkbox unticked:
@@ -215,9 +215,9 @@ There is no prompt 6 since 0.16.0: it wrote the Review row's page, which went wi
 
 Only when no Factories row has that title. **The agent** creates it from the Factories database's default template, sets its properties, reads the page back until its Overview toggle is there, and writes row 14's Overview inside that toggle. **By hand:** **New** in Factories, with the default template, then the same. Nothing is written outside the toggle. Set "As of" in the text and Overview as of to the same date and time.
 
-### Step 7: the relations, and the properties Notion AI missed (agent, through the API, with your yes; or by hand)
+### Step 7: the relations, and the properties the prompts missed (agent, through the API, with your yes; or by hand)
 
-Notion AI creates the rows but doesn't reliably set relations, so this step sets them outside Notion AI. **The agent** (the `brain-notion-change` skill, on the copy, after your yes) finds each row on the copy's Brain Data by its exact title, sets what's missing below, and reads every row back: the API can answer 200 and still ignore a write. **By hand:** open each row and pick the related rows in the property. Only fill what is empty: a value already there stays.
+The prompts create the rows but don't reliably set relations, so this step sets them. **The agent** (the `brain-connect-notion` skill, on the copy, after your yes) finds each row on the copy's Brain Data by its exact title, sets what's missing below, and reads every row back: the API can answer 200 and still ignore a write. **By hand:** open each row and pick the related rows in the property. Only fill what is empty: a value already there stays.
 
 The relations of prompt 4's rows. Each relation points to the row with exactly that title:
 

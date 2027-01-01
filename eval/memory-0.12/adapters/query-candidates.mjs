@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const CLI = fileURLToPath(new URL("../../../src/cli.ts", import.meta.url));
-const TYPES = "area,goal,project,person,org,meeting,decision,question,concept,reference,source,memory";
+const TYPES = "area,goal,project,person,org,meeting,decision,question,reference,source,memory";
 const LIMIT = 10;
 
 export default {

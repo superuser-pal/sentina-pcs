@@ -15,6 +15,8 @@ brain log ingest mtg-8c4n2p7w created=4 proposals=3 tasks=1 --json
 { "data": { "path": "log/2026-12.md", "line": "- 2026-12-03T10:22:00Z ingest mtg-8c4n2p7w \"Acme sync\" created=4 proposals=3 tasks=1" } }
 ```
 
+**A `setup` line of `step=backup`** (0.26.0, CC-810) that changes whether the private copy counts, in a brain whose `settings.notion_edits` is `true`, also marks `_assistant/taken-in.json`, so the next plan asks about every edit ([sync-edits.md](sync-edits.md), "The first plan asks"). `data` then has `files`, and the skill commits both.
+
 **What a question writes (0045).** This is the one place for the rule; other documents refer to it.
 - **An ordinary answer changes no knowledge:** no note, source or proposal, and nothing in Notion.
 - **Asked in the home brain,** the brain-query skill then logs the question's statistics, `brain log query - notes_read=<n> seconds=<s>`: how many notes it read and how long the answer took, never the question, the answer or a note's name. The line goes in with the brain's next commit.
@@ -22,9 +24,13 @@ brain log ingest mtg-8c4n2p7w created=4 proposals=3 tasks=1 --json
 
 `brain query` and `brain recall` write no log line themselves. A report you ask for, or an answer you ask to keep, is a write of its own, with its own steps ([cli.md](../cli.md) §6).
 
+**`edits-in` (0.26.0, CC-768)** is written by `sync apply --take-edits` and by an accepted question on edits: `n`, the number for the undo, and `count`. `edits-undo` has `n` and `count` too. No line has a value ([sync-edits.md](sync-edits.md) §5.14.24).
+
 **`notion-read` (0.25.0, CC-608).** `brain log notion-read <id>` says that a session read the note's page in Notion and found it, at a time other than its publication: the read-back of a publication is `@read` ([sync-record.md](sync-record.md)) and gets no line, so one read never has two records. A read that shows the page gone or in the trash is `brain log notion-read <id> result=missing`. A read that couldn't be made (Notion out of reach) logs nothing. The next publication of the page puts the line out of date; `brain status` reads the latest one that counts (`setup.brought`, [status.md](status.md)).
 
 **`notion-space` (0.25.0, CC-733).** `brain log notion-space - --title "<the page's name>" page=<its Notion id> state=started` says that a session made the page of a Space on request; it is written as soon as the page exists, before anything goes on it. `state=made` says that the page is finished and read back; `state=undone` that it went to the trash. A page's last line gives its state. The first line is what lets a later session finish or undo that page and no other, and the time of `made` tells whether the page was changed after it was finished, not by whom ([notion-space-design.md](../../docs/notion-space-design.md) §5.2). `brain log find notion-space` shows both keys and never the title, so the name is read from the page.
+
+**`text-added` and `text-left` (0.26.0, CC-809)** are written by `sync added --answers` (§5.14.25), one line for each Document answered: `text-added <ref-id> lines=<n>`, with `source=<src-id>` when the lines came in as a source of their own, or `text-left <ref-id> lines=<n>`. Neither has a word of the text.
 
 **`catch-up` with `mode=unattended`** (0.18.0): the command sets `waiting` itself, to `counts.waiting` of `proposal list --waiting` (§5.6) when it runs, as the pair before `failed`, or last when there is none. A `waiting` in the arguments (a skill from before 0.18.0) is replaced by the count. No other line is changed.
 

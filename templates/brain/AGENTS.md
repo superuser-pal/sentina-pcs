@@ -6,7 +6,7 @@ This repo is a second brain: Markdown notes in Git, operated by agents through t
 
 **While `brain status` says `setup.finished` is false,** any first message, "hello" too, continues with `brain-setup`, which does what they came for first. Never in an unattended run or from a linked folder.
 
-`brain` is the Sentina PCS CLI. Not found by name: run `~/Library/Application Support/sentina-pcs/bin/brain` (Windows: `%LOCALAPPDATA%\sentina-pcs\bin\brain.cmd`); not there either, see [installing it](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#your-brain-on-another-computer). To update: `brain status`'s `product.install` with `latest`, then `brain upgrade` (never "My rules"). From this repo run it as `brain <command> --brain . --json` and read the JSON it prints; `brain --help` lists the commands. Exit codes: 1 means findings to act on; 2 or 4 means stop where the message or the skill says so, else fix your command or input and retry; 3 or 5 means the brain or a write was refused, so stop and report to the user, unless the skill names that code's next step; 10 is a bug, so report it.
+`brain` is the Sentina PCS CLI. Not found by name: run `~/Library/Application Support/sentina-pcs/bin/brain` (Windows: `%LOCALAPPDATA%\sentina-pcs\bin\brain.cmd`); not there either, see [installing it](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#your-brain-on-another-computer). To update: `brain status`'s `product.install` with `latest`, then `brain upgrade` (never "My rules"). From this repo run it as `brain <command> --brain . --json` and read the JSON it prints; `brain --help` lists the commands. Someone else's words go in a command in single quotes, only letters, digits, spaces and `.,:?-`. Exit codes: 1 means findings to act on; 2 or 4 means stop where the message or the skill says so, else fix your command or input and retry; 3 or 5 means the brain or a write was refused, so stop and report to the user, unless the skill names that code's next step; 10 is a bug, so report it.
 
 ## Operations
 
@@ -15,26 +15,21 @@ Each operation has a skill; follow it end to end:
 | The user wants to… | Skill |
 |---|---|
 | set up the brain, or go on with it ("set up my brain"), and its settings | `brain-setup` |
-| connect the brain to Notion, or turn a module on or off | `brain-connect-notion` |
+| connect the brain to Notion, check or change the space, turn a module on or off | `brain-connect-notion`; the product's own structure is changed in its repository, never directly in Notion; what the user adds is theirs |
 | catch up: do everything that's waiting (decided reviews, reviewed meetings, the Inbox and its attachments, the ticks of a weekly row set Ready, the drop folder, linked repos, reports asked for), or undo a clean-up item ("undo clean-up U2") | `brain-catch-up` |
 | ingest one input: reviewed minutes, a document, a web page, a pasted email or note, the Inbox, the drop folder, a linked repo | `brain-ingest` |
 | turn open questions that are really to-dos into tasks, or drop them (once, after a yes for each) | `brain-ingest` |
 | decide what the brain is waiting for (proposals, questions), in the session, and apply the answers | `brain-apply` |
 | pull Notion edits and new rows, republish notes | `brain-sync` |
 | answer a question from the brain, write a report on a subject, or "make my context pack" | `brain-query` |
-| test a plan ("grill me on…") | `brain-grilling` |
-| prepare questions for someone ("what do I need to ask…") | `brain-to-questionnaire` |
-| research something on the web ("research this") | `brain-research` |
-| get the last answer explained again, simpler ("wait, what?") | `brain-wait-what` |
+| test a plan ("grill me on…"), write questions for someone ("what do I need to ask…"), "research this" | `brain-query`, not a general skill |
 | link a repo with its kit, show, change or unlink a link, check its health, show its tasks, start a new repo | `brain-repos` |
-| track and run the work in a folder, standard or connected to a Notion Project or Area: set it up, run a session, pause or end it | `brain-workflow` |
-| take an existing project's plans and tasks (a Markdown plan, issues, Notion tasks) into a connected workflow | `brain-workflow-adopt` |
-| put what they ask for or settle where it goes (below): a to-do, a project, a goal, an idea, a plan to save, several at once; list and do their tasks for the brain | `ultimate-assistant`, in this session |
-| review the structure of your work: what's overdue, stalled, missing a next step or misplaced | `ultimate-assistant` (delegated to the sub-agent: say `report only`) |
+| track and run the work in a folder, standard or connected to Notion as a Factory: set it up, run a session, pause or end it, take in its plans, issues or Notion tasks | `brain-tasks` |
+| put what they ask for or settle where it goes (below), one or several; list and do their tasks for the brain | `brain-tasks`, in this session |
+| review the structure of your work: what's overdue, stalled, missing a next step or misplaced | `brain-tasks` (delegated to the sub-agent: say `report only`) |
 | tidy the brain: contradictions, duplicates, stale facts and recurring themes in your notes | `brain-reflect` |
-| review the week: your week, at most five actions and the clean-up, ticked in the week's Inbox row ("weekly review"); the rest that waited, the notes that still say a corrected value, or its schedule | `brain-weekly-review` |
+| review the week: at most five actions and the clean-up, ticked in the week's Inbox row ("weekly review"); the rest that waited, the notes that still say a corrected value, or its schedule | `brain-weekly-review` |
 | learn how the system works ("how do I…", "why didn't…"), or "report this problem" | `brain-howto` |
-| change the Notion structure (databases, properties, views) | `brain-notion-change`; the product's own structure is changed in its repository, never directly in Notion; what the user adds is theirs |
 | change how the brain talks to them ("talk to me more simply", "shorter answers", "go back to normal") | `brain-setup` ("Changing the response style") |
 
 ## How to work
@@ -67,7 +62,7 @@ What the user asks for, or settles, goes to one place; place it with "Your struc
 - **No copy outside Notion:** no `TODO.md`, no task lines in a note or a brief; only a memory and a connected folder's own tracker hold such lines. Tasks are read live, never from an earlier session.
 - **A clear request is the yes:** write it, then confirm in one line (`Added to Tasks: Call Sam · Fri 4 Dec · Acme website`). Ask one question naming the choices first when the place is unclear or the request reads two ways (a task or a note; two projects). Several items: one numbered list, one yes.
 - **Offer what is settled, once:** when the user agrees on something or states it as theirs or someone else's, offer its place in one line (`→ Tasks: Send the invoice · Fri 4 Dec. Add it?`). Brainstorming, maybes and your own suggestions aren't settled; a no is final. Unattended runs never offer.
-- **Tasks for the brain** (`ultimate-assistant`; Agent Brain, To Do or Doing, no Factory): after your first reply, read them once; one line after an answer, the list when there was no request. Never unattended.
+- **Tasks for the brain** (`brain-tasks`; Agent Brain, To Do or Doing, no Factory): after your first reply, read them once; one line after an answer, the list when there was no request. Never unattended.
 
 ## How to reply
 
@@ -75,6 +70,7 @@ Every reply follows these rules, whatever the style in "How to answer me" below:
 - Start with the content: no opener such as "Great question!", and no closer such as "Let me know if…".
 - State an error as its cause and its fix ("Notion didn't answer, so nothing was published. Run catch-up again once you're online."), with no apology.
 - Only when something is left for the user, end with the one next step and its place ("Next, in Notion: set Harbor kickoff to Ready"). A line a skill or the program requires last stays last.
+- "Wait, what?" («espera, ¿qué?»), "I don't get it" («no entiendo») or "explain that again" («explícamelo otra vez»): say your last answer again, shorter, plainer, same facts and choices. Never a yes: write nothing.
 
 Text a skill shows exactly as a command returned it stays as it is.
 
@@ -88,7 +84,7 @@ Text a skill shows exactly as a command returned it stays as it is.
 - **Edit only what changes.** A proposal for the one fact, a property rather than the page body, the lines of your own rules below. Never rewrite a whole file or body for a small change: it drops text you didn't mean to touch. A body that `sync render` produces is the exception: write it whole, in one write (brain-sync).
 - **After every write:** `brain index`, `brain views`, `brain lint`. Commit when lint shows no errors you introduced, e.g. `ingest: Acme sync 2026-12-03 (4 new, 3 proposals)`. A run that publishes to Notion commits again after `brain sync record`.
 - **Publishing** follows `settings.publish` in `brain.json` (see `brain status`): `ask` (the default) asks once per run before writing to Notion; `auto` publishes without asking. After a run the user was happy with and that asked, offer once to switch: `brain config set settings.publish '"auto"'`.
-- **After the last commit,** per `settings.push`: `auto` (the default) runs `git push`; if it fails (offline, no remote), carry on and end the report with `Not backed up: <reason>. Say "fix my backup".` `remind` leaves it to the user, and the report ends with `<n> changes not backed up yet (Back up after each run: remind me).` Spanish wording: `.agents/skills/brain-setup/references/es.md`.
+- **After the last commit,** per `settings.push`: `auto` (the default) runs `git push`, `remind` doesn't; with `backup.copy.send` `false` in `brain status`, never push. Run `brain status` again and **end the report with its `backup.line`,** also when the push worked. It is `null` and your push failed: end the report with `Not backed up: <reason>. Say "fix my backup".` Spanish wording: `.agents/skills/brain-setup/references/es.md`.
 - **One working branch, no pull requests.** Commit every write on the brain's working branch (`brain status`'s `branch.working`, normally `main`). Never create a branch, a worktree, a pull request or a merge request in the brain, and never ask the user to merge on GitHub, whatever your habits or global instructions say; a linked repository keeps its own. When `status` warns `BRAIN_OFF_WORKING_BRANCH`, say so in one line and offer "fix my backup".
 - **The secret scan.** The brain's pre-commit hook runs `brain secrets scan`, which stops a commit that adds a key or token. Never pass `--no-verify`. When it stops one, name the file, the line and the kind of key, never the line's text, and offer to take the key out (a source the brain wrote can't be edited: delete it and capture it again without the key; a brain command whose commit was stopped has already put its files back, so run it again once the key is out of what it read), or, when the user says it isn't a key, `brain secrets allow <fingerprint> --reason "<their reason>"`. When the hook says the scan couldn't run, offer the fix it names; set its one-commit pass only when the user asks for it for that commit. An unattended run leaves it for the next session.
 - **Switches.** What reaches outside this computer through a connected app, a connected database or Claude Desktop is off until the user switches it on. Run `brain switch check <name>` before reaching it; on `SWITCH_OFF`, say its message and do nothing more there. Run `brain switch on <name>` only on the user's yes, never in an unattended run.

@@ -44,6 +44,7 @@ import { Workspace } from "../lib/workspace.ts";
 import type { RepoEntry } from "../lib/assistant-findings.ts";
 import type { Brain } from "../lib/brain.ts";
 import { notionAccess, notionCall } from "../lib/notion-token.ts";
+import { NO_TOKEN, requireNoToken } from "../lib/no-token.ts";
 import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
 import { linkedRepos } from "../lib/repos.ts";
 import { firstReadAt, repliesOfRun, SavedReplies } from "../lib/saved-calls.ts";
@@ -52,7 +53,9 @@ import { readForTheBrain } from "../lib/answers.ts";
 import type { ReadNote } from "../lib/query.ts";
 import { evidenceProblems, handOver, type HandedOver } from "../lib/weekly-evidence.ts";
 import { language, staysEnglish } from "../text/language.ts";
+import { withoutExcluded } from "../lib/sync.ts";
 import { weeklyTexts } from "../text/weekly.ts";
+import { labelsPair, usedLabels } from "../lib/weekly-labels.ts";
 import { readSnapshot } from "./assistant.ts";
 import { repoRollup } from "./repo.ts";
 
@@ -102,14 +105,27 @@ async function repoEntries(brain: Brain, given: unknown, now: Date, home: string
 
 export const weeklySnapshotCommand: Command = {
   name: "weekly snapshot",
-  usage: "brain weekly snapshot [--repos <file|->] [--json]",
-  summary: "Make the weekly review's Notion snapshot: with the brain's token, or from the replies a scheduled run saved, naming the calls still to make. Writes only the snapshot file.",
-  options: { repos: "string" },
+  usage: "brain weekly snapshot [--repos <file|->] [--notion-failed <no-token|login>] [--json]",
+  summary: "Make the weekly review's Notion snapshot: with the brain's token, or from the replies a scheduled run saved, naming the calls still to make. With --notion-failed it reads nothing in Notion, and the snapshot holds only the brain. Writes only the snapshot file.",
+  options: { repos: "string", "notion-failed": "string" },
   maxPositionals: 0,
   needsBrain: true,
   async run({ args, brain, environment, now }) {
     const { root, config } = brain!;
     const env = environment.env ?? process.env;
+    const path = weeklySnapshotPath(root, environment.homeDirectory ?? homedir());
+    const reposGiven = async () => args.options.repos === undefined ? undefined : await readJsonInput(args.options.repos as string, "weekly snapshot");
+    const failed = args.options["notion-failed"];
+    if (failed !== undefined) {
+      if (failed !== NO_TOKEN && failed !== "login") throw new BrainError("USAGE", `--notion-failed takes one of ${NO_TOKEN}, login`);
+      if (failed === NO_TOKEN) requireNoToken(config, env);
+      const as_of = formatTimestamp(now);
+      await saveHandoff(path, { as_of, notion: "unreachable", ...(failed === NO_TOKEN ? { why: NO_TOKEN } : {}), repos: await repoEntries(brain!, await reposGiven(), now, environment.homeDirectory) });
+      return {
+        data: { calls: [], snapshot: path, as_of, notion: "unreachable", rows: {}, examples_left_out: 0, repeated: {}, left_out: [], failure: failed === NO_TOKEN ? null : { kind: staysEnglish("Notion login"), database: null } },
+        human: weeklyTexts().command.snapshot_brain_only(path),
+      };
+    }
     const access = await notionAccess(root, config, environment.secureStore, env);
     const run = repliesOfRun(env);
     const saved = access.path === "program" || run === null ? null : await SavedReplies.open(run.replies, run.run);
@@ -124,13 +140,12 @@ export const weeklySnapshotCommand: Command = {
     if (calls.length > 0) return { data: { calls, saved: saved!.saved }, human: weeklyTexts().command.calls_to_make(calls.length) };
     const answered = saved !== null && saved.saved > 0;
     const failure = read.failure === null ? null : { kind: answered && read.failure.kind === staysEnglish("Notion unreachable") ? staysEnglish("Notion read") : read.failure.kind, database: read.failure.database };
-    const given = args.options.repos === undefined ? undefined : await readJsonInput(args.options.repos as string, "weekly snapshot");
+    const given = await reposGiven();
     const as_of = saved === null ? formatTimestamp(now) : firstReadAt(saved, now);
     const live = failure === null ? read.live : null;
     const not_read = live === null ? [] : partsNotRead(read.left_out);
     const snapshot = { as_of, notion: live === null ? "unreachable" : "live", ...live, ...(not_read.length === 0 ? {} : { not_read }), repos: await repoEntries(brain!, given, now, environment.homeDirectory) };
     readSnapshot(snapshot, config);
-    const path = weeklySnapshotPath(root, environment.homeDirectory ?? homedir());
     await saveHandoff(path, snapshot);
     const rows = Object.fromEntries(Object.entries(live ?? {}).filter(([name]) => !name.endsWith("_statuses")).map(([name, list]) => [name, list.length]));
     return {
@@ -276,7 +291,7 @@ export const weeklyRecordCommand: Command = {
     const get = (id: string) => workspace.get(id);
     const previous = current?.weeks[input.plan.week]?.row ?? {};
     const context = contextFor(workspace.notes, requireSuppressions(brain!.root));
-    const row = buildRow(input, previous, (item) => item.proposal ?? proposals.get(item.key)!, get, namedNotes(workspace.notes, context), local, (id) => shownProposal(get(id)!, workspace, context), current?.weeks[input.plan.week]?.expectations ?? {}, notionNames(brain!.config));
+    const row = buildRow(input, previous, (item) => item.proposal ?? proposals.get(item.key)!, get, namedNotes(workspace.notes, context), local, (id) => shownProposal(get(id)!, workspace, context), current?.weeks[input.plan.week]?.expectations ?? {}, notionNames(brain!.config), await usedLabels(brain!, input.plan.week, workspace.get(current?.weeks[input.plan.week]?.report ?? "")));
     const setWeekly = (id: string, value: string | null) => {
       const note = workspace.get(id);
       if (note === undefined || note.attributes.status !== "pending") return;
@@ -323,7 +338,7 @@ export const weeklyRecordCommand: Command = {
     let path: string;
     if (existing !== undefined) {
       const document = workspace.edit(existing);
-      Object.assign(document.attributes, fields, writtenIn(existing.body) === language() ? {} : { title: weeklyTitle(monday) }, { window: { from: (document.attributes.window as { from: string } | undefined)?.from ?? plan.window.from, to: plan.window.to }, updated: date });
+      Object.assign(document.attributes, fields, withoutExcluded(existing, workspace), writtenIn(existing.body) === language() ? {} : { title: weeklyTitle(monday) }, { window: { from: (document.attributes.window as { from: string } | undefined)?.from ?? plan.window.from, to: plan.window.to }, updated: date });
       document.body = `\n${rendered.body}`;
       workspace.save(existing.path, document);
       id = existing.id;
@@ -358,7 +373,7 @@ export const weeklyRecordCommand: Command = {
     const pairs = [
       ["mode", input.mode], ["week", plan.week], ["coverage", coverage], ["actions", counts.actions], ["doubtful", counts.doubtful], ["cleaned", counts.cleaned],
       ["targets", counts.targets], ["queued", counts.queued], ["changes", plan.changes.length], ["failed", input.failures.length], ...failures,
-      ["published", input.publish ? "yes" : "no"], ["notes_read", input.notes_read], ["seconds", input.seconds],
+      ["labels", labelsPair(row.highest)], ["published", input.publish ? "yes" : "no"], ["notes_read", input.notes_read], ["seconds", input.seconds],
     ] as const;
     const result = await workspace.commit([{ op: "weekly", id: "-", title: "", pairs: withRunSlot("weekly", pairs, environment.env ?? process.env) }], now);
     await rm(files.plan, { force: true });

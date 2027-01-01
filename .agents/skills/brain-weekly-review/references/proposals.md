@@ -15,7 +15,7 @@ When `select` hands an item over with `proposal_input`, write it exactly as give
 
 ## The other items, by stream
 
-**`work`: an assistant finding** (an `A` item such as a project to set On Hold or Done, a `C` item such as a misplaced project). The item's `recommendation` (`action`, `value`, `label`) is the change to propose; the finding itself is the plan's `findings` entry with the item's `key` (its `subject`, `area` and `evidence`). Write it as ultimate-assistant references/answers.md writes a change (its table of actions, and step 1 of "A yes": the fields of a `notion_change`, a `set_field` or a `merge`), with these values:
+**`work`: an assistant finding** (an `A` item such as a project to set On Hold or Done, a `C` item such as a misplaced project). The item's `recommendation` (`action`, `value`, `label`) is the change to propose; the finding itself is the plan's `findings` entry with the item's `key` (its `subject`, `area` and `evidence`). Write it as brain-tasks references/answers.md writes a change (its table of actions, and step 1 of "A yes": the fields of a `notion_change`, a `set_field` or a `merge`), with these values:
 - `finding` = the item's `key`; `source` = `agent:brain-weekly-review/<run id>`;
 - `why` = the finding's evidence in a few words, as the plan's `task_analysis` writes it for that key when it lists it (`nothing done or mentioned for 35 days (last: meeting Pinecrest kickoff, 10 Oct)`), else one line from its `evidence`;
 - `value_after` = the recommendation's `value`; `value_before`, `page` and `page_title` from the finding's `subject` (`current`, `page_id`, `title`);
@@ -27,7 +27,7 @@ When `select` hands an item over with `proposal_input`, write it exactly as give
 
 A move or a merge writes only its own proposal: the tasks that would follow it are moved when the user's tick is applied, never by this run.
 
-**A row with no Area** (`no_area`): the proposal is written as ultimate-assistant references/answers.md, "A row with no Area", says, and a row the brain placed by itself is never named. What is weekly: only a finding with exactly one suggested Area is an item, a `C` item the row words `Put "<title>" in <Area>`; one with none or two suggested Areas is no item and gets no proposal: `record` counts it on the row's Needs a place line, which sends the user to "place them" in a session.
+**A row with no Area** (`no_area`) is never in the week: the catch-up asks it (decision 0193 §1), so `plan` doesn't give it. An item of that kind that an earlier row offered is carried with its proposal, which you don't write again.
 
 **`knowledge`: a reflection finding.** Write the proposal you kept for it in the run record (judging.md), with its `fingerprint` and `evidence`, as brain-reflect references/answers.md writes a "later": step 1 of "A yes" and no decision. A stale fact (`update_fact`), a promotion (`add_to_note`, the whole text it adds) and a near duplicate (`merge`, its `source` `agent:brain-weekly-review/<run id>`) are `C` items. A contradiction is the `contradiction` kind, keeping both claims, never a value of your choosing: a `T` item, decided in the session.
 

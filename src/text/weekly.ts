@@ -39,7 +39,7 @@ export const weeklyTexts = texts({
     },
     unread: {
       checks: "what to check on your due questions", meetings: "your meetings", goals: "your goals",
-      databases: "the databases in your space", links: "some links between rows",
+      databases: "the databases in your space", some_databases: "where some databases in your Notion are", links: "some links between rows",
     },
     not_read: (parts: readonly string[]) => `Not read: ${parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`}. The rest of this review stands.`,
     runs: (parts: string, more: number) => `Scheduled runs: ${parts}${more > 0 ? `; and ${more} more` : ""}.`,
@@ -76,7 +76,6 @@ export const weeklyTexts = texts({
     refused: (skill: string, n: number) => `${skill} (${n === 1 ? "once" : `${n} times`})`,
     refusals: (named: string, first: string) => `**${WEEKLY.skills_you_tried_to_change.en}:** ${named}. To keep a change, say *make ${first} my own* in Claude Code or Codex.`,
     not_shown: (n: number) => `**${WEEKLY.not_shown.en}:** ${n} more notice${n === 1 ? " waits" : "s wait"} for the session: ask about this week's review in Claude Code or Codex.`,
-    unplaced: (n: number) => `- ${n} ${n === 1 ? "row has" : "rows have"} no Area and no one Area I can suggest: say *place them* in Claude Code or Codex.`,
     nothing_to_clean: "- Nothing to clean up this week.",
     withheld: `Not shown: you excluded content from the brain after this review was written, and its text may repeat it. Your ticks, notes and items stay. In the same week, say "${PHRASES.weekly_review.en}" in Claude Code or Codex to write it again; for an earlier week, ask there for a report.`,
     moved: (week: string, actions: number, cleanUp: number) => `Moved to Week of ${week}: ${actions} action${actions === 1 ? "" : "s"} and ${cleanUp} clean-up item${cleanUp === 1 ? "" : "s"}.`,
@@ -89,6 +88,7 @@ export const weeklyTexts = texts({
     advised: (text: string) => `${text} · recommended: yes`,
     toggle: `\t<summary>${WEEKLY.show_the_change.en}</summary>`,
     your_note: (note: string) => `\t${WEEKLY.your_note.en}: ${note}`,
+    carried: (label: string, row: string) => `What you wrote on ${label}, from ${row}:`,
     decide_in_session: "decide in Claude Code or Codex: *what needs my decision*",
     not_shown: "not shown: this item's text may repeat something you excluded",
     cleaned: {
@@ -171,9 +171,9 @@ export const weeklyTexts = texts({
   },
   command: {
     calls_to_make: (calls: number) => `${plural(calls, "Notion call", "Notion calls")} to make first; then run this again.\n`,
-    no_read_here: "The brain has no Notion token it can use here, and no scheduled run's hook saves its replies: read Notion through your agent and write the snapshot as ultimate-assistant's references/snapshot.md says",
+    no_read_here: "The brain has no Notion token it can use here, and no scheduled run's hook saves its replies: an agent with the local Notion tools (API-…) reads Notion and writes the snapshot as brain-tasks' references/snapshot.md says; on Notion's hosted connection run this again with --notion-failed no-token, or login when a token is set up and can't be used, and the review covers only the brain",
     snapshot_written: (path: string, tasks: number) => `Notion read: ${plural(tasks, "task", "tasks")}; the snapshot is in ${path}.\n`,
-    snapshot_brain_only: (path: string) => `Notion couldn't be read whole, so the snapshot in ${path} holds only what the brain knows.\n`,
+    snapshot_brain_only: (path: string) => `Notion wasn't read whole, so the snapshot in ${path} holds only what the brain knows.\n`,
     quiet: (week: string) => `${week}: quiet, nothing to write.\n`,
     planned: (week: string, changes: number, findings: number, clusters: number, left: number) => `${week}: ${changes} changes, ${findings} findings to consider, ${clusters} clusters to judge${left > 0 ? ` (${left} beyond the budget)` : ""}.\n`,
     evidence: (checks: number, notes: number, left: number) => `${plural(checks, "check", "checks")} to judge, with ${plural(notes, "note", "notes")}${left > 0 ? `; ${left} more: run this again` : ""}.\n`,
@@ -214,7 +214,7 @@ export const weeklyTexts = texts({
     },
     unread: {
       checks: "qué comprobar en tus preguntas que vencen", meetings: "tus reuniones", goals: "tus objetivos",
-      databases: "las bases de datos de tu espacio", links: "algunos enlaces entre filas",
+      databases: "las bases de datos de tu espacio", some_databases: "dónde están algunas bases de datos de tu Notion", links: "algunos enlaces entre filas",
     },
     not_read: (parts) => `Sin leer: ${parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}`}. El resto de esta revisión vale.`,
     runs: (parts, more) => `Ejecuciones programadas: ${parts}${more > 0 ? `; y ${more} más` : ""}.`,
@@ -248,7 +248,6 @@ export const weeklyTexts = texts({
     refused: (skill, n) => `${skill} (${cuantos(n, "vez", "veces")})`,
     refusals: (named, first) => `**${WEEKLY.skills_you_tried_to_change.es}:** ${named}. Para conservar un cambio, di *${PHRASES.make_skill_my_own(first).es}* ${SESSION}.`,
     not_shown: (n) => `**${WEEKLY.not_shown.es}:** ${cuantos(n, "aviso más espera", "avisos más esperan")} en la sesión: pregunta por la revisión de esta semana ${SESSION}.`,
-    unplaced: (n) => `- ${cuantos(n, "fila no tiene", "filas no tienen")} área y no puedo sugerir una sola: di *${PHRASES.place_them.es}* ${SESSION}.`,
     nothing_to_clean: "- No hay nada que limpiar esta semana.",
     withheld: `Sin mostrar: excluiste contenido del cerebro después de escribirse esta revisión, y su texto puede repetirlo. Tus marcas, tus notas y las propuestas siguen aquí. En la misma semana, di «${PHRASES.weekly_review.es}» en Claude Code o Codex para escribirla de nuevo; de una semana anterior, pide allí un reporte.`,
     moved: (week, actions, cleanUp) => `Pasó a la semana del ${week}: ${cuantos(actions, "acción", "acciones")} y ${cuantos(cleanUp, "elemento", "elementos")} de limpieza.`,
@@ -261,6 +260,7 @@ export const weeklyTexts = texts({
     advised: (text) => `${text} · recomendado: sí`,
     toggle: `\t<summary>${WEEKLY.show_the_change.es}</summary>`,
     your_note: (note) => `\t${WEEKLY.your_note.es}: ${note}`,
+    carried: (label, row) => `Lo que escribiste en ${label}, de ${row}:`,
     decide_in_session: `decídelo ${SESSION}: di «${PHRASES.what_needs_my_decision.es}»`,
     not_shown: "sin mostrar: el texto de esta propuesta puede repetir algo que excluiste",
     cleaned: {
@@ -343,9 +343,9 @@ export const weeklyTexts = texts({
   },
   command: {
     calls_to_make: (calls) => `Primero hay que hacer ${cuantos(calls, "llamada")} a Notion; después, repite este comando.\n`,
-    no_read_here: "El cerebro no tiene aquí un token de Notion que pueda usar, y ninguna ejecución programada guarda las respuestas: lee Notion con tu agente y escribe los datos como dice references/snapshot.md de ultimate-assistant",
+    no_read_here: "El cerebro no tiene aquí un token de Notion que pueda usar, y ninguna ejecución programada guarda las respuestas: un agente con las herramientas locales de Notion (API-…) lee Notion y escribe los datos como dice references/snapshot.md de brain-tasks; con la conexión de Notion en la que entras con tu cuenta, repite este comando con --notion-failed no-token, o login si hay un token configurado que no se puede usar, y la revisión solo cubre el cerebro",
     snapshot_written: (path, tasks) => `Notion leído: ${cuantos(tasks, "tarea")}; los datos están en ${path}.\n`,
-    snapshot_brain_only: (path) => `No se pudo leer todo Notion, así que ${path} solo tiene lo que sabe el cerebro.\n`,
+    snapshot_brain_only: (path) => `No se leyó todo Notion, así que ${path} solo tiene lo que sabe el cerebro.\n`,
     quiet: (week) => `${week}: sin novedades, no hay nada que escribir.\n`,
     planned: (week, changes, findings, clusters, left) => `${week}: ${cuantos(changes, "cambio")}, ${cuantos(findings, "hallazgo")} por considerar, ${cuantos(clusters, "grupo")} por evaluar${left > 0 ? ` (${left} fuera del límite)` : ""}.\n`,
     evidence: (checks, notes, left) => `${cuantos(checks, "grupo")} por evaluar, con ${cuantos(notes, "nota")}${left > 0 ? `; ${left === 1 ? "queda 1" : `quedan ${left}`}: repite este comando` : ""}.\n`,

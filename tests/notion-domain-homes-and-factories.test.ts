@@ -42,7 +42,7 @@ test("migration 0031 is 0.18.0's one migration: parts by module, and every step 
   assert.ok(e4.indexOf("reads the body back") < e4.indexOf("Only then it sets Description"), "E4: the prompt reaches the body before Description changes");
   assert.match(migration, /change it to `Template version: 0031`/);
   const sentence = "The agent runs the skills of whichever Skills database is in its Tools and access, so keep exactly one there: the one under your top page.";
-  for (const path of [MIGRATION, "docs/notion-space-design.md", "notion/brain-assistant.md"]) assert.ok((await read(path)).includes(sentence), `${path} has CC-386's sentence`);
+  assert.ok(migration.includes(sentence), "CC-386's sentence");
   const readme = await read("notion/migrations/README.md");
   assert.match(readme, /\[0031\][^\n]*0\.18\.0's one migration[^\n]*CC-399 \(release 0\.18\.0\)[^\n]*CC-384[^\n]*CC-386[^\n]*\|$/m);
   const version = (await read("notion/TEMPLATE.md")).match(/\| \*\*Template version\*\* \| `(\d{4})` \|/)?.[1];
@@ -81,7 +81,7 @@ test("Factories: the prompts and the module file build the same database, relati
 test("the views guide's Domain home is the design's, view by view, and Home has one layout with Domains on or off", async () => {
   const design = rows(between(await read("docs/notion-space-design.md"), "| Block | Tab | Database | Also filtered by |", "\n\n"));
   const guide = await read("notion/views-guide.md");
-  const section = rows(between(guide, "| Block | View name | Database | Layout |", "\n\n"));
+  const section = rows(between(guide, "\n| Block | View name | Database | Layout |", "\n\n"));
   assert.deepEqual(design.map(([, tab]) => tab), ["—", "Projects", "Goals", "Tasks", "Meetings", "Factories", "Documents", "Archive"]);
   assert.equal(section.length, 10);
   design.slice(0, 7).forEach(([block, tab, database, , , shows, module], i) => {
@@ -95,10 +95,10 @@ test("the views guide's Domain home is the design's, view by view, and Home has 
   assert.deepEqual(section.slice(7).map((r) => r[2]), ["Projects", "Goals", "Factories"], "Archive's three views, in the design's order");
   assert.equal(section[7][0], "Tabs: Archive");
   const prompt = await read("notion/prompts/07a-home.md");
-  assert.ok(prompt.includes('1. A callout "Quick access" holding only the text "Put shortcuts to your Domains or Areas here: type @ and pick the page."'));
+  assert.ok(prompt.includes('1. A callout "Quick access" holding a linked view of "Areas"'));
   assert.doesNotMatch(prompt, /\[Domains off\]|Tab "Domains"|"Which domain\?"/);
   const home = between(guide, "## 1. Home", "## 2. Tasks");
-  for (const view of ["| 0 | Areas | Areas |", "| 5 | Projects | What's active? |"]) assert.ok(home.includes(view), view);
+  for (const view of ["| 0 | Quick access | Areas |", "| 5 | Projects | What's active? |"]) assert.ok(home.includes(view), view);
   assert.doesNotMatch(home, /\| 0c \||\| 0d \||\*\(Domains off\)\*/);
   assert.ok((await read(MIGRATION)).includes("Domains, Areas, Tasks, Meetings, Projects, Inbox"), "0031 keeps 0.18.0's Home");
   for (const path of ["notion/TEMPLATE.md", "docs/notion-space-design.md"]) assert.match(await read(path), /one layout for Domains on and off/, `${path}: one Home`);

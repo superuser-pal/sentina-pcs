@@ -9,7 +9,7 @@ Please don't open a public issue for a security problem. Use **Report a vulnerab
 - The `brain` command and the skills it installs.
 - Anything that makes an agent run a command, push, change knowledge without your approval or send data out because of text it read (a note, an email, a meeting, a web page, a Notion page).
 - Anything that puts a token into the brain folder, its backup or a log.
-- Anything that puts private content where it doesn't belong: a public issue, a linked repository, or a context pack that should have left it out.
+- Anything that puts private content where it doesn't belong: a public issue, a linked repository, or a Notion page that should have left it out.
 
 ## Sign-ins and tokens
 
@@ -29,7 +29,7 @@ Please don't open a public issue for a security problem. Use **Report a vulnerab
 
 **Switches.** Gmail and each database you connect are off until you switch them on. While one is off, the `brain` command refuses to plan a pull from it or save an item pulled from it. The switch doesn't disconnect the app from your agent: to do that, remove the connection in your agent.
 
-**Scheduled runs.** While one is going, the `brain` command refuses to change your settings, your switches, the schedule, your list of databases, your rules for pulling mail or what you told the secret scan to allow. It also refuses to make a context pack, or to mark a change to a note as yours. After the run, it compares the files that changed in your brain with the list that run may change, and reports any other file.
+**Scheduled runs.** While one is going, the `brain` command refuses to change your settings, your switches, the schedule, your list of databases, your rules for pulling mail or what you told the secret scan to allow. It also refuses to mark a change to a note as yours. After the run, it compares the files that changed in your brain with the list that run may change, and reports any other file.
 - The refusal stops a mistake. It is not a lock: an agent can still edit a file directly.
 - The comparison puts nothing back, and it doesn't see what was written to Notion.
 - A schedule made before version 0.20.0 gets both only after you set it up again: say "schedule my brain" to your agent.

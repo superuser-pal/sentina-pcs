@@ -6,21 +6,13 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 
-import { brain, fixtureCopy, releasePackageRoot, testPackageRoot } from "./helpers.ts";
+import { brain, fixtureCopy, recordVersion, testPackageRoot } from "./helpers.ts";
 import { run } from "./skills-fixtures.ts";
 import { skillsDiffer } from "../src/lib/upgrade-projects.ts";
-import { aroundBlock, asMigration0027Leaves, blockOf, changedPaths, oldInstallation, PROJECT, PROJECTS, treeDigest, type OldInstallation, type ProjectName } from "./upgrade-0-12-fixture.ts";
+import { blockOf, changedPaths, treeDigest } from "./linked-block-fixture.ts";
 
 const exec = promisify(execFile);
 const REPO = join(import.meta.dirname, "..");
-const NOW = "2026-11-10T10:00:00Z";
-const UPGRADED: ProjectName[] = ["plain", "owned"];
-const UNFINISHED: ProjectName[] = ["unreachable", "damaged", "conflicting-skill", "conflicting-block"];
-
-async function repoStatus(): Promise<string> {
-  return (await exec("git", ["status", "--porcelain", "--untracked-files=all"], { cwd: REPO })).stdout;
-}
-
 async function text(path: string): Promise<string> {
   return readFile(path, "utf8");
 }
@@ -30,166 +22,11 @@ function projectsOf(run: { json: any }): Map<string, { state: string; reason: st
   return new Map(list.map((project) => [project.name, project]));
 }
 
-async function upgrade(install: OldInstallation, ...extra: string[]) {
-  return run(["upgrade", "--brain", install.brain, "--now", NOW, ...extra], { product: await releasePackageRoot(), home: install.home });
-}
-
-async function digests(install: OldInstallation): Promise<Map<string, Map<string, string>>> {
-  const out = new Map<string, Map<string, string>>();
-  for (const [name, path] of [["brain", install.brain], ...Object.entries(install.projects)] as Array<[string, string]>) out.set(name, await treeDigest(path));
-  return out;
-}
-
-async function assertPinnedSkills(install: OldInstallation, root: string, target: string): Promise<void> {
-  const lock = JSON.parse(await text(join(install.brain, "skills.lock.json")));
-  for (const skill of lock.snapshot.skills.filter((entry: { targets: string[] }) => entry.targets.includes(target))) {
-    for (const file of skill.files as Array<{ path: string }>) {
-      const pinned = await text(join(install.brain, ".agents/skills", skill.name, file.path));
-      for (const tree of [".agents/skills", ".claude/skills"]) assert.equal(await text(join(root, tree, skill.name, file.path)), pinned, `${root} ${tree}/${skill.name}/${file.path}`);
-    }
-  }
-}
-
-test("one brain upgrade on a 0.12.0 installation reaches the brain and its registered projects (0077 §4)", async (context) => {
-  const statusBefore = await repoStatus();
-  const install = await oldInstallation(context);
-  if (install === undefined) return;
-  const { projects } = install;
-  const outside = { bystander: await treeDigest(install.bystander), home: await treeDigest(install.home), package: await treeDigest(install.package.root) };
-  const owned = Object.fromEntries(await Promise.all((["AGENTS.md", "CLAUDE.md"] as const).map(async (file) => [file, aroundBlock(await text(join(projects.owned, file)))]))) as Record<string, { before: string; after: string }>;
-  const unmigrated = await digests(install);
-  const refused = await upgrade(install, "--json");
-  const afterRefused = await digests(install);
-  await asMigration0027Leaves(install);
-  const before = await digests(install);
-
-  const dry = await upgrade(install, "--dry-run", "--json");
-  const afterDry = await digests(install);
-  const first = await upgrade(install, "--json");
-  assert.equal(first.json?.ok, true, first.stdout || first.stderr);
-  const afterFirst = await digests(install);
-  const second = await upgrade(install, "--json");
-  const afterSecond = await digests(install);
-  const human = await upgrade(install);
-  const reported = projectsOf(first);
-
-  await context.test("before migration 0027 has run, the upgrade refuses with MIGRATION_0027_FIRST and changes nothing in the brain or a project (CC-347)", () => {
-    assert.equal(refused.json?.error?.code, "MIGRATION_0027_FIRST", refused.stdout || refused.stderr);
-    for (const [name, digest] of unmigrated) assert.deepEqual(changedPaths(digest, afterRefused.get(name)!), [], name);
-  });
-
-  await context.test("a dry run judges and plans the same and writes nothing", () => {
-    for (const [name, digest] of before) assert.deepEqual(changedPaths(digest, afterDry.get(name)!), [], name);
-    assert.deepEqual(dry.json.data.projects, first.json.data.projects);
-  });
-
-  await context.test("the brain and the plain and owned projects are upgraded, with project-owned text byte for byte the same", async () => {
-    const template = await text(join(REPO, "templates/brain/AGENTS.md"));
-    const rules = /<!-- ultimate-brain:rules:start[^\n]*-->[\s\S]*<!-- ultimate-brain:rules:end -->/;
-    assert.equal((await text(join(install.brain, "AGENTS.md"))).match(rules)![0], template.match(rules)![0]);
-    assert.deepEqual([...reported.keys()], PROJECTS.filter((name) => name !== "unregistered"), "every repos entry, in brain.json order");
-    for (const name of UPGRADED) {
-      const project = reported.get(name)!;
-      assert.equal(project.state, "upgraded", name);
-      assert.deepEqual([project.reason, project.message], [null, null]);
-      assert.ok(project.files.some((file) => file.path === "AGENTS.md" && file.action === "updated"), name);
-      const block = blockOf(await text(join(projects[name], "AGENTS.md")));
-      assert.ok(block !== undefined, `${name}: one managed block`);
-      assert.match(block, /--historical/, `${name}: the corrected block`);
-      assert.deepEqual(block.match(/^## .+$/gm), ["## Sentina PCS"], `${name}: the block's heading has the new name`);
-      const marker = JSON.parse(await text(join(projects[name], ".brain")));
-      const lock = JSON.parse(await text(join(install.brain, "skills.lock.json")));
-      assert.deepEqual([marker.skills.name, marker.skills.version], [lock.snapshot.name, lock.snapshot.version], `${name}: .brain names the brain's pinned skills`);
-      assert.equal(marker.repo, name, `${name}: .brain keeps its repo name`);
-      await assertPinnedSkills(install, projects[name], "linked_repo");
-    }
-    assert.equal(JSON.parse(await text(join(projects.plain, ".brain"))).project, PROJECT, "the project keeps its placement");
-    await assertPinnedSkills(install, install.brain, "brain");
-    for (const file of ["AGENTS.md", "CLAUDE.md"] as const) {
-      const now = await text(join(projects.owned, file));
-      assert.deepEqual(aroundBlock(now), owned[file], `owned ${file}: the project's text is unchanged`);
-      assert.equal(blockOf(now), blockOf(await text(join(projects.owned, "AGENTS.md"))), `owned ${file}: Claude Code's copy of the block is the corrected one`);
-    }
-    assert.notEqual((await exec("git", ["status", "--porcelain"], { cwd: projects.plain, env: install.env })).stdout, "");
-  });
-
-  await context.test("an unreachable project, a damaged block and conflicting copies are reported unfinished, never upgraded", async () => {
-    const reasons: Record<string, string> = { unreachable: "path_missing", damaged: "block_damaged", "conflicting-skill": "conflicting_copies", "conflicting-block": "conflicting_copies" };
-    for (const name of UNFINISHED) {
-      const project = reported.get(name)!;
-      assert.equal(project.state, "unfinished", name);
-      assert.equal(project.reason, reasons[name], name);
-      assert.deepEqual(project.files, [], name);
-      assert.deepEqual(changedPaths(before.get(name)!, afterFirst.get(name)!), [], `${name} is untouched`);
-    }
-    assert.match(reported.get("conflicting-skill")!.message!, /\.claude\/skills\/brain-query-copy/);
-    const upgraded = [...reported.entries()].filter(([, project]) => project.state === "upgraded").map(([name]) => name).sort();
-    assert.deepEqual(upgraded, [...UPGRADED].sort());
-    assert.deepEqual(first.json.warnings.filter((warning: { code: string }) => warning.code === "PROJECT_UNFINISHED").map((warning: { message: string }) => warning.message.split(":")[0]), UNFINISHED);
-    assert.equal(first.code, 1, "completed with findings");
-  });
-
-  await context.test("a second run changes nothing more", () => {
-    assert.equal(second.json?.ok, true, second.stdout || second.stderr);
-    for (const [name, digest] of afterFirst) assert.deepEqual(changedPaths(digest, afterSecond.get(name)!), [], name);
-    assert.deepEqual(second.json.data.files, []);
-    for (const name of UPGRADED) assert.equal(projectsOf(second).get(name)?.state, "unchanged", name);
-    for (const name of UNFINISHED) assert.equal(projectsOf(second).get(name)?.state, "unfinished", name);
-  });
-
-  await context.test("with a release of the product's snapshot, Claude Code's and Codex's definition paths hold the corrected definitions", async () => {
-    const vendored = JSON.parse(await text(join(await releasePackageRoot(), ".agents/skills/snapshot.json")));
-    const old = JSON.parse(await text(join(install.package.root, ".agents/skills/snapshot.json")));
-    assert.notEqual(vendored.version, old.version, "the vendored snapshot is newer than the one 0.12.0 shipped");
-    const lock = JSON.parse(await text(join(install.brain, "skills.lock.json")));
-    assert.deepEqual([lock.snapshot.name, lock.snapshot.version], [vendored.name, vendored.version], "the brain is pinned to the vendored snapshot");
-    assert.deepEqual(first.json.data.skills.from, { name: old.name, version: old.version });
-    const targets: Array<[string, string]> = [[install.brain, "brain"], ...UPGRADED.map((name) => [projects[name], "linked_repo"] as [string, string])];
-    for (const [root, target] of targets) {
-      for (const skill of vendored.skills.filter((entry: { targets: string[] }) => entry.targets.includes(target))) {
-        for (const file of skill.files as Array<{ path: string }>) {
-          const shipped = await text(join(REPO, ".agents/skills", skill.name, file.path));
-          for (const tree of [".agents/skills", ".claude/skills"]) assert.equal(await text(join(root, tree, skill.name, file.path)), shipped, `${root} ${tree}/${skill.name}/${file.path}`);
-        }
-      }
-    }
-    const before = await text(join(install.package.root, ".agents/skills/brain-query/SKILL.md"));
-    const after = await text(join(REPO, ".agents/skills/brain-query/SKILL.md"));
-    assert.notEqual(after, before);
-    for (const name of UPGRADED) {
-      assert.equal(await text(join(projects[name], ".claude/skills/brain-query/SKILL.md")), after, name);
-      assert.deepEqual(JSON.parse(await text(join(projects[name], ".brain"))).skills.version, vendored.version, name);
-    }
-  });
-
-  await context.test("the output asks for fresh agent sessions, last", () => {
-    const lines = human.stdout.trimEnd().split("\n");
-    assert.match(lines.at(-1)!, /^Start fresh agent sessions in the brain and in every project/);
-    assert.match(human.stdout, /^Projects: 0 upgraded, 2 unchanged, 4 unfinished\.$/m);
-    assert.match(human.stdout, /^ {2}unreachable: .+$/m);
-    assert.equal(first.json.data.next.at(-1), lines.at(-1));
-    assert.match(first.json.data.next[0], /^Claude Code also keeps a memory of its own/);
-    assert.equal(first.json.data.next[1], "Commit what changed in each upgraded project.");
-  });
-
-  await context.test("nothing outside the synthetic folders changes", async () => {
-    assert.deepEqual(changedPaths(outside.bystander, await treeDigest(install.bystander)), []);
-    assert.deepEqual(changedPaths(outside.home, await treeDigest(install.home)), []);
-    assert.deepEqual(changedPaths(outside.package, await treeDigest(install.package.root)), []);
-    assert.equal(await repoStatus(), statusBefore, "the product checkout is unchanged");
-  });
-
-  await context.test("a folder linked with brain link alone is outside the upgrade, and the output says how to bring it in", () => {
-    assert.deepEqual(changedPaths(before.get("unregistered")!, afterSecond.get("unregistered")!), []);
-    assert.equal(reported.has("unregistered"), false);
-    assert.match(human.stdout, /^Folders linked with brain link alone aren't tracked by the upgrade: register them with brain repo add, or run brain link there again\.$/m);
-  });
-});
-
 const AT = "2026-12-03T10:22:00Z";
 
 async function linkedBrain(context: import("node:test").TestContext, names: string[], register = names): Promise<{ dir: string; home: string; repo: (name: string) => string }> {
   const dir = await fixtureCopy(context);
+  await recordVersion(dir);
   const home = join(dir, "..", "home");
   await mkdir(home);
   const repo = (name: string) => join(dir, "..", "projects", name);
@@ -259,6 +96,7 @@ test("an upgraded project keeps its .brain repo name and placement, and a CLAUDE
 
 test("a brain with no linked projects reports none, and still ends with the fresh-sessions line", async (context) => {
   const dir = await fixtureCopy(context);
+  await recordVersion(dir);
   const { run } = await upgradeIn(dir, join(dir, ".."));
   assert.deepEqual(run.json.data.projects, []);
   assert.equal(run.json.data.asks.length, 1);
@@ -267,6 +105,33 @@ test("a brain with no linked projects reports none, and still ends with the fres
     "Start fresh agent sessions in the brain and in every project: a session opened before the upgrade keeps the old instructions.",
   ]);
   assert.equal(run.code, 0);
+});
+
+test("a folder that is gone and blocks that are damaged or doubled are unfinished and untouched, a dry run writes in no project, and a second upgrade finds nothing to do", async (context) => {
+  const { dir, home, repo } = await linkedBrain(context, ["gone", "damaged", "doubled", "stale"]);
+  const agents = (name: string) => join(repo(name), "AGENTS.md");
+  await rm(repo("gone"), { recursive: true });
+  const block = blockOf(await text(agents("damaged")))!;
+  await writeFile(agents("damaged"), block.slice(0, block.lastIndexOf("<!--")));
+  await writeFile(agents("doubled"), `${block}\n\n${block}\n`);
+  await writeFile(agents("stale"), (await text(agents("stale"))).replace("--historical", "--old-flag"));
+  const names = ["damaged", "doubled", "stale"];
+  const digests = () => Promise.all(names.map((name) => treeDigest(repo(name))));
+  const before = await digests();
+  const states = (projects: ReadonlyMap<string, { state: string; reason: string | null }>) => [...projects.entries()].map(([name, project]) => [name, project.state, project.reason]);
+  const unfinished = [["gone", "unfinished", "path_missing"], ["damaged", "unfinished", "block_damaged"], ["doubled", "unfinished", "conflicting_copies"]];
+
+  const dry = await upgradeIn(dir, home, "--dry-run");
+  assert.deepEqual(states(dry.projects).slice(0, 3), unfinished);
+  assert.deepEqual(await digests(), before);
+
+  const first = await upgradeIn(dir, home);
+  assert.deepEqual(states(first.projects), [...unfinished, ["stale", "upgraded", null]]);
+  const after = await digests();
+  assert.deepEqual(after.slice(0, 2), before.slice(0, 2));
+  const second = await upgradeIn(dir, home);
+  assert.deepEqual(states(second.projects), [...unfinished, ["stale", "unchanged", null]]);
+  assert.deepEqual(await digests(), after);
 });
 
 test("a project whose write fails is unfinished, with every file it had written restored", { skip: process.platform === "win32" ? "the test makes a folder read-only with chmod, which Windows ignores, so the write it expects to fail succeeds" : false }, async (context) => {

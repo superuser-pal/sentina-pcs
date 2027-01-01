@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { attentionOf, fingerprinted, prerequisitesOf, type Attention, type AttentionInput, type AttentionWarning } from "./attention.ts";
+import { attentionOf, fingerprinted, type Attention, type AttentionInput, type AttentionWarning } from "./attention.ts";
 import { backupFacts } from "./backup.ts";
 import { branchCheck } from "./branch.ts";
 import { briefsNotWritten } from "./brief-failure.ts";
@@ -10,8 +10,8 @@ import { BrainError } from "./errors.ts";
 import { orphanedTasks } from "./kept-orphans.ts";
 import { modulesOf } from "./modules.ts";
 import { scanNotes, type Note } from "./notes.ts";
-import { notionTokenStatus } from "./notion-token.ts";
-import { packsOf } from "./pack.ts";
+import { notionTokenStatus, storeOfBothTokens } from "./notion-token.ts";
+import { privateCopy } from "./private-copy.ts";
 import { expandPath, linkedRepos, workTreeTop } from "./repos.ts";
 import { readLog, unattendedRuns, type LogRead } from "./runs.ts";
 import { scheduleFacts, type ScheduleFacts } from "./schedule-status.ts";
@@ -80,8 +80,9 @@ export function skillsMessageOf(root: string): InBoth | null {
 export async function collectAttention(context: AttentionContext): Promise<Collected> {
   const { root, config, env, home, now } = context;
   const branch = context.branch ?? await branchCheck(root);
+  const store = storeOfBothTokens(root, config, env, context.store);
   const skills = context.skills ?? statusSkills(root, installedProduct(), homeOf(env));
-  const schedule = context.schedule ?? await scheduleFacts(root, config, env, home, now, context.store, context.host);
+  const schedule = context.schedule ?? await scheduleFacts(root, config, env, home, now, store, context.host);
   const backup = await backupFacts(root, branch.branch);
   const log = context.log ?? await readLog(root);
   const attempt = await weeklyAttempt(root);
@@ -96,6 +97,7 @@ export async function collectAttention(context: AttentionContext): Promise<Colle
     ...(context.host === undefined ? {} : { host: context.host }),
     branchWarning: branch.warning,
     backup,
+    copy: await privateCopy(root, backup, log),
     setupFinished: setupFinished(config, log, notes),
     suppressionProblems,
     oldTextInNotion: suppressionProblems > 0 ? [] : oldTextInNotion(Workspace.of({ root, config }, notes)),
@@ -108,14 +110,11 @@ export async function collectAttention(context: AttentionContext): Promise<Colle
     changedHook: await changedSecretScanHook(root),
     repos,
     tasksStatusNote: context.tasksStatusNote ?? null,
-    packs: await packsOf({ root, config }, now),
-    captures: dropFolder === null ? [] : dropFolder.captures,
     dropFolder,
     orphanedTasks: modulesOf(config).tasks ? await orphanedTasks(root, async (id) => noteIds.has(id), now) : [],
     modules: modulesOf(config) as unknown as Record<string, boolean>,
-    prerequisites: prerequisitesOf(log.lines.filter((line) => line.op === "setup")),
     briefs: briefsNotWritten(notes),
-    notionToken: await notionTokenStatus(root, config, context.store, env),
+    notionToken: await notionTokenStatus(root, config, store, env),
   };
   return { input, attention: attentionOf(input), all: fingerprinted(input) };
 }

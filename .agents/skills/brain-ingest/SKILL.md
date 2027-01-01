@@ -1,6 +1,6 @@
 ---
 name: brain-ingest
-description: Ingest meeting minutes, documents, web pages, emails, chats and notes, the Notion Inbox, what you tag in Gmail, Drive, Slack, Teams or Google Calendar, and a linked repo's changed files into the brain. Use for "ingest my meetings", "ingest this PDF", "ingest this page", "ingest this email", "what should I bring from this folder", "here is what ChatGPT knows about me", "process my inbox", "process my drop folder", "pull my tagged mail", "pull my Drive folder", "stop pulling Gmail", "show my captures", "switch on Claude Desktop", "keep only the … section", "go", "keep the … task as a document", "track it", "track that Ana sends it by Friday", "turn my to-do questions into tasks", "promote the decision on … to a document", "write the minutes for Acme sync", or after setting meetings Ready. Shows each input by subject and writes only once answered. Writes minutes from a transcript.
+description: Ingest meeting minutes, documents, web pages, emails, chats and notes, the Notion Inbox, what you tag in Gmail, Drive, Slack, Teams or Google Calendar, and a linked repo's changed files into the brain. Use for "ingest my meetings", "ingest this PDF", "ingest this page", "ingest this email", "what should I bring from this folder", "here is what ChatGPT knows about me", "process my inbox", "process my drop folder", "pull my tagged mail", "pull my Drive folder", "stop pulling Gmail", "keep only the … section", "go", "keep the … task as a document", "track it", "track that Ana sends it by Friday", "turn my to-do questions into tasks", "promote the decision on … to a document", "write the minutes for Acme sync", or after setting meetings Ready. Shows each input by subject and writes only once answered. Writes minutes from a transcript.
 ---
 
 # Ingest into the brain
@@ -15,7 +15,7 @@ The rules in the brain's AGENTS.md apply throughout (if the brain has none, they
 
 Three kinds of reading, kept apart (spec/eligibility.md §7, §10):
 - **The new input** (the minutes, a file, a URL, pasted text, a capture, an attachment, a linked repo's changed files, and `source extract-plan` and `source diff` on it) is read directly: it is not in the brain yet.
-- **What the brain already holds** (notes, meetings, sources, Documents) is read only through the CLI: find notes with `brain query --candidates "<words>" --json`, read them with `brain query --read <id>,<id> --json` (up to 20 ids a call). The brain's files also hold statements the user excluded, and only these commands leave them out. Never open, grep, list or `cat` a note file under the brain to match, compare, check a duplicate or write a proposal, and never use what a file read that way says. To check what you just wrote, read it back the same way; `git status --short` and `git diff --stat` show what a commit holds, never `git diff` or `git show` of a note.
+- **What the brain already holds** (notes, meetings, sources, Documents) is read only through the CLI: find notes with `brain query --candidates '<words>' --json`, read them with `brain query --read <id>,<id> --json` (up to 20 ids a call). The brain's files also hold statements the user excluded, and only these commands leave them out. Never open, grep, list or `cat` a note file under the brain to match, compare, check a duplicate or write a proposal, and never use what a file read that way says. To check what you just wrote, read it back the same way; `git status --short` and `git diff --stat` show what a commit holds, never `git diff` or `git show` of a note.
 - **Administrative lookups** find where something is, never what it says, and they go through the CLI too: never `grep`, `rg`, `ls`, `find`, `head`, `sed` or `cat` a note's or a source's file, or the folders that hold them (`sources/`, `knowledge/`, `meetings/`, `projects/` and the rest), not even for an id, a page id or a `¶`. They give ids and fields. What that note says is read with `brain query --read`.
 
   | You need | Run |
@@ -38,7 +38,7 @@ What `--read` returns is all there is. A note with `status: "withheld"` is not l
 
 - **Notion mode (default):** meetings come from the Notion Meetings database through the Notion MCP. Run it only when `brain status` shows `notion.configured` includes `meetings`.
 - **Markdown-only mode:** the user gives a minutes file (or pastes the text) plus the meeting's title, date and, if known, project. Skip every step marked *(Notion)*. Use this mode when Notion is not configured or the user asks for it.
-- **Other sources:** a document file, the drop folder, a pasted email, chat thread or note, the Inbox, a file attached in Notion, what the user tags in an app ([references/pull.md](references/pull.md)), a capture from Claude Desktop ([references/desktop.md](references/desktop.md)), or a linked repo's changed files. Follow [references/sources.md](references/sources.md) instead of the procedure below; it says which of these steps still apply. To link a repo ("link the repo at <path>"), use the brain-repos skill.
+- **Other sources:** a document file, the drop folder, a pasted email, chat thread or note, the Inbox, a file attached in Notion, what the user tags in an app ([references/pull.md](references/pull.md)), or a linked repo's changed files. Follow [references/sources.md](references/sources.md) instead of the procedure below; it says which of these steps still apply. To link a repo ("link the repo at <path>"), use the brain-repos skill.
 
 **A folder or several files to choose from, or a text another AI wrote about the user:** start at [references/choosing.md](references/choosing.md), never by reading them. The user sees three short lists (bring, leave out, not sure) and corrects them; only then is a file read in full. The drop folder isn't one of these: what is in it was chosen already.
 
@@ -103,7 +103,7 @@ A meeting's Tasks are created once, by its ingest, from the meeting's own items 
 
    **A re-read** (the meeting was ingested before) is snapshotted as references/sources.md, "Re-reads in the meeting procedure", says.
 
-4. **Match.** Resolve every name in the minutes with `brain query --candidates "<the name as written>" --types <type> --json`:
+4. **Match.** Resolve every name in the minutes with `brain query --candidates '<the name as written>' --types <type> --json`:
    - attendees → person notes (`--types person`);
    - the project and client → project and org notes (`--types project`, `--types org`);
    - the area of the project (`--types area`).
@@ -156,7 +156,7 @@ A meeting's Tasks are created once, by its ingest, from the meeting's own items 
 
     Then commit again: `publish: <meeting title> <date>`.
 
-    **Push** after the run's last commit, per `settings.push` (`.agents/write-path.md`), never off the working branch. The report then ends with the backup line (brain-setup references/backup.md, "The report's last line"): none after a push that succeeded; `<n> changes not backed up yet (Back up after each run: remind me).` with `remind`; `Not backed up: <reason>. Say "fix my backup".` when the push failed or wasn't made.
+    **Push** after the run's last commit, per `settings.push` (`.agents/write-path.md`), never off the working branch. The report then ends with the backup line (brain-setup references/backup.md, "The report's last line").
 
 13. **Report** in three lines (decision 0037), once per run however many inputs it took. **First, the gate: `brain inputs finish --run <run>`** (references/ledger.md; inside a catch-up, the catch-up runs it). **The run ends only when it answers `complete: true`, or only `failed_places` are left.** Until then, the next thing you do is a command, never a closing message: one that says what is left, or asks the user to run it again, ends the run with that work undone.
     - **`complete: false`:** go back for each input in `open` now, as references/ledger.md section 3 says; publish what that wrote, then finish again.

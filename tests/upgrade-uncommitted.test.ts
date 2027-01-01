@@ -360,27 +360,6 @@ test("upgrade in a brain inside a larger repository: work outside the brain is n
   assert.equal((await git(outer, ["diff", "--cached", "--name-only"])).trim().split("\n").sort().join(","), "my brain/inside.txt,outside.txt");
 });
 
-test("upgrade: a concept it moves and a note feeding the rebuilt index.md conflict; a body-only edit of another note doesn't", async (context) => {
-  const { home, target, write } = await gitBrain(context);
-  await write("knowledge/concepts/flywheel.md", "---\nid: con-5t8w2y6z\ntype: concept\ntitle: Flywheel\nsummary: A loop.\nlifecycle: draft\n---\nText.\n");
-  await git(target, ["add", "."]);
-  await git(target, ["commit", "-qm", "a concept"]);
-  await write("knowledge/concepts/flywheel.md", "---\nid: con-5t8w2y6z\ntype: concept\ntitle: Flywheel\nsummary: A loop.\nlifecycle: draft\n---\nMy edit.\n");
-  await write("knowledge/references/draft-pricing.md", "---\nid: ref-4h7k2m9q\ntype: reference\ntitle: Pricing v2\nsummary: Draft.\nlifecycle: draft\n---\nFirst.\n");
-  await write("knowledge/references/staged.md", "---\nid: ref-8n3p6r2t\ntype: reference\ntitle: Staged\nsummary: Staged.\nlifecycle: draft\n---\nBody only.\n");
-  const before = await gitState(target);
-
-  const result = await run(home, target);
-  assert.equal(result.json.error.code, "BRAIN_DIRTY", result.stdout);
-  assert.deepEqual(result.json.error.details.conflicts.map((conflict: { path: string; reason: string; affects: string[]; resolution: string }) => [conflict.path, conflict.reason, conflict.affects, conflict.resolution]), [
-    ["knowledge/concepts/flywheel.md", "changed", ["knowledge/concepts/flywheel.md"], "The upgrade moves this file. Commit your change first (Git keeps your version), or move the file somewhere else."],
-    ["knowledge/references/draft-pricing.md", "input", ["index.md"], "index.md is built from this file. Commit your change first, or undo it."],
-  ]);
-  assert.deepEqual(result.json.error.details.unrelated, ["knowledge/references/staged.md"]);
-  assert.deepEqual(await gitState(target), before);
-  assert.ok(existsSync(join(target, "knowledge/concepts/flywheel.md")));
-});
-
 async function emptyRepo(context: TestContext): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "brain-unborn-"));
   context.after(() => rm(root, { recursive: true, force: true }));

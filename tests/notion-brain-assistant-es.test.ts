@@ -13,23 +13,19 @@ const { parseSkills } = await import(new URL("../scripts/skills-pages-check.mjs"
 const NOTION = join(import.meta.dirname, "..", "notion");
 const read = (path: string): string => readFileSync(join(NOTION, path), "utf8");
 interface Skill { name: string; line: string; text: string; inBody: boolean }
-const skillsOf = (folder: string): Skill[] => parseSkills(read(join(folder, "brain-assistant.md")), (file: string) => read(join(folder, file)));
-const instructionsOf = (path: string, heading: string): string => /```text\n([\s\S]*?)\n```/.exec(read(path).split(`\n${heading}\n`)[1]!)![1]!;
+const inSession = (text: string): string => text.replace("\n## Skills\n", "\n## Pages\n").replace(/\n## (?:In a session|En una sesión)\n/, "\n## Skills\n");
+const skillsOf = (folder: string, section = (text: string): string => text): Skill[] => parseSkills(section(read(join(folder, "brain-assistant.md"))), (file: string) => read(join(folder, file)));
 
-const ENGLISH = skillsOf("");
-const SPANISH = skillsOf("es");
+const ENGLISH = [...skillsOf(""), ...skillsOf("", inSession)];
+const SPANISH = [...skillsOf("es"), ...skillsOf("es", inSession)];
 const NAMES: Readonly<Record<string, string>> = {
-  Today: "Hoy", "Check minutes": "Revisar notas", Prep: "Preparar reunión", "Weekly review": "Revisión semanal", "Plan check": "Revisar plan",
+  Today: "Hoy", Prep: "Preparar reunión", "Write minutes": "Escribir notas", "Test my plan": "Poner a prueba mi plan", "Questions for someone": "Preguntas para alguien", Research: "Investigar", "Check minutes": "Revisar notas", "Plan check": "Revisar plan",
   "Tidy capture": "Refinar captura", "Voice summary": "Resumen de voz", "Clean email": "Limpiar correo", "Write up": "Redactar",
-  "Refresh report": "Actualizar reporte", "Write minutes": "Escribir notas",
 };
 const PAGES: Readonly<Record<string, string>> = { "Brain Data": "Datos del cerebro", "How it works": "Cómo funciona" };
 
 interface Pair { name: string; en: string; es: string }
-const pairs: readonly Pair[] = [
-  { name: "Instructions", en: instructionsOf("brain-assistant.md", "## Instructions"), es: instructionsOf("es/brain-assistant.md", "## Instrucciones") },
-  ...ENGLISH.map((skill, index) => ({ name: skill.name, en: skill.inBody ? skill.line : `${skill.line}\n${skill.text}`, es: SPANISH[index]!.inBody ? SPANISH[index]!.line : `${SPANISH[index]!.line}\n${SPANISH[index]!.text}` })),
-];
+const pairs: readonly Pair[] = ENGLISH.map((skill, index) => ({ name: skill.name, en: skill.inBody ? skill.line : `${skill.line}\n${skill.text}`, es: SPANISH[index]!.inBody ? SPANISH[index]!.line : `${SPANISH[index]!.line}\n${SPANISH[index]!.text}` }));
 const lines = pairs.flatMap(({ name, en, es }) => {
   const spanish = es.split("\n");
   return en.split("\n").map((line, index) => ({ at: `${name}, line ${index + 1}`, name, en: line, es: spanish[index] ?? "" }));
@@ -50,24 +46,12 @@ test("the Spanish set has the same skills in the same order, and the same lines,
   for (const { name, en, es } of pairs) assert.deepEqual(shape(es), shape(en), name);
 });
 
-test("both Instructions ask for an answer in the language of the question", () => {
-  assert.match(pairs[0]!.en, /\nRules:\n- Answer in the language I write in\./);
-  assert.match(pairs[0]!.es, /\nReglas:\n- Responde en el idioma en que te escribo\./);
-});
-
-test("where a text says the next catch-up applies the ticks, it says a changed fact may wait, in both languages", () => {
-  const applied = lines.filter(({ en }) => /the next catch-up applies/.test(en));
-  assert.deepEqual(applied.map(({ name }) => name), ["Instructions", "Weekly review"]);
-  for (const { at, en } of applied) assert.match(en, /the next catch-up applies (?:it|your ticks); a changed fact may wait for (?:my|your) next session in Claude Code or Codex\./, at);
-  for (const { at, es } of applied) assert.match(es, /el próximo Ponte al día (?:lo aplica|aplica lo que marcaste); un dato que cambia puede esperar a (?:mi|tu) próxima sesión en Claude Code o Codex\./, at);
-});
-
-test("this week's review is found by its name in either language, by the rule and by the step of both texts", () => {
-  const names = [`${WEEKLY.week_of.en} `, `${WEEKLY.week_of.es} `];
-  const rules = lines.filter(({ en }) => en.startsWith("- Answer in the language I write in."));
-  const steps = lines.filter(({ name, en }) => name === "Weekly review" && en.startsWith("1. Find the review:"));
-  assert.deepEqual([rules.length, steps.length], [1, 1]);
-  for (const { at, en, es } of [...rules, ...steps]) for (const name of names) for (const text of [en, es]) assert.ok(text.includes(name), `${at}: ${name}`);
+test("Today and Prep answer in the language I write in, in both languages", () => {
+  for (const name of ["Today", "Prep"]) {
+    const pair = pairs.find((each) => each.name === name)!;
+    assert.match(pair.en, /in the language I write in/, name);
+    assert.match(pair.es, /en el idioma en que te escribo/, name);
+  }
 });
 
 type Entry = Parameters<typeof label>[0];
@@ -86,7 +70,7 @@ const LONGER = ["Notion Brain Assistant", "Notion AI", "Sentina PCS", ...Object.
   ...[SELECTION, MINUTES, SCOPE, REPORT].flatMap((group) => Object.values(group as Record<string, Word>).map((word) => word.en)).filter((name) => name.includes(" "))];
 const NO_NAME = [
   "Other databases", "Draft the plan", "Keep answers", "Keep every", "Keep the sender", "Name the Space", "Report differences", "Ask me", "Ask first",
-  "Open questions", "Open tasks", "Write only", "Write every", "Write the", "Write \"", "Write it", "Start each", "Start the text",
+  "Open questions", "Open tasks", "Write a meeting", "Write only", "Write every", "Write the", "Write \"", "Write it", "Start each", "Start with", "Write one short", "Write in the", "Keep apart", "Start the text",
   "There is no Decisions or Questions database", "There is no Decisions database", "\"What changed\"", "summarise What changed", "Task analysis", "Mark Reviewed to confirm", "\"My actions\" instead of Quick follow-ups and Tasks",
   "(on the Inbox with Kind Report before 0.9.1)",
 ];
@@ -124,21 +108,15 @@ test("each skill, page and phrase to say that the English names has its Spanish 
 const EARLIER_MINUTES = /^- Earlier \(0\.9\.x\)|^2b\. Earlier/;
 const QUOTED_FROM_0_14 = "In one line: ...";
 const READ_BACK: Readonly<Record<string, readonly Word[]>> = {
-  Instructions: [WEEKLY.your_note],
   "Check minutes": [
     ...Object.values(SELECTION).filter((word) => word !== SELECTION.depends_on), ...Object.values(MINUTES).filter((word) => word !== MINUTES.transcript),
     ...Object.values(MINUTES_PREFIXES), ...Object.values(SCOPE),
   ],
   Prep: [REPORT.open],
-  "Weekly review": [
-    WEEKLY.week_of, WEEKLY.your_week, WEEKLY.clean_up, WEEKLY.in_short, WEEKLY.highlights, WEEKLY.focus_first, WEEKLY.actions, WEEKLY.waiting_for_you, WEEKLY.already_cleaned,
-    WEEKLY.for_you_to_tick, WEEKLY.show_the_change, WEEKLY.your_note, MONTHS.nov,
-  ],
   "Tidy capture": [MINUTES.transcript],
   "Voice summary": [SELECTION.meeting_only, SELECTION.use_in_brain, SELECTION.selection, MINUTES.transcript, MINUTES_PREFIXES.track],
   "Clean email": [MINUTES.transcript, MONTHS.dec],
   "Write up": [NOTION_TEXT.proposed_revision],
-  "Refresh report": [NOTION_TEXT.proposed_refresh, REPORT.timeline, REPORT.gaps],
 };
 
 test("each word the brain reads back is written exactly as words.ts has it, on the line where the English has it", () => {
@@ -186,7 +164,7 @@ const KNOWN = [
   ...[SELECTION, MINUTES, MINUTES_PREFIXES, SCOPE, WEEKLY, REPORT, NOTION_TEXT].flatMap((group) => Object.values(group as Record<string, Word>).map((word) => word.es)),
   "Notion Brain Assistant", "Sentina PCS", "Claude Code", "Codex", "Notion AI", "Notion", "Qué decirle a tu agente", "Atrasado", "Aceptar",
   "Propósito", "Contenido principal", "Preguntas abiertas", "Texto anterior", "Compromisos", "Ideas por explorar", "Nota de voz",
-  "Tomás Vidal", "Lucía Fernández", "Quarry", "9 Nov 2026", "Redactar el plan", "Documento", "Teams", "Zoom", "Meet", "Cc", "De/Enviado/Para/Asunto", "AAAA-MM-DD", "UNA", "UN", "REPETICIÓN", "PRIMERA",
+  "Tomás Vidal", "Marta", "Lucía Fernández", "Quarry", "9 Nov 2026", "Redactar el plan", "Documento", "Teams", "Zoom", "Meet", "Cc", "De/Enviado/Para/Asunto", "AAAA-MM-DD", "UNA", "UN", "REPETICIÓN", "PRIMERA",
 ].sort((a, b) => b.length - a.length);
 
 test("the Spanish texts name nothing with a capital letter that isn't a known name", () => {
@@ -231,45 +209,25 @@ test("a voice note summed up as the Spanish skill says is read as the English on
   assert.deepEqual([out.copied, out.effective], [[], ["meeting only", "meeting only", "meeting only"]]);
 });
 
-function messages(path: string): [string, string][] {
-  return [...read(path).matchAll(/^\| ([^|]+) \| `((?:Run your|Ejecuta tu skill) [^\n]*)` \|$/gm)].map(([, button, message]) => [button!, message!]);
-}
-
-test("each button's message names its own skill, the page and the confirmation, in both languages", () => {
-  const [english, spanish] = [messages("views-guide.md"), messages("es/brain-assistant.md")];
-  assert.deepEqual(english.map(([button]) => button), ["Tidy capture", "Write up", "Refresh report"]);
-  assert.deepEqual(spanish.map(([button]) => button), english.map(([button]) => NAMES[button]));
-  for (const [button, message] of english) assert.ok(message.startsWith(`Run your ${button} skill on this `) && message.includes(": @This page. I confirm: "), button);
-  for (const [button, message] of spanish) {
-    assert.ok(SPANISH.some((skill) => skill.name === button), button);
-    assert.ok(message.startsWith(`Ejecuta tu skill ${button} en est`) && message.includes(": @Esta página. Lo confirmo: "), button);
-  }
-  const own = (database: string) => label(notionManifest().databases.find((entry) => entry.key === database)!, "es");
-  assert.ok(spanish[0]![1].includes(`de la ${own("inbox")}:`) && spanish[0]![1].includes("el Estado del cerebro"));
-  assert.ok(spanish[1]![1].includes(`de ${own("documents")}:`));
-  assert.ok(spanish[2]![1].includes(NOTION_TEXT.proposed_refresh.es.split(" · ")[0]!));
-});
-
-test("Write minutes in Spanish holds the Spanish prompt, and gives the line to send with it", () => {
-  const minutes = SPANISH.at(-1)!;
+test("Write minutes in Spanish holds the Spanish prompt", () => {
+  const minutes = SPANISH.find((skill) => skill.name === "Escribir notas")!;
   assert.equal(minutes.inBody, true);
   assert.match(minutes.text, /^Escribe las notas de la reunión para mí a partir de la transcripción/);
-  assert.ok(read("es/minutes-format.md").includes(/«(Escribe las notas en esta página[^»]*)»/.exec(minutes.line)![1]!));
 });
 
 test("a skill's line fits one Notion text item, and the prompt that builds the space names the Spanish skills", () => {
   for (const skill of SPANISH) for (const line of skill.text.split("\n")) assert.ok(line.length < 2000, `${skill.name}: ${line.length}`);
   const prompt = read("prompts/09-assistant-and-guide.md");
-  assert.ok(prompt.includes(Object.values(NAMES).join(", ")));
+  assert.ok(prompt.includes(Object.values(NAMES).slice(0, 3).join(", ")));
   assert.match(prompt, /\]\(\.\.\/es\/brain-assistant\.md\)/);
   assert.match(read("brain-assistant.md"), /\]\(es\/brain-assistant\.md\)/);
 });
 
 test("each Spanish skill name finds its skill from the session, as its English name does (spec/assistant.md §13)", () => {
-  const session = readFileSync(join(NOTION, "..", "brain", "ultimate-assistant", "references", "brain-assistant-skills.md"), "utf8");
+  const session = readFileSync(join(NOTION, "..", "brain", "brain-tasks", "references", "brain-assistant-skills.md"), "utf8");
   const pairsRead = [...session.matchAll(/^\| (?!English)([^|]+) \| ([^|-][^|]*) \|$/gm)].map(([, en, es]) => [en, es]);
   assert.deepEqual(pairsRead, ENGLISH.map((skill, index) => [skill.name, SPANISH[index]!.name]));
-  assert.match(session, /`<product\.path>\/notion\/es\/brain-assistant\.md`, section \*\*Skills\*\* too, with `\*\*Descripción:\*\*`/);
+  assert.match(session, /`<product\.path>\/notion\/es\/brain-assistant\.md`, sections \*\*Skills\*\* and \*\*En una sesión\*\*, with `\*\*Descripción:\*\*`/);
   assert.match(session, /whose title matches, in either language and whatever the space's/);
   const file = read("es/brain-assistant.md");
   assert.match(file, /^## Skills$/m);

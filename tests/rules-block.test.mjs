@@ -5,6 +5,7 @@ import test from "node:test";
 
 import { statusLineCommand } from "../src/commands/status-line.ts";
 import { instructionBlock } from "../src/lib/managed-block.ts";
+import { backupTexts } from "../src/text/status.ts";
 import { worldOf } from "./e2e-brain-world.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -19,7 +20,7 @@ const CORRECTED = [
   { place: "exit 2 or 4", before: "your command or input was wrong", now: ["2 or 4 means stop where the message or the skill says so, else fix your command or input and retry;"] },
   { place: "Notion's structure", before: "never edited directly in Notion", now: ["the product's own structure is changed in its repository, never directly in Notion; what the user adds is theirs"] },
   { place: "a new note", before: "the user reviews it in Notion", now: ["It lands as `draft`; the user's yes in the session reviews it, or they do in Notion."], inFile: true },
-  { place: "the backup", before: "how many commits are not pushed", now: ['end the report with `Not backed up: <reason>. Say "fix my backup".`', "the report ends with `<n> changes not backed up yet (Back up after each run: remind me).`"], inFile: true },
+  { place: "the backup", before: "how many commits are not pushed", now: ['end the report with `Not backed up: <reason>. Say "fix my backup".`', "**end the report with its `backup.line`,** also when the push worked"], inFile: true },
   { place: "the product's files", before: "the commit hook refuses it", now: ["(the product's skills, written in its repository, installed only by `brain upgrade`)", "the commit hook refuses most such edits."], inFile: true },
   { place: "a smaller decision", before: "a dated line in the project", now: ["Anything smaller stays a line in its meeting; without one, propose a dated project line. Propose a changed fact too."] },
   { place: "\"remember that I…\"", before: "| a memory |", now: ['| "remember that I…" | a memory ("My rules" for how the brain works), shown and asked first |'] },
@@ -35,9 +36,18 @@ for (const { place, before, now, inFile = false } of CORRECTED) {
   });
 }
 
-test("the block's two backup lines are the ones of spec/setup.md §15.1 and of the skill that says them (0086 §4)", () => {
-  const lines = ['`Not backed up: <reason>. Say "fix my backup".`', "`<n> changes not backed up yet (Back up after each run: remind me).`"];
-  for (const line of lines) for (const text of [block, file, read("spec/setup.md"), read("brain/brain-setup/references/backup.md")]) assert.ok(text.includes(line), line);
+test("the block, its file, the spec and the one skill that says it give the same backup line, and no other skill words it (0086 §4, spec/setup.md §15.1)", () => {
+  const home = "brain/brain-setup/references/backup.md";
+  for (const text of [block, file, read(home), read("spec/setup.md")]) for (const words of ['`Not backed up: <reason>. Say "fix my backup".`', "`backup.line`", "`backup.copy.send`"]) assert.ok(text.includes(words), words);
+  const own = /changes not backed up yet|none after a push|Not backed up: <|`remind` line|backup\.copy\.reason/;
+  const pointer = /brain-setup(?:'s)? \(?references\/backup\.md, "The report's last line"/;
+  const texts = readdirSync(resolve(root, "brain"), { recursive: true }).map((name) => `brain/${name.replaceAll("\\", "/")}`).filter((name) => name.endsWith(".md") && name !== home && !/\/es(?:\.md|\/)|brain-howto\//.test(name));
+  assert.ok(texts.length > 50);
+  for (const name of texts) {
+    const text = read(name);
+    assert.doesNotMatch(text, own, `${name}: point to ${home}, "The report's last line"`);
+    for (const line of text.split("\n").filter((each) => /\b(?:with|then|The) the backup line\b|\bThe backup line is\b/i.test(each) && !name.startsWith("brain/brain-setup/"))) assert.ok(pointer.test(line) || /as §3\.3 says|references\/publish\.md/.test(line), `${name}: ${line.slice(0, 200)}`);
+  }
 });
 
 test("a reply ends with the next step and its place only when something is left, and a line required last stays last (0189 §3)", () => {
@@ -59,27 +69,32 @@ test("what the first reply's line said isn't said again by a skill's own warning
   assert.match(section.split("\n## ")[0], /Leave out what your first reply's status line already said, and count it neither among the 3 nor in `<k>`\./);
 });
 
-test("nothing but the block asks for the line: not a scheduled run, a catch-up, a weekly review or a linked folder's instructions (0189 §4)", () => {
+test("the rules block and attended catch-up alone ask the backup (0189 §4, 0198 §6)", () => {
   const files = readdirSync(resolve(root, "brain"), { recursive: true }).map((path) => `brain/${path.replaceAll("\\", "/")}`).filter((path) => path.endsWith(".md"));
-  assert.deepEqual(files.filter((path) => read(path).includes("status-line --session")), []);
+  const catchUp = "brain/brain-catch-up/references/read-only-pass.md";
+  assert.deepEqual(files.filter((path) => read(path).includes("status-line --session")), [catchUp]);
+  const probe = read(catchUp).split("\n").find((line) => line.includes("status-line --session"));
+  assert.match(probe, /With the user here.*status-line --session --json --brain \..*data\.backup\.says.*Skip it in a scheduled run/);
+  assert.match(read("brain/brain-catch-up/SKILL.md"), /1\. \*\*Status\.\*\* Run `brain status` and note what \[references\/read-only-pass\.md\].*"Step 1\.1"/);
   const project = { id: "prj-4z086p0f", attributes: { title: "Harbor" } };
-  const linked = instructionBlock(project, undefined, ["brain-query", "brain-workflow"], true, [], undefined, "Harbor factory");
+  const linked = instructionBlock(project, undefined, ["brain-query", "brain-tasks"], true, [], undefined, "Harbor factory");
   assert.match(linked, /This folder is the Factory \*\*Harbor factory\*\*/);
   assert.doesNotMatch(linked, /status-line|first reply/);
 });
 
-test("both backup lines point to their Spanish words, which are there (0189 §2)", () => {
+test("the backup line the agent says points to its Spanish words, and the program has its own (0189 §2)", () => {
   const words = /Spanish wording: `\.agents\/skills\/(brain-setup\/references\/es\.md)`\./;
   for (const text of [block, file]) assert.match(text.split("\n").find((line) => line.startsWith("- **After the last commit,**")), words);
   const spanish = read(`brain/${words.exec(block)[1]}`);
-  for (const line of ["Sin copia de seguridad: <reason>. Di «arregla mi copia de seguridad».", "<n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo)."]) assert.ok(spanish.includes(line), line);
+  assert.ok(spanish.includes("Sin copia de seguridad: <reason>. Di «arregla mi copia de seguridad»."));
+  assert.equal(backupTexts.all.es.remind(3), "3 cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).");
 });
 
 test("the skill that changes the Notion space holds the product's own structure to its repository, and leaves the user's additions theirs (0167 §1)", () => {
-  const skill = read("brain/brain-notion-change/SKILL.md");
+  const skill = read("brain/brain-connect-notion/SKILL.md");
   assert.ok(!skill.includes("Structure is never edited in Notion first"));
   assert.match(skill, /The product's own structure is never edited in Notion first/);
-  assert.match(skill, /What the user adds to their own space \(a database, a view, a property\) is theirs: it needs no change here, and it is not drift\./);
+  assert.match(skill, /What the user adds to their own space \(a database, a view, a property\) is theirs: the brain neither reads nor writes it, and it is not drift\./);
 });
 
 test("a smaller decision with no meeting is a dated line on its project, in the skill's words and in the program (0189 §2)", (context) => {
@@ -99,7 +114,7 @@ test("a smaller decision with no meeting is a dated line on its project, in the 
 });
 
 test("no skill says to retry every exit 2 or 4: it stops where the message or the skill says so (0189 §2)", () => {
-  const skills = readdirSync(resolve(root, "brain"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => ({ name: entry.name, text: read(`brain/${entry.name}/SKILL.md`) }));
+  const skills = readdirSync(resolve(root, "brain"), { recursive: true }).map((path) => path.replaceAll("\\", "/")).filter((path) => /\/(?:SKILL|references\/(?:review|folder-work|connect))\.md$/.test(path)).map((name) => ({ name, text: read(`brain/${name}`) }));
   const told = skills.filter(({ text }) => /\b2 or 4\b/.test(text));
   assert.ok(told.length >= 8, told.map(({ name }) => name).join(", "));
   for (const { name, text } of told) assert.match(text, /\b2 or 4: stop where the message or this skill says so, else fix it\b/, name);

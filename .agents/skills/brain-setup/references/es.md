@@ -17,7 +17,7 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 | waiting for your yes | espera tu sí |
 | left out | quedó fuera |
 
-**The names of Notion pages, databases and buttons** below are those of a Spanish space. The space may be in English (`notion.language` isn't `es`): you still speak Spanish, but each name of a page, database, property, option or button is the English one, as the space shows it, and so is every text the user pastes or types into Notion for it: the prompt, the line after it, the Instructions and a skill's name. An ordinary word (un Proyecto, tu Agente) and the invented samples stay in Spanish, and Notion's own menus are in the language of the user's Notion.
+**The names of Notion pages, databases and buttons** below are those of a Spanish space. The space may be in English (`notion.language` isn't `es`): you still speak Spanish, but each name of a page, database, property, option or button is the English one, as the space shows it, and so is every text the user pastes or types into Notion for it: a prompt and a skill's name. An ordinary word (un Proyecto, tu Agente) and the invented samples stay in Spanish, and Notion's own menus are in the language of the user's Notion.
 
 | English space | Spanish space |
 |---|---|
@@ -28,10 +28,8 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 | What your brain knows | Lo que sabe tu cerebro |
 | Home | Inicio |
 | Today | Hoy |
-| Run Today | Ejecuta Hoy |
 | Tidy capture | Refinar captura |
 | Write up | Redactar |
-| Refresh report | Actualizar reporte |
 | Areas | Áreas |
 | Projects | Proyectos |
 | Meetings | Reuniones |
@@ -39,6 +37,7 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 | People | Personas |
 | Documents | Documentos |
 | Domains | Dominios |
+| Quick access | Acceso rápido |
 | Orgs | Organizaciones |
 | Status | Estado |
 | Active | Activo |
@@ -77,7 +76,7 @@ Siguiente: elegir el proyecto que importa esta semana, unos 15 minutos. ¿Seguim
 ### Nothing more goes in before the private copy
 
 - "I can't take that in yet: I don't know your work." → Todavía no puedo guardar eso: no conozco tu trabajo. Hagamos primero tu mapa, unos 10 minutos, y después voy directo a ello.
-- "I can't take that in yet: your brain" → Todavía no puedo guardar eso: tu cerebro está solo en este equipo. Hagamos primero tu copia privada, unos 5 minutos, y después voy directo a ello.
+- "I can't take that in yet: your brain" → Todavía no puedo guardar eso: tu cerebro está solo en este equipo. Hagamos primero tu copia privada, unos 5 minutos, y después voy directo a ello. O di «sigue sin ella».
 - "I couldn't check your private copy, so" → No pude comprobar tu copia privada, así que no he guardado nada nuevo. Revisa tu conexión a internet y di «inténtalo otra vez».
 
 ## prerequisites.md
@@ -144,7 +143,10 @@ Idioma
 ### 1. Say what it is, and ask
 
 - "Your map is saved, but on this computer only." → Tu mapa está guardado, pero solo en este equipo. Hagamos una copia privada para que nunca pierdas esto. Va a GitHub, un servicio gratuito que guarda archivos en internet de forma segura, en una cuenta que solo tú puedes abrir. Lleva unos 5 minutos. ¿Seguimos?
-- "That's fine. Your brain" → Está bien. Tu cerebro está solo en este equipo, así que no guardaré nada más hasta que haya una copia. Di «haz mi copia privada» cuando la quieras.
+- "That's fine. Your brain" → Está bien. Tu cerebro está solo en este equipo. Si pierdes el equipo, lo pierdes. Di «haz mi copia privada» cuando quieras una.
+- "That's fine. That copy" → Está bien. Esa copia no cuenta como copia de seguridad: si pierdes el equipo, puedes perder tu cerebro. Di «arregla mi copia de seguridad» cuando quieras.
+- "Nothing more is sent to it" → No se le envía nada más mientras cualquiera pueda abrirla.
+- "OneDrive keeps your files" → OneDrive guarda tus archivos, pero no es una copia privada de tu cerebro: no puedo comprobar que lo tenga todo.
 
 ### 2. Sign in to GitHub
 
@@ -159,10 +161,11 @@ Avísame cuando esté. Yo nunca veo tu contraseña.
 ```
 
 - "I can't open the sign-in from here." → No puedo abrir el inicio de sesión desde aquí. Abre la aplicación Terminal de tu equipo, pega esta línea, pulsa Intro y sigue lo que te diga. Después vuelve aquí y di «hecho».
-- "GitHub didn't let you in" → GitHub no te dejó entrar, así que todavía no hay copia privada. No se ha perdido nada: tu cerebro está en este equipo. Podemos intentarlo otra vez ahora o cualquier otro día.
+- "GitHub didn't let you in" → GitHub no te dejó entrar, así que todavía no hay copia privada. No se ha perdido nada: tu cerebro está en este equipo. Podemos intentarlo otra vez ahora o seguir sin ella.
 
 ### 3. Make it
 
+- "Before I send it: your brain's history" → Antes de enviarla: el historial de tu cerebro contiene <n> claves o tokens. Cambia cada clave donde se creó, para que la vieja deje de funcionar. Después di «sigue».
 - "Done: your private copy" → Listo: tu copia privada está en tu cuenta de GitHub, con el nombre <name>, y solo tú puedes abrirla. A partir de ahora yo la mantengo al día.
 
 ### The check
@@ -170,7 +173,8 @@ Avísame cuando esté. Yo nunca veo tu contraseña.
 - "I couldn't check your private copy." → No pude comprobar tu copia privada.
 - "GitHub asks you to sign in again." → GitHub te pide que inicies sesión otra vez.
 - "Anyone can open your copy" → Ahora mismo cualquiera puede abrir tu copia en GitHub. ¿La hago privada?
-- "Then nothing more goes in" → Entonces no entra nada más hasta que solo tú puedas abrirla.
+- "Then nothing more goes in" → Entonces no entra nada más hasta que solo tú puedas abrirla, o hasta que digas «sigue sin ella».
+- "Then it doesn't count as a backup." → Entonces no cuenta como copia de seguridad.
 - "I can't open your copy on GitHub" → No puedo abrir tu copia en GitHub: puede que alguien la haya borrado o movido. ¿Hago una nueva?
 
 ## settings.md
@@ -211,6 +215,9 @@ La configuración de tu cerebro. Para cambiar algo, dilo: «guarda los archivos 
 ```
 
 - "not everything has been sent yet" → todavía no se ha enviado todo
+- "Private copy: none, by your choice" → Copia privada: ninguna, como elegiste
+- "Your brain is only on this computer. Say" → Tu cerebro está solo en este equipo. Di «haz mi copia privada» cuando quieras una.
+- "No private copy yet" → Todavía no hay copia privada
 - "Your copy on GitHub: anyone" → Tu copia en GitHub: ahora mismo cualquiera puede abrirla
 - "Copy on GitHub: I couldn't check" → Copia en GitHub: no pude comprobar que solo tú puedas abrirla
 - "Keeping the copy on GitHub up to date" → Mantener al día la copia de GitHub: activado
@@ -317,103 +324,126 @@ Encontré más de una copia de la plantilla en tu Notion:
 ### 4. Before the map goes there
 
 - "Before I put anything there" → Antes de poner nada ahí: ¿alguien más que tú puede hacer cambios en este Notion? (sí / no) Si alguien más puede, un sí dado ahí espera hasta que me lo confirmes aquí.
+- "Once your brain has a private copy" → Cuando tu cerebro tenga una copia privada, los cambios que hagas ahí pueden entrar sin que te pregunte, y te los muestro para que puedas deshacerlos. Te sigo preguntando la primera vez que lo lea, si son más de cinco a la vez y por todo lo que quites.
 - "<name> is already in your Notion" → <name> ya está en tu Notion, así que uso esa página
+
+- "Your Notion has <n> other things too." → En tu Notion hay <n> cosas más. Las dejo como están.
 
 ### 5. The map, once, and look at it
 
 - "Your map is saved in your brain, but" → Tu mapa está guardado en tu cerebro, pero todavía no está en Notion: <what happened>. Podemos intentarlo otra vez ahora o cualquier otro día.
 - "Your map is in Notion: <link>. The page" → Tu mapa está en Notion: <link>. La página se llama «Lo que sabe tu cerebro» y se va llenando mientras trabajas. Échale un vistazo: si algo no está bien, dímelo aquí y lo arreglo en los dos sitios.
-- "Your map is in Notion: <link>. That link" → Tu mapa está en Notion: <link>. Ese enlace lleva a tus proyectos: no pude terminar la página que lo reúne todo, «Lo que sabe tu cerebro». No se ha perdido nada, y lo intentaré otra vez la próxima vez que escriba en tu Notion.
+- "Your map is in Notion: <link>. That link" → Tu mapa está en Notion: <link>. Ese enlace lleva a tus proyectos: no pude terminar la página que lo reúne todo, «Lo que sabe tu cerebro». No se ha perdido nada: lo que muestra está en tu cerebro.
 - "On Home, add a shortcut" → En Inicio, añade un acceso directo a cada uno de tus Dominios o Áreas en el bloque destacado Acceso rápido: escribe @ y elige su página.
 
 ### The minutes prompt
 
-In an English space the prompt is the English one, and so is its line, here and at the end of the message about the transcript: `Write the minutes on this page, below the transcript, and nothing else.`
-
-- "Write the minutes on this page" →
-
-```text
-Escribe las notas en esta página, debajo de la transcripción, y nada más.
-```
-
-- "Notion AI replaced the transcript." → Notion AI ha reemplazado la transcripción. Vuelve a ponerla en la página, encima de las notas: restaura una versión anterior desde el historial de versiones de Notion (••• arriba a la derecha) o pega otra vez el ejemplo. Conserva las notas. La próxima vez, ejecuta el prompt en el chat de Notion AI de la página y añade: Escribe las notas en esta página, debajo de la transcripción, y nada más.
-- "no `Selection:` line" → falta la línea `Selección:` en el tema 2
-- "the quote in [s1.i2]" → la cita de [s1.i2] no está en el ejemplo
-
-### The sample meeting
-
-- "Weekly sync, Harbor Lane renovation" →
-
-```text
-Reunión semanal, renovación de Harbor Lane
-
-Yo: Buenos días a los dos. Hoy hay dos cosas: la distribución de la cocina y el calendario.
-Robin: Sobre la cocina, el cliente aprobó ayer por la tarde la distribución con isla.
-Yo: Genial, entonces vamos con la isla y dejamos de dibujar la opción en paralelo.
-Robin: De acuerdo, la opción en paralelo queda descartada desde hoy.
-Jamie: Sobre el calendario, los azulejos no se pueden empezar a poner hasta el catorce.
-Yo: Le mando al cliente el calendario actualizado a más tardar el viernes.
-Jamie: Bien, y yo miro si el electricista puede venir antes.
-Yo: Gracias, eso es todo por esta semana.
-```
+- "There is nothing to set up for minutes now." → Ya no hay nada que configurar para las notas. Cuando una reunión tenga su transcripción en la página, di aquí «escribe las notas» y las escribo, o dilo en tu aplicación de Claude o de ChatGPT. Di «revisa mis notas» para comprobar las que tiene una página.
 
 ### Notion Brain Assistant
 
-- "Your workspace has two pages" → En tu espacio de trabajo hay dos páginas que se llaman <top page>. Cámbiale el nombre a esta, por ejemplo a <top page> · Test, para distinguirlas en Notion, y di «hecho».
+- "Notion Brain Assistant isn't part" → Notion Brain Assistant ya no es parte de Sentina PCS, así que no hay nada que comprobar. «Hoy», «prepara mi reunión» y «escribe las notas» funcionan aquí, y en tu aplicación de Claude o de ChatGPT. Si creaste ese agente, es tuyo: te puedo decir cómo borrarlo.
 
-### Your own agent: create it, or keep the one you have
+## notion-token.md
 
-- "Does this space already have" → ¿Ya creaste en este espacio un Notion Brain Assistant (antes de la 0.17.0 se llamaba Brain Assistant) que responde en su chat?
-- "Add **Brain Data**" → Añade **Datos del cerebro**, **Cómo funciona** y **Skills**, las que están dentro de <top page>, y nada más. En el selector, cada resultado muestra la página en la que está: elige solo los que están dentro de <top page> y, si alguno no lo muestra, pega el enlace de la página.
-- "The agent runs the skills" → El agente usa las skills de la base de datos Skills que tenga en Herramientas y acceso, así que deja ahí una sola base de datos Skills: la que está dentro de tu página principal.
+### 1. What it is, and one question
 
-### The checks
-
-In an English space the user writes **Run Today** (not `/Today`): Notion Brain Assistant's skills have their English names there.
-
-- "To check it, I'll create" → Para comprobarlo, voy a crear en tu espacio una tarea y hasta tres páginas de prueba, las leeré y después las moveré a la papelera. ¿Te parece bien?
-- "In Notion Brain Assistant's chat" → En el chat de Notion Brain Assistant, escribe **Ejecuta Hoy** (por su nombre, no `/Hoy`). Tiene que mostrar **Setup check: delete me**, de la base de datos Tareas que está en <top page> › Datos del cerebro, y nada de fuera de <top page>. Pega aquí lo que muestra, o cuéntamelo.
-- "Open Notion Brain Assistant's settings." → Abre la configuración de Notion Brain Assistant. ¿En Herramientas y acceso están Datos del cerebro, Cómo funciona y Skills, las de <top page>, y nada más? ¿Y cada mención de sus instrucciones abre la página que está dentro de <top page>? (Pasa el cursor por encima o ábrela.)
-- "Open the button's settings" → Abre la configuración del botón y comprueba que en **Enviar mensaje a** está tu Notion Brain Assistant. Después haz clic en **<button>** en la página **<title>** y avísame cuando Notion Brain Assistant haya respondido.
-- "You checked that Tidy capture" → Tú has comprobado que Refinar captura le escribe a tu Notion Brain Assistant; yo he leído la página de prueba y está refinada.
-
-### Recorded
-
-- "Next: in Tidy capture's settings" → Siguiente: en la configuración de Refinar captura, elige tu Notion Brain Assistant en Enviar mensaje a y di «comprueba otra vez Notion Brain Assistant».
-
-### The samples
-
-The check that reads the tidied sample back looks for Sam Rivera, 1200 (`1.200` and `1,200` count) and «3 de marzo».
-
-- "call sam rivera" →
+- "One more thing for Notion, about five minutes" →
 
 ```text
-llamar a sam rivera x el presupuesto. dice q 1200 está bien si empezamos antes del 3 de marzo
-preguntar también por la segunda habitación
+Una cosa más para Notion, unos cinco minutos, una vez en cada equipo: un token de Notion. Es una clave con la que el propio programa de tu cerebro lee y actualiza tu Notion.
+Con él, lo que añades o cambias en Notion llega a tu cerebro, y tus notas nuevas llegan a Notion.
+Sin él, sigo guardando tus notas, respondo con ellas y añado tareas a tu Notion. Pero lo que escribes en Notion no entra, y las notas que vengan después no llegan allí. No se pierde nada de lo que hay en este equipo.
+¿Este espacio de trabajo de Notion es tuyo?
+1. Sí, vamos a hacerlo ahora
+2. Sí, pero más tarde
+3. No, es de otra persona
+4. No quiero un token
 ```
 
-- "A short guide" →
+- "One more thing for Notion, about two minutes" →
 
 ```text
-Una guía breve para tener las notas de las reuniones en un solo lugar.
+Una cosa más para Notion, unos dos minutos: el propio programa de tu cerebro también puede leer y actualizar tu Notion, más rápido que yo. Solo pegas otra vez el token que ya creaste para mí.
+Sin él no se detiene nada: sigo leyendo y actualizando tu Notion con mi propia conexión.
+¿Lo hacemos? (sí / más tarde / no)
 ```
 
-- "## Where it stands" →
+- "Open https://app.notion.com/developers/connections, choose the connection you made for me" → Abre https://app.notion.com/developers/connections, elige la conexión que creaste para mí y copia su token de API de su pestaña Configuración (Configuration). No lo pegues aquí. Avísame cuando lo hayas copiado.
+- "Fine, that can wait." → Está bien, puede esperar. Di «configura mi token de Notion» cualquier día.
+- "Fine, I won't ask again." → Está bien, no te lo volveré a preguntar.
+
+### What was in Notion before
+
+- "The <n> other things in your Notion are still only there" → Las otras <n> cosas de tu Notion siguen solo ahí, no en tu cerebro. Cuando tu token esté guardado, te enseño una lista con todas la próxima vez que nos pongamos al día.
+- "The <n> other things in your Notion stay only there" → Las otras <n> cosas de tu Notion se quedan solo ahí, no en tu cerebro: para traerlas hace falta el token.
+
+### 2. Make it in Notion
+
+- "Three things in Notion:" →
 
 ```text
-## En qué punto está
-- El proyecto de ejemplo va según lo previsto.
-
-## Lo que falta saber
-- Nada
+Tres cosas en Notion:
+1. Abre https://app.notion.com/developers/connections y elige Nueva conexión (New connection). Llámala «Mi cerebro», elige token de API (API token) y después créala (Create connection).
+2. En tu Notion, abre la página «<top page>», elige ••• arriba a la derecha, luego Conexiones, luego Agregar conexiones, y elige «Mi cerebro». Recibe esa página y todo lo que hay dentro, y nada más.
+3. Vuelve a la conexión y abre su pestaña Configuración (Configuration). Comprueba que puede leer, actualizar e insertar contenido, y copia el token de API. No lo pegues aquí.
+Avísame cuando lo hayas copiado.
 ```
 
-### Your Notion token
+- "Then only a personal access token can work." →
 
-- "Do you own your Notion workspace?" → ¿El espacio de trabajo de Notion es tuyo? Si lo es, el cerebro puede leer y actualizar Notion por su cuenta, más rápido y sin consumir el uso de tu plan de Claude o ChatGPT: es un solo paso en Notion, unos cinco minutos, una vez. Si no lo es, o prefieres no hacerlo, todo funciona igual que ahora.
-- "In scheduled runs, your agent also needs that token" → En las ejecuciones programadas, tu agente también necesita ese token para leer los archivos adjuntos a tus páginas de Notion. Sin él, una fila o una reunión con un archivo adjunto se queda en espera, y el informe dice por qué.
-- "Then your agent keeps reading" → Entonces tu agente sigue leyendo y escribiendo en Notion por el cerebro, como ahora: solo el propietario del espacio de trabajo puede crear la integración que haría falta.
-- "Saved: the brain reads" → Guardado: a partir de ahora el cerebro lee y actualiza con él las propiedades de Notion.
+```text
+Entonces solo sirve un token de acceso personal. Dos cosas que debes saber antes de crear uno:
+- Llega a todo lo que tú puedes ver en ese Notion, no solo a las páginas de tu cerebro.
+- Dura un año como máximo. Después creas otro.
+No todos los Notion lo permiten: en Plus puede crearlo cualquier miembro, en Business y Enterprise lo decide un administrador, y en el plan gratuito solo el propietario. Un invitado no puede.
+¿Quieres uno? (sí / más tarde / no)
+```
+
+- "Two things in Notion:" →
+
+```text
+Dos cosas en Notion:
+1. Abre https://www.notion.so/developers/tokens y elige Nuevo token (New token). Llámalo «Mi cerebro», elige este espacio de trabajo, deja marcado Notion API y elige cuánto dura.
+2. Elige Crear token (Create token) y cópialo. Notion lo muestra una sola vez. No lo pegues aquí.
+Avísame cuando lo hayas copiado, o si Notion no te deja crear uno.
+```
+
+- "Then it has to wait until" → Entonces tiene que esperar hasta que tu Notion lo permita. Di «configura mi token de Notion» si eso cambia.
+
+### 3. Paste it
+
+- "Open a window for your Notion token" → Abrir una ventana para tu token de Notion y comprobarlo con Notion
+- "A window opens now" → Ahora se abre una ventana, «Sentina PCS: el token de Notion de tu cerebro». Pega ahí el token y elige Guardar. Si no la ves, búscala detrás de las otras ventanas.
+- "I'll try to open a password window." → Voy a intentar abrir una ventana de contraseña. Si aparece una, deja el nombre como está, pega el token como contraseña y elige Aceptar. Si no aparece ninguna, abre tú PowerShell, no en este chat, pega esta línea y pulsa Intro. Ahí te pide el token.
+- "Saved. From now on" → Guardado. A partir de ahora el propio programa de tu cerebro lee tu Notion, actualiza las propiedades de tus páginas y escribe tus resúmenes, tu revisión semanal y los documentos e informes nuevos.
+- "The app stopped this before" → La app detuvo esto antes de que yo pudiera ver el token guardado. ¿Abro la ventana otra vez?
+- "The window closed before you answered" → La ventana se cerró antes de que respondieras, así que no se guardó nada. ¿La abro otra vez?
+- "Notion didn't answer, so nothing was saved." → Notion no respondió, así que no se guardó nada. ¿Lo intentamos otra vez?
+- "This computer's password store" → El almacén de contraseñas de este equipo no aceptó el token.
+- "The window can't open here." → La ventana no se puede abrir aquí. Abre Terminal, no este chat, pega esta línea y pulsa Intro. Ahí te pide el token. Avísame cuando diga «Guardado», o di «más tarde».
+- "In this app, each later command" → En esta app, cada comando posterior que lea o actualice tu Notion necesita ese mismo permiso, así que puede que la app te lo pida otra vez.
+
+### A new token in place of the old one
+
+- "This computer's password store didn't answer" →
+
+```text
+El almacén de contraseñas de este equipo no respondió, así que no sé si tu token de Notion sigue ahí. Desbloquéalo o reinicia el equipo, y vuelve a decir «configura mi token de Notion». Puede que no necesites uno nuevo.
+```
+
+- "Your brain needs a new Notion token" →
+
+```text
+Tu cerebro necesita un token de Notion nuevo en este equipo. ¿De qué tipo era el tuyo?
+- Un token de acceso personal: dura un año como máximo, así que puede que haya caducado, y Notion no lo vuelve a mostrar. Abre https://www.notion.so/developers/tokens, elige Nuevo token (New token) y cópialo.
+- El de una conexión: abre https://app.notion.com/developers/connections, elige la tuya y abre su pestaña Configuración (Configuration). Copia su token de API, o renuévalo ahí antes si Notion dejó de aceptarlo.
+No lo pegues aquí. Avísame cuando lo hayas copiado.
+```
+
+### A token pasted in the chat
+
+- "I haven't used that token" → No he usado ese token ni lo voy a repetir, pero este chat ya lo ha visto, así que hay que cambiarlo. Si es de una conexión, renueva su token de API en su pestaña Configuración, en Notion. Si es un token de acceso personal, revócalo y crea uno nuevo. Avísame cuando hayas copiado el nuevo y te lo pediré fuera de este chat.
 
 ## project.md
 
@@ -512,7 +542,7 @@ Tus otras áreas y proyectos están aquí cuando los quieras.
 ### 3. The schedule
 
 - "A scheduled run in Codex isn't ready yet" → Codex todavía no puede hacer las ejecuciones programadas: usa Claude Code para el horario.
-- "A scheduled run in Codex reads Notion" → Una ejecución programada en Codex lee Notion con tu token. Sin él, usa Claude Code para el horario, o di tú «ponte al día».
+- "A scheduled run in Codex starts only" → En Codex, una ejecución programada solo empieza con un token de Notion, y en tu equipo no hay ninguno que funcione. En Claude Code empieza sin él, pero puede que no lea tu Notion.
 - "Until then, say" → Hasta entonces, di «ponte al día» cuando quieras.
 - "Fine. Say" → Está bien. Di «ponte al día» cuando quieras, o «programa mi cerebro» si cambias de idea.
 - "Your brain is in a folder" → Tu cerebro está en una carpeta que tu Mac protege, así que puede que ahí nunca arranque solo. Di «ponte al día» cuando quieras.
@@ -531,11 +561,7 @@ Tus otras áreas y proyectos están aquí cuando los quieras.
 
 ### They ask whether to pay for it
 
-- "It costs <price>" → Cuesta <price> por persona al mes, según la página de Notion de hoy.
-- "I couldn't read the price now" → No pude leer el precio ahora: está en https://www.notion.com/pricing.
-- "Notion AI records an online meeting" → Notion AI graba una reunión en línea y escribe las notas por ti, y yo guardo lo que tú elijas. Viene con el plan Business de Notion. <cost> Si más adelante vuelves al plan gratuito, Notion limita lo que puedes añadir desde entonces. La forma gratuita: pega lo que se dijo o arrastra el archivo, y yo escribo las notas. Tú decides, y tu cerebro funciona igual de las dos formas.
-- "Notion Brain Assistant answers questions" → Notion Brain Assistant responde preguntas en el teléfono: se vio el 28 de diciembre de 2026, en un espacio de trabajo. No se sabe si sus botones funcionan ahí. Viene con el plan Business de Notion. <cost> La forma gratuita: la aplicación de Claude o de ChatGPT en tu teléfono, que puede mirar tu cerebro en Notion. Las dos ven solo lo que está en Notion, no todo tu cerebro. Tú decides.
-- "Notion's AI can work" → La IA de Notion puede trabajar con tu equipo apagado, pero solo con lo que está en Notion, y nada entra en tu cerebro hasta que tu equipo se enciende otra vez. Viene con el plan Business de Notion. <cost> La forma gratuita: tu cerebro se pone al día solo cuando tu equipo está encendido. Tú decides.
+- "No need for your brain" → Para tu cerebro no hace falta: Sentina PCS no usa Notion AI, y todo funciona con el plan gratuito. Si lo quieres para otra cosa en Notion, el precio está en https://www.notion.com/pricing. Tú decides.
 
 ## report.md
 
@@ -551,9 +577,8 @@ The setup report stays in English: it goes to the product's repository, which ot
 ### The report's last line
 
 - "Not backed up: <reason>." → Sin copia de seguridad: <reason>. Di «arregla mi copia de seguridad».
-- "<n> changes not backed up yet" → <n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).
 - "Not run: off-working-branch." → Not run: off-working-branch. El cerebro no está en su rama de trabajo; di «arregla mi copia de seguridad» en una sesión del cerebro.
-- "no backup is set up" → no hay ninguna copia de seguridad configurada
+- "the permission was refused; what I saved" → el permiso fue rechazado; lo que guardé sigue en este equipo
 - "the brain is not on its working branch" → el cerebro no está en su rama de trabajo
 - "your backup has changes" → tu copia de seguridad tiene cambios que no están en tu equipo
 - "GitHub sign-in needed" → hay que iniciar sesión en GitHub
@@ -568,7 +593,8 @@ The setup report stays in English: it goes to the product's repository, which ot
 ### "Fix my backup"
 
 - "Say "fix my backup" in a session" → Di «arregla mi copia de seguridad» en una sesión de tu cerebro.
-- "Your backup isn't a GitHub repository" → Tu copia de seguridad no está en un repositorio de GitHub que yo pueda comprobar: asegúrate de que sea privado.
+- "You chose to go on without a private copy." → Elegiste seguir sin copia privada. ¿Hago una ahora? Va a GitHub, en una cuenta que solo tú puedes abrir, y lleva unos 5 minutos.
+- "Your copy isn't a private copy on GitHub" → Tu copia no es una copia privada en GitHub que yo pueda comprobar, así que todavía no cuenta como copia de seguridad. ¿Hago una ahí? La que tienes se queda donde está.
 - "Your brain folder isn't a Git repository" → La carpeta de tu cerebro no es un repositorio de Git: ejecuta `brain init` en ella, o dime dónde está tu cerebro.
 
 ### Check 4: bringing the work back, locally
@@ -589,6 +615,27 @@ The setup report stays in English: it goes to the product's repository, which ot
 ### The brain's warnings, and "I know"
 
 - "<k> more: say" → <k> más: di «muestra los avisos de mi cerebro».
+
+## permission.md
+
+### Asking
+
+- "Your app may ask you to allow this" → Puede que tu app te pida permiso para esto: voy a anotar lo que acordaste. Di que sí.
+- "save what you agreed" → anotar lo que acordaste
+- "Save your notes in your brain" → Dejar tus notas en tu cerebro
+- "send it to your private copy" → enviarlo a tu copia privada
+- "get the newest version" → traer la versión más nueva
+- "install <tool>" → instalar <tool>
+
+### A no
+
+- "Not saved yet:" → Todavía no está guardado: el permiso fue rechazado. Puedo seguir respondiendo con lo que tu cerebro ya tiene. Di «guarda mis cambios» para intentarlo otra vez.
+- "No private copy yet:" → Todavía no hay copia privada: el permiso fue rechazado. Tu mapa sigue en este equipo, y puedes corregirlo y preguntar por él. Di «haz mi copia privada» para intentarlo otra vez.
+- "Nothing was updated:" → No se actualizó nada: el permiso fue rechazado. Tu cerebro sigue con la versión que tiene. Di «actualiza mi cerebro» para intentarlo otra vez.
+- "The program is new, but your brain isn't up to it yet:" → El programa ya es nuevo, pero tu cerebro todavía no está al día con él: el permiso fue rechazado. Puedes seguir preguntándome cosas. Di «actualiza mi cerebro» para terminar.
+- "No Notion token yet:" → Todavía no hay token de Notion: el permiso fue rechazado. La configuración sigue sin él. Di «configura mi token de Notion» para intentarlo otra vez.
+- "<tool> isn't installed:" → <tool> no está instalado: el permiso fue rechazado. <what goes on without it>. Di «instálalo» para intentarlo otra vez.
+- "Your app decided that by itself: to answer it yourself" → Tu app lo decidió por su cuenta: para responder tú, cambia el modo debajo del cuadro de mensaje, en Claude de Auto a Manual, en ChatGPT de Approve for me a Ask for approval, y di «inténtalo otra vez».
 
 ## own-skills.md
 

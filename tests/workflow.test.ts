@@ -7,6 +7,7 @@ import { basename, dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
+import { asBefore026 } from "./earlier-work.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { brain } from "./helpers.ts";
 import { faults, refusingCommits, stuckRestore } from "./faults.ts";
@@ -16,6 +17,7 @@ const exec = promisify(execFile);
 const NOW = "2026-11-03T14:20:00Z";
 const AREA = "area-2m7c4h8n";
 const PRJ = "prj-9x4t1b7e";
+const FACTORY = "fac-7k2m9q4x";
 const GOL = "gol-4p9r2w6t";
 const PER = "per-3h8w2n6c";
 const PAGE = "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b";
@@ -36,7 +38,10 @@ async function git(dir: string, ...args: string[]) {
 
 async function setup(context: TestContext, options: { modules?: Record<string, boolean>; brainId?: string } = {}): Promise<Env> {
   const dir = await committedFixture(context, { message: "init", branch: "main", edit: (config, copy) => {
-    config.modules = { domains: false, knowledge: true, orgs: true, documents: true, reports: true, tasks: true, planning: true, ...options.modules };
+    config.modules = { domains: false, knowledge: true, orgs: true, documents: true, reports: true, tasks: true, planning: true, factories: true, ...options.modules };
+    config.notion.databases.factories = "a1000000-0000-4000-8000-0000000000fa";
+    config.notion.tasks.properties.factory = "Factory";
+    config.factories = [{ id: FACTORY, name: "acme-api", repo: "acme-api" }];
     config.repos = [{ name: "acme-api", path: join(dirname(copy), "acme-api"), area: AREA, patterns: ["*.md"], commit: "" }];
     if (options.brainId !== undefined) config.notion.tasks.properties.brain_id = options.brainId;
   } });
@@ -63,7 +68,7 @@ function newInput(env: Env, over: Record<string, unknown> = {}) {
     folder_path: env.folder,
     opted_in: { statement: "Connect acme-api's work to Notion" },
     folder: { repo: "acme-api" },
-    destination: { project: PRJ },
+    destination: { factory: FACTORY },
     relations: { goal: GOL, people: [PER] },
     settings: { work_type: "software", logging: "tasks_and_finals", custom: [] },
     status_map: STATUS_MAP,
@@ -94,7 +99,7 @@ async function put(env: Env, wf: string, kind: "item" | "artifact", input: unkno
 }
 
 async function mkItem(env: Env, wf: string, input: Record<string, unknown> & { title: string }): Promise<any> {
-  const result = await put(env, wf, "item", { scope: "Scope text", acceptance: [{ text: "Crit one", met_at: null, evidence: null }], ...input });
+  const result = await put(env, wf, "item", { scope: "Scope text", acceptance: [{ text: "Crit one", met_at: null, evidence: null }], approve: true, ...input });
   assert.equal(result.code, 0, result.stdout);
   return (await show(env, wf)).items.find((item: any) => item.title === input.title);
 }
@@ -120,7 +125,7 @@ async function approveArtifact(env: Env, wf: string, id: string, extra: Record<s
 function snapshot(over: Record<string, unknown> = {}, destination: Record<string, unknown> = {}) {
   return {
     read_at: NOW,
-    destination: { page: PAGE, workflow: "Connected", work_type: "Software", logging_level: "Tasks + final outputs", log_artifacts: [], ...destination },
+    destination: { page: PAGE, workflow: "Connected", ...destination },
     tasks: [],
     ...over,
   };
@@ -158,7 +163,7 @@ test("workflow new writes the record, the pointer and one journaled commit", asy
   assert.equal(record.opted_in.statement, "Connect acme-api's work to Notion");
   assert.equal(record.settings.read_at, NOW);
   assert.deepEqual({ ...record.settings, read_at: undefined }, { work_type: "software", logging: "tasks_and_finals", custom: [], read_at: undefined });
-  assert.deepEqual(record.destination, { project: PRJ });
+  assert.deepEqual(record.destination, { factory: FACTORY });
   assert.deepEqual(record.relations, { goal: GOL, people: [PER] });
   assert.deepEqual(record.status_map, STATUS_MAP);
   assert.deepEqual(record.outside, []);
@@ -182,10 +187,10 @@ test("workflow new refuses unknown ids, an unknown repo and a relative folder", 
   const env = await setup(context);
   const before = await head(env);
   const code = async (over: Record<string, unknown>) => errorCode(await run(env.dir, ["workflow", "new", "--input", await file(env, newInput(env, over))]));
-  assert.equal(await code({ destination: { project: "prj-00000000" } }), "UNKNOWN_ID");
+  assert.equal(await code({ destination: { factory: "fac-00000000" } }), "UNKNOWN_ID");
   assert.equal(await code({ relations: { goal: "gol-00000000" } }), "UNKNOWN_ID");
   assert.equal(await code({ relations: { people: ["per-00000000"] } }), "UNKNOWN_ID");
-  assert.equal(await code({ folder: { repo: "other-repo" } }), "UNKNOWN_ID");
+  assert.equal(await code({ destination: { project: PRJ } }), "INPUT_INVALID");
   assert.equal(await code({ folder_path: "relative/folder" }), "INPUT_INVALID");
   assert.equal(await code({ folder_path: join(env.parent, "missing-folder") }), "INPUT_INVALID");
   assert.equal(await head(env), before);
@@ -223,7 +228,7 @@ test("workflow new refuses a repo that an open workflow already names", async (c
   await wfNew(env);
   const other = join(env.parent, "other-folder");
   await mkdir(other);
-  const result = await run(env.dir, ["workflow", "new", "--input", await file(env, newInput(env, { folder_path: other, destination: { area: AREA } }))]);
+  const result = await run(env.dir, ["workflow", "new", "--input", await file(env, newInput(env, { folder_path: other }))]);
   assert.equal(errorCode(result), "DESTINATION_TAKEN");
 });
 
@@ -236,7 +241,7 @@ test("an open workflow whose record can't be read is WORKFLOW_UNREADABLE: no sec
     await writeFile(join(env.dir, path), damaged);
     await git(env.dir, "commit", "-qam", "damage the record");
     const before = await head(env);
-    for (const args of [["workflow", "new", "--input", await file(env, newInput(env, { destination: { area: AREA } }))], ["workflow", "find", "--repo", "acme-api"], ["workflow", "show", id], ["repo", "unlink", "acme-api"]]) {
+    for (const args of [["workflow", "new", "--input", await file(env, newInput(env, {}))], ["workflow", "find", "--repo", "acme-api"], ["workflow", "show", id], ["repo", "unlink", "acme-api"]]) {
       const refused = await run(env.dir, args);
       assert.deepEqual([refused.code, errorCode(refused), refused.json.error?.details?.path], [5, "WORKFLOW_UNREADABLE", path], `${args.join(" ")}: ${refused.stdout}`);
     }
@@ -256,8 +261,9 @@ test("an item record that can't be read is WORKFLOW_UNREADABLE, and isn't droppe
 
 test("workflow new refuses a folder whose pointer names an open workflow", async (context) => {
   const env = await setup(context);
-  await wfPlain(env);
-  const result = await run(env.dir, ["workflow", "new", "--input", await file(env, newInput(env, { folder: undefined, destination: { area: AREA } }))]);
+  const { id } = await wfPlain(env);
+  await asBefore026(env.dir, id, { destination: { area: AREA }, folder: { name: "acme-api" } });
+  const result = await run(env.dir, ["workflow", "new", "--input", await file(env, newInput(env, { folder: undefined }))]);
   assert.equal(errorCode(result), "POINTER_EXISTS");
   assert.equal(result.code, 4);
 });
@@ -265,7 +271,7 @@ test("workflow new refuses a folder whose pointer names an open workflow", async
 test("workflow new replaces a pointer that names an ended workflow", async (context) => {
   const env = await setup(context);
   const first = await wfPlain(env);
-  assert.deepEqual(first.folder, { name: "acme-api" }, "workflow new works without folder.repo");
+  assert.deepEqual(first.folder, { name: "acme-api", repo: "acme-api" }, "a linked repo's Factory names the repo");
   const ended = await run(env.dir, ["workflow", "set", first.id, "--rev", "1", "--input", await file(env, { state: "ended" })]);
   assert.equal(ended.code, 0, ended.stdout);
   const second = await wfPlain(env);
@@ -370,11 +376,11 @@ test("find matches by repo, folder name and destination, every state, ordered by
   const second = await wfNew(env);
 
   const find = async (...args: string[]) => (await run(env.dir, ["workflow", "find", ...args])).json.data.workflows;
-  const byDestination = await find("--destination", PRJ);
+  const byDestination = await find("--destination", FACTORY);
   assert.deepEqual(byDestination.map((w: any) => w.id), [first.id, second.id].sort());
   assert.deepEqual(byDestination.map((w: any) => w.state).sort(), ["connected", "ended"]);
   const one = byDestination.find((w: any) => w.id === second.id);
-  assert.deepEqual(one, { id: second.id, state: "connected", folder: { name: "acme-api", repo: "acme-api" }, destination: { project: PRJ } });
+  assert.deepEqual(one, { id: second.id, state: "connected", folder: { name: "acme-api", repo: "acme-api" }, destination: { factory: FACTORY } });
   assert.equal((await find("--repo", "acme-api")).length, 2);
   assert.equal((await find("--folder-name", "acme-api")).length, 2);
   assert.deepEqual(await find("--repo", "unknown-repo"), []);
@@ -508,14 +514,14 @@ test("set --pointer rewrites a lost pointer without --rev", async (context) => {
 test("item put creates an item with the defaults", async (context) => {
   const env = await setup(context);
   const record = await wfPlain(env);
-  const result = await put(env, record.id, "item", { title: "Add rate limiting", scope: "Limit by IP.", acceptance: [{ text: "429 after 100", met_at: null, evidence: null }] });
+  const result = await put(env, record.id, "item", { title: "Add rate limiting", scope: "Limit by IP.", acceptance: [{ text: "429 after 100", met_at: null, evidence: null }], approve: true });
   assert.equal(result.code, 0, result.stdout);
   const item = (await show(env, record.id)).items[0];
   assert.match(item.id, /^wi-[0-9abcdefghjkmnpqrstvwxyz]{8}$/);
   assert.equal(item.rev, 1);
   assert.equal(item.title, "Add rate limiting");
   assert.equal(item.status, "todo");
-  assert.equal(item.approved_at, null);
+  assert.equal(item.approved_at, NOW);
   assert.deepEqual(item.progress, []);
   assert.equal(item.notion, null);
   assert.equal(item.claim, null);
@@ -613,30 +619,26 @@ test("item put accepted records the user's statement with --now", async (context
   assert.deepEqual(after.accepted, { at: NOW, statement: "Ship it" });
 });
 
-test("item put refuses done without acceptance or a merged-style completion (§5.2)", async (context) => {
+test("item put refuses done without the user's words in the same call, a merged PR with every criterion met included (§5.2)", async (context) => {
   const env = await setup(context);
   const record = await wfPlain(env);
   const pr = "https://github.com/acme/acme-api/pull/42";
-  const bare = await mkItem(env, record.id, { title: "Bare" });
-  const refused = await patchItem(env, record.id, bare.id, { status: "done" });
-  assert.equal(errorCode(refused), "INPUT_INVALID");
-  assert.ok(refused.json.error.details.some((d: any) => d.pointer === "/status"), JSON.stringify(refused.json.error));
-
-  const unmet = await mkItem(env, record.id, { title: "Unmet", acceptance: [{ text: "A", met_at: NOW, evidence: "e" }, { text: "B", met_at: null, evidence: null }] });
-  assert.equal(errorCode(await patchItem(env, record.id, unmet.id, { status: "done", links: { pr } })), "INPUT_INVALID", "a criterion is not met");
-  const noPr = await mkItem(env, record.id, { title: "No PR", acceptance: [{ text: "A", met_at: NOW, evidence: "e" }] });
-  assert.equal(errorCode(await patchItem(env, record.id, noPr.id, { status: "done" })), "INPUT_INVALID", "no PR");
-
   const merged = await mkItem(env, record.id, { title: "Merged", acceptance: [{ text: "A", met_at: NOW, evidence: "e" }] });
-  const ok = await patchItem(env, record.id, merged.id, { status: "done", links: { pr } });
-  assert.equal(ok.code, 0, ok.stdout);
-  assert.equal((await show(env, record.id)).items.find((i: any) => i.id === merged.id).status, "done");
-  assert.equal((await show(env, record.id)).items.find((i: any) => i.id === bare.id).status, "todo");
+  const refused = await patchItem(env, record.id, merged.id, { status: "done", links: { pr } });
+  assert.deepEqual([errorCode(refused), refused.json.error.details[0].pointer], ["INPUT_INVALID", "/status"]);
+  assert.equal((await patchItem(env, record.id, merged.id, { status: "review", links: { pr } })).code, 0);
+  const early = await patchItem(env, record.id, merged.id, { accepted: { statement: "Ship it" } });
+  assert.deepEqual([errorCode(early), early.json.error.details[0].pointer], ["INPUT_INVALID", "/accepted"], "the words go with done");
+  assert.equal((await patchItem(env, record.id, merged.id, { status: "done", accepted: { statement: "Ship it" } })).code, 0);
+  assert.equal((await patchItem(env, record.id, merged.id, { progress_add: ["Tagged."] })).code, 0, "a done item still takes a line");
+  assert.equal((await patchItem(env, record.id, merged.id, { status: "in_progress" })).code, 0);
+  assert.equal((await show(env, record.id)).items[0].accepted, null);
+  assert.equal(errorCode(await patchItem(env, record.id, merged.id, { status: "done" })), "INPUT_INVALID", "the old words don't close it again");
 });
 
 test("item put on general work: a PR does not complete an item", async (context) => {
   const env = await setup(context);
-  const record = await wfPlain(env, { destination: { area: AREA }, settings: { work_type: "general", logging: "tasks_and_finals", custom: [] } });
+  const record = await wfPlain(env, { settings: { work_type: "general", logging: "tasks_and_finals", custom: [] } });
   const item = await mkItem(env, record.id, { title: "Workshop", acceptance: [{ text: "A", met_at: NOW, evidence: "e" }] });
   const refused = await patchItem(env, record.id, item.id, { status: "done", links: { pr: "https://github.com/acme/acme-api/pull/1" } });
   assert.equal(errorCode(refused), "INPUT_INVALID");
@@ -659,6 +661,7 @@ test("item claim refuses an item that is not approved", async (context) => {
   const env = await setup(context);
   const record = await wfPlain(env);
   const item = await mkItem(env, record.id, { title: "Unapproved" });
+  assert.equal((await patchItem(env, record.id, item.id, { scope: "A new scope" })).code, 0);
   const result = await claim(env, record.id, item.id, LABEL);
   assert.equal(errorCode(result), "NOT_APPROVED");
   assert.equal(result.code, 4);
@@ -1037,34 +1040,39 @@ test("a paused workflow keeps working locally and reconcile opens no operation",
   assert.equal(data.workflow.state, "paused");
 });
 
+async function summary(env: Env, wf: string, over: Record<string, unknown> = {}, now = NOW): Promise<any> {
+  await asBefore026(env.dir, wf, { destination: { project: PRJ }, ...over });
+  const result = await run(env.dir, ["workflow", "summary", wf], now);
+  assert.equal(result.code, 0, result.stdout);
+  return result.json.data;
+}
+
 test("summary renders the normative markdown for a small case", async (context) => {
   const env = await setup(context);
   const record = await wfPlain(env);
   await mkItem(env, record.id, { title: "Done one", status: "done", accepted: { statement: "OK" } });
   await mkItem(env, record.id, { title: "Doing one", status: "in_progress" });
   await mkItem(env, record.id, { title: "Todo one" });
-  const result = await run(env.dir, ["workflow", "summary", record.id]);
-  assert.equal(result.code, 0, result.stdout);
-  assert.equal(result.json.data.heading, "Workflow");
-  assert.equal(result.json.data.markdown.trimEnd(), [
+  const data = await summary(env, record.id);
+  assert.equal(data.heading, "Workflow");
+  assert.equal(data.markdown.trimEnd(), [
     "Updated 3 Nov 2026, 14:20 UTC · acme-api · Connected",
     "1 completed · 2 open (1 in progress, 1 to do) · 33%",
   ].join("\n"));
-  assert.match(result.json.data.sha256, /^sha256:[0-9a-f]{64}$/);
-  assert.equal(result.json.data.changed, true);
+  assert.match(data.sha256, /^sha256:[0-9a-f]{64}$/);
 });
 
 test("summary wording: ready for review (software) and ready for approval (general)", async (context) => {
   const env = await setup(context);
   const software = await wfPlain(env);
   await mkItem(env, software.id, { title: "In review", status: "review" });
-  const lines = (await run(env.dir, ["workflow", "summary", software.id])).json.data.markdown.trimEnd().split("\n");
+  const lines = (await summary(env, software.id)).markdown.trimEnd().split("\n");
   assert.equal(lines[1], "1 open (1 ready for review) · 0%");
 
   const env2 = await setup(context);
-  const general = await wfPlain(env2, { destination: { area: AREA }, settings: { work_type: "general", logging: "tasks_and_finals", custom: [] } });
+  const general = await wfPlain(env2, { settings: { work_type: "general", logging: "tasks_and_finals", custom: [] } });
   await mkItem(env2, general.id, { title: "In approval", status: "review" });
-  const generalLines = (await run(env2.dir, ["workflow", "summary", general.id])).json.data.markdown.trimEnd().split("\n");
+  const generalLines = (await summary(env2, general.id)).markdown.trimEnd().split("\n");
   assert.equal(generalLines[1], "1 open (1 ready for approval) · 0%");
 });
 
@@ -1072,7 +1080,7 @@ test("summary leaves the percent out when every item is dropped", async (context
   const env = await setup(context);
   const record = await wfPlain(env);
   await mkItem(env, record.id, { title: "Dropped one", status: "dropped" });
-  const lines = (await run(env.dir, ["workflow", "summary", record.id])).json.data.markdown.trimEnd().split("\n");
+  const lines = (await summary(env, record.id)).markdown.trimEnd().split("\n");
   assert.equal(lines[1], "1 dropped");
 });
 
@@ -1082,7 +1090,7 @@ test("summary lists what is not yet in Notion and the complete line", async (con
   await mkItem(env, record.id, { title: "Finished", status: "done", accepted: { statement: "OK" }, approve: true });
   await mkItem(env, record.id, { title: "Open work", approve: true });
   assert.equal((await reconcile(env, record.id)).code, 0);
-  let lines = (await run(env.dir, ["workflow", "summary", record.id])).json.data.markdown.trimEnd().split("\n");
+  let lines = (await summary(env, record.id)).markdown.trimEnd().split("\n");
   assert.equal(lines.length, 3, lines.join("\n"));
   assert.match(lines[2], /^Not yet in Notion: 2: /);
   assert.ok(lines[2].includes("Finished (waiting for the next run)"), lines[2]);
@@ -1093,7 +1101,7 @@ test("summary lists what is not yet in Notion and the complete line", async (con
   const only = await wfPlain(env2);
   await mkItem(env2, only.id, { title: "Finished", status: "done", accepted: { statement: "OK" }, approve: true });
   await reconcile(env2, only.id);
-  lines = (await run(env2.dir, ["workflow", "summary", only.id])).json.data.markdown.trimEnd().split("\n");
+  lines = (await summary(env2, only.id)).markdown.trimEnd().split("\n");
   assert.equal(lines[1], "1 completed · 100%");
   assert.equal(lines[2], "Not yet in Notion: 1: Finished (waiting for the next run)");
   assert.equal(lines[3], "Work complete, 1 not yet in Notion.");
@@ -1105,7 +1113,7 @@ test("summary names a failed operation's message", async (context) => {
   const { op } = await itemWithOp(env, record.id, "Broken");
   await opState(env, record.id, op.id, "in_flight");
   await opState(env, record.id, op.id, "failed", ["--error", JSON.stringify({ code: "validation", message: "bad property", lasting: true })]);
-  const lines = (await run(env.dir, ["workflow", "summary", record.id])).json.data.markdown.trimEnd().split("\n");
+  const lines = (await summary(env, record.id)).markdown.trimEnd().split("\n");
   assert.ok(lines.some((line: string) => line.startsWith("Not yet in Notion: 1: Broken (failed: bad property)")), lines.join("\n"));
 });
 
@@ -1113,34 +1121,13 @@ test("summary sha256 ignores the date; pausing changes it", async (context) => {
   const env = await setup(context);
   const record = await wfPlain(env);
   await mkItem(env, record.id, { title: "One" });
-  const first = (await run(env.dir, ["workflow", "summary", record.id])).json.data;
-  const later = (await run(env.dir, ["workflow", "summary", record.id], "2026-11-09T08:05:00Z")).json.data;
+  const first = await summary(env, record.id);
+  const later = await summary(env, record.id, {}, "2026-11-09T08:05:00Z");
   assert.equal(later.sha256, first.sha256);
   assert.ok(later.markdown.startsWith("Updated 9 Nov 2026, 08:05 UTC · acme-api · Connected"), later.markdown);
-  assert.equal((await run(env.dir, ["workflow", "set", record.id, "--rev", "1", "--input", await file(env, { state: "paused" })])).code, 0);
-  const paused = (await run(env.dir, ["workflow", "summary", record.id])).json.data;
+  const paused = await summary(env, record.id, { state: "paused" });
   assert.ok(paused.markdown.split("\n")[0].endsWith("· acme-api · Paused"), paused.markdown);
   assert.notEqual(paused.sha256, first.sha256);
-});
-
-test("summary --written records the hash; changed turns false; a wrong hash is STALE_RECORD", async (context) => {
-  const env = await setup(context);
-  const record = await wfPlain(env);
-  await mkItem(env, record.id, { title: "One" });
-  const summary = (await run(env.dir, ["workflow", "summary", record.id])).json.data;
-  const before = await head(env);
-  const wrong = await run(env.dir, ["workflow", "summary", record.id, "--written", sha("something else")]);
-  assert.equal(errorCode(wrong), "STALE_RECORD");
-  assert.equal(await head(env), before);
-  const written = await run(env.dir, ["workflow", "summary", record.id, "--written", summary.sha256]);
-  assert.equal(written.code, 0, written.stdout);
-  assert.deepEqual((await show(env, record.id)).workflow.summary, { written_at: NOW, sha256: summary.sha256 });
-  assert.equal(await git(env.dir, "log", "-1", "--format=%s"), `workflow: summary ${record.id}`);
-  await clean(env);
-  const again = (await run(env.dir, ["workflow", "summary", record.id], "2026-11-10T10:00:00Z")).json.data;
-  assert.equal(again.changed, false);
-  await mkItem(env, record.id, { title: "Two" });
-  assert.equal((await run(env.dir, ["workflow", "summary", record.id])).json.data.changed, true);
 });
 
 test("render --item gives the payload and the Work record toggle", async (context) => {
@@ -1177,7 +1164,7 @@ test("render --item gives the payload and the Work record toggle", async (contex
   assert.ok(flat.includes("Add rate limiting"), flat);
   assert.ok(flat.includes(item.id), "the Brain ID is the item's id");
   assert.ok(flat.includes("Doing"), "status is status_map[in_progress]");
-  assert.deepEqual([payload.properties.Project, payload.properties.Area], [{ type: "relation", value: ["2b3c4d5e-6f7a-4b9c-8d1e-2f3a4b5c6d7e"] }, { type: "relation", value: ["1a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d"] }]);
+  assert.deepEqual([payload.properties.Project, payload.properties.Area], [undefined, { type: "relation", value: ["1a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d"] }]);
 });
 
 test("render leaves out lines with nothing to show and works for an item with no page", async (context) => {
@@ -1208,9 +1195,9 @@ test("publish-history lists approved artifacts the current level now includes", 
   const listed = async () => (await run(env.dir, ["workflow", "publish-history", record.id])).json.data.artifacts;
 
   assert.deepEqual(await listed(), [], "nothing is newly included at the same level");
-  const raised = await reconcile(env, record.id, [], snapshot({}, { logging_level: "Full durable record" }));
+  const { workflow } = await show(env, record.id);
+  const raised = await run(env.dir, ["workflow", "set", record.id, "--rev", String(workflow.rev), "--input", await file(env, { settings: { logging: "full" } })]);
   assert.equal(raised.code, 0, raised.stdout);
-  assert.equal((await show(env, record.id)).workflow.settings.logging, "full");
   const ids = await listed();
   assert.deepEqual([...ids].sort(), [plan.id, brief.id].sort());
   for (const id of [final.id, temp.id, kept.id, unapproved.id]) assert.equal(ids.includes(id), false, id);

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 
@@ -5,16 +6,21 @@ const USAGE = `Usage: node scripts/skills-pages-check.mjs <pages.json>
 
 <pages.json> is what an agent read from one Skills database, one entry per page, and is never committed:
   [{"name": "Today", "description": "Goal: ...", "body": ""}, ...]
-name is the page's title, whatever its property is called (Skill name in the template, Name in a space built by
+name is the page's title, its capitals not compared, whatever its property is called (Skill name in the template, Name in a space built by
 Prompt 9); description is the Description property; body is the page's text. description and body are the plain_text
 of their rich text, joined: an empty one is "". In a body, each block is a line with its Markdown marker, and a code
-block is its text.
-The pages are compared with the product's English skills or with its Spanish ones: the set that holds most of their names.`;
+block is its text. A block that isn't text (an image, a table, an embed) is a line "[<its type>]", never left out.
+The pages are compared with the product's English skills or with its Spanish ones: the set that holds most of their names.
+Each page that isn't today's text is then looked up in every text the product ever put on that page:
+  earlier  the product's words of an earlier version, whole: today's may replace it
+  retired  the product's words for a skill that has no page any more, whole
+  yours    a page you changed: it is named, and nothing writes on it`;
 
 const NOTION = join(import.meta.dirname, "..", "notion");
 const ENGLISH = { folder: "", file: "notion/brain-assistant.md" };
 const SPANISH = { folder: "es", file: "notion/es/brain-assistant.md" };
 const SKILLS_HEADING = /^## Skills\s*$/;
+const EVERY_TEXT = "skill-texts.json";
 const DESCRIPTION = /^\*\*(?:Description|Descripción):\*\* /;
 
 function textBlocks(lines) {
@@ -62,6 +68,21 @@ function comparable(text) {
   return lines.length > 1 && lines[0].text.startsWith("```") && lines.at(-1).text === "```" ? lines.slice(1, -1) : lines;
 }
 
+const sameProduct = (text) => text.replace(/Ultimate Brain|Segundo Cerebro/g, "Sentina PCS");
+
+export function fingerprint(text) {
+  return createHash("sha256").update(sameProduct(comparable(text).map((line) => line.text).join("\n"))).digest("hex");
+}
+
+export function whoseText(everyText, page) {
+  const known = Object.entries(everyText).find(([name]) => titled(name) === titled(page.name))?.[1];
+  if (known === undefined) return "yours";
+  const described = fingerprint(page.description);
+  const noBody = comparable(page.body).length === 0;
+  const whole = noBody ? known.texts.includes(described) : known.lines.includes(described) && known.texts.includes(fingerprint(page.body));
+  return whole ? "product" : "yours";
+}
+
 function firstDifference(product, page) {
   const left = comparable(product);
   const right = comparable(page);
@@ -74,17 +95,32 @@ function firstDifference(product, page) {
 }
 
 const normal = (name) => name.normalize("NFC").replace(/\s+/g, " ").trim();
+const titled = (name) => normal(name).toLowerCase();
+const pageOf = (pages, name) => pages.find((page) => normal(page.name) === name) ?? pages.find((page) => titled(page.name) === titled(name));
 
 export function setOf(sets, pages) {
-  const names = new Set(pages.map((page) => normal(page.name)));
-  const held = (set) => set.skills.filter((skill) => names.has(skill.name)).length;
+  const names = new Set(pages.map((page) => titled(page.name)));
+  const held = (set) => set.skills.filter((skill) => names.has(titled(skill.name))).length;
   return sets.reduce((best, set) => held(set) > held(best) ? set : best);
+}
+
+export function pagesToChange(skills, everyText, pages, file, inUse = skills.map((skill) => skill.name)) {
+  const named = pages.map((page) => normal(page.name));
+  return comparePages(skills, pages, file).map((result) => {
+    if (result.status === "same" || result.status === "missing") return result;
+    const page = result.status === "extra" ? pages[result.at] : pageOf(pages, result.name);
+    const exact = normal(page.name) === result.name;
+    const twice = named.filter((name) => exact ? name === result.name : titled(name) === titled(result.name)).length > 1;
+    const otherLanguage = result.status === "extra" && inUse.some((name) => titled(name) === titled(result.name));
+    if (twice || otherLanguage || whoseText(everyText, page) === "yours") return { ...result, status: "yours", was: result.status };
+    return { ...result, status: result.status === "extra" ? "retired" : "earlier" };
+  });
 }
 
 export function comparePages(skills, pages, file = ENGLISH.file) {
   const left = new Set(pages);
   const results = skills.map((skill) => {
-    const page = pages.find((candidate) => normal(candidate.name) === skill.name);
+    const page = pageOf(pages, skill.name);
     if (page === undefined) return { name: skill.name, status: "missing" };
     left.delete(page);
     const noBody = comparable(page.body).length === 0;
@@ -103,8 +139,8 @@ export function comparePages(skills, pages, file = ENGLISH.file) {
     return { name: skill.name, status: "same", layout };
   });
   for (const page of left) {
-    const again = skills.some((skill) => skill.name === normal(page.name));
-    results.push({ name: normal(page.name) || "(no name)", status: "extra", why: again ? "a second page of this name" : `no skill of ${file}` });
+    const again = skills.some((skill) => titled(skill.name) === titled(page.name));
+    results.push({ name: normal(page.name) || "(no name)", status: "extra", at: pages.indexOf(page), why: again ? "a second page of this name" : `no skill of ${file}` });
   }
   return results;
 }
@@ -120,7 +156,9 @@ function excerpt(line, other) {
 function report(result) {
   const head = `${result.status.padEnd(7)}  ${result.name}`;
   if (result.status === "missing") return head;
-  if (result.status === "extra") return `${head}: ${result.why}`;
+  if (result.status === "earlier") return `${head}: the product's own text of an earlier version`;
+  if (result.status === "retired") return `${head}: the product's own text, for a skill with no page any more`;
+  if (result.was === "extra") return `${head}: ${result.why}, or not the product's text: leave it`;
   if (result.status === "same") return `${head} (${result.layout})`;
   return `${head} (${result.layout}): ${result.where}${result.line ? `, line ${result.line} of the product's text` : ""}
            product: ${excerpt(result.product, result.page)}
@@ -145,9 +183,10 @@ function main(args) {
   });
   const { file, skills } = setOf(sets, pages);
   if (file === SPANISH.file) process.stdout.write(`Compared with the Spanish skills, ${file}\n`);
-  const results = comparePages(skills, pages, file);
+  const everyText = JSON.parse(readFileSync(join(NOTION, EVERY_TEXT), "utf8"));
+  const results = pagesToChange(skills, everyText, pages, file, sets.flatMap((set) => set.skills.map((skill) => skill.name)));
   for (const result of results) process.stdout.write(`${report(result)}\n`);
-  const counts = ["same", "differs", "missing", "extra"].map((status) => `${results.filter((result) => result.status === status).length} ${status}`);
+  const counts = ["same", "earlier", "retired", "yours", "missing"].map((status) => `${results.filter((result) => result.status === status).length} ${status}`);
   process.stdout.write(`${counts.join(" · ")}\n`);
   if (results.some((result) => result.status !== "same")) process.exitCode = 1;
 }

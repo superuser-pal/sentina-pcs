@@ -4,7 +4,7 @@ import { NOTE_FOLDERS } from "./notes.ts";
 import { bytesOf } from "./restoration.ts";
 import { keepOpen, openReviews } from "./run-check.ts";
 import type { Job } from "./schedule.ts";
-import { allowedFingerprints, scanAddedLines, scanStoppedMessage, stagedAddedLines } from "./secret-scan.ts";
+import { allowedFingerprints, scanStaged, scanStoppedMessage } from "./secret-scan.ts";
 import { commitOnly, GitFailure, gitContext, gitOperation, headCommit, indexEntries, readStatus, restoreIndex, stageOnly, type GitContext } from "./upgrade-git.ts";
 import { MAX_PATHS } from "./write-list.ts";
 import { staysEnglish } from "../text/language.ts";
@@ -73,7 +73,7 @@ async function commitYourChanges(root: string, job: Job, context: GitContext, pa
   const before = await indexEntries(root, context, paths);
   const ours = await stageOnly(root, context, paths);
   const putBack = () => restoreIndex(root, context, paths, before, ours);
-  const scan = scanAddedLines(await stagedAddedLines(root), allowedFingerprints(config));
+  const scan = await scanStaged(root, allowedFingerprints(config));
   if (scan.findings.length > 0) {
     await putBack();
     return { go: false, reason: "not-saved", why: "secret", paths: first([...new Set(scan.findings.map(({ path }) => path))]), saved: null };

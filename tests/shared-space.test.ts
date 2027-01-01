@@ -383,7 +383,8 @@ test("going back before 0.24.0: the commands of skills-delivery.md §8.1 leave a
   const step = (await readFile(join(ROOT, "spec/skills-delivery.md"), "utf8")).split("\n").find((line) => line.startsWith("1. **Going back before 0.24.0:**"))!;
   const commands = [...step.matchAll(/`brain (config unset [a-z.]+)`/g)].map(([, found]) => found!);
   assert.ok(commands.includes("config unset notion.shared"), step);
-  for (const each of commands) assert.equal((await command(root, each.split(" "))).code, 0, each);
+  const firstTheStepOf84TakesOut = "config unset settings.notion_edits";
+  for (const each of [firstTheStepOf84TakesOut, ...commands]) assert.equal((await command(root, each.split(" "))).code, 0, each);
   assert.ok(valid(await config()), JSON.stringify(valid.errors));
 });
 
@@ -399,4 +400,18 @@ test("no skill or guide says a catch-up applies the ticks without naming the cha
     }
   }
   assert.ok(found >= 11, String(found));
+});
+
+test("after a no to who else can edit, the same line says that edits will come in, in both languages, and only where that is on and Notion is read (setup.md §19, 0191 §7)", async () => {
+  const text = (path: string) => readFile(join(ROOT, path), "utf8");
+  const english = "Once your brain has a private copy, changes you make there can come in without asking, and I list them so you can undo them. I still ask the first time I read it, about more than five at once, and about anything you take away.";
+  const spanish = "Cuando tu cerebro tenga una copia privada, los cambios que hagas ahí pueden entrar sin que te pregunte, y te los muestro para que puedas deshacerlos. Te sigo preguntando la primera vez que lo lea, si son más de cinco a la vez y por todo lo que quites.";
+  const edits = await text("brain/brain-sync/references/your-edits.md");
+  for (const said of [await text("spec/setup.md"), await text("brain/brain-setup/references/notion.md"), edits]) assert.ok(said.includes(english));
+  for (const said of [await text("brain/brain-setup/references/es.md"), edits]) assert.ok(said.includes(spanish));
+  const saved = (await text("brain/brain-setup/references/notion-token.md")).split("\n").find((line) => line.startsWith("- **The token is saved:**"))!;
+  assert.match(saved, /`notion\.shared` is `false` and `settings\.notion_edits` is `true`.*\*Only they can edit it\* in brain-sync references\/your-edits\.md, unless you said it already/, "setup says it once the token makes it true");
+  const asks = ["brain/brain-connect-notion/references/connect.md", "brain/brain-catch-up/references/weekly-ticks.md"];
+  for (const path of asks) assert.match(await text(path), /your-edits\.md, "Only they can edit it"/, path);
+  for (const path of ["brain/brain-setup/references/notion.md", "brain/brain-sync/references/your-edits.md"]) assert.match((await text(path)).split("\n").find((line) => line.includes(english))!, /settings\.notion_edits` is `true` and something here reads their Notion \(`notion_token\.path` in `brain status` is `program`, or you have tools named `API-…`\)/, path);
 });

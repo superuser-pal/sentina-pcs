@@ -274,7 +274,12 @@ test("a Report row: What to fix becomes a report fix, and a refresh keeps the id
   const proposal = await run(dir, ["proposal", "new"], { proposals: [{ kind: "update_fact", title: "Launch: March", target: "prj-9x4t1b7e", field: "launch_date", after: "2027-03", why: "The report was wrong.", source: "mtg-8c4n2p7w" }] });
   const prp = proposal.json.data.created[0].id as string;
   assert.equal((await run(dir, ["report", "fix", id, "--text", "Lucía left Acme in June", "--proposals", "prp-00000000"])).json.error?.code, "UNKNOWN_ID");
-  const fixed = await run(dir, ["report", "fix", id, "--text", "Lucía left Acme in June", "--proposals", prp]);
+  const asWritten = join(dir, "..", "what-to-fix.txt");
+  await writeFile(asWritten, "\uFEFFLucía left Acme in June\r\n");
+  const code = async (...args: string[]) => (await run(dir, ["report", "fix", id, ...args, "--proposals", prp])).json.error?.code;
+  assert.equal(await code("--text", "x", "--text-file", asWritten), "USAGE");
+  assert.equal(await code("--text-file", `${asWritten}.gone`), "INPUT_UNREADABLE");
+  const fixed = await run(dir, ["report", "fix", id, "--text-file", asWritten, "--proposals", prp]);
   assert.deepEqual(fixed.json.data, { id, fixes: 1 });
   assert.deepEqual(parseFrontmatter(await readFile(path, "utf8")).attributes.fixes, [{ text: "Lucía left Acme in June", received: NOW, proposals: [prp] }]);
   assert.deepEqual((await plan("Lucía left Acme in June")).report_fixes, [], "a fix already recorded is not read again");

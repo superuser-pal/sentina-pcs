@@ -190,6 +190,23 @@ const heldAtLastSync = (records) => ({ ...records, rows: records.rows.filter((r)
 
 const EXECUTED = ["create", "updates", "corrections", "withdrawn", "tracked_tasks", "accepted_wording"];
 
+function asFirstWritten(brain, now, items, behind) {
+  const due = items.filter((item) => item.by_line === true);
+  if (due.length === 0) return items;
+  const weeks = Object.values(JSON.parse(readFileSync(join(brain, "_weekly", "state.json"), "utf8")).weeks);
+  const files = due.map(({ id }) => join(brain, weeks.find(({ report }) => report === id).path)).map((file) => [file, readFileSync(file, "utf8")]);
+  let reply;
+  try {
+    for (const [file, text] of files) writeFileSync(file, text.replace(/^notion: .*\n/m, ""));
+    reply = brainCli(brain, now, ["sync", "render", "--ids", due.map(({ id }) => id).join(","), "--plan", "-"], JSON.stringify(behind));
+  } finally {
+    for (const [file, text] of files) writeFileSync(file, text);
+  }
+  if (!reply.ok) throw new Error(`sync render: ${JSON.stringify(reply.error)}`);
+  const made = new Map(reply.data.items.map((item) => [item.id, item]));
+  return items.map((item) => (made.has(item.id) ? { ...item, body: made.get(item.id).body, published: made.get(item.id).published } : item));
+}
+
 export function link({ out, anchor, map = null }) {
   const brain = join(out, "brain");
   const now = syncedAt(anchor);
@@ -205,6 +222,7 @@ export function link({ out, anchor, map = null }) {
   for (const u of plan.updates) for (const key of Object.keys(u)) if (!["id", "notion_fields", "published"].includes(key)) remainder.push({ kind: "plan_update", id: u.id, property: key, notion: u[key] });
   const applied = brainCli(brain, now, ["sync", "apply", "--input", "-"], JSON.stringify(plan));
   if (!applied.ok || applied.data.updates.some((u) => u.result === "failed")) throw new Error(`sync apply: ${JSON.stringify(applied.error ?? applied.data.updates.filter((u) => u.result === "failed"))}`);
+  rmSync(join(brain, "_assistant", "taken-in.json"), { force: true });
   const record = (entries) => {
     const reply = brainCli(brain, now, ["sync", "record", "--input", "-"], JSON.stringify({ records: entries }));
     if (!reply.ok || reply.data.records.some((r) => r.result === "failed")) throw new Error(`sync record: ${JSON.stringify(reply.error ?? reply.data.records.filter((r) => r.result === "failed"))}`);
@@ -230,7 +248,7 @@ export function link({ out, anchor, map = null }) {
   if (!rendered.ok) throw new Error(`sync render: ${JSON.stringify(rendered.error)}`);
   for (const e of rendered.data.errors) remainder.push({ kind: "render_error", ...e });
   for (const w of rendered.warnings ?? []) remainder.push({ kind: "render_warning", ...w });
-  const compared = compare({ items: rendered.data.items, records, page, map, now });
+  const compared = compare({ items: asFirstWritten(brain, now, rendered.data.items, behind), records, page, map, now });
   remainder.push(...compared.remainder);
   record(compared.records);
   const named = new Set(rendered.data.items.map((i) => i.page_id));

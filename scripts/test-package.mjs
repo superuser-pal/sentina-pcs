@@ -10,6 +10,7 @@ import { promisify } from "node:util";
 
 import { checkMove, MOVES } from "./package-move.mjs";
 import { checkSetupPath } from "./package-setup-path.mjs";
+import { checkStepBack } from "./package-step-back.mjs";
 import { checkUpgradeGit } from "./package-upgrade-git.mjs";
 import { NAMES, packageOf } from "./product-name.mjs";
 
@@ -23,7 +24,15 @@ if (process.argv.length > 3 || (published !== undefined && !/^\d+\.\d+\.\d+(-[0-
 }
 const temp = await mkdtemp(join(tmpdir(), "ultimate-brain-package-"));
 const name = published === undefined ? NAMES.package : packageOf(published);
+const REMOVE = { recursive: true, force: true, maxRetries: 10, retryDelay: 100 };
 let tarball;
+
+async function removeAtTheEnd(path) {
+  try { await rm(path, REMOVE); } catch (error) {
+    process.stderr.write(`The clean-up left ${path}: ${error.message}\n`);
+    process.exitCode = 1;
+  }
+}
 
 async function checkSkillsPages(productPath) {
   const script = join(productPath, "scripts", "skills-pages-check.mjs");
@@ -36,14 +45,14 @@ async function checkSkillsPages(productPath) {
     return run(process.execPath, [script, pagesFile], { cwd: temp });
   };
   const same = await check(pages);
-  assert.ok(same.stdout.endsWith(`\n${pages.length} same · 0 differs · 0 missing · 0 extra\n`), same.stdout);
+  assert.ok(same.stdout.endsWith(`\n${pages.length} same · 0 earlier · 0 retired · 0 yours · 0 missing\n`), same.stdout);
   const changed = [{ name: pages[0].name, description: "Goal: a synthetic text.", body: "" }, { name: "Synthetic skill", description: "Goal: synthetic.", body: "" }];
-  await assert.rejects(check(changed), (error) => error.code === 1 && error.stdout.endsWith(`\n0 same · 1 differs · ${pages.length - 1} missing · 1 extra\n`));
+  await assert.rejects(check(changed), (error) => error.code === 1 && error.stdout.endsWith(`\n0 same · 0 earlier · 0 retired · 2 yours · ${pages.length - 1} missing\n`));
 }
 
 try {
   if (published === undefined) {
-    await rm(join(root, "dist"), { recursive: true, force: true });
+    await rm(join(root, "dist"), REMOVE);
     const dryRun = await exec("npm", ["pack", "--dry-run"], { cwd: root, env: { ...process.env, npm_config_loglevel: "warn" } });
     assert.doesNotMatch(`${dryRun.stdout}\n${dryRun.stderr}`, /No bin file found|invalid and removed/);
   }
@@ -95,7 +104,7 @@ try {
   await access(join(temp, "brain", ".claude", "agents", "ultimate-assistant.md"));
   await access(join(temp, "brain", ".claude", "agents", "brain-reader.md"));
   await access(join(temp, "brain", ".agents", "write-path.md"));
-  for (const skill of ["brain-ingest", "brain-apply", "brain-query", "brain-connect-notion", "brain-sync", "brain-notion-change"]) {
+  for (const skill of ["brain-ingest", "brain-apply", "brain-query", "brain-connect-notion", "brain-sync"]) {
     await access(join(temp, "brain", ".agents", "skills", skill, "SKILL.md"));
   }
   const lint = await exec("npx", ["--no-install", "brain", "lint", "--brain", "brain", "--json"], { cwd: temp, env });
@@ -112,16 +121,6 @@ try {
   const newer = migrated.data.notion_migrations.newer;
   assert.ok(newer.length > 0 && !newer.some((file) => file.startsWith("0001-")), JSON.stringify(newer));
   for (const file of newer) await access(join(productPath, "notion", "migrations", file));
-  await exec("npx", ["--no-install", "brain", "init", "reports-brain", "--no-git", "--json"], { cwd: temp, env });
-  const reportsConfig = JSON.parse(await readFile(join(temp, "reports-brain", "brain.json"), "utf8"));
-  reportsConfig.modules = { ...reportsConfig.modules, documents: false, reports: true };
-  await writeFile(join(temp, "reports-brain", "brain.json"), `${JSON.stringify(reportsConfig, null, 2)}\n`);
-  const turnedOn = JSON.parse((await exec("npx", ["--no-install", "brain", "upgrade", "--brain", "reports-brain", "--json"], { cwd: temp, env })).stdout);
-  const documentsWarning = turnedOn.warnings.find((warning) => warning.code === "DOCUMENTS_TURNED_ON");
-  assert.ok(documentsWarning !== undefined, JSON.stringify(turnedOn.warnings));
-  const named = documentsWarning.message.slice(documentsWarning.message.lastIndexOf(": ") + 2);
-  assert.equal(named, join(productPath, "notion", "migrations", "0019-reports-move-to-documents.md"));
-  await access(named);
   for (const command of ["status", "index"]) {
     const result = await exec("npx", ["--no-install", "brain", command, "--brain", "brain", "--json"], { cwd: temp, env });
     assert.equal(JSON.parse(result.stdout).ok, true);
@@ -149,9 +148,10 @@ try {
     process.stdout.write(`The move to ${move.version}, whatever version this checkout has:\n`);
     for (const line of await checkMove(installed, join(temp, `move-${move.version}`), move)) process.stdout.write(`${line}\n`);
   }
+  if (published === undefined) for (const line of await checkStepBack(installed, join(temp, "step-back"))) process.stdout.write(`${line}\n`);
   process.stdout.write("Packed CLI initializes, pins, lints and upgrades a brain successfully.\n");
   process.stdout.write(`Checked ${published === undefined ? "this checkout's" : "the published"} ${name}@${packedVersion} on ${process.platform} (${packed.integrity}).\n`);
 } finally {
-  if (tarball !== undefined) await rm(tarball, { force: true });
-  await rm(temp, { recursive: true, force: true });
+  if (tarball !== undefined) await removeAtTheEnd(tarball);
+  await removeAtTheEnd(temp);
 }

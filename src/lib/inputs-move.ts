@@ -14,9 +14,7 @@ import { folderNoAnswer } from "./unreadable.ts";
 import { findingsTexts } from "../text/findings.ts";
 import { staysEnglish } from "../text/language.ts";
 
-const CAPTURES = "claude-desktop";
-const QUEUES = [".", "meetings", CAPTURES];
-const ABANDONED_CLAIM_MS = 60_000;
+const QUEUES = [".", "meetings"];
 
 export interface Moved { moved: boolean; to: string }
 
@@ -87,21 +85,6 @@ async function claimName(folder: string, name: string): Promise<string> {
   }
 }
 
-async function isAbandonedClaim(path: string): Promise<boolean> {
-  const info = await lstat(path);
-  return info.isFile() && info.size === 0 && Date.now() - info.mtimeMs > ABANDONED_CLAIM_MS;
-}
-
-async function claimOwnName(folder: string, name: string): Promise<string> {
-  try {
-    await (await open(join(folder, name), "wx")).close();
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-    if (!await isAbandonedClaim(join(folder, name))) throw new BrainError("DESTINATION_TAKEN", `${basename(folder)}/ already has a file named ${name}: nothing was moved, and the capture still waits`);
-  }
-  return name;
-}
-
 export async function renameOntoClaim(from: string, claimed: string, renameFile: typeof rename = rename): Promise<void> {
   try {
     await writeWhenFree(() => renameFile(from, claimed));
@@ -131,11 +114,10 @@ export async function moveFromQueue(wanted: string, request: MoveRequest): Promi
   const goal = request.skipped ? "skipped" : "processed";
   const done = join(folder, goal);
   if (parent === null || ![...QUEUES, goal].some((queue) => join(folder, queue) === parent)) {
-    throw new BrainError("OUTSIDE_ROOT", `${given} is not at the top level of the drop folder, of its meetings/ or of its claude-desktop/: nothing was moved`);
+    throw new BrainError("OUTSIDE_ROOT", `${given} is not at the top level of the drop folder or of its meetings/: nothing was moved`);
   }
-  const isCapture = parent === join(folder, CAPTURES);
-  if (request.job !== "" && (isCapture || request.skipped)) {
-    throw new BrainError("NOT_IN_A_JOB", `Nothing was moved: a capture, and a file you skip, follow the user's answer, and the scheduled job ${request.job} is running. Leave it for a session with the user.`, { command: "inputs move", job: request.job });
+  if (request.job !== "" && request.skipped) {
+    throw new BrainError("NOT_IN_A_JOB", `Nothing was moved: a file you skip follows the user's answer, and the scheduled job ${request.job} is running. Leave it for a session with the user.`, { command: "inputs move", job: request.job });
   }
   const file = join(parent, name);
   const kind = await kindOf(file);
@@ -153,11 +135,10 @@ export async function moveFromQueue(wanted: string, request: MoveRequest): Promi
   if (!request.skipped) await requireTakenIn(given, file, request);
   try {
     await mkdir(done, { recursive: true });
-    const free = await (isCapture ? claimOwnName : claimName)(done, name);
+    const free = await claimName(done, name);
     await renameOntoClaim(file, join(done, free));
     return { moved: true, to: `${goal}/${free}` };
-  } catch (error) {
-    if (error instanceof BrainError && error.code === "DESTINATION_TAKEN") throw error;
+  } catch {
     throw new BrainError("WRITE_CONFLICT", findingsTexts().files.not_moved(given));
   }
 }

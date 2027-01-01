@@ -192,6 +192,11 @@ export class Workspace {
     return { created, changed };
   }
 
+  pendingWrites(): Array<{ path: string; content: string; original: string | null }> {
+    this.refuseUnreadableAgreed();
+    return [...this.staged, ...this.agreedWrite()].map(([path, { content, original }]) => ({ path, content, original }));
+  }
+
   private initialNotes(): Note[] {
     const notes: Note[] = [];
     for (const note of this.notesByPath.values()) {
