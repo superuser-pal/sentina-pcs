@@ -169,7 +169,7 @@ There is no Review page or Review database since 0.16.0 (decision 0096): the wee
 
 ### The weekly row
 
-Claude Code or Codex writes the row, when the weekly review runs on its schedule or you say "weekly review", and does its clean-up. Nothing to build: the row is an Inbox row of Kind Weekly, shown in Home's view What's in my inbox? (view 5b) until it is Done. It adds no property, option, view or database (decision 0110 §1). The brain writes its page body in two parts: On Notion's hosted connection, the brain needs [your Notion token](../docs/setup.md#your-notion-token) to read or publish there.
+Claude Code or Codex writes the row, when the weekly review runs on its schedule or you say "weekly review", and does its clean-up. Nothing to build: the row is an Inbox row of Kind Weekly, shown in Home's view What's in my inbox? (view 5b) until it is Done. It adds no property, option, view or database (decision 0110 §1). On Notion's hosted connection, the brain needs [your Notion token](../docs/setup.md#your-notion-token) to write the row and to read your ticks. The brain writes its page body in two parts:
 - **Your week:** In short, Highlights, Done this week, **Actions** (at most 5 to-dos, `A1 · <what the brain will do on your tick>`), Focus first, and **Waiting for you** (how many decisions wait in your agent session).
 - **Clean-up:** **Already cleaned** (what the weekly run did on its own, each a to-do `U1 · … · tick to undo`), then **For you to tick** (at most 10 to-dos, `C1 · <the change> · recommended: …`).
 - Under each Action and each item to tick: a toggle **Show the change**, with the before and after, and an empty line **Your note:**.

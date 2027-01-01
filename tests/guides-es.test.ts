@@ -308,7 +308,7 @@ test("a link to the README or the setup guide opens the page in the guide's lang
   for (const [file, other, says] of [["guide.md", /docs\/es\//, /setup guide[^.]{0,20}\(in English/], ["es/guide.md", /#readme|docs\/setup\.md/, /guía de instalación[^.]{0,20}\(en inglés/]] as const) {
     const text = await read(`${GUIDES}/${file}`);
     const linked = [...text.matchAll(/\]\(([^)]*(?:#readme|README\.md|setup\.md)[^)]*)\)/g)].map((match) => match[1]!);
-    assert.equal(linked.length, 5, file);
+    assert.equal(linked.length, 7, file);
     for (const link of linked) assert.doesNotMatch(link, other, `${file}: ${link}`);
     assert.doesNotMatch(text, says, file);
   }
