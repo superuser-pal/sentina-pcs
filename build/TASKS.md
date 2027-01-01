@@ -750,7 +750,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] After "forget", the reply says both things of item 140, in both agents, and in Spanish.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-787 · Shorter rules, if they do as well · `in progress`
+### CC-787 · Shorter rules, if they do as well · `done` (#997)
 **Release:** 0.26.0
 **Changelog:** Your agent reads shorter rules at the start of each session.
 **Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 and §4: the block written from the eleven rules, with the lines the other rows hand it, the table of 12 skills and the line that replaces `brain-wait-what`. [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s §2 says what is stored as reviewed. **[0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 is built here too,** `spec/capture-and-review.md` §4 first and then `brain/brain-ingest/`, and it stays even if the shorter text doesn't. **Items 132 and 133 of #901** are weighed with it: how the agent sees a note's shape without opening whole notes, and one line for both places on a "maybe". Each is fixed, or closed with its reason. If the short text does worse, today's text stays with those lines and corrections, and the Changelog line says so. **From CC-798:** the block's rule on tasks says "in this session too" ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5); if today's text stays, those words need room under its cap. Rule 6 gets its facts, the changes that wait and the day Notion was last read, from CC-797.
