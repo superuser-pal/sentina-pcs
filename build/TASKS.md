@@ -245,6 +245,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-804 | Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds | `tests/{notion-page,sync-brief,sync-row}*.ts`, `scripts/guards.mjs`, `.claude/agents/builder.md` | now; before CC-768 |
 | CC-807 | Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first | `.claude/agents/{builder,pr-reviewer}.md`, `scripts/guards.mjs`, `scripts/test-package.mjs`, `tests/scripts-{guards,test-package}.test.mjs` | after CC-804 |
 | CC-812 | The last sentences that are untrue without a Notion token | `src/commands/sync.ts`, `src/lib/{sync,notion-write,setup}.ts`, `src/text/table.ts`, `spec/cli/{sync-render,sync-publish,notion-token}.md`, `spec/setup.md`, `brain/{brain-setup,brain-sync,brain-query,brain-apply,brain-ingest}/`, one or two lines in four other skills | after CC-805, CC-767 and CC-782; before CC-786 |
+| CC-814 | What a person reads is true before the first candidate (#951, items 6, 33, 34, 52 and 55) | `spec/cli/{database,notion-token,sync-added-text,sync-plan,sync-apply}.md`, `spec/capture-and-review.md` §14.11, `src/commands/{notion,database,sync}.ts`, `src/lib/{added-text,sync-apply,sync-pull,taken-edits}.ts`, `brain/{brain-query,brain-sync}/`, tests | after CC-811; before the first candidate |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -902,7 +903,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 
 ### CC-800 · A session starts from the latest copy, and from the brain alone · `done` (#954)
 **Release:** 0.26.0
-**Changelog:** With two computers, your agent starts from your latest saved copy. In your brain's folder, Claude Code no longer keeps a memory of its own.
+**Changelog:** With two computers, your agent starts from your latest saved copy when it can ask your backup, and says so when it can't. In your brain's folder, Claude Code no longer keeps a memory of its own.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §6 and §7, `spec/cli/status-line.md`, `spec/cli/upgrade.md` and `spec/setup.md` §15 first. `brain status-line --session` and the scheduled run ask the backup; `--session` alone loses its "no network" rule, and the spec sets the time limit. `"autoMemoryEnabled": false` in the template's `.claude/settings.json`; an upgraded brain is asked once, and the answer isn't a new key in `brain.json`. No text of a skill changes here: CC-798 adds the one catch-up needs.
 **Live-only:** a new session in Claude Code, in a brain with the setting, writes no memory of its own; in the ChatGPT app and in Codex, a session in a brain with a backup either takes the newer changes or opens with the sentence that it couldn't ask.
 **Acceptance:**
@@ -1037,6 +1038,19 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A map stopped before or after any page or relation, and gone on with once or twice, is the same as in one go, with the program's writes and with the agent's (a test cuts at each write of the agent's, and at one of each kind of the program's).
 - [ ] Going on never makes again a page the user put in the trash, never changes a relation or a text they set, gives nothing to a row that was only joined, and names what it left. What they typed between the two runs, a line on What your brain knows or a relation, is never recorded as the brain's own. The one exception: a relation they emptied on a page not recorded yet is sent again. Once the map was shown, a publication needs its pull again.
 - [ ] With no token on the hosted connection, no skill promises that a later catch-up or publish does what needs a read of Notion, and the table command doesn't say that the brain's own rows come in, in either language (tests).
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-814 · What a person reads is true before the first candidate · `in progress`
+**Release:** 0.26.0
+**Changelog:** When you take your Notion token away, the tables your brain read when you asked are turned off until you say yes again. A plan of what changed in Notion no longer shows your agent an old value you excluded. Text you added to a document is taken in to its end, also after a run that was cut.
+**Output:** #951, items 6, 33, 34, 52 and 55, each settled before the first candidate. **6:** CC-800's Changelog line says when the latest copy can't be asked for. **33:** `database look` counts a table inside a task's page as held by a saved copy. **34:** `brain notion token remove` also turns off each table read when asked, and says which and why; the agent asks again before it reads one itself. **52:** `sync plan` gives `before_withheld` in place of an old value that may repeat something excluded; `sync apply` takes the value from the note. **55:** `brain sync added` names in `to_take_in` the sources a cut run left without their parts asked; no other list covered them. Not in this task: item 53, which waits for the owner.
+**Acceptance:**
+- [ ] CC-800's Changelog line promises the latest saved copy only when the backup can be asked, and says that the agent tells you when it can't.
+- [ ] `database look` gives `in_saved_copy: true` for a table inside a task's page exactly when `brain notion save` writes its rows, also with the Tasks database outside the brain's top page.
+- [ ] After `brain notion token remove`, no table is read by the agent's own connection on a yes that was given for the program: each is off, the reply names it in English and Spanish, and a table that brings in rows keeps its switch.
+- [ ] `sync plan` neither prints nor saves an old value that may repeat something excluded, and says it is withheld, not empty. The proposal still keeps it, also when the exclusion comes between the plan and its apply.
+- [ ] With a value withheld: a note changed after the plan makes it `PLAN_STALE`; a run cut at any write and run again leaves one proposal, or one taken edit, for each edit; a plan that holds `before`, as the version before made it, is applied or refused as before.
+- [ ] A source made from text the user added, whose run was cut before its parts were asked, is named by the next `brain sync added` until a note cites it or its taking in is logged.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ## 0.26.x — The clean-up
