@@ -25,7 +25,7 @@ const RUNS = [
   "database list", "factory list", "repo health", "migration show", "memory review", "audit repos", "audit questions read",
   "recall --list", "recall --search zanzibar", "reflect --candidates", "proposal list --waiting", "proposal list", "proposal backlog",
   "query --candidates Acme", "query --read dec-7k2m9q4x", "cleanup plan", "weekly corrections list", "weekly checked", "sync tracked", "sync closed", "sync places", "sync places-fill", "sync wording", "sync shows dec-7k2m9q4x",
-  "recover", "upgrade --dry-run", "pack chatgpt", "mine dec-7k2m9q4x", "area read area-2m7c4h8n", "source cleanup-plan --page c5000000-0000-4000-8000-000000000001",
+  "recover", "upgrade --dry-run", "mine dec-7k2m9q4x", "area read area-2m7c4h8n", "source cleanup-plan --page c5000000-0000-4000-8000-000000000001",
   "inputs list", "id new area",
 ];
 

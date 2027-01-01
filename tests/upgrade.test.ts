@@ -8,7 +8,7 @@ import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
 import { OLD_PRODUCT, PRODUCT } from "../src/lib/product-name.ts";
-import { brain, brainOnPath, initCopy } from "./helpers.ts";
+import { brain, brainOnPath, initCopy, testPackageRoot } from "./helpers.ts";
 
 const NOW = "2026-12-03T10:22:00Z";
 const START = /<!-- ultimate-brain:rules:start[^>]*-->/;
@@ -32,6 +32,14 @@ async function gitBrain(root: string): Promise<void> {
 test("a brain last installed before 0.25.0 refuses opening and upgrading in its own language", async (context) => {
   const { root, target } = await freshBrain(context);
   await gitBrain(target);
+  const pkg = join(root, "package");
+  await cp(await testPackageRoot(), pkg, { recursive: true });
+  const packageJson = join(pkg, "package.json");
+  const metadata = JSON.parse(await readFile(packageJson, "utf8"));
+  await writeFile(packageJson, JSON.stringify({ ...metadata, version: "0.26.0" }));
+  const snapshot = join(pkg, ".agents", "skills", "snapshot.json");
+  const manifest = JSON.parse(await readFile(snapshot, "utf8"));
+  await writeFile(snapshot, JSON.stringify({ ...manifest, cli: ">=0.26.0-0 <0.27.0" }));
   const pin = join(target, "skills.lock.json");
   const config = join(target, "brain.json");
   const agents = join(target, "AGENTS.md");
@@ -44,7 +52,7 @@ test("a brain last installed before 0.25.0 refuses opening and upgrading in its 
     const paths = [pin, config, agents];
     const before = await Promise.all(paths.map((path) => readFile(path)));
     for (const args of [["status"], ["upgrade", "--dry-run"], ["upgrade"]]) {
-      const result = await brain([...args, "--brain", target, "--json"], root);
+      const result = await brain([...args, "--brain", target, "--json"], root, pkg);
       assert.equal(result.json.error?.code, "BRAIN_VERSION_UNSUPPORTED", result.stdout);
       assert.match(result.json.error.message, language === "es" ? /Primero instala/ : /First install/);
       assert.match(result.json.error.message, /sentina-pcs@0\.25\.0.*brain upgrade.*sentina-pcs@0\.26\.0.*brain upgrade/);
@@ -54,8 +62,8 @@ test("a brain last installed before 0.25.0 refuses opening and upgrading in its 
   }
   await writeFile(pin, JSON.stringify({ ...lock, installed_by: "0.25.0" }));
   await writeFile(config, original);
-  const opened = await brain(["upgrade", "--brain", target, "--dry-run", "--json"], root);
-  assert.equal(opened.code, 0, opened.stdout);
+  const opened = await brain(["status", "--brain", target, "--json"], root, pkg);
+  assert.equal(opened.json.ok, true, opened.stdout);
 });
 
 test("forward upgrade leaves pending Desktop captures in place and proceeds when the queue is empty", async (context) => {

@@ -4,7 +4,6 @@ Claude Code or Codex runs your brain. You can also use your brain from the Claud
 
 **Haven't installed anything yet?** This page isn't for you: [start from a chat](../README.md#start-from-a-chat-before-you-install-anything), with a text you paste once in an ordinary chat. The text on this page is another one: it is for a brain that is already installed, and it stays in the app's instructions.
 
-**Only want the app to know the background of your work?** You don't need this page's connection: say "make my context pack for ChatGPT" (or "for Claude") to your agent and upload the file it makes ([A context pack for ChatGPT or Claude](setup.md#a-context-pack-for-chatgpt-or-claude)). Claude Desktop can also read your brain directly, [through an extension](setup.md#your-brain-in-claude-desktop).
 
 Every claim here about an app comes from the page it links, read on **2026-12-27**. Nobody has tried these steps in the apps yet.
 

@@ -80,7 +80,7 @@ The prefix is fixed at creation even if `type` later changes; `type` is the trut
 ├── reports/YYYY-MM-DD-weekly-review.md   type: view, view_kind weekly_review, one per ISO week, dated by its Monday (0075; weekly-review.md §2)
 ├── memories/YYYY/MM/YYYY-MM-DD-<slug>.md type: memory (v2 loop)
 ├── _proposals/YYYY-MM-DD-<slug>.md      type: proposal
-├── packs/<destination>.md, packs/chatgpt-short.md   GENERATED context packs (not notes; cli.md §5.48; 0.20.0)
+├── packs/<destination>.md, packs/chatgpt-short.md   GENERATED context packs (not notes; 0.20.0)
 ├── _assistant/dismissals.json   Ultimate Assistant's skipped findings (JSON, not a note; assistant.md §8)
 ├── _assistant/closed-tasks.json catch-up's bookmark and offers of the tasks you closed (JSON, not a note; cli.md §5.14.18, 0.23.0)
 ├── _assistant/places.json       what you said to leave without a place (JSON, not a note; cli.md §5.14.22, 0.26.0)
