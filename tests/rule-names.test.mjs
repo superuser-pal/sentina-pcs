@@ -49,7 +49,7 @@ const files = ["brain", "templates"].flatMap((folder) => readdirSync(resolve(roo
 
 const EXTRACTION = "brain/brain-ingest/references/extraction.md";
 const QUERY = "brain/brain-query/SKILL.md";
-const RESEARCH = "brain/brain-research/SKILL.md";
+const RESEARCH = "brain/brain-query/references/research.md";
 const PLACES = [
   { path: EXTRACTION, now: "## The decision gate (AGENTS.md, Decision gate)", before: "## The decision gate (AGENTS.md rule 6)" },
   { path: EXTRACTION, now: "## Subject boundary and verbatim (AGENTS.md, Keep claims attached to their subject)", before: "## Subject boundary and verbatim (AGENTS.md rule 4)" },

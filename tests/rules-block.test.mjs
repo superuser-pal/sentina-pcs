@@ -87,10 +87,10 @@ test("the backup line the agent says points to its Spanish words, and the progra
 });
 
 test("the skill that changes the Notion space holds the product's own structure to its repository, and leaves the user's additions theirs (0167 §1)", () => {
-  const skill = read("brain/brain-notion-change/SKILL.md");
+  const skill = read("brain/brain-connect-notion/SKILL.md");
   assert.ok(!skill.includes("Structure is never edited in Notion first"));
   assert.match(skill, /The product's own structure is never edited in Notion first/);
-  assert.match(skill, /What the user adds to their own space \(a database, a view, a property\) is theirs: it needs no change here, and it is not drift\./);
+  assert.match(skill, /What the user adds to their own space \(a database, a view, a property\) is theirs: the brain neither reads nor writes it, and it is not drift\./);
 });
 
 test("a smaller decision with no meeting is a dated line on its project, in the skill's words and in the program (0189 §2)", (context) => {

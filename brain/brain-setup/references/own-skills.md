@@ -63,4 +63,4 @@ Before `own` or `product` for an edit that isn't committed, say which files it t
 
 ## The versions don't match (`version_check` in `brain status`)
 
-Its `state` names one thing to fix, and its message says it. `brain_older`: `brain upgrade`, after a yes. `cli_older`, and `space_newer` when its fix is an install: `fix` is the line, already right for this computer; run it as steps 2 to 4 above say. `space_older`, `migration_open`, and `space_newer` when its fix is an undo: the brain-notion-change skill.
+Its `state` names one thing to fix, and its message says it. `brain_older`: `brain upgrade`, after a yes. `cli_older`, and `space_newer` when its fix is an install: `fix` is the line, already right for this computer; run it as steps 2 to 4 above say. `space_older`, `migration_open`, and `space_newer` when its fix is an undo: the brain-connect-notion skill.

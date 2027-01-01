@@ -10,7 +10,7 @@ It needs Notion's **hosted connection** (its tools are `notion-fetch`, `notion-c
 
 1. **What it is about.** Find it in the brain: an Area, a Project, a Domain, an Org or a person, and its page in Notion (`notion` in its note). Several fit: take the closest and say which.
 2. **Which databases show it.** Those of `brain config get notion.databases` and `notion.tasks.database`, and one the user keeps when they name it or it is connected. Fetch each for its fields and options, never its rows. One to four views, each with a filter that the database can hold today.
-3. **It needs a new database or a property** (a list of courses with their price, say): say which, make nothing, and stop. "Make me a database …" is a request of its own (brain-connect-notion).
+3. **It needs a new database or a property** (a list of courses with their price, say): say which, make nothing, and stop. "Make me a database …" is a request of its own ([databases.md](databases.md)).
 4. **The menu.** Find Spaces as menu.md says. No page may have the new name yet: look at every row, hidden ones too. With a menu of links (§4), look at its links and at the pages under the top page. One there: propose another name.
 5. **A page that isn't finished** (§6.1) with that name: say so, and offer to finish or undo it instead.
 
@@ -65,7 +65,7 @@ The user said no to it, or hasn't upgraded. The menu is a box of links, a synced
 ## 5. Without the hosted connection
 
 Write nothing, not even with the local connection's tools (`API-…`), which can't make a view. Say so, and offer both ways:
-- **Connect it:** "connect the brain to Notion" (brain-connect-notion), then ask again.
+- **Connect it:** "connect the brain to Notion" ([connect.md](connect.md)), then ask again.
 - **By hand:** in the menu, **+ New page** under My pages; give it its name; in place of "Write here." type `/linked view`, choose the database, and set the filter you name. Give the views of the proposal, each with its filter. With a menu of links (§4), it is a new page under the top page, then its link.
 
 ## 6. Undo

@@ -1,6 +1,8 @@
 # Report mode: gather, write, store, publish, and What to fix
 
-The steps of brain-query's report mode after step 0 (new or refresh?), and what to do with a report's What to fix. The rules above them in SKILL.md (reports are derived, never evidence; a refresh waits while the wording is blocked; the Reports module) apply to every step here. Before step 3, read the brain's `.agents/write-path.md`: the rules for every write there.
+**Reports are derived, never evidence** (decisions 0043, 0054, 0057): a report's text, accepted refresh included, is never a source for a new note, fact or proposal; if a report says something the notes don't, the report is wrong or the notes are missing something, and you say which. A report is not a proposal target either: knowledge only the brain has that a refresh left out is named to the user, not proposed. A refresh waits while the report's Notion page holds a proposed refresh, an unaccepted edit or accepted text not yet imported (the plan marks its `refresh_requests` item `wording_blocked`): say "resolve the text in Notion first" and leave its Refresh asked box ticked.
+
+The steps of brain-query's report mode after step 0 (new or refresh?), and what to do with a report's What to fix. The rules of SKILL.md's "Report mode" and the next paragraph apply to every step here. Before step 3, read the brain's `.agents/write-path.md`: the rules for every write there.
 
 **In a Spanish space** (`notion.language` is `es`), the names here are the English ones: every query and write takes the space's own, from `names` in `brain sync properties` (for Tasks, the mapped ones).
 

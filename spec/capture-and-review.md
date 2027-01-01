@@ -1347,7 +1347,7 @@ Nothing in a session writes these, so the table has no row for them. A new datab
 | Database | Why |
 |---|---|
 | Factories | written by `brain repos` when a folder is linked as a Factory (connected-workflows.md), never from a request in the brain folder |
-| Skills | the three pages any AI can follow: product text, changed only by a Notion migration, and only where the page still holds it (spec/assistant.md §13) |
+| Skills | the six pages any AI can follow: product text, changed only by a Notion migration, and only where the page still holds it (spec/assistant.md §13) |
 | Spaces | the menu of the space: its rows are the Spaces themselves, ordered and hidden when you ask (docs/notion-space-design.md §5.1), and nothing you tell the brain is kept there |
 | Decisions, Questions, Review | retired in 0.16.0 (0096, 0099) |
 

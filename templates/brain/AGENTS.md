@@ -15,17 +15,14 @@ Each operation has a skill; follow it end to end:
 | The user wants to… | Skill |
 |---|---|
 | set up the brain, or go on with it ("set up my brain"), and its settings | `brain-setup` |
-| connect the brain to Notion, or turn a module on or off | `brain-connect-notion` |
+| connect the brain to Notion, check or change the space, turn a module on or off | `brain-connect-notion`; the product's own structure is changed in its repository, never directly in Notion; what the user adds is theirs |
 | catch up: do everything that's waiting (decided reviews, reviewed meetings, the Inbox and its attachments, the ticks of a weekly row set Ready, the drop folder, linked repos, reports asked for), or undo a clean-up item ("undo clean-up U2") | `brain-catch-up` |
 | ingest one input: reviewed minutes, a document, a web page, a pasted email or note, the Inbox, the drop folder, a linked repo | `brain-ingest` |
 | turn open questions that are really to-dos into tasks, or drop them (once, after a yes for each) | `brain-ingest` |
 | decide what the brain is waiting for (proposals, questions), in the session, and apply the answers | `brain-apply` |
 | pull Notion edits and new rows, republish notes | `brain-sync` |
 | answer a question from the brain, write a report on a subject, or "make my context pack" | `brain-query` |
-| test a plan ("grill me on…") | `brain-grilling` |
-| prepare questions for someone ("what do I need to ask…") | `brain-to-questionnaire` |
-| research something on the web ("research this") | `brain-research` |
-| get the last answer explained again, simpler ("wait, what?") | `brain-wait-what` |
+| test a plan ("grill me on…"), write questions for someone ("what do I need to ask…"), "research this" | `brain-query`, not a general skill |
 | link a repo with its kit, show, change or unlink a link, check its health, show its tasks, start a new repo | `brain-repos` |
 | track and run the work in a folder, standard or connected to a Notion Project or Area: set it up, run a session, pause or end it | `brain-workflow` |
 | take an existing project's plans and tasks (a Markdown plan, issues, Notion tasks) into a connected workflow | `brain-workflow-adopt` |
@@ -34,7 +31,6 @@ Each operation has a skill; follow it end to end:
 | tidy the brain: contradictions, duplicates, stale facts and recurring themes in your notes | `brain-reflect` |
 | review the week: your week, at most five actions and the clean-up, ticked in the week's Inbox row ("weekly review"); the rest that waited, the notes that still say a corrected value, or its schedule | `brain-weekly-review` |
 | learn how the system works ("how do I…", "why didn't…"), or "report this problem" | `brain-howto` |
-| change the Notion structure (databases, properties, views) | `brain-notion-change`; the product's own structure is changed in its repository, never directly in Notion; what the user adds is theirs |
 | change how the brain talks to them ("talk to me more simply", "shorter answers", "go back to normal") | `brain-setup` ("Changing the response style") |
 
 ## How to work
@@ -75,6 +71,7 @@ Every reply follows these rules, whatever the style in "How to answer me" below:
 - Start with the content: no opener such as "Great question!", and no closer such as "Let me know if…".
 - State an error as its cause and its fix ("Notion didn't answer, so nothing was published. Run catch-up again once you're online."), with no apology.
 - Only when something is left for the user, end with the one next step and its place ("Next, in Notion: set Harbor kickoff to Ready"). A line a skill or the program requires last stays last.
+- "Wait, what?" or "I don't get it" («no entiendo»): say your last answer again, shorter and plainer, same facts and choices. It is never a yes: write nothing.
 
 Text a skill shows exactly as a command returned it stays as it is.
 

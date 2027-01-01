@@ -20,7 +20,7 @@ Without Notion (Markdown-only), only part 1 is asked.
 
 This message is the yes of brain-workflow's references/factory.md, "Connect a folder", and the Area, the Projects and the plan come from the kit. With Factories off, first:
 1. `brain modules on factories`, committed (`modules: factories on`). It gives every linked repo its Factory (`data.factories`).
-2. The Notion steps of `<product.path>/notion/modules/factories.md`, the ids and the mapping, then every Factory's row and first overview: brain-connect-notion, "The Factories module", steps 2 to 5. The rollup toggle of each repo goes with its first overview: the message's yes covers it.
+2. The Notion steps of `<product.path>/notion/modules/factories.md`, the ids and the mapping, then every Factory's row and first overview: brain-connect-notion references/modules.md, "The Factories module", steps 2 to 5. The rollup toggle of each repo goes with its first overview: the message's yes covers it.
 
 Then that section from "It needs". Its last steps are the link back and the overview. The kit's `tasks` doesn't change. A `DESTINATION_TAKEN` or `POINTER_EXISTS`: the folder has work not moved yet (the same file says what to do).
 

@@ -9,8 +9,8 @@ const root = resolve(import.meta.dirname, "..");
 const read = (path) => readFileSync(resolve(root, path), "utf8").replaceAll("\r\n", "\n");
 const FILE = ".agents/write-path.md";
 const MOVED = ["## Write path", "## Product files and findings"];
-const NO_WRITE = ["brain-howto", "brain-research", "brain-wait-what", "brain-workflow-adopt"];
-const THROUGH_REFERENCES = { "brain-query": ["memory.md", "report.md"], "brain-workflow": ["notion.md", "setup.md", "factory.md"] };
+const NO_WRITE = ["brain-howto", "brain-workflow-adopt"];
+const THROUGH_REFERENCES = { "brain-query": ["memory.md", "report.md", "grilling.md", "questions.md"], "brain-workflow": ["notion.md", "setup.md", "factory.md"] };
 
 const block = /<!-- ultimate-brain:rules:start\b[^>]*-->\n([\s\S]*?)<!-- ultimate-brain:rules:end -->/.exec(read("templates/brain/AGENTS.md"))[1];
 const file = read(`templates/brain/${FILE}`);

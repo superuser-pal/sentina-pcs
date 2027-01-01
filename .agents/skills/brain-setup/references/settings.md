@@ -54,7 +54,7 @@ Your brain's settings. To change one, say it: "keep files in ~/Inbox/brain", "co
 | 3 | the backup | shown, after the look above. Another Git host isn't offered |
 | 4 | the `Drop folder:` line | "The folder for your files", below. "Not made yet" while there is no line: it comes with the first project |
 | 5 | the `Language:` line and `settings.language` | "The language", below |
-| 6 | `modules` | `brain modules on` or `off <module>` (brain-connect-notion, "Turning a module on or off") |
+| 6 | `modules` | `brain modules on` or `off <module>` (brain-connect-notion references/connect.md, "Turning a module on or off") |
 | 7 | `settings.publish`, `ask` or `auto` | `brain config set settings.publish '"auto"'` |
 | 8 | `settings.push`, `auto` (`on`) or `remind` (`remind me`) | `brain config set settings.push '"remind"'` |
 | 9 | `settings.recall`, `opening` (`on`) or `off`, off when absent | `brain config set settings.recall '"opening"'` |

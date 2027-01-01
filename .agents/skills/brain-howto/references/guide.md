@@ -380,9 +380,9 @@ Each line has a number and a reason in a few words. Answer with the numbers: "br
 
 ## The daily phrases
 
-**Three phrases work in any AI you already use:** "Today", "prep my meeting" and "write the minutes". In your brain's folder, Claude Code or Codex needs nothing more. A Claude or ChatGPT app connected to your Notion follows three pages of your **Skills** database: **Today**, **Prep** and **Write minutes**. The first time, name the page: "Today: follow the page Today in Skills, in my Notion."
+**Six phrases work in any AI you already use:** "Today", "prep my meeting", "write the minutes", "test my plan", "what do I need to ask Marta?" and "research this". In your brain's folder, Claude Code or Codex needs nothing more. A Claude or ChatGPT app connected to your Notion follows six pages of your **Skills** database: **Today**, **Prep**, **Write minutes**, **Test my plan**, **Questions for someone** and **Research**. The first time, name the page: "Today: follow the page Today in Skills, in my Notion."
 
-What each one does, and six more that only your agent does, is in the [Everyday Guide](everyday-guide.md), under **What to say each day**. Today and Prep change nothing. A connected app has all your permissions in Notion, so read what it says it will write before your yes.
+What each one does, and six more that only your agent does, is in the [Everyday Guide](everyday-guide.md), under **What to say each day**. Only Write minutes changes something, after your yes. A connected app has all your permissions in Notion, so read what it says it will write before your yes.
 
 Your agent also sets your own fields when you say so ("move Draft the plan to Friday"): it names the change with its value and waits for your yes. To get something *into* the brain, use the phrases below.
 
@@ -1149,7 +1149,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Stop hearing what waits, in the first reply and under the prompt | "turn off the status line"; "remove it" |
 | Deal with a warning | "show my brain's warnings", "I know", "fix my backup", "save my changes", "that change is mine" |
 | Report a fault in Sentina PCS | "report this problem" |
-| Change the Notion structure (a property, an option, a view) | "add a property to Projects …". Structure is changed in the product first, then in Notion |
+| Change the Notion structure (a property, an option, a view) | "add a property to Projects …". What you add is yours. The product's own structure changes with a release |
 | Check your Notion space | "check my Notion space" |
 | Change your menu | "hide Plan from my menu", "put Projects first in the menu" |
 | Have a page of your own for one part of your work | "make me a Space for my courses"; "undo the Space Courses" |

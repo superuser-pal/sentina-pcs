@@ -1,6 +1,6 @@
 ---
 name: brain-sync
-description: Sync the brain with the user's Notion space in both directions. Use when the user says "sync with Notion", "pull my Notion edits", "publish the brain" («publica el cerebro»), or after editing pages in Notion. Pulls first (imports rows the user created in Notion, queues their edits to brain-owned values as corrections to ask in the session, refreshes Notion-owned fields like status and priority, and reads the tasks that follow up open questions), then publishes the brain's new and changed notes back to Notion.
+description: Sync the brain with the user's Notion, both ways. Use for "sync with Notion", "pull my Notion edits", "publish the brain" («publica el cerebro»), after editing pages in Notion, and for "take in my changes without asking" («toma mis cambios sin preguntar»), "ask me before you take in my changes" («pregúntame antes de tomar mis cambios») or "undo 3" («deshaz 3») after a list of what came in. Pulls first. It brings in the rows the user made, takes in their edits or asks about each, as they chose, and refreshes status, priority and the tasks that follow open questions. Then publishes the brain's new and changed notes.
 ---
 
 # Sync with Notion

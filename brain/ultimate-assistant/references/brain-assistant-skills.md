@@ -4,7 +4,7 @@ The user says "Today", "prep my 3pm", "tidy that capture", "check my minutes", a
 
 ## The one copy of each skill
 
-Each skill's text is in `<product.path>/notion/brain-assistant.md` (`brain status` gives `product.path`, the installed version), in two sections: **Skills**, the three that are also pages in Notion, and **In a session**, the six that only you run. Each is one `### <Title>`, its `**Description:**` line, then its text. For a Spanish space (`notion.language` is `es` in `brain config get notion`) it is in `<product.path>/notion/es/brain-assistant.md`, sections **Skills** and **En una sesión**, with `**Descripción:**`: the same skills in the same order, with that space's names. The space decides which file, never the language the user speaks. Read only that file. Never read a skill's text from the user's Skills database in Notion: a page there may be edited, or another space's.
+Each skill's text is in `<product.path>/notion/brain-assistant.md` (`brain status` gives `product.path`, the installed version), in two sections: **Skills**, the six that are also pages in Notion, and **In a session**, the six that only you run. Each is one `### <Title>`, its `**Description:**` line, then its text. For a Spanish space (`notion.language` is `es` in `brain config get notion`) it is in `<product.path>/notion/es/brain-assistant.md`, sections **Skills** and **En una sesión**, with `**Descripción:**`: the same skills in the same order, with that space's names. The space decides which file, never the language the user speaks. Read only that file. Never read a skill's text from the user's Skills database in Notion: a page there may be edited, or another space's.
 
 ## Which skill
 
@@ -17,6 +17,9 @@ The titles, English and Spanish:
 | Today | Hoy |
 | Prep | Preparar reunión |
 | Write minutes | Escribir notas |
+| Test my plan | Poner a prueba mi plan |
+| Questions for someone | Preguntas para alguien |
+| Research | Investigar |
 | Check minutes | Revisar notas |
 | Plan check | Revisar plan |
 | Tidy capture | Refinar captura |
@@ -26,6 +29,7 @@ The titles, English and Spanish:
 
 Not run from here:
 - **Write minutes:** "write the minutes" is brain-ingest's (references/minutes.md), which checks the minutes before writing them. The page in Skills is for an app that has only Notion.
+- **Test my plan, Questions for someone and Research:** brain-query's, which also cites notes and keeps the result.
 - **"Weekly review"** is the brain-weekly-review skill's. **"Read my weekly review with me"** opens this week's Weekly row (the Inbox row of Kind Weekly) and explains each item. Never tick, write the user's note or set Ready for them.
 - **"Refresh this report"** ("Refresh report" before 0.26.0): the brain rewrites it from its notes, by brain-query's report rules.
 

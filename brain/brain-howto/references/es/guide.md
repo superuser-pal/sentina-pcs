@@ -380,9 +380,9 @@ Cada línea tiene un número y un motivo en pocas palabras. Responde con los nú
 
 ## Las frases de cada día
 
-**Tres frases funcionan en cualquier IA que ya uses:** «Hoy», «prepara mi reunión» y «escribe las notas». En la carpeta de tu cerebro, Claude Code o Codex no necesita nada más. Una aplicación de Claude o de ChatGPT conectada a tu Notion sigue tres páginas de tu base de datos **Skills**: **Hoy**, **Preparar reunión** y **Escribir notas**. La primera vez, di el nombre de la página: «Hoy: sigue la página Hoy de Skills, en mi Notion».
+**Seis frases funcionan en cualquier IA que ya uses:** «Hoy», «prepara mi reunión», «escribe las notas», «pon a prueba mi plan», «¿qué tengo que preguntarle a Marta?» e «investiga esto». En la carpeta de tu cerebro, Claude Code o Codex no necesita nada más. Una aplicación de Claude o de ChatGPT conectada a tu Notion sigue seis páginas de tu base de datos **Skills**: **Hoy**, **Preparar reunión**, **Escribir notas**, **Poner a prueba mi plan**, **Preguntas para alguien** e **Investigar**. La primera vez, di el nombre de la página: «Hoy: sigue la página Hoy de Skills, en mi Notion».
 
-Qué hace cada una, y seis más que solo hace tu agente, está en la [Guía diaria](everyday-guide.md), en **Qué decir cada día**. Hoy y Preparar reunión no cambian nada. Una aplicación conectada tiene todos tus permisos en Notion: lee lo que dice que va a escribir antes de decirle que sí.
+Qué hace cada una, y seis más que solo hace tu agente, está en la [Guía diaria](everyday-guide.md), en **Qué decir cada día**. Solo Escribir notas cambia algo, después de tu sí. Una aplicación conectada tiene todos tus permisos en Notion: lee lo que dice que va a escribir antes de decirle que sí.
 
 Tu agente también rellena tus propias propiedades cuando se lo pides («pasa Redactar el plan al viernes»): te dice el cambio con su valor y espera tu sí. Para llevar algo *al* cerebro, usa las frases de más abajo.
 
@@ -1149,7 +1149,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Dejar de ver lo que te espera, en la primera respuesta y debajo del prompt | «desactiva la línea de estado»; «quítala» |
 | Ocuparte de un aviso | «muestra los avisos de mi cerebro», «ya lo sé», «arregla mi copia de seguridad», «guarda mis cambios», «ese cambio es mío» |
 | Reportar un fallo de Sentina PCS | «reporta este problema» |
-| Cambiar la estructura de Notion (una propiedad, una opción, una vista) | «añade una propiedad a Proyectos …». La estructura se cambia primero en el producto y después en Notion |
+| Cambiar la estructura de Notion (una propiedad, una opción, una vista) | «añade una propiedad a Proyectos …». Lo que añades es tuyo. La estructura del producto cambia con una versión nueva |
 | Revisar tu espacio de Notion | «revisa mi espacio de Notion» |
 | Cambiar tu menú | «oculta Plan del menú», «pon Proyectos primero en el menú» |
 | Tener una página tuya para una parte de tu trabajo | «hazme un espacio para mis cursos»; «deshaz el espacio Cursos» |

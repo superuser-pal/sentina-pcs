@@ -1,6 +1,6 @@
 ---
 name: brain-query
-description: Answer a question from the user's second brain with citations, and keep their memory. Use when the user asks "what did we decide about…", "why did we…", "who is…", "what do we know about…", "report on…", "where do we stand with…", "refresh the Acme report", says "write the email with that", "the client moved it to 15 May", "remember this", "forget that rule", "what do you use about me here?", "review my memories", "wrap up", "let's close", "show my key context" (or "key layer", «muestra lo esencial») or "make my context pack for ChatGPT" (or Claude), when an Ask row is waiting in the Inbox, a Report row has Refresh asked ticked or a What to fix, or the repo's "Sentina PCS" (or "Ultimate Brain") block says to ask the brain before a decision. Works from the brain or a linked repo. Read-only, except for reports and what the user approves. Loads the recall pack and runs the closing review.
+description: Answer from the user's brain, with sources, and keep their memory. Use for "what did we decide about…", "why did we…", "who is…", "what do we know about…", "where do we stand with…", "report on…", "refresh the Acme report", "write the email with that", "the client moved it to 15 May"; "remember this", "forget that rule", "what do you use about me here?", "review my memories", "wrap up", "let's close"; "show my key context" (or "key layer", «muestra lo esencial»), "make my context pack for ChatGPT" (or Claude); "grill me on the Atlas launch", "test my plan", "challenge this decision", "let's think this through"; "what do I need to ask Marta?", "questions for the printer", "make a questionnaire for…"; "research this", "look it up online"; for an Ask row, a Report row with Refresh asked or What to fix, and when a repo's "Sentina PCS" (or "Ultimate Brain") block says to ask the brain first.
 ---
 
 # Answer from the brain
@@ -68,6 +68,13 @@ Content the user excluded from the brain (a subject or item marked Meeting only,
 
 **A table the user keeps in Notion** ("I check my clients table every Monday", "stop reading my clients table"), and any question one listed as read when asked would answer: [references/your-table.md](references/your-table.md). Try it on pasted rows first; no row of it stays in the brain.
 
+## Thinking with the user's notes
+
+Only with the user present, and read only these files when they ask:
+- **Test a plan, a decision or an idea** («ponme a prueba con…», «pon a prueba mi plan», «cuestiona esta decisión», «pensemos esto a fondo»): [references/grilling.md](references/grilling.md).
+- **Questions for someone else** («¿qué tengo que preguntarle a Marta?», «preguntas para la imprenta», «haz un cuestionario para…»): [references/questions.md](references/questions.md).
+- **Look outside, on the web** («investiga esto», «búscalo en internet»), only when they ask to: [references/research.md](references/research.md).
+
 ## Memory, "My rules" and "wrap up" (decision 0074)
 
 When the repo's block (above) has the recall paragraph, load `brain recall --pack --json` at the start of work and read it silently. When the user says "remember this", or "wrap up" at the end, run the closing review: record where unfinished work stopped, show at most five lessons with their reach, and save only those the user approves. A rule about how the brain works goes to "My rules" instead. Follow [references/memory.md](references/memory.md) for every step, "forget that rule", "what do you use about me here?" and **"review my memories"**.
@@ -75,8 +82,6 @@ When the repo's block (above) has the recall paragraph, load `brain recall --pac
 **"Make my context pack for ChatGPT"** (or Claude): [references/pack.md](references/pack.md). **"Show my key context"**, «muestra lo esencial»: [references/key-layer.md](references/key-layer.md).
 
 ## Report mode (decision 0043)
-
-**Reports are derived, never evidence** (decisions 0043, 0054, 0057): a report's text, accepted refresh included, is never a source for a new note, fact or proposal; if a report says something the notes don't, the report is wrong or the notes are missing something, and you say which. A report is not a proposal target either: knowledge only the brain has that a refresh left out is named to the user, not proposed. A refresh waits while the report's Notion page holds a proposed refresh, an unaccepted edit or accepted text not yet imported (the plan marks its `refresh_requests` item `wording_blocked`): say "resolve the text in Notion first" and leave its Refresh asked box ticked.
 
 A report gathers everything the brain knows about one subject, as of today: "report on the Acme launch", "where do we stand with Acme?", "everything about Lucía" (a person or an organisation has its own sections), or an **Ask** row in the Inbox (the catch-up hands you its page id, its question and its Project or Area). It runs only in the brain repo. In Notion a report is a page of **Documents** with Origin Report, its **Report row**, linked to the Ask rows on the Inbox through Asked in (decision 0071; an Inbox row of Kind Report before 0.9.1). Ask rows and Report rows are the **Reports** module (decision 0048, off by default; it needs Documents on): with it off, a report asked in chat is still written and answered in chat, but it gets no Report row, and render leaves it out (`MODULE_OFF`); say "turn on reports" to have it in Notion.
 

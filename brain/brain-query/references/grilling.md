@@ -1,13 +1,8 @@
----
-name: brain-grilling
-description: Test a plan, a decision or an idea with the user, starting from their notes. Says what the brain already settles, with its sources, then asks one question at a time, each with a recommended answer. Use when the user says "grill me on the Atlas launch" («ponme a prueba con el lanzamiento de Atlas»), "test my plan" («pon a prueba mi plan»), "challenge this decision" («cuestiona esta decisión») or "let's think this through" («pensemos esto a fondo»). In the brain's folder, use it in place of a general grilling skill. A question the notes answer ("what did we decide about…", "why did we…") is brain-query's. Writes only what the user asks to save.
----
-
 # Test a plan with the user
 
 Interview the user until each choice in the plan is settled or named as open. Their notes answer first. Before step 5, write nothing, not even a log line.
 
-1. **Read.** Find, read and cite notes as steps 1 to 4 of [brain-query](../brain-query/SKILL.md)'s Procedure say: the plan's project, its decisions and open questions, and the people it names. No plan named: take the one under discussion, or ask which.
+1. **Read.** Find, read and cite notes as steps 1 to 4 of [SKILL.md](../SKILL.md)'s Procedure say: the plan's project, its decisions and open questions, and the people it names. No plan named: take the one under discussion, or ask which.
 2. **Say what the notes settle,** in at most five lines, each with its source. Say it when they are thin ("only one meeting mentions this").
 3. **Ask one question, then wait.** Start with the choice that most others depend on, and choose again after each answer. Write one short sentence, then the answer you recommend and why, so that "yes" takes it:
 

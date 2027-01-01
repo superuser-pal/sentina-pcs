@@ -84,13 +84,16 @@ Algunos botones necesitan que su módulo esté activado. **Guardar solo** limita
 
 ## Qué decir cada día
 
-**Tres frases funcionan en cualquier IA que ya uses,** sin plan de pago de Notion. En la carpeta de tu cerebro, a Claude Code o Codex le basta la frase. En la aplicación de Claude o de ChatGPT, conectada a tu Notion, di el nombre de la página la primera vez: **«Hoy: sigue la página Hoy de Skills, en mi Notion».** Las tres páginas están en tu base de datos **Skills**.
+**Seis frases funcionan en cualquier IA que ya uses,** sin plan de pago de Notion. En la carpeta de tu cerebro, a Claude Code o Codex le basta la frase. En la aplicación de Claude o de ChatGPT, conectada a tu Notion, di el nombre de la página la primera vez: **«Hoy: sigue la página Hoy de Skills, en mi Notion».** Las seis páginas están en tu base de datos **Skills**.
 
 | Di | La página en Skills | Qué hace |
 |---|---|---|
 | **«Hoy».** | **Hoy** | Muestra las tareas que vencen, las reuniones de hoy y lo que te espera. No cambia nada. |
 | **«Prepara mi reunión».** | **Preparar reunión** | Reúne, antes de que empiece, las reuniones, preguntas, tareas y decisiones que vienen al caso. No cambia nada. |
 | **«Escribe las notas».** | **Escribir notas** | Escribe las notas en la página de la reunión, debajo de su transcripción, para que las revises. La reunión sigue en **Nuevo**. |
+| **«Pon a prueba mi plan».** | **Poner a prueba mi plan** | Dice lo que tus notas ya dejan resuelto y después hace una pregunta cada vez, con una respuesta sugerida. No cambia nada. |
+| **«¿Qué tengo que preguntarle a Marta?».** | **Preguntas para alguien** | Escribe las preguntas para que tú las envíes, a partir de lo que tus notas dejan abierto. No envía ni cambia nada. |
+| **«Investiga esto».** | **Investigar** | Busca en internet y da cada hallazgo con su fuente. En la carpeta de tu cerebro también puede dejarlos en tu Bandeja de entrada. |
 
 **Tu agente hace más,** en Claude Code o Codex. Di a qué página te refieres. Primero te enseña el cambio, y lo escribe cuando dices que sí.
 
@@ -151,7 +154,7 @@ La revisión semanal la escribe tu agente («revisión semanal», o todos los lu
 | Llevar un plan que ya existe a un trabajo conectado | **«Adopta este proyecto».** |
 | Trabajar en un proyecto conectado | **«Vamos con la siguiente tarea».** / **«¿Qué tareas están abiertas aquí?»** / **«Publica el plan».** / **«Deja esto solo en mi equipo».** |
 | Que el cerebro aprenda de un repositorio | **«Enlaza el repo de …»** / **«Revisa mis repos enlazados».** / **«Desenlaza …»** |
-| Revisar o cambiar la estructura de Notion | **«Revisa mi espacio de Notion».** / **«Añade una propiedad a Proyectos …»** El agente sigue el proceso de diseño del producto. |
+| Revisar o cambiar la estructura de Notion | **«Revisa mi espacio de Notion».** / **«Añade una propiedad a Proyectos …»** Lo que añades es tuyo; la estructura del producto cambia con una versión nueva. |
 | Tener una página tuya para una parte de tu trabajo | **«Hazme un espacio para mis cursos».** Te muestra lo que haría y espera a que digas que sí. / **«Deshaz el espacio Cursos».** |
 | Actualizar el programa y las skills de tu cerebro | **«Actualiza mi cerebro».** |
 | Ver qué cambió la última ejecución programada | **«¿Qué cambió la última ejecución?»** Enumera las notas, las páginas de Notion, las preguntas que dejó, lo que no procesó y cómo deshacer cada cambio. |
@@ -204,4 +207,4 @@ Para más detalle, abre **Cómo funciona** en Notion, lee la [guía completa](gu
 
 ## Los nombres de las skills, por si los necesitas
 
-Puedes usar las frases de arriba sin nombrar ninguna skill. Como referencia: **brain-catch-up** procesa el trabajo que espera; **brain-ingest** procesa las entradas; **brain-apply** pregunta lo que necesita tu decisión y aplica tus respuestas; **brain-sync** sincroniza con Notion; **brain-query** responde preguntas, escribe reportes, se ocupa de la memoria y de tus reglas y hace paquetes de contexto; **ultimate-assistant** revisa el trabajo; **brain-reflect** ordena el conocimiento; **brain-weekly-review** escribe la revisión semanal; **brain-grilling** pone a prueba un plan contigo; **brain-to-questionnaire** escribe las preguntas para otra persona; **brain-research** busca en la web; **brain-wait-what** explica otra vez la última respuesta; **brain-setup** configura tu cerebro y cambia sus ajustes; **brain-howto** explica el sistema y reporta un problema; **brain-connect-notion** conecta Notion y gestiona los módulos; **brain-repos** conecta repositorios; **brain-workflow** lleva el control del trabajo; **brain-workflow-adopt** importa planes que ya existen; **brain-notion-change** revisa o cambia la estructura de Notion.
+Puedes usar las frases de arriba sin nombrar ninguna skill. Como referencia: **brain-catch-up** procesa el trabajo que espera; **brain-ingest** procesa las entradas; **brain-apply** pregunta lo que necesita tu decisión y aplica tus respuestas; **brain-sync** sincroniza con Notion; **brain-query** responde preguntas, escribe reportes, se ocupa de la memoria y de tus reglas, hace paquetes de contexto, pone a prueba un plan contigo, escribe las preguntas para otra persona y busca en la web; **ultimate-assistant** revisa el trabajo; **brain-reflect** ordena el conocimiento; **brain-weekly-review** escribe la revisión semanal; **brain-setup** configura tu cerebro y cambia sus ajustes; **brain-howto** explica el sistema y reporta un problema; **brain-connect-notion** conecta Notion, gestiona los módulos y revisa o cambia la estructura de Notion; **brain-repos** conecta repositorios; **brain-workflow** lleva el control del trabajo; **brain-workflow-adopt** importa planes que ya existen.

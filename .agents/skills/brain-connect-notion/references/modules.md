@@ -1,11 +1,11 @@
 # The Domains and Factories modules, and Document asked on a mapped Tasks database
 
-Detail for SKILL.md step 5 and "Turning a module on or off". Decisions 0113 and 0114; spec/setup.md §6.2.3, spec/linked-repos.md §1.1.
+Detail for [connect.md](connect.md) step 5 and "Turning a module on or off". Decisions 0113 and 0114; spec/setup.md §6.2.3, spec/linked-repos.md §1.1.
 
 ## Domain on Tasks (Tasks and Domains on)
 
 **Domain** on Tasks is a read-only rollup (Area → Domain, Show original): the Tasks views of a Domain's home filter on it. The brain never reads or writes it, and `brain.json` maps nothing for it. Look at it in step 5 when Domains is on already, else when Domains is turned on.
-- **The default Tasks database** must have it. Missing: name the 0.18.0 Notion migration that adds it (run with `brain-notion-change`). Nothing is held back.
+- **The default Tasks database** must have it. Missing: name the 0.18.0 Notion migration that adds it ([migrate.md](migrate.md)). Nothing is held back.
 - **The user's own tasks database,** when its mapped `area` is a relation to the brain's Areas database and it has no such rollup yet. Ask once: "Add a Domain to your tasks database, so each Domain page can list its tasks? a) yes, add it (recommended) b) no". On a), add the rollup through the MCP and read it back. On b), or when the write fails, add nothing: the Tasks views are left off the Domain homes, and everything else works. Ask again only when the user asks to change the mapping.
 - With no such `area` relation, don't offer it: say in one line that Domain pages won't list tasks.
 

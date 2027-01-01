@@ -33,7 +33,7 @@ How far did we get in Notion?
 
 ## 2. Connect you to Notion
 
-1. **This chat has Notion tools already:** skip to 3. Otherwise say "Now let me into your Notion, so I can put your map there." and give the steps for the agent and the way they use it (the app, or a terminal) from the brain-connect-notion skill, "Connect your agent to Notion", hosted way first. End with "Then come back here and say "done"."
+1. **This chat has Notion tools already:** skip to 3. Otherwise say "Now let me into your Notion, so I can put your map there." and give the steps for the agent and the way they use it (the app, or a terminal) from brain-connect-notion's [references/agent-access.md](../../brain-connect-notion/references/agent-access.md), hosted way first. End with "Then come back here and say "done"."
 2. **On "done", and still no Notion tools here:** "Open a new chat in this same folder and write anything: I'll go on from here." Log nothing: it isn't checked until they are back. Back and still none: log `step=notion-mcp result=failed reason=notion-unreachable`, commit, and give the steps again, asking what they saw.
 3. **Check:** search for the page **Brain Data** or **Datos del cerebro**, both names.
    - **Found once:** log `step=notion-mcp result=done`, commit `setup: notion`, and go on. When they didn't tell you in this chat that they made it, say which one it is, by its topmost page: "I found a copy of the template in your Notion, in "<top page>", so I'll use that one. If it isn't yours, tell me." It isn't theirs: the link (part 1).
@@ -49,7 +49,7 @@ How far did we get in Notion?
 
 ## 3. Store the databases
 
-Nothing to ask. Run the brain-connect-notion skill's procedure, steps 1 to 5, 7 and 8, with these differences: in its step 1, part 2's item 3 says which copy; its step 0 (the usual modules are on), step 6 (the map said who they are) and step 6a (part 4) are skipped, and its report stays out of the chat. A space with no template version line leaves it unknown; that is not a failure.
+Nothing to ask. Run the procedure of brain-connect-notion's [references/connect.md](../../brain-connect-notion/references/connect.md), steps 1 to 5, 7 and 8, with these differences: in its step 1, part 2's item 3 says which copy; its step 0 (the usual modules are on), step 6 (the map said who they are) and step 6a (part 4) are skipped, and its report stays out of the chat. A space with no template version line leaves it unknown; that is not a failure.
 
 A database still missing: log `step=connect result=failed reason=database-missing`, and say "Your copy of the template isn't whole: I can't find <names>. Delete that copy in Notion and make a new one from the link."
 
@@ -122,5 +122,5 @@ An agent that a user could make in Notion until 0.25.0, with three buttons. It i
 > Notion Brain Assistant isn't part of Sentina PCS any more, so there is nothing to check. "Today", "prep my meeting" and "write the minutes" work here, and in your Claude or ChatGPT app. If you made that agent, it is yours: I can tell you how to delete it.
 
 - **How to delete it:** `<product.path>/notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md`, part E, step E4: give it as text in the chat. The user does it; never do it for them, and never press them to.
-- **"Check the mentions in my Skills pages",** or an app that shows things from another space: read the pages **Today**, **Prep** and **Write minutes** of the Skills database under the space's top page through the MCP, and every page mention in them, in Description and in the body. Each must open a page under that top page (its parent chain reaches it). Name one that opens a page elsewhere, or that can't be opened, with the page it should open. Change it only after the user's yes. **Never change a page's other text.**
+- **"Check the mentions in my Skills pages",** or an app that shows things from another space: read the six pages of `<product.path>/notion/brain-assistant.md`, "Skills", in the Skills database under the space's top page through the MCP, and every page mention in them, in Description and in the body. Each must open a page under that top page (its parent chain reaches it). Name one that opens a page elsewhere, or that can't be opened, with the page it should open. Change it only after the user's yes. **Never change a page's other text.**
 - **Two top pages with the same title** in the workspace: say so, and suggest another title for one of them, so an app doesn't take the wrong space. Nothing in the brain depends on the title.
