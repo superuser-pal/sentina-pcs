@@ -10,6 +10,7 @@ import { promisify } from "node:util";
 
 import { checkMove, MOVES } from "./package-move.mjs";
 import { checkSetupPath } from "./package-setup-path.mjs";
+import { checkStepBack } from "./package-step-back.mjs";
 import { checkUpgradeGit } from "./package-upgrade-git.mjs";
 import { NAMES, packageOf } from "./product-name.mjs";
 
@@ -157,6 +158,7 @@ try {
     process.stdout.write(`The move to ${move.version}, whatever version this checkout has:\n`);
     for (const line of await checkMove(installed, join(temp, `move-${move.version}`), move)) process.stdout.write(`${line}\n`);
   }
+  if (published === undefined) for (const line of await checkStepBack(installed, join(temp, "step-back"))) process.stdout.write(`${line}\n`);
   process.stdout.write("Packed CLI initializes, pins, lints and upgrades a brain successfully.\n");
   process.stdout.write(`Checked ${published === undefined ? "this checkout's" : "the published"} ${name}@${packedVersion} on ${process.platform} (${packed.integrity}).\n`);
 } finally {

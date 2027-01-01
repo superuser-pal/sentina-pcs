@@ -27,7 +27,7 @@ function call(file, args, { cwd, env, shell = false }) {
   });
 }
 
-function toolsIn(folder) {
+export function toolsIn(folder) {
   mkdirSync(folder);
   if (!windows) symlinkSync(process.execPath, join(folder, "node"));
   writeFileSync(join(folder, windows ? "codex.cmd" : "codex"), windows ? "@exit /b 0\r\n" : "#!/bin/sh\nexit 0\n");
@@ -35,7 +35,7 @@ function toolsIn(folder) {
   return folder;
 }
 
-function computerIn(folder, { tools, cache }) {
+export function computerIn(folder, { tools, cache }) {
   const npmCli = npmProgram();
   const home = join(folder, "home");
   const prefix = join(folder, "prefix");
@@ -62,13 +62,13 @@ function computerIn(folder, { tools, cache }) {
   };
 }
 
-async function npmOk(on, ...args) {
+export async function npmOk(on, ...args) {
   const result = await on.npm(...args);
   assert.equal(result.code, 0, `npm ${args.join(" ")}: ${result.stderr}${result.stdout}`);
   return result;
 }
 
-async function packed(on, folder, out) {
+export async function packed(on, folder, out) {
   const { stdout } = await npmOk(on, "pack", folder, "--json", "--ignore-scripts", "--pack-destination", out);
   return join(out, JSON.parse(stdout.slice(stdout.indexOf("[")))[0].filename);
 }
@@ -76,7 +76,7 @@ async function packed(on, folder, out) {
 const candidate = `${LAST_VERSION}-rc.1`;
 export const MOVES = [{ version: candidate, takesOldSkills: true }, { version: LAST_VERSION, takesOldSkills: false }];
 
-async function asReleased(installed, folder, version) {
+export async function asReleased(installed, folder, version) {
   cpSync(installed, folder, { recursive: true });
   const { computeIntegrity } = await import(pathToFileURL(join(installed, "dist", "lib", "skills-snapshot.js")).href);
   const change = (path, edit) => writeFileSync(join(folder, path), `${JSON.stringify(edit(JSON.parse(readFileSync(join(folder, path), "utf8"))), null, 2)}\n`);
