@@ -461,6 +461,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A project date with a time of day comes in as its day, in the first list and in any later read, with the other rows; before the yes the person reads which project and which date it is.
 - [ ] A publication never erases or changes that time while the day is the same. If the brain changes the day, the reply says that the time went, or the time is kept on the new day: the simpler of the two that loses nothing silently.
 - [ ] A link removed, or pointed at another page, before the update is asked about at that page's first write, once.
+- [ ] `tests/edits-world.test.ts` also plays the text of a document's page (from CC-768, now that CC-809 is there): every line a person typed on it is still there, was replaced by that person, or was named to them. A planted fault that loses a line is caught.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-769 · What you typed on the week's row is kept · `done` (#962)
