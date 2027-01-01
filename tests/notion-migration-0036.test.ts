@@ -55,7 +55,7 @@ test("the status step sends every option with its id and group, takes the group'
   assert.match(step, /\*\*An option left out of the list is deleted,\*\*/);
   assert.match(step, /The group's name is the one the database gives for Doing's group, never one you type/);
   assert.match(step, /\{ "name": "To review", "color": "yellow", "group": "<Doing's group>" \}/);
-  assert.match(step, /the default is the one A1 kept, and `null` if it was `null`/);
+  assert.match(step, /`default_option` is the status a new task must get, or is still `null` if it was `null`/);
   const byHand = between(step, "**By hand:**", "**What is known:**");
   for (const name of [...names(property("tasks", "status").options!.find((option) => option.key === "to_review")!), "En curso"]) assert.ok(byHand.includes(`**${name}**`), name);
 });
@@ -146,16 +146,16 @@ test("each step that writes a field reads what is there first, in either languag
   assert.match(thenOf("**Who does it**, a select with AI and no Brain; no Agent"), /only 5/);
   assert.match(thenOf("**Agent**, a select with Brain and no AI; no Who does it"), /^2 to 5$/);
   assert.match(thenOf("**Agent**, a select with AI and no Brain; no Who does it"), /^3 to 5$/);
-  assert.match(thenOf("**Who does it**, a select with Brain and no AI; no Agent"), /^2 on that field, 3 with the description alone, then 4 and 5$/);
+  assert.match(thenOf("**Who does it**, a select with Brain and no AI; no Agent"), /^2 on that field, the description of 3, then 4 and 5$/);
   assert.match(thenOf("**Neither,** and no select of another name"), /^1, then 5$/);
   for (const start of ["**Neither,** but a select of another name", "**Anything else:**"]) assert.match(thenOf(start), /^Change nothing/);
   assert.equal(states.length, 7);
   const b1 = between(migration, "### B1 · ", "### B2 · ");
-  assert.match(b1, /\*\*No write of this step sends a type or options to a field that exists:\*\*/);
+  assert.match(b1, /\*\*Only 3's second write sends options to a field that exists,\*\* and it sends every one, each with its id, as just read/);
   assert.match(b1, /In Spanish, read Agente for Agent, Quién la hace for Who does it, Cerebro for Brain and IA for AI; a name counts in either language/);
   assert.match(b1, /reads the properties again just before the write, and goes back to the table/);
-  const sent = JSON.parse(b1.match(/```json\n([\s\S]*?)```/)![1]!) as Record<string, object>;
-  assert.deepEqual(Object.values(sent).map((each) => Object.keys(each)), [["name", "description"]]);
+  const sent = [...b1.matchAll(/```json\n([\s\S]*?)```/g)].map(([, json]) => JSON.parse(json!) as Record<string, object>);
+  assert.deepEqual(sent.map((each) => Object.values(each).map((value) => Object.keys(value))), [[["name"]], [["select", "description"]]], "the rename alone, then the description beside the type's options");
   for (const [from, to, spanish] of [["### B2 · ", "### B3 · ", "Proceso"], ["### B3 · ", "## Part C", "Fecha"]] as const) {
     const step = between(migration, from, to);
     assert.ok(step.indexOf(`(**${spanish}**)`) < step.indexOf("```json"), from);
@@ -440,7 +440,7 @@ test("a step you leave as it is closes with the input the migration gives, and n
   assert.deepEqual([Object.keys(input.step), input.step.state], [["n", "state", "undo"], "done"]);
   const [may, mayNot] = text.split("**These can't be left so,**");
   for (const step of ["D2 to D4", "C1, C2, E2", "D6, H3, H5", "E4"]) assert.ok(may!.includes(step), step);
-  for (const step of ["A2 to A4", "B1", "D2, D3 and D5"]) assert.ok(mayNot!.includes(step), step);
+  for (const step of ["A2 to A4", "the default of Status (A2)", "B1", "D2, D3 and D5"]) assert.ok(mayNot!.includes(step), step);
   assert.match(migration.slice(migration.indexOf("## Verify")), /a step you left as it was, holds when the agent named it/);
 });
 
@@ -455,10 +455,48 @@ test("the default of Status is compared with what the API gave before, none incl
   const migration = await read(MIGRATION);
   assert.match(between(migration, "### A1 · ", "### A2 · "), /`default_option` is `null`/);
   const verify = migration.slice(migration.indexOf("## Verify"));
-  assert.match(verify, /the default the API gives is the one it gave before, `null` included/);
+  assert.match(verify, /the default the API gives is the one it gave before, `null` included, or the one A1 says a new task must get, never another/);
   assert.match(verify, /\*\(you\)\* A new task in Tasks gets the status A1 kept: the API's default, or your answer where the API gave none/);
   assert.match(between(migration, "### A1 · ", "### A2 · "), /asks you, before A2 writes: "Open \*\*Tasks\*\* in Brain Data and press \*\*New\*\*\. Which status does the new task get\?.*keeps your answer in this step's record, or "not known"/);
   assert.doesNotMatch(migration, /the default is To Do/);
+});
+
+test("a default that the write moved is a needed step by hand, read back before the migration closes, and tasks with no status get To Do first", async () => {
+  const migration = await read(MIGRATION);
+  const a2 = between(migration, "### A2 · ", "### A3 · ");
+  assert.ok(a2.indexOf("**First, the tasks with no status**") < a2.indexOf("Send a data source update on Tasks"));
+  assert.match(a2, /Shall I set them to To Do before I add To review\?.*`before` being their ids.*\*\*You say no:\*\* give each a status yourself, and A2 waits/);
+  assert.match(a2, /\*\*a needed step by hand,\*\*.*it isn't in Today, not even when it is due today/);
+  assert.match(a2, /\*\*Only when it reads the right status is the step done, and until then the migration can't be closed\.\*\*/);
+  assert.match(a2, /default_option` read-only\]\(https:\/\/developers\.notion\.com\/reference\/property-object\)/);
+  assert.doesNotMatch(a2, /with every id, the default and every row kept/);
+  assert.match(a2, /\*\*Undo:\*\*[^\n]*\*\*The default:\*\*[^\n]*\*\*The tasks that got To Do:\*\*/);
+  assert.match(a2, /\*\*Back to 0\.25\.0:\*\* instead:[^\n]*The default you set and the tasks that got To Do stay/);
+  assert.match(between(migration, "### A1 · ", "### A2 · "), /with "not known", To Do[^]*\*\*Tasks with no status:\*\* name each one/);
+  assert.match(between(migration, "### L2 · ", "## What this migration doesn't do"), /no needed step by hand still planned/);
+});
+
+test("the steps by hand are one list, made from the record: the needed first, each once, with its clicks, what you see and why it is you", async () => {
+  const text = between(await read(MIGRATION), "**The steps by hand, in one list.**", "**When something isn't there.**");
+  assert.match(text, /read from the record's steps still `planned`, never from memory/);
+  assert.match(text, /\*\*Each one starts with a link\*\*/);
+  const rows = tableRows(text);
+  const needed = rows.map((row) => row.Needed!.startsWith("yes"));
+  assert.deepEqual([needed.lastIndexOf(true), needed.indexOf(false)], [2, 3]);
+  assert.deepEqual(rows.slice(0, 2).map((row) => row.Step), ["B1 · the option", "A2 · the default"]);
+  assert.equal(new Set(rows.map((row) => row.Step)).size, rows.length);
+  for (const row of rows) for (const column of ["What you do", "What you see", "Why it is you"]) assert.ok(row[column]!.length > 0, `${row.Step}: ${column}`);
+  for (const step of ["C1", "D2 to D4", "D6", "E4", "H3", "H5"]) assert.ok(rows.some((row) => row.Step!.startsWith(`${step} · `) && row.Needed!.startsWith("optional")), step);
+  assert.match(text, /\*\*Tareas\*\* → \*\*Agente\*\* → \*\*Cerebro\*\* → \*\*IA\*\*, and \*\*Tareas\*\* → \*\*Estado\*\* → \*\*Por hacer\*\*/);
+  const h3 = between(await read(MIGRATION), "### H3 · ", "### H4 · ");
+  assert.match(h3, /The record has this step from the moment H2 is done, as an optional one/);
+});
+
+test("a view that a cut run left below the tabs is found and moved, and the line on Everyday guide is replaced wherever it stands", async () => {
+  const migration = await read(MIGRATION);
+  assert.match(await partD(), /\*\*It looks on the whole page too:\*\*.*moved, never made again\. \*\*Making and moving are two steps of the record,\*\* and the id of each view or tab it makes goes in the undo of its step at once/);
+  const rows = tableRows(between(migration, "### E3 · ", "**First things first**"));
+  for (const [before, where] of [["Everyday guide · Daily actions, buttons and Notion AI prompts.", /anywhere else on the top page or on Home/], ["Guía diaria · Acciones del día, botones y prompts de Notion AI.", /en cualquier otro lugar de la página principal o de Inicio/]] as const) assert.match(rows.find((row) => row.Before === before)!.Where!, where);
 });
 
 test("0035's menu, taken after part D, doesn't bring Sort back: its C3 says so before its own table", async () => {
@@ -541,7 +579,7 @@ test("part H asks once, makes a page of its own, and a no makes nothing", async 
   assert.match(h2!, /Hidden \(Oculto\) ticked until H4/);
   assert.ok(h2!.indexOf("**Record its id at once,**") < h2!.indexOf("2. **Its left column**"), "the undo has its id before anything else is made");
   assert.match(h2!, /never confirms a call that would delete something/);
-  assert.match(h2!, /\*\*Moving a view into a tab or a column this way hasn't been tried yet\.\*\*/);
+  assert.match(h2!, /Moving a view into a tab and a column this way worked on the test space on 2027-01-01, in English; it hasn't been tried in Spanish/);
   assert.match(h2!, /the Home you have reads word for word as in H1/);
   for (const [step, who] of [[h3!, /^H3 · [^\n]*\(you\)/], [h5!, /^H5 · [^\n]*\(you, only if you like\)/]] as const) assert.match(step, who);
   assert.match(h4!, /untick \*\*Hidden\*\* on its row/);

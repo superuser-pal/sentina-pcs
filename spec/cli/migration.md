@@ -40,6 +40,10 @@ It stamps `at`, `started` and `ended`. A file that exists and can't be read is `
 
 **The order of a write:** the step is recorded `planned`, with `before`, and committed, **then** the agent writes in Notion, reads it back, and records `done` or `failed`. The order is 0146's for a publication: intent first, so a session that dies between the two leaves a step to check and never an unrecorded write. A step you do by hand is `planned` when you get its prompt and `done` when its check passes. **One you leave as it is** (0.26.0), where the migration says that nothing waits for it, is `done` too: the same input gives it an `undo` that says there is nothing to undo. Nothing is written in Notion, and an undo of the migration records it `undone` without a write.
 
+**A write that failed and passed to a step by hand** (0.26.0) doesn't stay in the way: `applied` needs every step `done`, and the failed one changed nothing. Once the step by hand is in the record, the failed step is recorded `done` with an `undo` that says there is nothing to undo and names that step's number. The step by hand is then the one that counts, and an undo records the failed one `undone` without a write. A failed write that no step took over stays `failed`, and the migration stays open.
+
+**The steps by hand are given from the record** (0.26.0): each is there once, `who` `you`, and the list a person gets is those still `planned`, the ones the migration calls needed first. A step that the migration calls needed is `done` only when its check passes.
+
 **Going back to 0.25.0** (0.26.0; skills-delivery §8.4) records first, before it changes anything, a step whose `what` is "Go back to 0.25.0", with no undo, already `done`. An open record with that step was going back: the next session goes on with the **Back to 0.25.0** lines, never with the migration's own order. To go forward instead, the way back is ended first, and the migration starts a new record.
 
 **A migration that stopped halfway** has a record with `outcome` `null`. `status` names it (§5.2), and the next session, before anything else on Notion's structure:

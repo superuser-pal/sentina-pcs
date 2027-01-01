@@ -166,18 +166,18 @@
         },
         {
           "path": "references/migrate.md",
-          "sha256": "d7641a7873666098a045d167a96bf6eae8b8b26e7c6f3f7b272c837298c3ed09",
-          "bytes": 6141
+          "sha256": "79f457ccb84021f1da61923a8c5d7797e813ce51b86005efae47710cf5f1a487",
+          "bytes": 6278
         },
         {
           "path": "references/migration-record.md",
-          "sha256": "2a25b828cd49ef4d544b9070b09e943b826f2dad338d76f9dc8eac376ed14e8a",
-          "bytes": 5965
+          "sha256": "c96b64f77da2d3a667d1372b061b47287d552b37d45379de75eba15bf9fd0d21",
+          "bytes": 7128
         },
         {
           "path": "references/modules.md",
-          "sha256": "485aeecf77c3919bc1f02336e3164f5b6af58f4986a661c33421d8b782a366ca",
-          "bytes": 8644
+          "sha256": "4bdb55b0f84223bf4c7e1bc21ff2da5d194efde4fec35d87f4b38a4dbc8603b3",
+          "bytes": 8795
         },
         {
           "path": "references/new-space.md",
