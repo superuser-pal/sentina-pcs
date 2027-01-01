@@ -1623,7 +1623,7 @@ It replaces one thing, agreeing the plan. Everything that asks still asks, at it
 What the task's own page asks beyond its process is agreed as for any task.
 
 ### 21.6 Your edits in Notion count, but not as an approval
-The pull doesn't read Skills, so a process's text is in no list of what came in and has no undo, whether the brain takes in edits by itself or asks (cli [sync-edits.md](cli/sync-edits.md)). Editing the page changes what the page says. It never changes what is approved.
+The pull doesn't read Skills, so a process's text is in no list of what came in and has no undo, whether the brain takes in edits by itself, as a new brain does, or asks (cli [sync-edits.md](cli/sync-edits.md)). `sync added` reads only pages of Documents that the brain published (cli [sync-added-text.md](cli/sync-added-text.md)), never one of Skills. Editing the page changes what the page says. It never changes what is approved.
 
 ### 21.7 An app with no brain
 The Claude or ChatGPT app can't see the copy, so it shows its plan and waits for a yes, also for a task with a process. The guide for any AI says so, in both languages.

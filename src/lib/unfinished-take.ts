@@ -9,6 +9,7 @@ import { atomicWriteFile, ensureDirectory } from "./fs-safe.ts";
 import { isRecord } from "./input.ts";
 import { appendLog, linesOf, logPath, type LogEntry } from "./log.ts";
 import { withRecordsLock } from "./records-lock.ts";
+import { requireSuppressions } from "./suppressions.ts";
 import { withPlanning } from "./taken-in.ts";
 import { bytesIfAny, unixLines, writeChanges } from "./tree-files.ts";
 import type { Workspace } from "./workspace.ts";
@@ -18,14 +19,15 @@ import { staysEnglish } from "../text/language.ts";
 export const UNFINISHED_PATH = "_assistant/taken-in-unfinished.json";
 export const LINK_KEYS = ["notion", "notion_fields", "notion_published"] as const;
 
-type Told = Record<string, unknown> & { text: string };
+export type Told = Record<string, unknown> & { text: string };
 interface Step { path: string; was: string | null; after: string | null; joins?: string | null; planning?: boolean }
 type Cut = "take" | "undo" | "edits";
-interface Unfinished { version: 1; command: Cut; n: number | null; list?: string; at: string; steps: Step[]; log: LogEntry[]; data: Told; earlier?: string[] }
-export interface Finished { command: Cut; n: number | null; list?: string; data: Told; earlier?: string[] }
+export interface Said { command: Cut; n: number | null; list?: string; exclusions: string; left_alone?: string[]; data: Told }
+export interface Finished extends Said { earlier?: Said[] }
+interface Unfinished extends Finished { version: 1; at: string; steps: Step[]; log: LogEntry[] }
 export interface Work { command: Cut; n: number | null; list?: string; joins: ReadonlyMap<string, string | null>; planning: boolean | undefined; log: readonly LogEntry[]; data: Told }
 
-const textsOf = ({ data, earlier = [] }: Finished): string[] => [...earlier, data.text];
+const textsOf = ({ data, earlier = [] }: Finished): string[] => [...earlier, { data }].map((said) => said.data.text);
 const says = (output: string, text: string): boolean => output.includes(text) || output.includes(JSON.stringify(text).slice(1, -1));
 
 export function finishedWarnings(finished: Finished | null, said: string): Array<{ code: string; message: string }> {
@@ -40,6 +42,17 @@ export async function forgetOnceTold(root: string, said: string, written: () => 
   if (unfinished.steps.length + unfinished.log.length > 0 || !textsOf(unfinished).every((one) => says(said, one))) return;
   await written();
   await rm(join(root, UNFINISHED_PATH), { force: true });
+}
+
+export const exclusionsMark = (root: string): string => { const { suppressions, restores } = requireSuppressions(root); return markOf(JSON.stringify([suppressions, restores])); };
+export const withLeftAlone = (text: string, names: readonly string[]): string => (names.length === 0 ? text : `${text}${firstListTexts().kept_as_changed(names.join(", "))}\n`);
+const saidBy = ({ command, n, list, exclusions, left_alone, data }: Said): Said => ({ command, n, ...(list === undefined ? {} : { list }), exclusions, ...(left_alone === undefined ? {} : { left_alone }), data });
+
+export async function keepForLater(root: string, { earlier, ...said }: Finished): Promise<void> {
+  await withRecordsLock(root, UNFINISHED_PATH, async () => {
+    const text = await textOf(root, UNFINISHED_PATH);
+    if (text !== null) await waitsToBeTold(root, { ...parseUnfinished(text), ...said, ...(earlier === undefined ? {} : { earlier }) });
+  });
 }
 
 async function waitsToBeTold(root: string, unfinished: Unfinished): Promise<void> {
@@ -63,8 +76,9 @@ export async function commitOrFinish(workspace: Workspace, { command, n, list, j
   }
   for (const path of remove) { const before = await textOf(root, path); if (before !== null) steps.push({ path, was: markOf(before), after: null }); }
   const before = await textOf(root, UNFINISHED_PATH);
-  const earlier = before === null ? [] : textsOf(parseUnfinished(before));
-  const unfinished: Unfinished = { version: 1, command, n, ...(list === undefined ? {} : { list }), at: now.toISOString(), steps, log: [...log], data, ...(earlier.length === 0 ? {} : { earlier }) };
+  const untold = before === null ? null : parseUnfinished(before);
+  const earlier = untold === null ? [] : [...(untold.earlier ?? []), saidBy(untold)];
+  const unfinished: Unfinished = { version: 1, command, n, ...(list === undefined ? {} : { list }), exclusions: exclusionsMark(root), at: now.toISOString(), steps, log: [...log], data, ...(earlier.length === 0 ? {} : { earlier }) };
   await ensureDirectory(root, "_assistant");
   await atomicWriteFile(root, UNFINISHED_PATH, `${JSON.stringify(unfinished, null, 2)}\n`);
   try {
@@ -83,7 +97,7 @@ const isStep = (value: unknown): value is Step => isRecord(value) && typeof valu
 function parseUnfinished(text: string): Unfinished {
   let value: unknown;
   try { value = JSON.parse(text); } catch { value = null; }
-  if (!isRecord(value) || value.version !== 1 || !["take", "undo", "edits"].includes(String(value.command)) || !Array.isArray(value.steps) || !value.steps.every(isStep) || !Array.isArray(value.log) || !isRecord(value.data) || typeof value.data.text !== "string" || Number.isNaN(Date.parse(String(value.at))) || (value.earlier !== undefined && !(Array.isArray(value.earlier) && value.earlier.every((one) => typeof one === "string")))) {
+  if (!isRecord(value) || value.version !== 1 || !["take", "undo", "edits"].includes(String(value.command)) || !Array.isArray(value.steps) || !value.steps.every(isStep) || !Array.isArray(value.log) || !isRecord(value.data) || typeof value.data.text !== "string" || Number.isNaN(Date.parse(String(value.at))) || (value.earlier !== undefined && !(Array.isArray(value.earlier) && value.earlier.every((one) => isRecord(one) && isRecord(one.data) && typeof one.data.text === "string")))) {
     throw new BrainError("TAKEN_IN_UNREADABLE", firstListTexts().unreadable(UNFINISHED_PATH, staysEnglish("isn't readable")));
   }
   return value as unknown as Unfinished;
@@ -95,14 +109,14 @@ export async function finishTakenIn(root: string): Promise<Finished | null> {
     const text = await textOf(root, UNFINISHED_PATH);
     if (text === null) return null;
     const unfinished = parseUnfinished(text);
-    const { command, n, list, at, steps, log, earlier } = unfinished;
+    const { at, steps, log, earlier } = unfinished;
     const kept: string[] = [];
     for (const step of steps) if (!(await finishStep(root, step))) kept.push(step.path);
     const then = new Date(at);
     if (log.length > 0 && !((await textOf(root, logPath(then))) ?? "").includes(linesOf(then, log))) await appendLog(root, then, log);
-    const data = kept.length === 0 ? unfinished.data : { ...unfinished.data, text: `${unfinished.data.text}${firstListTexts().kept_as_changed(kept.join(", "))}\n` };
-    if (steps.length + log.length > 0) await waitsToBeTold(root, { ...unfinished, data });
-    return { command, n, ...(list === undefined ? {} : { list }), data, ...(earlier === undefined ? {} : { earlier }) };
+    const finished = kept.length === 0 ? unfinished : { ...unfinished, left_alone: kept, data: { ...unfinished.data, text: withLeftAlone(unfinished.data.text, kept) } };
+    if (steps.length + log.length > 0) await waitsToBeTold(root, finished);
+    return { ...saidBy(finished), ...(earlier === undefined ? {} : { earlier }) };
   });
 }
 

@@ -61,3 +61,10 @@ test("a check whose tests were all skipped is not called ok", async () => {
   assert.match(output, /^ok {2}partly /m);
   assert.match(output, /^Guards passed in /m);
 });
+
+test("a check that runs one test by its name names one that is there", () => {
+  for (const { name, run } of CHECKS) {
+    const named = /--test-name-pattern="([^"]+)" (\S+)/.exec(run);
+    if (named !== null) assert.match(readFileSync(new URL(`../${named[2]}`, import.meta.url), "utf8"), new RegExp(`^test\\("[^"]*${named[1]}`, "m"), name);
+  }
+});

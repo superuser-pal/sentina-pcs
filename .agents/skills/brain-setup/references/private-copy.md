@@ -71,4 +71,6 @@ After the user's no (`backup.copy.declined` `true`) there is no check. Otherwise
 | `gh` can't open it (deleted, a folder, another host, no access) | `result=failed reason=remote-failed` | "I can't open your copy on GitHub: it may have been deleted or moved. Shall I make a new one?" On the yes, `git remote remove origin`, then part 3 |
 | the send is refused | `result=failed reason=push-failed` | [backup.md](backup.md)'s words for that failure, and "fix my backup" |
 
+**A log reply with `files`** names a file that goes in the same commit.
+
 **`done` needs both, in the same chat.** A copy that is private but didn't get everything isn't done, and neither is one you couldn't look at.

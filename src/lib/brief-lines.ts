@@ -18,6 +18,7 @@ export interface Given { print: string; name?: string; instead?: string; childre
 export interface Handed { into: Record<string, Given>; deleted: string[]; order: Record<string, Array<string | Given>> }
 export interface SectionRecord { mine: Array<[string, string]>; others: string[]; handed: Handed }
 export type Names = Readonly<Record<string, string>>;
+export type Sent = ReadonlyMap<string, ReadonlySet<string>>;
 export type Inside = ReadonlyMap<string, readonly Line[]>;
 
 export interface Known {
@@ -26,6 +27,7 @@ export interface Known {
   turn: number;
   lines: string;
   once: ReadonlySet<string>;
+  sent: Sent;
   yours: ReadonlySet<string>;
   out: ReadonlySet<string>;
   taken: ReadonlySet<string>;
@@ -241,10 +243,13 @@ export const itemOf = ({ type, key }: { type: string; key: string }): string | n
 export const nothingHanded = (): Handed => ({ into: {}, deleted: [], order: {} });
 export const nameOf = (names: Names, id: string): string => names[id] ?? id;
 
-function ownedByWords(page: readonly Block[], { lines, once, names, asks }: Known): Owned {
+function ownedByWords(page: readonly Block[], { lines, once, sent, names, asks }: Known): Owned {
   const blocks = page.filter((block) => asks || block.type === "to_do" || !ITEM.test(block.key));
   const words = lines.split(" ").filter((word) => /^\+?[0-9a-f]/.test(word));
-  const ids = new Set(blocks.filter((block) => saidOnce(once, saidBy(block)) || block.parts.every((part) => saidOnce(once, part))).map((block) => block.id));
+  const linkChanged = (says: Says): boolean => { const forms = sent.get(printOf(says.key)); return forms !== undefined && !forms.has(printSaid(says)); };
+  const sentAs = (block: Block): Says[] => sent.has(printOf(block.key)) ? [saidBy(block)] : block.parts;
+  const relinked = blocks.filter((block) => sentAs(block).some(linkChanged) && sentAs(block).every(({ key }) => once.has(printOf(key)) || sent.has(printOf(key))));
+  const ids = new Set(blocks.filter((block) => !relinked.includes(block)).filter((block) => saidOnce(once, saidBy(block)) || block.parts.every((part) => saidOnce(once, part))).map((block) => block.id));
   const absent = words.map((word, at): [string, string] => [`${at}`, word]);
   const unseen = blocks.filter((block) => !ids.has(block.id));
   const settled = new Set<string>();
@@ -261,7 +266,8 @@ function ownedByWords(page: readonly Block[], { lines, once, names, asks }: Know
     const at = absent.findIndex(([, word]) => word === saysOf(block));
     if (at >= 0) { absent.splice(at, 1); ids.add(block.id); }
   }
-  return { ids, absent: absent.filter(([, word]) => !word.startsWith("+")), names };
+  const replaced = relinked.flatMap(sentAs).map(({ key }, at): [string, string] => [`sent-${at}`, printOf(key)]);
+  return { ids, absent: [...absent.filter(([, word]) => !word.startsWith("+")), ...replaced], names };
 }
 
 const flatGiven = (given: Given): Given[] => [given, ...given.children.flatMap(flatGiven)];
@@ -497,8 +503,8 @@ export function planSection(section: string, page: readonly Block[], target: rea
 
 const markedWords = (lines: string, mark: string): Set<string> => new Set(lines.split(" ").filter((word) => word.startsWith(mark)).map((word) => word.slice(1)));
 
-export function knownFrom(lines: string, { record = null, names = {}, turn = 0, once = new Set(), taken = new Set(), asks = true, form = new Set(), inside = new Map() }: Partial<Pick<Known, "record" | "names" | "turn" | "once" | "taken" | "asks" | "form" | "inside">> = {}): Known {
-  return { record, names, turn, lines, once, taken, yours: markedWords(lines, "+"), out: markedWords(lines, "-"), restoring: false, asks, form, inside };
+export function knownFrom(lines: string, { record = null, names = {}, turn = 0, once = new Set(), sent = new Map(), taken = new Set(), asks = true, form = new Set(), inside = new Map() }: Partial<Pick<Known, "record" | "names" | "turn" | "once" | "sent" | "taken" | "asks" | "form" | "inside">> = {}): Known {
+  return { record, names, turn, lines, once, sent, taken, yours: markedWords(lines, "+"), out: markedWords(lines, "-"), restoring: false, asks, form, inside };
 }
 
 export const toPutBack = (known: Known): Known => ({ ...known, out: new Set(), taken: new Set(), restoring: true });

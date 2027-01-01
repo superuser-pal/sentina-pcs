@@ -10,6 +10,7 @@ import { isRecord } from "../lib/input.ts";
 import type { Note } from "../lib/notes.ts";
 import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
 import { notionAccess, notionCall } from "../lib/notion-token.ts";
+import { sentInGit } from "../lib/sent-brief.ts";
 import { publishesByItself } from "../lib/modules.ts";
 import { PAGE_READ } from "../lib/page-read.ts";
 import { withPublishLock } from "../lib/records-lock.ts";
@@ -129,7 +130,8 @@ async function write(brain: Brain, workspace: Workspace, note: Note, brief: Brie
   const record = await recordNow(brain, brief, recorded);
   await children.missedNone?.(blocksOnRecord(record));
   const once = published[LINES] === undefined && typeof published["@content"] === "string" ? await onceInGit(brain.root, note) : new Set<string>();
-  const known = (words: Prints = {}): Record<string, Known> => Object.fromEntries(Object.keys(names).map((name) => [name, knownFrom(recorded[name] ?? "", { record: record.sections[name] ?? null, names: record.names, turn: record.turn, once, taken: new Set(words[name] ?? []) })]));
+  const sent = once.size > 0 && Object.keys(record.sections).length === 0 ? await sentInGit(brain, note, String(published["@content"])) : undefined;
+  const known = (words: Prints = {}): Record<string, Known> => Object.fromEntries(Object.keys(names).map((name) => [name, knownFrom(recorded[name] ?? "", { record: record.sections[name] ?? null, names: record.names, turn: record.turn, once, sent, taken: new Set(words[name] ?? []) })]));
   const target = Object.fromEntries(Object.entries(brief.sections).map(([name, text]) => [name, linesOf(text)]));
   const run: Run = { brain, workspace, note, brief, page, target, record, recorded, now };
   if (asked.back) return putBack(run, known(), names);

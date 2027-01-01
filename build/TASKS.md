@@ -245,6 +245,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-804 | Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds | `tests/{notion-page,sync-brief,sync-row}*.ts`, `scripts/guards.mjs`, `.claude/agents/builder.md` | now; before CC-768 |
 | CC-807 | Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first | `.claude/agents/{builder,pr-reviewer}.md`, `scripts/guards.mjs`, `scripts/test-package.mjs`, `tests/scripts-{guards,test-package}.test.mjs` | after CC-804 |
 | CC-812 | The last sentences that are untrue without a Notion token | `src/commands/sync.ts`, `src/lib/{sync,notion-write,setup}.ts`, `src/text/table.ts`, `spec/cli/{sync-render,sync-publish,notion-token}.md`, `spec/setup.md`, `brain/{brain-setup,brain-sync,brain-query,brain-apply,brain-ingest}/`, one or two lines in four other skills | after CC-805, CC-767 and CC-782; before CC-786 |
+| CC-813 | Cancelled checks stay cancelled, and the last wave's lessons | `scripts/{rerun-macos,touched,release,common}.mjs`, `.claude/agents/{builder,pr-reviewer}.md`, `docs/releasing.md`, [0200](../decisions/0200-a-run-you-cancel-stays-cancelled-and-a-stack-may-land-through-its-top-pr.md), tests | now |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -441,27 +442,36 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Text added to a document already taken in is asked about once, at the next catch-up. A no isn't asked again; a later addition is asked about anew; three documents make one question. Nothing enters before the yes, and a run with nobody there keeps the question.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-810 · Your edits in Notion count from the start in a new brain, and a brain from 0.25.0 is asked once · `todo`
+### CC-810 · Your edits in Notion count from the start in a new brain, and a brain from 0.25.0 is asked once · `done` (#984)
 **Release:** 0.26.0
 **Changelog:** A new brain takes in what you change in Notion as soon as it has a backup and only you edit your space. A brain from an earlier version asks you once.
 **Split from CC-768 on 2026-12-31:** the switch, the take-in and the undo are there; this row decides who has it on.
 **Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §7 and the author's answers of 2026-12-31: `brain init` writes `settings.notion_edits: true`, and both conditions of `spec/cli/sync-edits.md` decide when it starts. A brain from 0.25.0 is asked at the end of the first attended catch-up that has just asked about edits in Notion, while the key is absent, there is a working backup and `notion.shared` isn't `true`; a no writes `false`, and an answer that is neither writes nothing. **The author's own brain** stays off until the last step of its upgrade (0191 §7): its upgrade writes no `true`, and it is turned on there, by asking for it. The question's words, in both languages, are on CC-768's branch at `81040ece7` (`spec/cli/sync-edits.md`, "The offer").
+**The coordinator's answer of 2027-01-01:** after a "no" to who else can edit their Notion, one line tells the user that what they change there will come in, listed, with an undo, once there is a private copy. `npm run guards` also checks that the product knows its own files by their hash.
+**From the review of #981:** a line `*.md -diff` in the clone's `.git/info/attributes` made `brain secrets scan`, with and without `--history`, answer that all is clean over real keys. Both now read every file as text, whatever an attribute says.
+**From the review of #984, settled on 2027-01-01:** Git's output is scanned in pieces, so its size doesn't matter. When the space stops being shared, or a check says that the copy works again, the first plan asks, also when no sync ran meanwhile. A copy that stopped counting with no check on record isn't seen (`spec/cli/sync-edits.md`, "The first plan asks"). "Only I can edit it" keeps that answer alone, before any read too.
 **Acceptance:**
 - [ ] A new brain turns it on only when both conditions hold; a brain from 0.25.0 is asked once, and a no isn't asked again.
 - [ ] What waited from before the upgrade is asked about, and never taken in by the yes.
 - [ ] A new brain starts as `brain sync edits on` leaves one: its first plan asks (`spec/cli/sync-edits.md`, "The first plan asks").
 - [ ] The author's brain is off until the last step of its upgrade.
+- [ ] No Git attribute hides a key from either secret scan (`spec/cli/secrets.md` §5.45.2).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-811 · A date with a time comes in, and a link you took out of a brief stays out · `todo`
+**Live-only:** `r-edits-offered` in Claude Code: a real agent asks what waited, makes the offer once at the end of a catch-up, and keeps the yes. By hand, on the author's own brain: after its upgrade `brain sync edits` still says `NOT_ANSWERED`, and it is turned on in the upgrade's last step, by asking for it.
+
+### CC-811 · A date with a time comes in, and a link you took out of a brief stays out · `done` (#983)
 **Release:** 0.26.0
 **Changelog:** A project whose date has a time of day in Notion comes in like the others. A link you took out of a brief before the update isn't put back without asking.
-**Output:** #951, items 44 and 46. **44:** the brain takes the day and the time stays in Notion; the first list says so for that project before the yes. **46:** at the first write of a page from before 0.26.0, the brain asks about each of its links that the page no longer has, or that points elsewhere.
+**Live-only:** a project date and a goal's Deadline typed with a time of day in the test space, late in the evening, come in as the day the person typed: the offset Notion gives a time back with isn't recorded in this repo.
+**Output:** #951, items 44 and 46. **44:** the brain takes the day and the time stays in Notion; the first list says so for that project before the yes. **46:** at the first write of a page from before 0.26.0, the brain asks about each of its links that the page no longer has, or that points elsewhere. **Found in the reviews of CC-768:** a text told later is made again with the exclusions of that moment, and a line says `a value you excluded` only when the old value may come from what was excluded.
 **Acceptance:**
 - [ ] A project date with a time of day comes in as its day, in the first list and in any later read, with the other rows; before the yes the person reads which project and which date it is.
 - [ ] A publication never erases or changes that time while the day is the same. If the brain changes the day, the reply says that the time went, or the time is kept on the new day: the simpler of the two that loses nothing silently.
 - [ ] A link removed, or pointed at another page, before the update is asked about at that page's first write, once.
 - [ ] `tests/edits-world.test.ts` also plays the text of a document's page (from CC-768, now that CC-809 is there): every line a person typed on it is still there, was replaced by that person, or was named to them. A planted fault that loses a line is caught.
+- [ ] What came in, or was undone, and is told by a later command (`TAKEN_IN_FINISHED`, or the same command again) holds nothing that was excluded in between, in English and Spanish. What the person typed in Notion stays as typed. Not in this task: a fact that was undone first and whose source is excluded after, which is the owner's question in #951, item 53.
+- [ ] In a brain that excluded something unrelated, a changed Name, Summary or Why shows its old value in the list and in the undo. One whose note rests on something excluded still hides it.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-769 · What you typed on the week's row is kept · `done` (#962)
@@ -768,6 +778,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 
 They were found by their wording, so the guides are read once more for others.
 
+**From CC-810: your edits in Notion count from the start in a new brain.** Each line also in its Spanish page:
+- `brain/brain-howto/references/guide.md`: 227 and 233 (an edit is always asked about), 235 (a new brain needn't say the words, and one from 0.25.0 is offered it once), 537 ("only I can edit it" also lets your edits in, in a brain that has this on) and 1196. `everyday-guide.md`: 44, 46 and 121.
+- `docs/setup.md` 565 ("It matters for one thing"): it also decides whether your edits come in without a question. `docs/chatgpt.md` 14 (an AI's change to a brief or a key fact is always asked about).
+
 **From CC-784: GitHub is optional.** Each line also in its Spanish page:
 - `README.md` 70 (a GitHub account among what you need), 137 and 146 (the private copy as a step everyone takes), and 160 (`gh` among what npm needs).
 - `docs/setup.md`: 15 (the account), 117 and 123 ("Nothing more goes in before your private copy works"), 168 ("It must be private", with no word on having none), 173 and 176 (left out with no copy; "can't be turned off for now"), 346 (nothing goes in "until there is a copy"), 824 and 826 (the last line also comes while there is no copy), 834 (six new reasons, in `spec/setup.md` §15.1), 847 (not shown with no copy by choice; a copy that doesn't count has its own warning, `backup-not-counted`), and the third check of "fix my backup" (another host no longer passes on your word).
@@ -1044,6 +1058,20 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] Going on never makes again a page the user put in the trash, never changes a relation or a text they set, gives nothing to a row that was only joined, and names what it left. What they typed between the two runs, a line on What your brain knows or a relation, is never recorded as the brain's own. The one exception: a relation they emptied on a page not recorded yet is sent again. Once the map was shown, a publication needs its pull again.
 - [ ] With no token on the hosted connection, no skill promises that a later catch-up or publish does what needs a read of Notion, and the table command doesn't say that the brain's own rows come in, in either language (tests).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-813 · Cancelled checks stay cancelled, and the last wave's lessons · `done` (#980)
+**Release:** 0.26.0
+**Changelog:** Internal: a test run that someone cancels by hand stays cancelled, the quick tests of a fix start from the last push, and a stack of changes may land with one merge.
+**Output:** what a look back at PRs #972 and #975 to #979 found, in one PR; nothing changes in the product. (1) `rerun-macos` leaves a run alone when GitHub says that someone cancelled it by hand; a lost runner and a run replaced by a newer one are treated as before, and `release.mjs` says when `main`'s run was cancelled and how to run it again ([0200](../decisions/0200-a-run-you-cancel-stays-cancelled-and-a-stack-may-land-through-its-top-pr.md) §1). (2) The builder puts the new steps of a change that writes to Notion or reads back from it in `tests/edits-world.ts` first, a file that comes with CC-768 (#978). (3) `npm run touched` without a base starts from the head the branch last pushed, or from `main` before the first push, and says which. After a merge of `main` it also counts what `main` brought; `-- main` gives the branch's own changes. (4) The reviewer compares each step of a test that plays the agent with the skill's sentence. (5) A stack may land through its top PR (0200 §2).
+**Acceptance:**
+- [ ] `rerun-macos` refuses a run with a cancelled job that says "The run was canceled by" or "The run was canceled forcefully by", and restarts one whose runner was lost. A run replaced by a newer one is treated as before. Each has a test.
+- [ ] Decision 0200 amends 0179, 0184 and 0046, which point to it, and `docs/releasing.md` no longer says that a run cancelled by hand comes back.
+- [ ] `npm run touched` without a base takes the branch's pushed head, or `main` before the first push, and its output names the base it took; a test holds both.
+- [ ] `.claude/agents/builder.md` has the sentence on `tests/edits-world.ts`, no longer repeats what `npm run touched` says itself, and gives no base in a fix round.
+- [ ] `.claude/agents/pr-reviewer.md` check 4 compares the steps of a test that plays the agent with the skill.
+- [ ] Neither agent file is longer than before.
+- [ ] `docs/releasing.md` says when the top PR of a stack may land alone, and that changing a PR's base doesn't rerun CI.
+- [ ] `npm run guards` and the tests of both scripts pass.
 
 ## 0.26.x — The clean-up
 

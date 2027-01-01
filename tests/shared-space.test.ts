@@ -383,7 +383,8 @@ test("going back before 0.24.0: the commands of skills-delivery.md §8.1 leave a
   const step = (await readFile(join(ROOT, "spec/skills-delivery.md"), "utf8")).split("\n").find((line) => line.startsWith("1. **Going back before 0.24.0:**"))!;
   const commands = [...step.matchAll(/`brain (config unset [a-z.]+)`/g)].map(([, found]) => found!);
   assert.ok(commands.includes("config unset notion.shared"), step);
-  for (const each of commands) assert.equal((await command(root, each.split(" "))).code, 0, each);
+  const firstTheStepOf84TakesOut = "config unset settings.notion_edits";
+  for (const each of [firstTheStepOf84TakesOut, ...commands]) assert.equal((await command(root, each.split(" "))).code, 0, each);
   assert.ok(valid(await config()), JSON.stringify(valid.errors));
 });
 
@@ -399,4 +400,16 @@ test("no skill or guide says a catch-up applies the ticks without naming the cha
     }
   }
   assert.ok(found >= 11, String(found));
+});
+
+test("after a no to who else can edit, the same line says that edits will come in, in both languages, and only where that is on (setup.md §19, 0191 §7)", async () => {
+  const text = (path: string) => readFile(join(ROOT, path), "utf8");
+  const english = "Then what you change there will come in by itself once your brain has a private copy. I list each change, with a way to undo it.";
+  const spanish = "Entonces, lo que cambies ahí entrará por sí solo cuando tu cerebro tenga una copia privada. Te muestro cada cambio, con la forma de deshacerlo.";
+  const edits = await text("brain/brain-sync/references/your-edits.md");
+  for (const said of [await text("spec/setup.md"), await text("brain/brain-setup/references/notion.md"), edits]) assert.ok(said.includes(english));
+  for (const said of [await text("brain/brain-setup/references/es.md"), edits]) assert.ok(said.includes(spanish));
+  const asks = ["brain/brain-connect-notion/SKILL.md", "brain/brain-catch-up/references/weekly-ticks.md"];
+  for (const path of asks) assert.match(await text(path), /your-edits\.md, "Only they can edit it"/, path);
+  for (const path of ["brain/brain-setup/references/notion.md", "brain/brain-sync/references/your-edits.md"]) assert.match((await text(path)).split("\n").find((line) => line.includes(english))!, /settings\.notion_edits` is `true`/, path);
 });

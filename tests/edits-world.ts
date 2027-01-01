@@ -5,9 +5,14 @@ import { join } from "node:path";
 import type { TestContext } from "node:test";
 import { promisify } from "node:util";
 
+import { runCli } from "../src/cli.ts";
+import { openBrain } from "../src/lib/brain.ts";
 import { parseFrontmatter, serializeFrontmatter, serializeNewFile } from "../src/lib/frontmatter.ts";
 import type { NotionAnswer } from "../src/lib/notion-read.ts";
 import { notionValue, parsePublishRender, publishItems, readValue, sameField, type PublishResult } from "../src/lib/notion-write.ts";
+import { marksAfterWriting, marksBeforeWriting } from "../src/lib/wording-candidates.ts";
+import { Workspace } from "../src/lib/workspace.ts";
+import { Documents, DOCUMENTS, writeDocuments, type DocumentStep, type Reading } from "./document-pages.ts";
 import { cutAfter } from "./first-list-world.ts";
 import { addGithubCopy } from "./github-copy.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
@@ -17,7 +22,7 @@ import { AS_TOLD, TaskDesk, type AgentName, type Brain, type Ran, type TaskHands
 
 type Json = Record<string, any>;
 
-export type StepKind = "type" | "set_back" | "clear" | "add_fact" | "unreadable" | "brain_writes" | "brain_agrees" | "brain_drops" | "pull" | "publish" | "read_list" | "answer" | "type_many" | "switch" | "undo" | "lifecycle" | "exclude" | "task" | "process";
+export type StepKind = "type" | "set_back" | "clear" | "add_fact" | "unreadable" | "brain_writes" | "brain_agrees" | "brain_drops" | "pull" | "publish" | "read_list" | "answer" | "type_many" | "switch" | "undo" | "lifecycle" | "exclude" | "share" | "task" | "process" | DocumentStep;
 export interface Step { id: number; kind: StepKind; cell: number; pick: number }
 export type Answer = "all" | "none" | "some" | "fix" | "part";
 
@@ -27,6 +32,7 @@ export interface Hands {
   answer?: (input: Json) => Json;
   record?: (records: Json[]) => Json[];
   reply?: (edits: Json | null) => Json | null;
+  replaces?: (reply: Json) => Json;
   tasks?: TaskHands;
   processes?: ProcessHands;
 }
@@ -52,7 +58,7 @@ const PROJECT = "2b3c4d5e-6f7a-4b9c-8d1e-2f3a4b5c6d7e";
 const MARIA = "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d";
 const GOAL = "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b";
 const ORGS = [1, 2, 3, 4, 5].map((n) => ({ id: `org-aaaa000${n}`, page: `d1000000-0000-4000-8000-00000000000${n}`, title: `Client ${n}` }));
-const PATHS: Record<string, string> = { [PROJECT]: "projects/acme-website/project.md", [MARIA]: "knowledge/people/maria-lopez.md", [GOAL]: "goals/grow-consulting-to-10k-eur-per-month.md" };
+const PATHS: Record<string, string> = { [PROJECT]: "projects/acme-website/project.md", [MARIA]: "knowledge/people/maria-lopez.md", [GOAL]: "goals/grow-consulting-to-10k-eur-per-month.md", ...Object.fromEntries(DOCUMENTS.map(({ page, path }) => [page, path])) };
 const NEVER_EMPTY = new Set(["Name", "Summary", "Why"]);
 
 const CELLS: readonly Cell[] = [
@@ -73,13 +79,16 @@ const LIFECYCLE: Cell = { page: MARIA, name: "Lifecycle", field: "lifecycle", ki
 const EXCLUDED = "e1000000-0000-4000-8000-000000000001";
 
 const WEIGHTS: ReadonlyArray<readonly [StepKind, number]> = [
-  ["type", 7], ["set_back", 1], ["clear", 4], ["add_fact", 1], ["unreadable", 1], ["brain_writes", 5], ["brain_agrees", 1], ["brain_drops", 1], ["pull", 6], ["publish", 5], ["read_list", 4], ["answer", 5], ["type_many", 2], ["switch", 1], ["undo", 3], ["lifecycle", 2], ["exclude", 1],
+  ["type", 7], ["set_back", 1], ["clear", 4], ["add_fact", 1], ["unreadable", 1], ["brain_writes", 5], ["brain_agrees", 1], ["brain_drops", 1], ["pull", 6], ["publish", 5], ["read_list", 4], ["answer", 5], ["type_many", 2], ["switch", 1], ["undo", 3], ["lifecycle", 2], ["exclude", 1], ["share", 1],
 ];
 
 const USUAL_NEXT: Partial<Record<StepKind, readonly StepKind[]>> = {
-  type: ["pull"], type_many: ["pull"], switch: ["type", "type_many", "clear"], undo: ["publish", "pull", "undo"], lifecycle: ["pull"], clear: ["pull"], add_fact: ["pull"], pull: ["read_list", "read_list", "undo", "undo", "brain_writes", "unreadable"], unreadable: ["pull", "brain_writes", "brain_writes"],
+  type: ["pull"], type_many: ["pull"], switch: ["type", "type_many", "clear"], share: ["type", "share", "pull"], undo: ["publish", "pull", "undo"], lifecycle: ["pull"], clear: ["pull"], add_fact: ["pull"], pull: ["read_list", "read_list", "undo", "undo", "brain_writes", "unreadable"], unreadable: ["pull", "brain_writes", "brain_writes"],
   read_list: ["answer", "brain_writes"], brain_writes: ["answer", "pull", "pull", "publish", "undo"], answer: ["publish"], publish: ["pull"],
 };
+
+const DOCUMENT_WEIGHTS: ReadonlyArray<readonly [StepKind, number]> = [["line", 7], ["reword", 2], ["drop_line", 1], ["picture", 1], ["brain_text", 4], ["pull", 5], ["publish", 5], ["type", 1], ["brain_writes", 1], ["undo", 1]];
+const DOCUMENT_NEXT: Partial<Record<StepKind, readonly StepKind[]>> = { line: ["pull", "brain_text", "line"], brain_text: ["pull", "line"], pull: ["publish", "publish", "line", "brain_text"] };
 
 export function dice(seed: number): () => number {
   let state = (seed * 0x9e3779b1) >>> 0;
@@ -93,21 +102,24 @@ export function dice(seed: number): () => number {
 
 const TURNED_ON: readonly Step[] = [{ id: 100, kind: "pull", cell: 0, pick: 4 }, { id: 101, kind: "switch", cell: 0, pick: 0 }, { id: 102, kind: "pull", cell: 0, pick: 4 }];
 
-export function sequence(seed: number, length = 20): Step[] {
+export const sequence = (seed: number): Step[] => withTasks(seed, steps(seed, 20, WEIGHTS, USUAL_NEXT, seed % 3 === 0 ? [] : TURNED_ON));
+export const documentSequence = (seed: number): Step[] => steps(seed, 14, DOCUMENT_WEIGHTS, DOCUMENT_NEXT, seed % 3 === 0 ? TURNED_ON : []);
+
+function steps(seed: number, length: number, weights: ReadonlyArray<readonly [StepKind, number]>, next: Partial<Record<StepKind, readonly StepKind[]>>, first: readonly Step[]): Step[] {
   const roll = dice(seed);
-  const total = WEIGHTS.reduce((sum, [, weight]) => sum + weight, 0);
+  const total = weights.reduce((sum, [, weight]) => sum + weight, 0);
   const favourite = Math.floor(roll() * CELLS.length);
   let last: StepKind | undefined;
-  const steps = Array.from({ length }, (_, id): Step => {
+  const own = Array.from({ length }, (_, id): Step => {
     let left = roll() * total;
-    const usual = last === undefined ? undefined : USUAL_NEXT[last];
-    const any = WEIGHTS.find(([, weight]) => (left -= weight) < 0)![0];
+    const usual = last === undefined ? undefined : next[last];
+    const any = weights.find(([, weight]) => (left -= weight) < 0)![0];
     const kind = usual !== undefined && roll() < 0.8 ? usual[Math.floor(roll() * usual.length)]! : any;
     last = kind;
     const cell = roll() < 0.85 ? favourite : Math.floor(roll() * CELLS.length);
     return { id, kind, cell, pick: Math.floor(roll() * 1000) };
   });
-  return withTasks(seed, seed % 3 === 0 ? steps : [...TURNED_ON, ...steps]);
+  return [...first, ...own];
 }
 
 function withTasks(seed: number, steps: readonly Step[]): Step[] {
@@ -130,6 +142,7 @@ async function template(): Promise<string> {
   const dir = await fixtureCopy({ after: (remove: () => Promise<void>) => { removals.push(remove); } } as unknown as TestContext);
   const config = JSON.parse(await readFile(join(dir, "brain.json"), "utf8"));
   config.notion.databases = Object.fromEntries(["areas", "goals", "key_results", "projects", "people", "orgs"].map((name) => [name, config.notion.databases[name]]));
+  config.notion.databases.documents = "a1000000-0000-4000-8000-00000000000c";
   config.notion.tasks.database = "";
   config.notion.tasks.properties.agent = "Who does it";
   config.notion.shared = false;
@@ -139,6 +152,7 @@ async function template(): Promise<string> {
   await rm(join(dir, "_proposals"), { recursive: true, force: true });
   await mkdir(join(dir, "_proposals"));
   for (const org of ORGS) await writeFile(join(dir, `knowledge/orgs/client-${org.title.at(-1)}.md`), serializeNewFile({ id: org.id, type: "org", title: org.title, summary: `${org.title}, made up.`, lifecycle: "reviewed", sources: ["mtg-5r2k8v3a"], notion: org.page, created: "2026-12-01", updated: "2026-12-01" }, "\nMade up.\n"));
+  await writeDocuments(dir);
   await ignoreRuns(dir);
   for (const folder of [".claude", ".agents"]) await rm(join(dir, folder), { recursive: true, force: true });
   await backedUp(dir);
@@ -178,6 +192,8 @@ export class World {
   private takes = false;
   over = false;
   on = false;
+  private answered = false;
+  private shared = false;
   reply: Json | null = null;
   private deskMinute = 0;
   private cutsNext: number | null = null;
@@ -186,6 +202,7 @@ export class World {
   readonly dir: string;
   readonly folder: string;
   readonly hands: Hands;
+  readonly documents: Documents;
 
   private constructor(dir: string, folder: string, hands: Hands) {
     this.dir = dir;
@@ -194,6 +211,18 @@ export class World {
     const session: Brain = { dir, run: (args) => this.deskRun(args), file: (value) => this.file(value), commit: () => this.commit(), now: () => this.deskNow(), broken: (message) => new Broken(message) };
     this.desk = new TaskDesk(session, hands.tasks ?? AS_TOLD, this.said);
     this.processes = new ProcessDesk(session, this.desk, hands.processes);
+    this.documents = new Documents({
+      dir, said: this.said, note, now: () => this.now(), passes: (minutes) => { this.minute += minutes; }, ok: (args) => this.ok(args), inAJob: (args) => this.inAJob(args), file: (value) => this.file(value),
+      cut: (args, writes) => this.cutRun(args, writes), run: (args) => this.run(args), broken: (message) => new Broken(message), page: (id) => this.pages.get(id)!, replaces: hands.replaces,
+    });
+  }
+
+  private async inAJob(args: readonly string[]): Promise<Json> {
+    const out: string[] = [];
+    await runCli([...args, "--brain", this.dir, "--now", this.now(), "--json"], { io: { stdout: { write: (text) => out.push(String(text)) }, stderr: { write: () => true } }, env: { UB_RUN_JOB: "catch-up" }, homeDirectory: this.folder });
+    const { ok, data } = JSON.parse(out.join(""));
+    if (ok !== true) throw new Broken(`brain ${args.join(" ")} was refused in a scheduled run: ${out.join("")}`);
+    return data;
   }
 
   private deskNow(): string { return new Date(START + this.deskMinute * 60_000).toISOString().replace(".000Z", "Z"); }
@@ -333,6 +362,7 @@ export class World {
   private async publishEverything(): Promise<void> {
     const { items } = await this.ok(["sync", "render", "--changed", "--preview"]);
     const records: Json[] = [];
+    const marks = await this.documents.firstMarks();
     for (const item of items as Json[]) {
       if (typeof item.page_id !== "string") continue;
       const { "Last Synced": _synced, ...properties } = item.properties;
@@ -340,7 +370,7 @@ export class World {
       const page: Page = { note: item.id, database: item.database, database_id: item.database_id, path: "", type: item.type, edited: this.now(-600), types: Object.fromEntries(Object.entries(properties as Json).map(([name, property]) => [name, property.type])), values, facts: null, loose: null };
       if (item.database === "projects") { page.facts = factsOf(String(values[KEY_FACTS] ?? "")); delete values[KEY_FACTS]; }
       this.pages.set(item.page_id, page);
-      records.push({ id: item.id, notion: item.page_id, synced_at: this.now(-600), published: { ...values, ...(page.facts === null ? {} : { [KEY_FACTS]: factsText(page) }) } });
+      records.push({ id: item.id, notion: item.page_id, synced_at: this.now(-600), published: { ...values, ...marks.get(item.id), ...(page.facts === null ? {} : { [KEY_FACTS]: factsText(page) }) } });
     }
     await this.ok(["sync", "record", "--input", await this.file({ records })]);
   }
@@ -451,6 +481,7 @@ export class World {
     const allowed = await this.act(step, cell);
     if (this.over) return;
     await this.everythingWasTold();
+    await this.documents.nothingLost();
     const lifecycle = await this.held(LIFECYCLE);
     const typedOne = this.typed.get(cellKey(MARIA, "Lifecycle"));
     if (typedOne !== undefined && same(lifecycle, typedOne.value)) typedOne.settled = true;
@@ -484,10 +515,12 @@ export class World {
       case "brain_drops": if (!NEVER_EMPTY.has(cell.name)) await this.brainWrites(cell, cell.kind.startsWith("page") ? [] : null); return "brain";
       case "lifecycle": this.types(MARIA, "Lifecycle", (["Draft", "Reviewed", "Disputed"] as const)[step.pick % 3]); return [];
       case "exclude": await this.exclude(); return [];
+      case "line": case "reword": case "drop_line": case "picture": case "brain_text": await this.documents.step(step.kind, step.id, step.pick); return [];
       case "pull": return this.pull(step.pick % 4 === 0, step.pick % 5 !== 0, step.pick % 9 !== 0, step);
       case "publish": await this.publish(step.pick % 2 === 0 ? "hand" : "program", cell, step); return [];
       case "type_many": for (let more = 0; more < 4 + (step.pick % 4); more += 1) { const one = CELLS[(step.cell + more) % CELLS.length]!; this.types(one.page, one.name, this.fresh(one, { ...step, id: step.id * 100 + more, pick: step.pick | 1 }, "typed")); } return [];
       case "switch": await this.turns(!this.on); return [];
+      case "share": await this.shares(!this.shared); return [];
       case "undo": return this.undo(step);
       case "task": case "process": return [];
       case "read_list": await this.read(); return [];
@@ -499,11 +532,26 @@ export class World {
     const result = await this.run(["sync", "edits", on ? "on" : "off"]);
     const refused = result.json.error?.code === "PULL_FIRST";
     if (result.code !== 0 && !refused) throw new Broken(`the switch was refused: ${result.stdout}`);
-    if (!refused && on && !this.on) for (const typed of this.typed.values()) if (!typed.settled) typed.early = true;
-    if (!refused) this.on = on;
-    if (!refused && result.json.data.on !== on) throw new Broken(`the switch doesn't go ${on ? "on" : "off"}: ${result.stdout}`);
+    if (!refused) this.answered = on;
+    const holds = on && !this.shared;
+    if (!refused) this.nowOn(holds);
+    if (!refused && result.json.data.on !== holds) throw new Broken(`the switch doesn't go ${on ? "on" : "off"}: ${result.stdout}`);
     if (!refused && !on) await this.nowAsked();
     this.said.push(refused ? "the person turns the switch on, and Notion has to be read first" : `the person turns the switch ${on ? "on" : "off"}`);
+  }
+
+  private nowOn(on: boolean): void {
+    if (on && !this.on) for (const typed of this.typed.values()) if (!typed.settled) typed.early = true;
+    this.on = on;
+  }
+
+  private async shares(shared: boolean): Promise<void> {
+    await this.ok(["config", "set", "notion.shared", String(shared)]);
+    if (this.answered) await this.nowAsked();
+    this.shared = shared;
+    this.nowOn(this.answered && !shared);
+    note(shared ? "the space was shared" : "the space stopped being shared");
+    this.said.push(shared ? "others can edit the space" : "only the person can edit the space");
   }
 
   private cellOf(page: string, name: string): Cell {
@@ -661,19 +709,25 @@ export class World {
     for (const item of waiting as Json[]) { const typed = item.kind === "notion_correction" ? this.typed.get(cellKey(item.page, item.property)) : undefined; if (typed !== undefined && same(typed.value, item.notion_value)) typed.asked = true; }
   }
 
+  private async snapshot(rows: readonly Reading[], options: readonly string[]): Promise<string> {
+    const folder = await emptyReplies(this.dir, join(this.folder, `replies-${this.files += 1}`), this.now());
+    const rowsFile = join(folder, "rows.json");
+    await writeFile(rowsFile, JSON.stringify({ rows }));
+    await utimes(rowsFile, new Date(this.now()), new Date(this.now()));
+    const output = join(this.folder, `snapshot-${this.files}.json`);
+    await this.ok(["sync", "snapshot", "--input", folder, "--output", output, ...options]);
+    return output;
+  }
+
   async pull(whole: boolean, attended: boolean, applied: boolean, step: Step = { id: 0, kind: "pull", cell: 0, pick: 0 }): Promise<Array<{ cell: string; value: unknown }>> {
     const since = (await this.ok(["sync", "properties"])).since as Record<string, string | null>;
     const cut = whole ? {} : since;
     const rows = [...this.pages].filter(([, page]) => (cut[page.database] ?? null) === null || page.edited >= cut[page.database]!)
       .map(([page_id, page]) => ({ database: page.database, page_id, last_edited: page.edited, properties: { ...page.values, ...(page.facts === null ? {} : { [KEY_FACTS]: factsText(page) }) } }));
     this.atPull = new Map([...this.pages].flatMap(([id, page]) => [...Object.keys(page.values), KEY_FACTS].filter((name) => name !== KEY_FACTS || page.facts !== null).map((name): [string, unknown] => [`${id} ${name}`, this.valueOf(id, name)])));
-    const folder = await emptyReplies(this.dir, join(this.folder, `replies-${this.files += 1}`), this.now());
-    const rowsFile = join(folder, "rows.json");
-    await writeFile(rowsFile, JSON.stringify({ rows }));
-    await utimes(rowsFile, new Date(this.now()), new Date(this.now()));
-    const output = join(this.folder, `snapshot-${this.files}.json`);
-    await this.ok(["sync", "snapshot", "--input", folder, "--output", output, ...(whole ? [] : ["--since", await this.file({ since })])]);
-    const file = await this.file(await this.ok(["sync", "plan", "--input", output]));
+    const options = whole ? [] : ["--since", await this.file({ since })];
+    const { input, shown } = await this.documents.look(await this.snapshot(rows, options), attended, (pages) => this.snapshot([...rows.filter(({ page_id }) => !pages.has(page_id)), ...[...pages].map(([id, read]) => read(this.pages.get(id)!.values))], options));
+    const file = await this.file(await this.ok(["sync", "plan", "--input", input]));
     this.plan = { file, minute: this.minute };
     if (!applied) { this.said.push("a run reads Notion and plans, and applies nothing"); return []; }
     this.takes = attended && this.on;
@@ -689,6 +743,7 @@ export class World {
     const { queued = [] } = JSON.parse(await readFile(join(this.dir, "_assistant", "taken-in.json"), "utf8").catch(() => "{}")) as { queued?: string[] };
     if (attended && queued.length > 0) throw new Broken("a session leaves edits queued");
     if (!attended) { if (queued.length > 0) await this.nowQueued(queued); return []; }
+    await this.documents.answer(input, shown, step.pick >> 2);
     return [...await this.listed(edits, true), ...await this.finishedOnes(true)].map(({ cell, came }) => ({ cell: cellKey(cell.page, cell.name), value: came }));
   }
 
@@ -772,8 +827,21 @@ export class World {
     await this.namesWhatItHolds(rendered.json.data);
     const data = { ...rendered.json.data, items: this.hands.render?.(rendered.json.data.items, this) ?? rendered.json.data.items };
     const meanwhile = step !== null && step.pick % 3 === 0 ? () => { this.minute += 1; this.types(cell.page, cell.name, this.fresh(cell, { ...step, pick: step.pick + 1 }, "typed")); } : null;
-    const records = who === "hand" ? this.byHand(data.items, meanwhile) : await this.byProgram(data, meanwhile);
+    const marks = await this.marksOfDocuments(data.items);
+    const records = (who === "hand" ? this.byHand(data.items, meanwhile) : await this.byProgram(data, meanwhile)).map((record) => marks.has(record.id) ? { ...record, published: withoutText({ ...record.published, ...marks.get(record.id) }) } : record);
     if (records.length > 0) await this.ok(["sync", "record", "--input", await this.file({ records: this.hands.record?.(records) ?? records })]);
+    for (const item of data.items as Json[]) {
+      if (!this.documents.has(item.page_id) || item.body === null) continue;
+      const published = await this.documents.write(item, step !== null && step.pick % 3 === 1 ? () => this.documents.step("line", step.id, step.pick) : null);
+      if ("@content" in published) await this.ok(["sync", "record", "--input", await this.file({ records: [{ id: item.id, notion: item.page_id, synced_at: this.now(), published }] })]);
+    }
+  }
+
+  private async marksOfDocuments(items: readonly Json[]): Promise<Map<string, Json>> {
+    const documents = items.filter(({ page_id }) => this.documents.has(page_id));
+    if (documents.length === 0) return new Map();
+    const workspace = await Workspace.open(await openBrain({ brainFlag: this.dir, env: {} }));
+    return new Map(documents.map(({ id, page_id }) => [id, { ...marksBeforeWriting(workspace.get(id), this.pages.get(page_id)!.edited), ...marksAfterWriting(workspace.get(id), this.now(), this.now()) }]));
   }
 
   private async namesWhatItHolds({ items, held = [] }: Json): Promise<void> {
@@ -862,6 +930,7 @@ export class World {
       const [there, here] = [this.valueOf(cell.page, cell.name), await this.held(cell)];
       if (!same(there, here)) throw new Broken(`with everything answered and published, ${cell.name} is ${words(there)} in Notion and ${words(here)} in the brain`);
     }
+    this.documents.everyLineWasToldOf();
     await this.commit();
     await this.desk.settle();
     await this.processes.settle();
@@ -874,6 +943,8 @@ export class World {
 function factsOf(text: string): Record<string, string> {
   return Object.fromEntries(text.split(" · ").filter((part) => part.includes(": ")).map((part) => [part.slice(0, part.indexOf(": ")).toLowerCase().replaceAll(" ", "_"), part.slice(part.indexOf(": ") + 2)]));
 }
+
+const withoutText = ({ "@content": _content, "@git_body": _git, ...published }: Json): Json => published;
 
 function factsText(page: Page): string | null {
   const parts = Object.keys(page.facts!).sort().map((key) => `${key[0]!.toUpperCase()}${key.slice(1).replaceAll("_", " ")}: ${page.facts![key]}`);
@@ -929,9 +1000,9 @@ export function processesOf(seed: number): Step[] {
   return Array.from({ length: 16 }, (_, id): Step => ({ id, kind: roll() < 0.8 ? "process" : "task", cell: 0, pick: Math.floor(roll() * 400_000) }));
 }
 
-export async function firstFailure(seeds: Iterable<number>, hands: Hands, stepsOf: (seed: number) => Step[] = sequence): Promise<Failure | null> {
+export async function firstFailure(seeds: Iterable<number>, hands: Hands, of: (seed: number) => Step[] = sequence): Promise<Failure | null> {
   for (const seed of seeds) {
-    const steps = stepsOf(seed);
+    const steps = of(seed);
     const failed = await play(steps, hands);
     if (failed === null) continue;
     const few = await shortest(steps, hands, failed.message);

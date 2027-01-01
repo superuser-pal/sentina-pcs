@@ -167,7 +167,7 @@ export async function applyBoundPlan(workspace: Workspace, request: ApplyRequest
   return { data: { ...data, ...(request.takeEdits ? { edits } : {}) }, failed, changed: [...changedPaths] };
 }
 
-function keepQueue({ root }: Workspace, request: ApplyRequest, run: PlanRun): Promise<void> {
+function keepQueue({ root }: Workspace, request: ApplyRequest, run: PlanRun): Promise<boolean> {
   const { plan, takeEdits: attended, edits } = request;
   const outcomeOf = ({ target, field }: PlannedCorrection): Outcome | undefined => run.items[`corrections/${target}/${field}`];
   return saveEdits(root, ({ queued, edits_from: from }) => {

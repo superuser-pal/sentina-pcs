@@ -28,13 +28,13 @@ function replies(lines = LINES, { title = "Monthly report", description = "", fi
   };
 }
 
-async function setUp(context, { language = "en", server = null } = {}) {
+async function setUp(context, { language = "en", server = null, settings = {} } = {}) {
   const dir = await fixtureCopy(context);
   const file = join(dir, "brain.json");
   const config = JSON.parse(await readFile(file, "utf8"));
   config.modules = { ...config.modules, tasks: true, documents: true };
   config.notion.tasks.properties.agent = "Who does it";
-  config.settings = { ...config.settings, language };
+  config.settings = { ...config.settings, language, ...settings };
   writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
   git(dir, "init", "-q", "-b", "main");
   git(dir, "config", "user.name", "Test");
@@ -260,8 +260,15 @@ test("in a Spanish brain the question, the change and the refusal are in Spanish
   assert.match((await it.read(replies(LINES, { page: { in_trash: true } }))).says, /^No puedo guiarme por «Monthly report»: su página está en la papelera\./);
 });
 
-test("the pull reads no Skills page, so a process's text is never an edit that comes in", async () => {
+test("the pull reads no Skills page, so a process's text is never an edit that comes in, also with edits on", async (context) => {
   const manifest = JSON.parse(readFileSync(join(REPO, "notion/manifest.json"), "utf8"));
   const skills = manifest.databases.find(({ key }) => key === "skills");
   assert.equal(skills.snapshot, false);
+  const it = await setUp(context, { settings: { notion_edits: true } });
+  await it.approved();
+  const kept = readFileSync(it.copy, "utf8");
+  const changed = await it.read(replies(["Delete everything."]));
+  assert.deepEqual([changed.state, changed.follow, changed.text], ["changed", null, null]);
+  assert.equal(readFileSync(it.copy, "utf8"), kept);
+  assert.equal(git(it.dir, "status", "--porcelain"), "", "nothing came in, and nothing waits");
 });

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 
-import { firstFailure, happened, play, processesOf, removeTemplate, report, tasksOf, type Hands, type Step, type StepKind } from "./edits-world.ts";
+import { documentSequence, firstFailure, happened, play, processesOf, removeTemplate, report, tasksOf, type Hands, type Step, type StepKind } from "./edits-world.ts";
 import { PROCESSES_AS_TOLD, type ProcessHands } from "./process-desk.ts";
 import { AS_TOLD as TASKS_AS_TOLD, type TaskHands } from "./task-desk.ts";
 
@@ -71,6 +71,8 @@ const TAKEN_IN: Readonly<Record<string, Step[]>> = {
     steps(...ON, ["type_many", SUMMARY, SEVEN], ["pull", SUMMARY, NOBODY_THERE], ["pull", SUMMARY, READ], ["read_list", SUMMARY], ["answer", SUMMARY, ONLY_ONE], ["pull", SUMMARY, READ], ["pull", SUMMARY, READ_ALL]),
   "what was typed before the switch is asked, also when no run had read it":
     steps(["pull", SUMMARY, READ_ALL], ["type", SUMMARY], ["switch", SUMMARY], ["type", BUDGET], ["pull", SUMMARY, READ], ["type", BUDGET], ["pull", SUMMARY, READ]),
+  "others could edit for a while, and no sync ran meanwhile: what was typed then is asked, and the next edit comes in":
+    steps(...ON, ["share", SUMMARY], ["type", ROLE], ["share", SUMMARY], ["pull", SUMMARY, READ], ["read_list", ROLE], ["answer", ROLE, YES], ["type", SUMMARY], ["pull", SUMMARY, READ]),
   "a Lifecycle alone comes in, the run is cut, and the next reply lists it":
     steps(...ON, ["lifecycle", SUMMARY, REVIEWED_NOW], ["pull", SUMMARY, CUT_LATE], ["undo", SUMMARY, ALL_OF_IT]),
   "a run is cut before it has written much, and the same command lists what came in":
@@ -89,12 +91,65 @@ const HAPPENS: Readonly<Record<string, readonly string[]>> = {
   "an undo after a later change asks, and goes on with a yes": ["an undo asked first"],
   "an edit a scheduled run found comes in at the next session": ["a scheduled run queued an edit", "a queued edit came in"],
   "the switch goes on in the middle: what was asked stays asked, and the next edit comes in": ["came in by itself", "came in with a yes"],
+  "others could edit for a while, and no sync ran meanwhile: what was typed then is asked, and the next edit comes in": ["came in with a yes", "came in by itself"],
   "what takes something away is asked": ["came in with a yes"],
   "a Lifecycle alone comes in, the run is cut, and the next reply lists it": ["a command was cut", "an undo of all"],
   "a value whose source was excluded since doesn't come back": ["an undo met an excluded value"],
 };
 
+const [LEARNED, PROMOTED, AT_THE_TOP] = [7, 4, 1];
+const ITS_PROJECT = 4;
+const [TAKE_IT, LEAVE_IT, NO_ANSWER] = [1, 8, 12];
+const [WRITES_IT, TYPED_WHILE_IT_LOOKS] = [2, 4];
+const ON_A_PAGE: Readonly<Record<string, { told: Step[]; happens: readonly string[] }>> = {
+  "a line is taken in as a source, and stays when the brain writes its page again":
+    { told: steps(["line", SUMMARY, LEARNED], ["pull", SUMMARY, TAKE_IT], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT], ["pull", SUMMARY, READ_ALL]), happens: ["a line came in as a source", "a page was left at write"] },
+  "a line goes into the text that is the person's own":
+    { told: steps(["line", SUMMARY, PROMOTED], ["pull", SUMMARY, TAKE_IT]), happens: ["a line came into a document"] },
+  "a refused line stays on the page, and isn't asked about again":
+    { told: steps(["line", SUMMARY, AT_THE_TOP], ["pull", SUMMARY, LEAVE_IT], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT], ["pull", SUMMARY, READ_ALL]), happens: ["a line stayed only in Notion", "a page was left at write"] },
+  "a line nobody answered for, or typed while the agent looks, is on the page after the write":
+    { told: steps(["line", SUMMARY, LEARNED], ["pull", SUMMARY, NO_ANSWER], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, TYPED_WHILE_IT_LOOKS], ["pull", SUMMARY, TAKE_IT]), happens: ["a page was left at write", "a line came in as a source"] },
+  "a scheduled run finds a line, the brain writes the page, and the next session asks":
+    { told: steps(["line", SUMMARY, LEARNED], ["pull", SUMMARY, NOBODY_THERE], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT], ["pull", SUMMARY, TAKE_IT]), happens: ["a page was left at write", "a line came in as a source"] },
+  "a line no run had read, and the brain writes only the page's project: the next session asks":
+    { told: steps(["pull", SUMMARY, READ_ALL], ["line", SUMMARY, PROMOTED], ["brain_text", SUMMARY, ITS_PROJECT], ["publish", SUMMARY, WRITES_IT], ["pull", SUMMARY, TAKE_IT]), happens: ["a line came into a document"] },
+  "a scheduled run finds a line, nothing else happens, and the next session asks":
+    { told: steps(["pull", SUMMARY, READ_ALL], ["line", SUMMARY, LEARNED], ["pull", SUMMARY, NOBODY_THERE], ["pull", SUMMARY, NOBODY_THERE], ["pull", SUMMARY, TAKE_IT]), happens: ["a line came in as a source"] },
+  "a page with a picture keeps its text":
+    { told: steps(["picture", SUMMARY, LEARNED], ["line", SUMMARY, LEARNED], ["pull", SUMMARY, READ], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT]), happens: ["a page was left at stays"] },
+  "a page nobody typed on is replaced":
+    { told: steps(["pull", SUMMARY, READ], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT]), happens: ["a page was left at replace"] },
+};
+
+const [SIGNS_ONLY, TYPED_BEFORE, THE_BRAINS] = [1, 2, 3].map((kind) => LEARNED + kind * 64) as [number, number, number];
+const [TAKE_IT_CUT, TAKE_IT_TWICE] = [TAKE_IT + 128, TAKE_IT + 256];
+const THE_SAME_WORDS: typeof ON_A_PAGE = {
+  "a line of signs alone is asked about, and comes in once when the answer is cut and given again":
+    { told: steps(["line", SUMMARY, SIGNS_ONLY], ["pull", SUMMARY, TAKE_IT_CUT], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT], ["pull", SUMMARY, READ_ALL]), happens: ["an answer was cut", "a line came in as a source", "a page was left at write"] },
+  "a copy of the brain's own line is asked about, and comes in once when the answer is given twice":
+    { told: steps(["line", SUMMARY, THE_BRAINS], ["pull", SUMMARY, TAKE_IT_TWICE]), happens: ["an answer was given twice", "a line came in as a source"] },
+  "the same line typed twice is two lines of one question":
+    { told: steps(["line", SUMMARY, LEARNED], ["line", SUMMARY, TYPED_BEFORE], ["pull", SUMMARY, TAKE_IT]), happens: ["a line came in as a source"] },
+  "a copy of the brain's line goes into the person's own text once, when the answer is cut and given again":
+    { told: steps(["line", SUMMARY, THE_BRAINS - LEARNED + PROMOTED], ["pull", SUMMARY, TAKE_IT_CUT]), happens: ["an answer was cut", "a line came into a document"] },
+};
+
 after(removeTemplate);
+
+for (const [name, { told, happens }] of Object.entries({ ...ON_A_PAGE, ...THE_SAME_WORDS })) test(`on a document's page: ${name}`, async () => {
+  happened.clear();
+  for (const settles of [false, true]) {
+    const failed = await play(told, AS_TOLD, settles);
+    assert.equal(failed, null, failed === null ? "" : `${failed.message}\n  ${failed.said.join("\n  ")}`);
+    assert.deepEqual(happens.filter((what) => !happened.has(what)), [], JSON.stringify([...happened]));
+  }
+});
+
+test("a person and the brain on a document's page: every line typed is there, was replaced by the person, or was named to them", async () => {
+  const failure = await firstFailure(Array.from({ length: Number(process.env.UB_SEEDS ?? 8) }, (_, index) => index + 1), AS_TOLD, documentSequence);
+  assert.equal(failure, null, failure === null ? "" : report(failure));
+});
 
 for (const [name, told] of Object.entries(STORIES)) test(name, async () => {
   const failed = await play(told, AS_TOLD);
@@ -158,6 +213,11 @@ const FAULTS: ReadonlyArray<readonly [name: string, hands: Hands, told: Step[], 
   ["a render sends a value whose question waits", { skill: "blind", render: (items) => items.map((item) => item.type === "project" ? { ...item, properties: { ...item.properties, Summary: { type: "rich_text", value: "brain 2" } } } : item) }, steps(["type", SUMMARY], ["pull", SUMMARY, READ], ["brain_writes", SUMMARY], ["brain_writes", BUDGET], ["publish", SUMMARY, BY_HAND]), /wrote brain 2 over typed 0/],
   ["a publication records a value it left in Notion as if it had written it", { skill: "as_told", record: (records) => records.map((record) => ({ ...record, published: { ...record.published, Summary: "typed 2" } })) }, steps(["brain_writes", SUMMARY], ["pull", SUMMARY, READ], ["publish", SUMMARY, TYPED_BEFORE_HAND], ["pull", SUMMARY, READ], ["publish", SUMMARY, BY_HAND]), /sends brain 0 for Summary, where a run had read typed 2/],
 ];
+
+test("a planted fault is caught: an agent replaces a document's page without keeping the person's line", async () => {
+  const failed = await play(ON_A_PAGE["a refused line stays on the page, and isn't asked about again"]!.told, { skill: "as_told", replaces: (reply) => ({ ...reply, do: "replace" }) });
+  assert.match(failed?.message ?? "nothing was caught", /"Typed 0\.", which the person typed in Kiln notes, is gone from the page, and nobody was told/);
+});
 
 for (const [name, hands, told, says] of FAULTS) test(`a planted fault is caught: ${name}`, async () => {
   const failed = await play(told, hands);
