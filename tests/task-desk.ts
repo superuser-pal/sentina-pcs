@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-type Json = Record<string, any>;
+export type Json = Record<string, any>;
 export interface Ran { code: number; json: Json; stdout: string }
 export interface Row { page: string; title: string; status: string | null; brain_id: string | null; edited: string; lines: string[]; ai: boolean; factory: boolean; unread: boolean; byPerson: boolean; changedBy: string; changes: number }
 export type AgentName = "Claude Code" | "Codex";
@@ -27,7 +27,7 @@ export interface Brain {
 
 export const STATUS_MAP = { todo: "To Do", in_progress: "Doing", waiting: "Waiting On", review: "To review", done: "Done", dropped: "Won't Do" };
 const LINE = "Done by the brain, ";
-const AGREED = { scope: "One page, as agreed", acceptance: [{ text: "It is in Documents", met_at: null, evidence: null }], approve: true, status: "in_progress" };
+export const AGREED = { scope: "One page, as agreed", acceptance: [{ text: "It is in Documents", met_at: null, evidence: null }], approve: true, status: "in_progress" };
 
 export class TaskDesk {
   readonly rows: Map<string, Row>;
@@ -86,12 +86,14 @@ export class TaskDesk {
     this.said.push(`the session of ${agent} stops`);
   }
 
-  async run(args: readonly string[]): Promise<Ran> {
-    const result = await this.brain.run(["workflow", ...args]);
+  run(args: readonly string[]): Promise<Ran> { return this.command(["workflow", ...args]); }
+
+  async command(args: readonly string[]): Promise<Ran> {
+    const result = await this.brain.run(args);
     if (result.json?.error?.code !== "RECOVERY_NEEDED") return result;
     await this.brain.run(["recover"]);
     await this.brain.commit?.();
-    return this.brain.run(["workflow", ...args]);
+    return this.brain.run(args);
   }
 
   async ok(args: readonly string[]): Promise<Json> {
@@ -111,10 +113,10 @@ export class TaskDesk {
     return wf === null ? undefined : ((await this.ok(["show", wf])).items as Json[]).find((item) => item.notion?.page === row.page);
   }
 
-  async take(agent: AgentName, row: Row, takeOver = false): Promise<"taken" | "left"> {
+  async take(agent: AgentName, row: Row, takeOver = false, how: Json = AGREED): Promise<"taken" | "left"> {
     const wf = (await this.workflow(true))!;
     const read = { ...row };
-    const put = async (more: Json) => this.run(["item", "put", wf, "--input", await this.brain.file({ title: read.title, ...AGREED, task: { page: read.page, title: read.title, status: read.status, brain_id: read.brain_id }, ...more })]);
+    const put = async (more: Json) => this.run(["item", "put", wf, "--input", await this.brain.file({ title: read.title, ...how, task: { page: read.page, title: read.title, status: read.status, brain_id: read.brain_id }, ...more })]);
     let result = await put(this.hands.leavesDoing ? {} : { take_over: true });
     const details = result.json?.error?.details as Json | undefined;
     if (result.json?.error?.code === "TASK_TAKEN" && details?.item === null) {
@@ -141,7 +143,7 @@ export class TaskDesk {
     if (result.code !== 0 && this.hands.setsDoing) {
       const { rev, status } = (await this.item(row))!;
       if (status !== "in_progress") this.results.set(row.page, this.result(row) + 1);
-      await this.ok(["item", "put", wf, "--rev", String(rev), "--input", await this.brain.file({ id, status: "in_progress", ...this.saw(read) })]);
+      await this.ok(["item", "put", wf, "--rev", String(rev), "--input", await this.brain.file({ id, status: "in_progress", ...this.saw(read), ...(how.process === undefined ? {} : { process: how.process }) })]);
     }
     this.ids.set(row.page, id);
     this.seen.set(row.page, row.changes);

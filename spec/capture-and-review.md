@@ -1557,3 +1557,64 @@ A scheduled catch-up writes the sure places only, and lists them. It asks nothin
 
 ### 20.5 In both languages
 The question, the report and the phrases are in Spanish in a Spanish brain. In a Spanish space the rows are found and written by its names.
+
+## 21. Processes you approve (0.26.0, decision [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §2; CC-780)
+
+A process is a page of Skills that says how a kind of work is done. A task that follows one links to it, in **Process**. Approve it once, and the next task that names it starts with no plan to agree. The command is cli.md §5.62; the task's side is assistant.md §15.2 and connected-workflows.md §8.4.
+
+### 21.1 Who approves, and where it is kept
+- **Only the person's words in an attended session approve,** after the text was shown to them there. A tick, a field, a comment or a line on the page never does, and neither does a text that says it is approved, whoever wrote it: Notion can't show who did. A run with nobody there approves nothing (`NOT_IN_A_JOB`).
+- **The approval is for what was shown.** `process read` gives the text and its print; `process approve` reads the page again, and refuses when the print is another.
+- **The approved copy is in the brain,** in Git: `_assistant/processes/<page id>.json`, with the page's name, its Description in the same Markdown, its text as Notion gave it, the time and the person's words. Nothing in Notion says that a page is approved, so nothing there can be taken for it.
+- **The AI follows the approved copy,** never the page.
+- "I no longer approve Monthly report" («ya no apruebo el proceso Informe mensual») takes the copy away.
+
+### 21.2 What is read
+The page's name, its Description and its body, whole: the product's own skill pages keep their text in Description. With a token the program reads them. Without one the agent gives the two replies as they came.
+
+**What isn't in the text is named, and isn't approved:** an image or a file (its address is compared, its content isn't read), and a page, a database or a web address it links. A step that says "do what that page says" is a step the person agrees on each time.
+
+**What can't be read whole can't be approved or followed:** a page cut short, one with a block Notion doesn't give, one in the trash, one that can't be opened, a Description with 25 mentions or more. The AI says so and agrees the plan, as for a task with no process. With Notion out of reach it is the same: the copy alone doesn't say that the page is still as it was.
+
+### 21.3 What counts as changed
+Two texts are the same when what they say is the same, line by line and in order. The same list holds in both languages.
+
+| Left out of the comparison: layout | Compared: anything else, such as |
+|---|---|
+| bold, italic, underline, code marks, colour, highlight | every letter, digit, sign and emoji, with upper and lower case |
+| the size of a heading, or its being a heading, a quote, a bullet, a numbered step or an open check box | the order of the lines, and what a line is under |
+| a step's number, when it is the next one | a number that isn't the next one |
+| empty lines, dividers, columns, a callout's box, a table of contents | a callout's emoji; a table's cells, each in its row and column |
+| the widths, colours and header of a table; the language of a code block | the text of a code block, with its spaces |
+| several spaces together, a space that doesn't break, invisible characters with no width, the form an accent or an emoji is stored in | a crossed-out word, and a box that is ticked |
+| what Notion rewrites on its own: the name of a page or a person that is mentioned, and the signature of a file's address, which changes by the hour | the address of a link, a file or an image; the page or the person mentioned; a date |
+
+**When in doubt it asks again.** So a few changes that are only of form ask too: a line moved into a toggle, a line split in two, a straight quote made curly. Going back to the approved words needs no new yes.
+
+Any character that could hide something (one with no shape of its own, or that turns the direction of the text) is shown by its code.
+
+### 21.4 When it changed
+The AI uses nothing of the new text, says so, and shows what changed: each line taken out, added or moved.
+
+```text
+"Monthly report" changed since you approved it on 3 Mar 2027. I follow nothing of the change until you approve it.
+  added: and send it to the client
+Do you approve it as it is now? (yes / no)
+```
+
+- **Yes** approves the whole text as it is now.
+- **No** approves nothing, and the copy stays as it was. This task's plan is agreed as for any task.
+
+### 21.5 An approved process opens nothing that is off
+It replaces one thing, agreeing the plan. Everything that asks still asks, at its moment, whatever the text says: a switch, a send outside the brain, a deletion, a payment, a change to what the brain knows, access for someone. Done is still only the person's. No other command reads the approval: a switch that is off stays off. What can't be done without a yes is asked when the work reaches it, and the rest goes on.
+
+What the task's own page asks beyond its process is agreed as for any task.
+
+### 21.6 Your edits in Notion count, but not as an approval
+The pull doesn't read Skills, so a process's text is in no list of what came in and has no undo, whether the brain takes in edits by itself or asks (cli [sync-edits.md](cli/sync-edits.md)). Editing the page changes what the page says. It never changes what is approved.
+
+### 21.7 An app with no brain
+The Claude or ChatGPT app can't see the copy, so it shows its plan and waits for a yes, also for a task with a process. The guide for any AI says so, in both languages.
+
+### 21.8 In both languages
+The question, the changes and the phrases are in Spanish in a Spanish brain. In a Spanish space the fields are Proceso and Descripción.

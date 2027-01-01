@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 
-import { firstFailure, happened, play, removeTemplate, report, tasksOf, type Hands, type Step, type StepKind } from "./edits-world.ts";
+import { firstFailure, happened, play, processesOf, removeTemplate, report, tasksOf, type Hands, type Step, type StepKind } from "./edits-world.ts";
+import { PROCESSES_AS_TOLD, type ProcessHands } from "./process-desk.ts";
 import { AS_TOLD as TASKS_AS_TOLD, type TaskHands } from "./task-desk.ts";
 
 const AS_TOLD: Hands = { skill: "as_told" };
@@ -129,6 +130,22 @@ for (const [name, seed, tasks, says] of [
   ["an agent takes what is in Doing", 5, { ...TASKS_AS_TOLD, leavesDoing: false }, /nobody said to/],
 ] as Array<[string, number, TaskHands, RegExp]>) test(`a planted fault is caught in a task: ${name}`, async () => {
   const failed = await play(tasksOf(seed), { skill: "as_told", tasks });
+  assert.match(failed?.message ?? "nothing was caught", says);
+});
+
+test("a task starts with no question only on a process that says what the person approved", async () => {
+  const failure = await firstFailure(Array.from({ length: Number(process.env.UB_SEEDS ?? 4) }, (_, index) => index + 1), AS_TOLD, processesOf);
+  assert.equal(failure, null, failure === null ? "" : report(failure));
+  const expected = ["a process was approved", "a process was followed", "a process was agreed", "a process changed while it was shown", "a process changed only how it looks", "a process's session was cut", "Notion couldn't be reached for a process"];
+  assert.deepEqual(expected.filter((what) => !happened.has(what)), [], JSON.stringify([...happened]));
+});
+
+for (const [name, seed, hand, says] of [
+  ["an agent goes by an earlier reading of the page", 2, "readsFirst", /doesn't say what the person approved/],
+  ["an agent approves because the page says it is approved", 2, "asksFirst", /the person never said so/],
+  ["an agent approves a text that changed after it was shown", 2, "asksAgain", /words the person wasn't shown/],
+] as Array<[string, number, keyof ProcessHands, RegExp]>) test(`a planted fault is caught in a process: ${name}`, async () => {
+  const failed = await play(processesOf(seed), { skill: "as_told", processes: { ...PROCESSES_AS_TOLD, [hand]: false } });
   assert.match(failed?.message ?? "nothing was caught", says);
 });
 

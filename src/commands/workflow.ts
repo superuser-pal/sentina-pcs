@@ -11,6 +11,7 @@ import { MEANINGS } from "../lib/link-kit.ts";
 import { factoriesOf, factoriesOn, factoryById, factoryPath, factoryWorkflow, orderedFactory, readFactories, type Factory } from "../lib/factories.ts";
 import { modulesOf, taskFactoryProperty } from "../lib/modules.ts";
 import { scanNotes, type Note } from "../lib/notes.ts";
+import { approvalFor } from "../lib/processes.ts";
 import { expandPath, folderKey, linkedRepos } from "../lib/repos.ts";
 import { loadSchemas } from "../lib/schemas.ts";
 import { adoptApply, adoptPreview, assertAdoptionRev, checkAdoptionInput } from "../lib/workflow-adopt.ts";
@@ -345,6 +346,19 @@ function seenProblems(input: Json, item: Json): InputProblem[] {
   return problems;
 }
 
+function processProblems(input: Json): InputProblem[] {
+  const value = input.process;
+  if (value === undefined) return [];
+  if (!isRecord(value) || typeof value.page !== "string" || !PAGE_ID.test(value.page) || typeof value.seen !== "string" || Object.keys(value).length !== 2) return [{ pointer: "/process", message: "must be { page, seen }: what brain process read gave" }];
+  return input.task === undefined || input.status !== "in_progress" || input.approve !== undefined ? [{ pointer: "/process", message: "goes only with task and status in_progress, and in place of approve" }] : [];
+}
+
+function followProcess(brain: Brain, item: Json, process: Json, now: Date): void {
+  const approval = approvalFor(brain.root, process as { page: string; seen: string });
+  item.approved_at = approval.at;
+  progress(item, now, findingsTexts().workflow.follows(approval.title));
+}
+
 function assertDepsExist(records: Records, depends: unknown): void {
   for (const id of Array.isArray(depends) ? depends : []) if (!records.items.has(id)) throw new BrainError("UNKNOWN_ID", `depends_on names ${String(id)}, which isn't an item of ${records.id}`);
 }
@@ -366,7 +380,7 @@ export const workflowItemPutCommand: Command = {
     if (input.id === undefined) {
       if (args.options.rev !== undefined) throw new BrainError("USAGE", "A new item has no revision: drop --rev");
       const factory = ownsItsTasks(records.workflow);
-      problems.push(...unknownKeys(input, ["title", "scope", "acceptance", "status", "logging", "depends_on", "links", "approve", "accepted", ...(factory ? ["task", "take_over"] : []), ...ITEM_MANAGED], ""), ...managed(input, ITEM_MANAGED), ...acceptedProblems(input));
+      problems.push(...unknownKeys(input, ["title", "scope", "acceptance", "status", "logging", "depends_on", "links", "approve", "accepted", ...(factory ? ["task", "take_over", "process"] : []), ...ITEM_MANAGED], ""), ...managed(input, ITEM_MANAGED), ...acceptedProblems(input), ...processProblems(input));
       if (factory && input.task !== undefined) problems.push(...taskProblems(input.task));
       const task = factory && isRecord(input.task) ? input.task : undefined;
       if (task !== undefined && typeof task.title === "string" && input.title !== task.title) problems.push({ pointer: "/title", message: "must be the task's title" });
@@ -389,13 +403,13 @@ export const workflowItemPutCommand: Command = {
       records.items.set(item.id, item);
     } else {
       const rev = revOf(args, ITEM_PUT);
-      problems.push(...unknownKeys(input, ["id", "title", "scope", "acceptance", "status", "logging", "depends_on", "links", "approve", "accepted", "progress_add", "publish", ...(ownsItsTasks(records.workflow) ? ["task"] : []), ...ITEM_MANAGED], ""), ...managed(input, ITEM_MANAGED));
+      problems.push(...unknownKeys(input, ["id", "title", "scope", "acceptance", "status", "logging", "depends_on", "links", "approve", "accepted", "progress_add", "publish", ...(ownsItsTasks(records.workflow) ? ["task", "process"] : []), ...ITEM_MANAGED], ""), ...managed(input, ITEM_MANAGED));
       const found = records.items.get(input.id);
       if (found === undefined) throw new BrainError("UNKNOWN_ID", `No item ${String(input.id)} in ${records.id}`);
       item = found;
       was = item.status;
       const acceptance = input.acceptance === undefined ? undefined : criteria(input.acceptance, "/acceptance", problems);
-      problems.push(...acceptedProblems(input));
+      problems.push(...acceptedProblems(input), ...processProblems(input));
       if (input.progress_add !== undefined && (!Array.isArray(input.progress_add) || input.progress_add.some((text) => typeof text !== "string" || text === ""))) problems.push({ pointer: "/progress_add", message: "must be a list of texts" });
       if (input.task !== undefined) problems.push(...taskProblems(input.task), ...seenProblems(input, item));
       if (input.publish !== undefined && input.publish !== true) problems.push({ pointer: "/publish", message: "can only be true" });
@@ -412,6 +426,7 @@ export const workflowItemPutCommand: Command = {
       if (input.task !== undefined) Object.assign(item.notion, { status: input.task.status ?? "", read_at: ts(now) });
     }
     if (input.approve !== undefined && input.approve !== true) throw new BrainError("INPUT_INVALID", "1 problem in input: /approve can only be true", [{ pointer: "/approve", message: "can only be true" }]);
+    if (input.process !== undefined) followProcess(brain!, item, input.process, now);
     const next = input.status ?? item.status;
     if (!MEANINGS.includes(next)) throw new BrainError("INPUT_INVALID", "1 problem in input: /status is not a status meaning", [{ pointer: "/status", message: `must be one of ${MEANINGS.join(", ")}` }]);
     assertDoneAllowed(next, was, input.accepted !== undefined);

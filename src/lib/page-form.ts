@@ -51,7 +51,7 @@ function linkSaid(words: string, url: string): string | null {
 
 interface Marks { bold: boolean; italic: boolean; struck: boolean; link: string }
 
-function inlineOf(source: string, by: WrittenBy): string {
+export function inlineOf(source: string, by: WrittenBy): string {
   let out = "";
   let shown = "";
   const put = (text: string, { bold, italic, struck, link }: Marks, kind = ""): void => {

@@ -487,6 +487,23 @@ test("what you left without a place is declared, and stays as it is through a st
   assert.equal(await readFile(file, "utf8"), kept);
 });
 
+test("the processes you approved are declared, and stay as they are through a step back and the next upgrade", async (context) => {
+  assert.match((await part84()).split("\n").find((line) => line.startsWith("| CC-780 |"))!, /`_assistant\/processes\/`.*all stay/);
+  const w = await world(context);
+  await forward(w);
+  const page = "7b000000000040008000000000000001";
+  const file = join(w.brain, "_assistant", "processes", `${page}.json`);
+  const kept = `${JSON.stringify({ version: 1, page, title: "Monthly report", description: "", markdown: "Use the template", approved: { at: "2027-03-03T10:00:00Z", statement: "Yes" } }, null, 2)}\n`;
+  await mkdir(join(w.brain, "_assistant", "processes"), { recursive: true });
+  await writeFile(file, kept);
+  await saveAll(w.brain);
+  await stepBack(await w.input());
+  assert.equal(await readFile(file, "utf8"), kept);
+  assert.equal((await w.old("lint")).code, 0);
+  await forward(w);
+  assert.equal(await readFile(file, "utf8"), kept);
+});
+
 test("the step takes out what an edit in Notion needs to come in, so after the next upgrade the first plan asks again", async (context) => {
   const w = await world(context);
   await forward(w);

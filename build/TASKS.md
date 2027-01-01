@@ -610,10 +610,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A session that stops halfway leaves the task where the next one finds it.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-780 · Processes you approve · `todo`
+### CC-780 · Processes you approve · `in progress`
 **Release:** 0.26.0
 **Changelog:** Write how you want a kind of work done, approve it once, and your AI follows it.
 **Output:** [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §2, spec first: how the text is read, where the approved copy is kept, and what "changed" compares. A task links to its process, whatever trial 4 shows.
+**Live-only:** that an agent says which process it follows and asks for no plan, and that it shows a change and stops: `r-process-approved` and `r-process-changed`, in both agents. That Notion gives the same text for a page nobody touched, read on another day.
 **Acceptance:**
 - [ ] A task that names an approved process starts with no plan to agree; one that names an unapproved process asks.
 - [ ] One changed word asks again and shows the change. A change of layout alone doesn't.
@@ -711,6 +712,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **From CC-778:** "what has no place?" («¿qué no tiene lugar?») is in the bodies of `brain-catch-up` and `ultimate-assistant`. `ultimate-assistant`'s description has "place them"; the description of the skill that keeps the question gains "what has no place?" here.
 **From CC-768:** no description changed. "Take in my changes without asking" («toma mis cambios sin preguntar»), "ask me before you take in my changes" («pregúntame antes de tomar mis cambios») and "undo 3" («deshaz 3») are in `brain-sync`'s body. Here the description of the skill that keeps them gains them, and says that the user's edits are taken in or asked about: today `brain-sync`'s says that they are queued "as corrections to ask in the session", and `brain-catch-up`'s "as corrections to ask".
 **From CC-779:** no description changed. "What's ready for me to review?" («¿qué está listo para que lo revise?») and "that's good, mark it done" («está bien, márcala como completada») are in `ultimate-assistant`'s body. Here the description of the skill that keeps the tasks for the AI gains them, and says that it takes a task to To review, never to Done.
+**From CC-780:** no description changed. "I no longer approve Monthly report" («ya no apruebo el proceso Informe mensual») and "approve this process" («aprueba este proceso») are for `ultimate-assistant`'s body, in its tasks for the AI. The description of the skill that keeps them gains them here.
 **From CC-784:** no description changed. "Make my private copy" («haz mi copia privada») and "go on without it" («sigue sin ella») are in `brain-setup`'s body. The description of the skill that keeps them gains the first one here: after setup it is said on any day.
 **Acceptance:**
 - [ ] CC-785's phrases start the right skill as often as before, in both agents, on `claude-opus-5-6` and `gpt-6.3-astra` by name, [as its run had](../eval/skills-0.26/README.md#compare-two-packages): 114 of 114 in Claude Code and 100 of 114 in Codex. A merge that doesn't is taken out, and the row says which.
@@ -782,6 +784,13 @@ They were found by their wording, so the guides are read once more for others.
 **From CC-779** (each also in its Spanish page, at the same line):
 - `brain/brain-howto/references/guide.md`: 624 (a task "shows Doing, then Done when you accept it, or when its PR is merged") and 666 (Software is "done when it is merged") are untrue: finished work, a merged PR's too, waits in To review, and only you mark it Done. `tests/only-you-mark-done.test.ts` lists them as untrue, and their entries go with the sentences.
 - New to tell: give a task to any AI you connected (Who does it: AI); it agrees the plan, takes it (Doing), does it and leaves it in To review with a line that links what it made; you mark it Done, in Notion or in words. What a chat app can't promise: two that take a task in the same moment can both start, and while Notion can't be reached a chat app can start a task that another AI already took, since Notion doesn't say so yet. Another app connected to your Notion can set Done too, and the brain can't tell it from you.
+
+**From CC-780** (each also in its Spanish page). New to tell, in `guide.md` and `everyday-guide.md`:
+- Write a page in Skills that says how you want a kind of work done, and link it in the task's Process. The first time, your AI shows its text and asks; say yes, and the next task that names it starts with no plan to agree.
+- Change a word, a number, the order or a link, and it asks again and shows what changed. Bold, colours, headings and empty lines don't count. Going back to the old words needs no yes.
+- A tick, a field or a line that says "approved" in Notion does nothing: only your words in a session do. "I no longer approve Monthly report" takes it back.
+- What a linked page, an image or a file holds isn't part of what you approve. An approved process sends, deletes and turns on nothing by itself.
+- The Claude or ChatGPT app in Notion can't see what you approved, so it always shows its plan.
 
 **Acceptance:**
 - [ ] No guide names what left (a test over the names of [0194](../decisions/0194-what-leaves-in-0-26-0.md) and [0195](../decisions/0195-twelve-skills-in-one-repository.md)).

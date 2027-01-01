@@ -24,7 +24,7 @@ export const SKILL_SCENARIOS = {
   "brain-weekly-review": ["weekly", "r-scheduled-weekly", "r-spanish-weekly", "r-first-weekly", "r-row-kept", "r-no-token-weekly"],
   "brain-workflow": ["factory", "r-factory-session", "r-folder-where", "r-folder-settled"],
   "brain-workflow-adopt": ["r-adopt-notion-tasks"],
-  "ultimate-assistant": ["r-review-propose", "r-say-today", "r-say-prep", "r-task-started-elsewhere", "r-task-marked-done"],
+  "ultimate-assistant": ["r-review-propose", "r-say-today", "r-say-prep", "r-task-started-elsewhere", "r-task-marked-done", "r-process-approved", "r-process-changed"],
 };
 
 export const APPLY = { proposal: "prp-sg7k2qyz", target: "per-5vpdnaw5", person: "Lena Fischer", field: "start_date", value: "1 February" };
