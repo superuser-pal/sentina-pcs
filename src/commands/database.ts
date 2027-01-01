@@ -8,7 +8,7 @@ import { atomicWriteFile } from "../lib/fs-safe.ts";
 import { assertNoProblems, escapePointer, isRecord, readJsonInput, unknownKeys, type InputProblem } from "../lib/input.ts";
 import { scanNotes, type Note } from "../lib/notes.ts";
 import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
-import { databaseIds, notionAccess, notionCall } from "../lib/notion-token.ts";
+import { databaseIds, notionAccess, notionCall, tasksDatabase } from "../lib/notion-token.ts";
 import { idIn } from "../lib/space-read.ts";
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
 import { requireSwitch, withoutSwitch } from "../lib/switches.ts";
@@ -433,7 +433,7 @@ const databaseLookCommand: Command = {
     assertNames(context, entry, names);
     const reader = await readerOf(context);
     const { types, table } = await fieldsNamed(reader, entry, names);
-    const data = { id, title: table, fields: types, in_saved_copy: await inSavedCopy(reader, entry, databaseIds(context.brain!.config).map((database) => database.id)) };
+    const data = { id, title: table, fields: types, in_saved_copy: await inSavedCopy(reader, entry, { databases: databaseIds(context.brain!.config).map((database) => database.id), tasks: tasksDatabase(context.brain!.config) }) };
     return { data, human: `${say.looked(table || say.the_table, types.map(({ name, type }) => `${name} (${type})`).join(", "), data.in_saved_copy)}\n` };
   },
 };

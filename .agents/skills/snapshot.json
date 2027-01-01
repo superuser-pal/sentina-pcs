@@ -387,8 +387,8 @@
         },
         {
           "path": "references/your-table.md",
-          "sha256": "d72165fd0cabf0f4499c06b6dbdbffee2e92010ac9f05bcedc4c4e9c00395767",
-          "bytes": 9935
+          "sha256": "87f80c9c83395caff019586a83ee6ad998245217ca5203cc5622671341e3dd40",
+          "bytes": 10200
         }
       ]
     },
@@ -567,8 +567,8 @@
         },
         {
           "path": "references/added-text.md",
-          "sha256": "ed62e0f1d4f97dc8a2ce35e4493f3c26918012c153863b695db5a5da14ea10af",
-          "bytes": 4500
+          "sha256": "dc975bfc59d0e16239a1eda4243cd506897d96bf9706f2209022a152a673aa63",
+          "bytes": 4888
         },
         {
           "path": "references/by-hand.md",

@@ -110,7 +110,11 @@ In every row but the first, the token in use and `brain.json` stay as they were.
 
 #### 5.57.3 `token remove`
 
-Deletes this computer's item (and a copy being checked that a stopped `set` left), removes `notion.token` and the refusal record. `data` = `{ "name": "notion-token", "removed": true | false }`, `false` when this computer had none. The brain is then on today's path on every computer: the program no longer reads or updates Notion. A store that refuses the delete → `SECRET_STORE_UNAVAILABLE`, nothing changes. `brain schedule remove --here` (§5.21) leaves this item: it isn't the schedule's.
+Deletes this computer's item (and a copy being checked that a stopped `set` left), removes `notion.token` and the refusal record. `data` = `{ "name": "notion-token", "removed": true | false }`, `false` when this computer had none. The brain is then on today's path on every computer: the program no longer reads or updates Notion.
+
+**Each table read when asked is turned off with it** (0.26.0, CC-814; capture-and-review §14.11.3). Your yes was for the program, and with no token the agent's own connection would read the table, which can open more. So in the same write of `brain.json` that takes `notion.token` out, the switch `database:<name>` of every Notion table in state `reference` that was on becomes `off`. The table stays connected with its fields, `database read` gives `SWITCH_OFF`, and the agent asks the yes question again, with who reads it now, before it turns the table on. `data` then also has `tables_off` (their names) and `says`, which names the tables and why, for the agent to give as it is; both are absent when none was on. A table that was on before the token came is turned off too: the brain doesn't keep which way a yes was for. A table that brings in marked rows (`source`) keeps its switch, and so does every table when `brain.json` had no token's name. `set`, which puts a token in place of another, changes no table.
+
+A store that refuses the delete → `SECRET_STORE_UNAVAILABLE`, nothing changes. `brain schedule remove --here` (§5.21) leaves this item: it isn't the schedule's.
 
 #### 5.57.4 How another command reads the token
 

@@ -8,7 +8,7 @@ import { isRecord, readJsonInput } from "../lib/input.ts";
 import { requireNewOutput } from "../lib/plan-file.ts";
 import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
 import { plainId } from "../lib/notion-file.ts";
-import { databaseIds, notionAccess, notionCall } from "../lib/notion-token.ts";
+import { databaseIds, notionAccess, notionCall, tasksDatabase } from "../lib/notion-token.ts";
 import { compareSpaces, savedSpace, type Comparison, type Named } from "../lib/space-compare.ts";
 import { idIn, readKnownSpace, readOnePage, readRoots, SPACE_FILE_FORMAT, type SavedSpace, type SpaceContents, type Unread } from "../lib/space-read.ts";
 import { formatTimestamp } from "../lib/time.ts";
@@ -66,11 +66,6 @@ const countsOf = ({ databases, sources, pages, files, not_given, text_gaps }: Sp
 
 const callsOf = (reader: Reader) => ({ calls: reader.calls, retries: reader.retries, waited_ms: Math.round(reader.waited), ms: reader.ms });
 
-function tasksDatabase(config: Record<string, unknown>): Array<{ key: string; id: string }> {
-  const tasks = isRecord(config.notion) && isRecord(config.notion.tasks) ? config.notion.tasks.database : undefined;
-  return typeof tasks === "string" && tasks.trim() !== "" ? [{ key: "tasks", id: tasks }] : [];
-}
-
 const saveCommand: Command = {
   name: "notion save",
   usage: "brain notion save --output <new file> [--page <link or id>] [--json]",
@@ -91,7 +86,8 @@ const saveCommand: Command = {
     const known = databaseIds(brain!.config);
     if (page === null && known.length === 0) throw new BrainError("USAGE", say.no_databases);
     const reader = await readerOf(context);
-    const contents = page === null ? await readKnownSpace(reader, known, tasksDatabase(brain!.config)) : await readOnePage(reader, page);
+    const tasks = tasksDatabase(brain!.config);
+    const contents = page === null ? await readKnownSpace(reader, known, tasks === null ? [] : [{ key: "tasks", id: tasks }]) : await readOnePage(reader, page);
     if (contents.databases.length + contents.pages.length === 0) throw new BrainError("NOTION_READ_INCOMPLETE", say.nothing_reached, { unread: contents.unread });
     const space: SavedSpace = { format: SPACE_FILE_FORMAT, scope: page === null ? "space" : "page", started: formatTimestamp(now), finished: formatTimestamp(new Date(now.getTime() + reader.ms)), ...contents };
     await atomicCreateFile(place!.folder, place!.file, `${JSON.stringify(space)}\n`);
