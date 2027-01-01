@@ -86,6 +86,7 @@ The pass is done when every input that is waiting has been found and each of its
 - **a Notion filled before the brain:** when the plan's `first_list` isn't empty, the text of `brain sync list`, first of all and as it is (brain-sync references/first-list.md; default: it waits, and "go" isn't a yes to it);
 - each meeting's and input's pre-check blockers;
 - each accepted text to import and each row with no baseline (*Documents*, *Reports*), and *(Reports)* each Ask row, Report row to refresh and report What to fix, worded as [references/read-only-pass.md](references/read-only-pass.md), "The batch's questions on accepted text and reports", says;
+- *(Documents)* the text the user added to documents already in the brain, as `brain sync added` gives it (brain-sync references/added-text.md, "Ask"; default: it waits, and "go" isn't a yes to it);
 - the drop-folder list, all files selected, each with "keep as document? no / all / only …" (default **no**) when Documents is on;
 - each attachment, all selected, and each linked repo's files when there are more than 10;
 - each likely new version (default yes);
@@ -102,7 +103,7 @@ When nothing blocks, don't ask: say what you will do in one line and start. The 
 Every note, Document, report and question this run writes follows [the writing reference](../brain-query/references/writing.md) (decision 0081 §7); give its path to each sub-agent that analyses an input.
 
 0. **The backlog, once** (decision 0041): `brain proposal backlog` ([references/run-steps.md](references/run-steps.md), "Run step 0").
-1. **Pull and apply:** [references/run-steps.md](references/run-steps.md), "Run step 1": take in the list of a Notion filled before the brain when the user answered it, settle accepted wording, run `brain sync apply --input plan.json --take-edits`, say what its `edits` lists, and ask the corrections and finished tasks before any input. Conflicts the user didn't answer stay conflicts.
+1. **Pull and apply:** [references/run-steps.md](references/run-steps.md), "Run step 1": take in the list of a Notion filled before the brain when the user answered it, settle accepted wording, run `brain sync apply --input plan.json --take-edits`, say what its `edits` lists, take in the added text the user said yes to, and ask the corrections and finished tasks before any input. Conflicts the user didn't answer stay conflicts.
 1b. **After the apply, for each accepted Document or report imported** *(Documents, Reports)*: [references/run-steps.md](references/run-steps.md), "Run step 1b".
 1c. **Meetings without minutes** *(Notion)*, after the apply and before any input: make each meeting file a Meetings row (brain-ingest references/minutes.md §5), then write the minutes of each meeting the user said yes to, one at a time (minutes.md §3: the check, the append, the `minutes-written` log line and its commit). They stay New: this run doesn't ingest them.
 1d. **Your ticks** in each Ready Weekly row: `brain cleanup ticks --attended`, the noted items applied as the batch answered, then `ticks` again, as [references/weekly-ticks.md](references/weekly-ticks.md), "Run step 1d", says.

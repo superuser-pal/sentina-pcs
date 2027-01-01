@@ -14,7 +14,7 @@
     {
       "operation": "catch up: do everything that's waiting (decided reviews, reviewed meetings, the Inbox and its attachments, the ticks of a weekly row set Ready, the drop folder, linked repos, reports asked for), or undo a clean-up item (\"undo clean-up U2\")",
       "skill": "brain-catch-up",
-      "words": 4220
+      "words": 4262
     },
     {
       "operation": "ingest one input: reviewed minutes, a document, a web page, a pasted email or note, the Inbox, the drop folder, a linked repo",
@@ -34,7 +34,7 @@
     {
       "operation": "pull Notion edits and new rows, republish notes",
       "skill": "brain-sync",
-      "words": 2876
+      "words": 2890
     },
     {
       "operation": "answer a question from the brain, write a report on a subject, or \"make my context pack\"",

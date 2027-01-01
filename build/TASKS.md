@@ -429,10 +429,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] With no token, a value typed after the pull isn't overwritten: the render says what the page held, and the skill looks first. With the token, a value typed while the program waits on a 429 isn't either.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-809 · Text added to a document is asked about once · `todo`
+### CC-809 · Text added to a document is asked about once · `done` (#976)
 **Release:** 0.26.0
 **Changelog:** Text you add to a document that is already in your brain is noticed, and your agent asks you once whether to take it in.
-**Split from CC-768 on 2026-12-31.** It uses a command and a module of its own and nothing in `src/lib/sync.ts`, so it can be built beside CC-808 or CC-768. Its contract is written on CC-768's branch (`spec/cli/sync-added-text.md`), and waits for the author's answer on which documents it covers.
+**Live-only:** a line typed in a document of the test space is noticed by an agent through its own connection and asked about once (`r-text-added`); and a page with the user's lines is replaced with those lines kept, after the agent looked for comments, which no saved answer of Notion shows.
+**Split from CC-768 on 2026-12-31.** It uses a command and a module of its own and nothing in `src/lib/sync.ts`, so it can be built beside CC-808 or CC-768. Its contract is written on CC-768's branch (`spec/cli/sync-added-text.md`), and was corrected and built here on 2026-12-31: the page of a document whose text is a source's or the brain's was replaced with what the user typed on it, and now keeps it.
 **Output:** **the author's answer** of 2026-12-31 ("yes, ask me once at the next catch-up"), which amends [0062](../decisions/0062-changes-reach-the-brain-only-when-you-say-so.md): the next catch-up notices the text and asks once whether to take it in. **The plan's details, which the author may change:** several documents are one question, as 0191 §2 and §3 group; a no is kept for that addition, and text added after it is asked about anew; the question comes whatever the switch says; with nobody there it waits for the next session; "take in this document" stays; meetings and Inbox rows aren't watched. **"Asked once" needs a stored mark** of which text was asked about, and it holds no text. If it is a key in a file 0.25.0 reads, the row declares it (`spec/skills-delivery.md` §8.4), and CC-801 checks it.
 **With no token** ([0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §4): on the hosted connection no added text is noticed, and a catch-up says that Notion wasn't read, never that nothing changed.
 **Acceptance:**
