@@ -324,7 +324,7 @@ Encontré más de una copia de la plantilla en tu Notion:
 
 - "Your map is saved in your brain, but" → Tu mapa está guardado en tu cerebro, pero todavía no está en Notion: <what happened>. Podemos intentarlo otra vez ahora o cualquier otro día.
 - "Your map is in Notion: <link>. The page" → Tu mapa está en Notion: <link>. La página se llama «Lo que sabe tu cerebro» y se va llenando mientras trabajas. Échale un vistazo: si algo no está bien, dímelo aquí y lo arreglo en los dos sitios.
-- "Your map is in Notion: <link>. That link" → Tu mapa está en Notion: <link>. Ese enlace lleva a tus proyectos: no pude terminar la página que lo reúne todo, «Lo que sabe tu cerebro». No se ha perdido nada, y lo intentaré otra vez la próxima vez que escriba en tu Notion.
+- "Your map is in Notion: <link>. That link" → Tu mapa está en Notion: <link>. Ese enlace lleva a tus proyectos: no pude terminar la página que lo reúne todo, «Lo que sabe tu cerebro». No se ha perdido nada: lo que muestra está en tu cerebro.
 - "On Home, add a shortcut" → En Inicio, añade un acceso directo a cada uno de tus Dominios o Áreas en el bloque destacado Acceso rápido: escribe @ y elige su página.
 
 ### The minutes prompt

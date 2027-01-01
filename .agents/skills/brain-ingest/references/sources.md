@@ -4,7 +4,7 @@ The procedure for every input that isn't a meeting (decision 0032). **What the u
 
 **In a Spanish space** (`notion.language` is `es`), the names here are the English ones: every query and write takes the space's own, from `names` in `brain sync properties` (for Tasks, the mapped ones).
 
-**Without Notion** (not configured, or the Notion tools aren't available in this session): skip every *(Notion)* part. New notes and proposals reach Notion with the next sync; say so in the report. A capture needs Notion: if `brain status` shows `inbox` missing, skip the Inbox and tell the user to run the brain-connect-notion skill; other inputs go on.
+**Without Notion** (not configured, or the Notion tools aren't available in this session): skip every *(Notion)* part. In the report, say that new notes and proposals are in the brain and not in Notion; add "they go there with the next sync" only when `brain status`'s `notion_token.path` is `program`. A capture needs Notion: if `brain status` shows `inbox` missing, skip the Inbox and tell the user to run the brain-connect-notion skill; other inputs go on.
 
 ## The drop folder: "process my drop folder" (decision 0037)
 

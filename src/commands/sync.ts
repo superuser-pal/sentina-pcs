@@ -1,5 +1,5 @@
 import { assertNoProblems, isRecord, readJsonInput, type InputProblem } from "../lib/input.ts";
-import { buildPlan, HOLDING_IGNORED, LINKS_WAITING, pullProperties, parseEarlierRender, parsePlan, planHolds, record, render, renderPending, renderQuestionTask, renderTasks, unpublishDrafts } from "../lib/sync.ts";
+import { buildPlan, HOLDING_IGNORED, LINKS_WAITING, pullProperties, parseEarlierRender, goingOn, partlySent, parsePlan, planHolds, record, render, renderPending, renderQuestionTask, renderTasks, unpublishDrafts } from "../lib/sync.ts";
 import type { RenderItem, RowStates, Snapshot, SyncPlan } from "../lib/sync.ts";
 import { applyBoundPlan, parseVerified } from "../lib/sync-apply.ts";
 import { baselineOf, bindPlan, cutOffs, expectedDatabases, nextCutOff, outcomesOf, planRunSaver, pullRequired, readPull, recordPublication, recordSnapshot, requireApplicable, requireOwnPlan, requirePublishable, requireSamePull, type Binding } from "../lib/sync-pull.ts";
@@ -31,6 +31,8 @@ import { requireMigration0027 } from "../lib/notion-migrations.ts";
 import { mkdir, mkdtemp, readdir, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import type { Brain } from "../lib/brain.ts";
+import { readLog } from "../lib/runs.ts";
+import { mapUnderWay } from "../lib/setup.ts";
 import { NOTION_PACE, readNotion, Reader } from "../lib/notion-read.ts";
 import { repliesOfRun, SavedReplies, type RunReplies } from "../lib/saved-calls.ts";
 import { settledLines, settleWrites, unsureSettlement, type Settlement } from "../lib/notion-settle.ts";
@@ -484,11 +486,18 @@ function renderMode(options: Record<string, unknown>): RenderMode {
 const NOT_WITH_UNPUBLISH = ["changed", "ids", "first", "preview", "pending", "skip-conflicted", "row-state", "rewrite"];
 const NO_PLAN = staysEnglish("A publication needs the run's pull: read Notion (with your Notion token saved: brain sync pull, then brain sync plan; without it: brain sync snapshot, then brain sync plan) and give its plan with --plan. To only look, use --preview");
 
-function requireFirst(workspace: Workspace, items: readonly RenderItem[]): RenderItem[] {
+function requireFirst(workspace: Workspace, items: readonly RenderItem[], underWay: boolean): RenderItem[] {
   const linkedOnly = new Set(workspace.notes.filter((note) => note.attributes.notion !== undefined && neverCompared(note)).map((note) => note.id));
-  const published = workspace.notes.some((note) => note.attributes.notion !== undefined && !linkedOnly.has(note.id)) || factoriesOf(workspace.config).some((factory) => factory.notion !== undefined);
-  if (published || items.some((item) => item.action !== "create" && !linkedOnly.has(item.id))) throw pullRequired("NOT_FIRST", staysEnglish("The brain already has something in Notion, so this is no first publication: read Notion (with your Notion token saved: brain sync pull, then brain sync plan; without it: brain sync snapshot, then brain sync plan) and render with --plan"));
-  return items.filter((item) => item.action !== "create");
+  const published = workspace.notes.some((note) => note.attributes.notion !== undefined && !linkedOnly.has(note.id));
+  const factories = factoriesOf(workspace.config).some((factory) => factory.notion !== undefined);
+  if (factories || (!underWay && (published || items.some((item) => item.action !== "create" && !linkedOnly.has(item.id))))) throw pullRequired("NOT_FIRST", staysEnglish("The brain already has something in Notion, so this is no first publication: read Notion (with your Notion token saved: brain sync pull, then brain sync plan; without it: brain sync snapshot, then brain sync plan) and render with --plan"));
+  return items.flatMap((item) => item.action === "create" ? [partlySent(item)] : linkedOnly.has(item.id) ? [] : goingOn(workspace, item) ?? []);
+}
+
+function alreadyThere(workspace: Workspace, ids: readonly string[] | undefined, data: ReturnType<typeof render> | ReturnType<typeof renderPending>, sent: readonly RenderItem[]): string[] {
+  const going = new Set([...sent, ...data.skipped].map((item) => item.id));
+  const asked = ids?.filter((id) => typeof workspace.get(id)?.attributes.notion === "string") ?? data.items.map((item) => item.id);
+  return [...new Set(asked)].filter((id) => !going.has(id));
 }
 
 function withoutHoldsOn(plan: SyncPlan, page: string): SyncPlan {
@@ -558,9 +567,10 @@ export const syncRenderCommand: Command = {
     const rewritten = options.rewrite === true ? pageToRewrite(workspace, ids) : null;
     const data = earlier === undefined ? render(workspace, now, ids, holds, rowStates, rewritten === null ? undefined : given!.plan) : { ...renderPending(workspace, now, earlier, holds), warnings: [] };
     const joined = (item: RenderItem): boolean => { const note = workspace.get(item.id); return note !== undefined && onlyJoined(note); };
-    const linked = new Set((mode === "first" ? requireFirst(workspace, data.items) : data.items.filter(joined)).map((item) => item.id));
+    const first = mode === "first" ? requireFirst(workspace, data.items, mapUnderWay(brain!.config, await readLog(brain!.root), workspace.notes)) : null;
+    const linked = new Set(first === null ? data.items.filter(joined).map((item) => item.id) : alreadyThere(workspace, ids, data, first));
     const held = given === undefined ? data : holdRows(rewritten === null ? given.plan : withoutHoldsOn(given.plan, rewritten), options["skip-conflicted"] === true, data.items, data.skipped);
-    const toSend = held.items.filter((item) => !linked.has(item.id));
+    const toSend = (first ?? held.items).filter((item) => !linked.has(item.id));
     const skipped = [...held.skipped, ...[...linked].map((id) => ({ id, reason: staysEnglish("ALREADY_IN_NOTION") }))];
     const named = toSend.map((item) => renderForSpace(spaceLanguage(brain!.config), item));
     const items = mode === "preview" ? named.map(({ published: _published, ...item }) => item) : named;

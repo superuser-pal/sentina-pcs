@@ -10,7 +10,7 @@ spec/connected-workflows.md §16 (decision 0133 §9, the author's answers of 202
 | work on this folder, connected to a Project or an Area | a work item of its workflow, with the user's yes (SKILL.md step 5): reconcile makes its task |
 | work on this folder, standard | the folder's own tracker (SKILL.md section 2) |
 | any other to-do, or someone else's commitment ("call Felix Friday about the Kessel proposal", "Ana sends the logo Monday") | Tasks, placed as in the brain: its Project or Area; for a commitment, Waiting On and the person's name |
-| anything else for the brain: an idea, a fact or a decision about something the brain holds, a new person, project or goal, "read this later: <link>" | an Inbox capture (below), which the brain takes in at its next catch-up |
+| anything else for the brain: an idea, a fact or a decision about something the brain holds, a new person, project or goal, "read this later: <link>" | an Inbox capture (below), which the brain takes in at the next catch-up that reads Notion. With no Notion token and none of your tools named `API-…`, none does: say brain-sync's references/no-token.md's line for it |
 | "remember that I…" | a memory, through `brain-query`'s closing review ("wrap up") |
 | a plan, a brief, a decision record or a document of this folder's work | the folder, its own way: never a Notion row |
 | status, priority, dates | Notion only |

@@ -240,6 +240,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-800 | A session starts from the latest copy, and from the brain alone | `spec/cli/{status-line,upgrade,status}.md`, `spec/setup.md` §15, `src/commands/{status-line,run-due}.ts`, `src/lib/{backup,upgrade*}.ts`, `templates/brain/.claude/settings.json`, tests | now; before CC-772, CC-784, CC-786 and CC-788 |
 | CC-804 | Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds | `tests/{notion-page,sync-brief,sync-row}*.ts`, `scripts/guards.mjs`, `.claude/agents/builder.md` | now; before CC-768 |
 | CC-807 | Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first | `.claude/agents/{builder,pr-reviewer}.md`, `scripts/guards.mjs`, `scripts/test-package.mjs`, `tests/scripts-{guards,test-package}.test.mjs` | after CC-804 |
+| CC-812 | The last sentences that are untrue without a Notion token | `src/commands/sync.ts`, `src/lib/{sync,notion-write,setup}.ts`, `src/text/table.ts`, `spec/cli/{sync-render,sync-publish,notion-token}.md`, `spec/setup.md`, `brain/{brain-setup,brain-sync,brain-query,brain-apply,brain-ingest}/`, one or two lines in four other skills | after CC-805, CC-767 and CC-782; before CC-786 |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -705,6 +706,13 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - `docs/chatgpt.md` 11, and `README.md` 15 ("you see it in Notion"), which has its Spanish in `docs/es/README.md`.
 
 They were found by their wording, so the guides are read once more for others.
+
+**Found in CC-812, the same class** (each also in its Spanish page):
+- `README.md` 62 ("During setup you give your brain a key to your Notion. Then it shows you one list"): only with the token.
+- `brain/brain-howto/references/guide.md`: 175, 246, 259, 328, 345, 347, 355, 531, 822 and 1207 (what the next catch-up reads or takes in); 233, 270, 342, 1107 and 1196 (edits and new rows that a sync brings in); 589, 954, 961, 1025 and 1180 (the next publish). `everyday-guide.md`: 43.
+- `docs/setup.md`: 177 and 575 (Ready, and what the catch-up does); 744, 751 and 809 (the next publish); 883. `PRIVACY.md`: 81.
+- `docs/meetings-from-other-tools.md`: 66 and 74. `docs/chatgpt.md`: 12, 13 and 60.
+- New to tell: a map that stopped halfway in setup goes on where it was, also without a token.
 **Acceptance:**
 - [ ] No guide names what left (a test over the names of [0194](../decisions/0194-what-leaves-in-0-26-0.md) and [0195](../decisions/0195-twelve-skills-in-one-repository.md)).
 - [ ] Each step in the guides was followed once on the candidate's package.
@@ -946,6 +954,16 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] `npm run guards` runs the added test files, and ends in under a minute.
 - [ ] `npm run guards` fails when a command is on no list, or a setting is missing where going back is explained.
 - [ ] When the package's check and its clean-up both fail, both errors are shown, the first one whole, and the check fails.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-812 · The last sentences that are untrue without a Notion token · `in progress`
+**Release:** 0.26.0
+**Changelog:** If setup stops while it puts your map in Notion, it goes on from there, with or without a Notion token: nothing is made twice, and what you changed in Notion meanwhile stays. Without a token, your agent no longer promises that a later catch-up or publish will do what needs one.
+**Output:** (1) `sync render --first` goes on with a map that wasn't shown yet: it gives the missing pages and, for a page already recorded, only the relations that lack pages, each written only while the page holds what was recorded. (2) Six untrue sentences found in CC-805's report, and those of the same class in the other skills, corrected in English and Spanish with the lines of brain-sync's `references/no-token.md`. (3) What the guides must change, listed in CC-790.
+**Acceptance:**
+- [ ] A map stopped before or after any page or relation, and gone on with once or twice, is the same as in one go, with the program's writes and with the agent's (a test cuts at each write).
+- [ ] Going on never makes again a page the user put in the trash, never changes a relation or a text they set, gives nothing to a row that was only joined, and names what it left. Once the map was shown, a publication needs its pull again.
+- [ ] With no token on the hosted connection, no skill promises that a later catch-up or publish does what needs a read of Notion, and the table command doesn't say that the brain's own rows come in, in either language (tests).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ## 0.26.x — The clean-up

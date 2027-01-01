@@ -32,7 +32,7 @@ ChatGPT or Claude can fill a person's Notion before the brain is installed. What
 3. `brain index`, `brain views`, `brain lint`, and commit all of it, `_assistant/taken-in.json` and `brain.json` included: `sync: <n> from Notion (undo <n>)`.
 4. **Then plan again** before any apply (what was joined and differs is asked as an edit in Notion): `brain sync plan --input <the same snapshot.json> --output <a new file>`, and use only that plan.
 
-What waits is asked again at the next catch-up. What stays in Notion isn't. A link to one of those stays in Notion as it is (`LINK_NOT_IN_BRAIN` in a plan): say nothing about it.
+What waits is asked again at the next catch-up that reads Notion. What stays in Notion isn't. A link to one of those stays in Notion as it is (`LINK_NOT_IN_BRAIN` in a plan): say nothing about it.
 
 **A command that was cut** is finished by the next brain command, whichever it is. A warning `TAKEN_IN_FINISHED` says what came in or went out: tell the user, and commit it.
 
@@ -43,7 +43,7 @@ What waits is asked again at the next catch-up. What stays in Notion isn't. A li
 - **`DIRTY_TREE`:** a note it takes out has a change that isn't committed yet. Commit it, so it stays in the history, and run it again.
 - Then `brain index`, `brain views`, `brain lint` and the commit: `sync: undo <n>`.
 
-"Show me again what stayed in Notion" («muéstrame otra vez lo que se quedó en Notion»): `brain sync list-again`, commit, then a new pull and "Show it".
+"Show me again what stayed in Notion" («muéstrame otra vez lo que se quedó en Notion»): `brain sync list-again`, commit, then a new pull and "Show it". With no Notion token and none of your tools named `API-…` there is no new pull: don't run it, say [no-token.md](no-token.md)'s line, and leave the last sentence out of an undo's `text`.
 
 ## Two computers
 

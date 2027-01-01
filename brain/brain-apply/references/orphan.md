@@ -9,7 +9,7 @@ The page of the project "Site relaunch" is gone from Notion, or the brain can no
   b) publish it again: a new page
   c) keep the note as it is (recommended: nothing is lost either way, and I won't ask again)
 ```
-**a** is `fix` with `[{ "archive": true }]`, **b** `fix` with `[{ "publish_again": true }]`. Each is taken only once the brain's latest read of Notion is applied: an item `failed` with `READ_NOT_APPLIED` waits, so say "I'll do it after the next sync" and ask again then. A page that came back withdraws the question (`PAGE_BACK`).
+**a** is `fix` with `[{ "archive": true }]`, **b** `fix` with `[{ "publish_again": true }]`. Each is taken only once the brain's latest read of Notion is applied: an item `failed` with `READ_NOT_APPLIED` waits, so say "I'll do it after the next sync" and ask again then (with no Notion token and none of your tools named `API-…`, say the first line of brain-sync's references/no-token.md instead). A page that came back withdraws the question (`PAGE_BACK`).
 
 **`no_note`**, a page whose note is gone from the brain:
 ```
