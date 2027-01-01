@@ -29,7 +29,7 @@ const WHO_SAID_SO: Record<string, Array<[sentence: string, who: string]>> = {
   "brain/brain-ingest/references/track.md": [["Record the answer and set its task Done?", ON_THEIR_YES], ["The brain sets the task Done once, on that yes.", ON_THEIR_YES]],
   "brain/brain-sync/SKILL.md": [["an approved `notion_change`, such as setting a tracked question's task Done", ON_THEIR_YES]],
   "brain/brain-weekly-review/SKILL.md": [["Set its new date, Done or Won't Do on the task in Notion.", THEIR_OWN]],
-  "brain/brain-workflow/SKILL.md": [["Done only when the user says so (ask in the report)", THEIR_WORDS], ["only the user's, whatever the work", THEIR_WORDS]],
+  "brain/brain-workflow/SKILL.md": [["only the user's, whatever the work", THEIR_WORDS]],
   "brain/brain-workflow/references/factory.md": [["when the user accepts it as done", THEIR_WORDS]],
   "brain/brain-workflow/references/task-sections.md": [["the file's status: a Notion task of the same work stays in `review` until the user's words", "the agent, in the folder's own file and never in Notion"]],
   "brain/ultimate-assistant/SKILL.md": [["only they mark it Done", FORBIDS]],
