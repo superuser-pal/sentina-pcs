@@ -71,10 +71,11 @@ test("what the first reply's line said isn't said again by a skill's own warning
 
 test("the rules block and attended catch-up alone ask the backup (0189 §4, 0198 §6)", () => {
   const files = readdirSync(resolve(root, "brain"), { recursive: true }).map((path) => `brain/${path.replaceAll("\\", "/")}`).filter((path) => path.endsWith(".md"));
-  const catchUp = "brain/brain-catch-up/SKILL.md";
+  const catchUp = "brain/brain-catch-up/references/read-only-pass.md";
   assert.deepEqual(files.filter((path) => read(path).includes("status-line --session")), [catchUp]);
   const probe = read(catchUp).split("\n").find((line) => line.includes("status-line --session"));
-  assert.match(probe, /attended catch-up.*status-line --session --json --brain \..*data\.backup\.says.*Skip this command in a scheduled run/);
+  assert.match(probe, /With the user here.*status-line --session --json --brain \..*data\.backup\.says.*Skip it in a scheduled run/);
+  assert.match(read("brain/brain-catch-up/SKILL.md"), /1\. \*\*Status\.\*\* Run `brain status` and note what \[references\/read-only-pass\.md\].*"Step 1\.1"/);
   const project = { id: "prj-4z086p0f", attributes: { title: "Harbor" } };
   const linked = instructionBlock(project, undefined, ["brain-query", "brain-tasks"], true, [], undefined, "Harbor factory");
   assert.match(linked, /This folder is the Factory \*\*Harbor factory\*\*/);

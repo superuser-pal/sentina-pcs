@@ -63,8 +63,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "5bf8014102eeda07b7687d15b396527a54b87fc18958784df2845d1fea4ad3ff",
-          "bytes": 29371
+          "sha256": "c320543d74699d9100f34eb124140de52761b693c0417c377ed6260d6f27bce4",
+          "bytes": 29155
         },
         {
           "path": "references/closed-tasks.md",
@@ -83,8 +83,8 @@
         },
         {
           "path": "references/read-only-pass.md",
-          "sha256": "98ae76a214be4086a30d031d8b7ce5a0a4d9b75cc304a3663f42dad57ae5d0f8",
-          "bytes": 19097
+          "sha256": "860a8f0972e776b492f9774b4b6f517298b2df78e3b8bc332df84d68bcb38773",
+          "bytes": 19320
         },
         {
           "path": "references/run-steps.md",
@@ -156,8 +156,8 @@
         },
         {
           "path": "references/databases.md",
-          "sha256": "19e39e4aee857538cd58d7422182aca82edde58d2e39e0dc1019197abeaeddaa",
-          "bytes": 9712
+          "sha256": "cf76c4566900a198cdb44c2cebd651c55419e82319c311b0bdd48b8df92659e9",
+          "bytes": 9821
         },
         {
           "path": "references/menu.md",
@@ -336,8 +336,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7629d25a11b58183188e45b337373d95ace8f87bc74d692919cb836bf0e17363",
-          "bytes": 20578
+          "sha256": "f5d50ee5a6941fff2fb933ebb1401ca40021fb37979a497854f0eeb60d597549",
+          "bytes": 18776
         },
         {
           "path": "references/grilling.md",
@@ -351,8 +351,13 @@
         },
         {
           "path": "references/memory.md",
-          "sha256": "697c1fecca45b5978db9b8ed2f755dbe1ce90535d12f6e5ca45eb82af606c9fa",
-          "bytes": 17353
+          "sha256": "cda51b90881814ca6c922259c227979cf976f9a7d725f6ea637cdfadde9583a3",
+          "bytes": 17520
+        },
+        {
+          "path": "references/place.md",
+          "sha256": "1bc727597a005eca7ddcfbf3186535638f0657626ef6f91670d381a8acf9ad67",
+          "bytes": 2791
         },
         {
           "path": "references/questions.md",

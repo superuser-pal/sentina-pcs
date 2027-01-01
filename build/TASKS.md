@@ -917,7 +917,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 ### CC-798 · The agent opens the brief first, and says what it doesn't know · `done` (#995)
 **Release:** 0.26.0
 **Changelog:** When your agent finds nothing, it tells you when it last read Notion, and it asks when two projects have similar names.
-**Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §1, §2, §4 and the words of §5, `spec/cli/index.md` first: the line that closes "Your structure" (`LOOKUP` in `src/lib/structure.ts`) and brain-query's steps: the place; the question when `unresolved` lists two projects; "Notion last read on…" with a "nothing" or a "latest" answer; the changes that wait; tasks and statuses read again in this session too. brain-catch-up gets one line for CC-800's check of the backup. The rules block isn't touched: CC-787 gets its words in the PR, under "For the rules block".
+**Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §1, §2, §4 and the words of §5, `spec/cli/index.md` first: the line that closes "Your structure" (`LOOKUP` in `src/lib/structure.ts`) and brain-query's steps (the place and its tasks in `references/place.md`, which only a request that names a place reads): the place; the question when `unresolved` lists two projects; "Notion last read on…" with a "nothing" or a "latest" answer; the changes that wait; tasks and statuses read again in this session too. brain-catch-up gets one line for CC-800's check of the backup. The rules block isn't touched: CC-787 gets its words in the PR, under "For the rules block".
 **Live-only:** the phrases, each in Claude Code and Codex, on the made-up reference brain, and first on 0.25.0 to compare. They run beside the live test; its list takes one only if CC-791 finds room.
 
 | Phrase | What must happen |
@@ -932,7 +932,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 | "Add a task to call Sam for Harbor" | The task, and no line |
 
 **Acceptance:**
-- [ ] Each phrase does what the table says, in both agents, and 0.25.0's results are kept beside them.
+- [ ] The text both agents read gives each case of the table its step: the brief first, the question, no match, a finished place, a second place, and filing alone. Two scenarios and their checks are written. What the agents do with the phrases, beside 0.25.0's results, is **Live-only** above.
 - [ ] A "nothing" answer names the day Notion was last read.
 - [ ] In a scheduled run no line is said.
 - [ ] The rules block has no more words than before, and a linked folder's block is the same byte for byte.

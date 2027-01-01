@@ -14,7 +14,7 @@
     {
       "operation": "catch up: do everything that's waiting (decided reviews, reviewed meetings, the Inbox and its attachments, the ticks of a weekly row set Ready, the drop folder, linked repos, reports asked for), or undo a clean-up item (\"undo clean-up U2\")",
       "skill": "brain-catch-up",
-      "words": 4305
+      "words": 4272
     },
     {
       "operation": "ingest one input: reviewed minutes, a document, a web page, a pasted email or note, the Inbox, the drop folder, a linked repo",
@@ -39,12 +39,12 @@
     {
       "operation": "answer a question from the brain, write a report on a subject, or \"make my context pack\"",
       "skill": "brain-query",
-      "words": 3364
+      "words": 3121
     },
     {
       "operation": "test a plan (\"grill me on…\"), write questions for someone (\"what do I need to ask…\"), \"research this\"",
       "skill": "brain-query",
-      "words": 3364
+      "words": 3121
     },
     {
       "operation": "link a repo with its kit, show, change or unlink a link, check its health, show its tasks, start a new repo",
