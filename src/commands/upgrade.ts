@@ -14,7 +14,7 @@ import { installLine } from "../lib/install-line.ts";
 import { ownNames } from "../lib/own-skills.ts";
 import { rulesBlock } from "../lib/product-files.ts";
 import { KEPT_SETTINGS, keptSettings, keptSettingsText, putSettingsBack } from "../lib/added-settings.ts";
-import { stepBack, weeklyRowsLines } from "../lib/step-back.ts";
+import { namedLines, stepBack } from "../lib/step-back.ts";
 import { comparableLock } from "../lib/own-skills-write.ts";
 import { failedWrite, keepEvidence, writeLog } from "../lib/journal.ts";
 import { isRecord } from "../lib/input.ts";
@@ -483,7 +483,7 @@ async function goBack({ args, brain, now, environment }: CommandContext): Promis
   const lines = back.already
     ? [say.already(back.to)]
     : [say.files(dryRun, back.files.length, back.from, back.to), ...(back.settings.length === 0 ? [] : [say.settings(back.settings.map(({ path }) => path).join(", "))]), ...(back.your_lines.length === 0 ? [] : [say.your_lines(back.your_lines.map(({ title }) => title).join(", "))])];
-  lines.push(...weeklyRowsLines(back.weekly_rows));
+  lines.push(...namedLines(back));
   return { data: { dry_run: dryRun, ...back, backup, next }, human: `${[...lines, ...next].join("\n")}\n` };
 }
 

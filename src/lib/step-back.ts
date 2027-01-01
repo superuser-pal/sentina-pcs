@@ -8,11 +8,14 @@ import { isRecord } from "./input.ts";
 import { commitJournaled } from "./journal.ts";
 import { readMigration } from "./migration-record.ts";
 import { pendingCorrections } from "./notion-corrections.ts";
+import { isTaskWrite, openWriteRecord, type OpenWrite } from "./notion-write.ts";
+import type { Note } from "./notes.ts";
 import { label, manifestDatabase, normalName, notionManifest } from "./notion-manifest.ts";
+import { contextFor, requireSuppressions } from "./suppressions.ts";
 import { foldersNamed, ownNames, SKILL_FILE } from "./own-skills.ts";
 import { holds } from "./own-skills-write.ts";
 import { rulesBlock } from "./product-files.ts";
-import { loggedTitle } from "./proposal-read.ts";
+import { loggedTitle, nameOf } from "./proposal-read.ts";
 import { assertPlainPath, PRODUCT_FILES, type InstalledProduct } from "./skills.ts";
 import { guardPin, LOCK, parseLock, readLock, type Lock } from "./skills-pin.ts";
 import { comparePrecedence } from "./skills-range.ts";
@@ -22,7 +25,8 @@ import { isNoise, listFiles, pruneEmpty, readFileIfRegular } from "./tree-files.
 import { gitUnreadable } from "./unreadable.ts";
 import { git, gitContext } from "./upgrade-git.ts";
 import { needsLines, upgradeNeeds, type NeedItem } from "./upgrade-needs.ts";
-import { baselineBefore026, oldTextInNotion, rowToWrite, weeklyRowName } from "./sync.ts";
+import { baselineBefore026, heldWithNoPage, oldTextInNotion, rowToWrite, weeklyRowName } from "./sync.ts";
+import { editsStillIn, type EditsReply } from "./taken-edits.ts";
 import { isoWeek, localDate, readState } from "./weekly-state.ts";
 import { Workspace } from "./workspace.ts";
 import { staysEnglish } from "../text/language.ts";
@@ -35,14 +39,19 @@ const LINES = "@lines";
 const CARRIED = "@carried";
 
 export interface BackWait { kind: "notion_migration" | "agent_field" | "fact_deletion" | "kept_settings" | "name_taken" | "added_file"; what: string; do: string; skill?: string; paths?: string[] }
-export interface StepBack {
+export interface Named {
+  weekly_rows: Array<{ id: string; week: string; title: string; notion: string; at: "next_publish" | "next_change" }>;
+  edits_in: EditsReply[];
+  held_links: Array<{ id: string; title: string; notion: string | null; property: string; waits_for: Array<{ id: string; title: string }> }>;
+  unsure_pages: Array<{ id: string; title: string }>;
+}
+export interface StepBack extends Named {
   from: string;
   to: string;
   already: boolean;
   files: Array<{ path: string; action: "created" | "updated" | "removed" }>;
   settings: SettingTakenOut[];
   your_lines: Array<{ id: string; title: string; notion: string | null }>;
-  weekly_rows: Array<{ id: string; week: string; title: string; notion: string; at: "next_publish" | "next_change" }>;
 }
 export interface BackInput { brain: Brain; product: InstalledProduct; home: string | undefined; now: Date; dryRun: boolean; added?: readonly AddedSetting[] }
 
@@ -100,8 +109,12 @@ async function notionWaits(root: string, config: Readonly<Record<string, unknown
 
 function deletionsWaiting(workspace: Workspace): BackWait[] {
   const say = backTexts();
-  return [...pendingCorrections(workspace).values()].filter(({ attributes }) => attributes.after === null && String(attributes.field).startsWith("facts."))
-    .map((proposal) => ({ kind: "fact_deletion", what: say.fact_deletion(loggedTitle(proposal, workspace)), do: say.fact_deletion_do }));
+  const agreed = workspace.notes.filter(({ type, attributes }) => type === "proposal" && attributes.kind === "notion_correction" && attributes.status === "approved");
+  const deletes = ({ attributes }: Note): boolean => attributes.after === null && String(attributes.field).startsWith("facts.");
+  return [
+    ...[...pendingCorrections(workspace).values()].filter(deletes).map((proposal): BackWait => ({ kind: "fact_deletion", what: say.fact_deletion(loggedTitle(proposal, workspace)), do: say.fact_deletion_do })),
+    ...agreed.filter(deletes).map((proposal): BackWait => ({ kind: "fact_deletion", what: say.fact_deletion_agreed(loggedTitle(proposal, workspace)), do: say.fact_deletion_agreed_do })),
+  ];
 }
 
 async function underOldNames(root: string, earlier: Earlier, current: Lock): Promise<BackWait[]> {
@@ -128,13 +141,21 @@ async function underOldNames(root: string, earlier: Earlier, current: Lock): Pro
   return waits;
 }
 
-export const weeklyRowsLines = (rows: StepBack["weekly_rows"]): string[] => rows.length === 0 ? [] : [backTexts().weekly_rows(rows.map(({ title }) => title).join(", "))];
+export function namedLines({ weekly_rows: rows, edits_in: edits, held_links: held, unsure_pages: unsure }: Named): string[] {
+  const say = backTexts();
+  return [
+    ...(edits.length === 0 ? [] : [say.edits_in(edits.map(({ text }) => text).join("\n"))]),
+    ...(held.length === 0 ? [] : [say.held_links(held.map(({ title, property, waits_for }) => say.held_link(title, property, waits_for.map((one) => one.title).join(", "))).join("\n"))]),
+    ...(unsure.length === 0 ? [] : [say.unsure_pages(unsure.map(({ title }) => title).join(", "))]),
+    ...(rows.length === 0 ? [] : [say.weekly_rows(rows.map(({ title }) => title).join(", "))]),
+  ];
+}
 
-function refuseWaiting(waits: readonly BackWait[], items: readonly NeedItem[], lines: readonly string[], weeklyRows: StepBack["weekly_rows"]): void {
+function refuseWaiting(waits: readonly BackWait[], items: readonly NeedItem[], lines: readonly string[], named: Named): void {
   if (waits.length + items.length === 0) return;
   const say = backTexts();
   const head = `${say.stopped} ${needsTexts().count(waits.length + items.length)}.`;
-  throw new BrainError("UPGRADE_NEEDS_YOU", head, { items: [...waits, ...items], weekly_rows: weeklyRows }, [head, ...waits.flatMap((wait) => [`  ${wait.what}`, `    ${wait.do}`]), ...lines, ...weeklyRowsLines(weeklyRows), say.then_again].join("\n"));
+  throw new BrainError("UPGRADE_NEEDS_YOU", head, { items: [...waits, ...items], ...named }, [head, ...waits.flatMap((wait) => [`  ${wait.what}`, `    ${wait.do}`]), ...lines, ...namedLines(named), say.then_again].join("\n"));
 }
 
 async function restoreProductFiles(workspace: Workspace, earlier: Earlier, current: Lock): Promise<string[]> {
@@ -196,6 +217,38 @@ function sendNothingOver(workspace: Workspace): void {
   }
 }
 
+function titlesIn(workspace: Workspace): (note: Note) => string {
+  const context = contextFor(workspace.notes, requireSuppressions(workspace.root));
+  return (note) => nameOf(note, context);
+}
+
+function linksHeldWithNoPage(workspace: Workspace): Named["held_links"] {
+  const title = titlesIn(workspace);
+  return workspace.notes.flatMap((note) => {
+    const waiting = heldWithNoPage(workspace, note);
+    return [...new Set(waiting.map(({ property }) => property))].map((property) => ({
+      id: note.id, title: title(note), notion: typeof note.attributes.notion === "string" ? note.attributes.notion : null, property,
+      waits_for: waiting.filter((link) => link.property === property).map(({ id }) => ({ id, title: title(workspace.get(id)!) })),
+    }));
+  });
+}
+
+async function unlinkedTexts(workspace: Workspace, now: Date): Promise<Array<{ note: Note; made: OpenWrite }>> {
+  const creates = (await openWriteRecord(workspace.root, () => now)).all().filter((entry) => !isTaskWrite(entry) && (entry.sending ?? entry.last).action === "create" && (entry.sending ?? entry.last).database === "documents" && entry.event !== "not-made");
+  const lastOf = new Map(creates.map((made) => [made.note, made]));
+  return [...lastOf].flatMap(([id, made]) => { const note = workspace.get(id); return note === undefined || typeof note.attributes.notion === "string" || made.event === "refused" ? [] : [{ note, made }]; });
+}
+
+function linkMadePages(workspace: Workspace, unlinked: ReadonlyArray<{ note: Note; made: OpenWrite }>): void {
+  for (const { note, made } of unlinked) if (made.page_id !== null) {
+    const document = workspace.edit(note);
+    document.attributes.notion = made.page_id;
+    workspace.save(note.path, document);
+  }
+}
+
+const stillOut = ({ made }: { made: OpenWrite }): boolean => made.page_id === null && (made.event === "sending" || made.event === "unknown");
+
 function forgetLines(workspace: Workspace): StepBack["your_lines"] {
   const yours: StepBack["your_lines"] = [];
   for (const note of workspace.notes) {
@@ -250,9 +303,11 @@ export async function stepBack({ brain, product, home, now, dryRun, added = ADDE
   const pkg = packageSnapshot(product.root, product.version);
   const needs = wasBack ? null : await upgradeNeeds({ root, config, old: current, pinned: true, manifest: current.snapshot, folder: pkg.folder, templates: join(product.root, "templates/brain"), running: current.installed_by, home });
   if (!wasBack) waits.push(...await underOldNames(root, earlier, current));
-  const weeklyRows = rowsWrittenWhole(workspace, now);
-  refuseWaiting(waits, needs?.items ?? [], needs === null ? [] : needsLines(needs), weeklyRows);
+  const unlinked = await unlinkedTexts(workspace, now);
+  const named: Named = { weekly_rows: rowsWrittenWhole(workspace, now), edits_in: editsStillIn(workspace), held_links: linksHeldWithNoPage(workspace), unsure_pages: unlinked.filter(stillOut).map(({ note }) => ({ id: note.id, title: titlesIn(workspace)(note) })) };
+  refuseWaiting(waits, needs?.items ?? [], needs === null ? [] : needsLines(needs), named);
 
+  linkMadePages(workspace, unlinked);
   sendNothingOver(workspace);
   const yourLines = forgetLines(workspace);
   const taken = takeOutSettings(config, added);
@@ -276,5 +331,5 @@ export async function stepBack({ brain, product, home, now, dryRun, added = ADDE
     const left = new Set(snapshot.skills.map((skill) => skill.name));
     for (const { name } of current.snapshot.skills) if (!left.has(name)) for (const tree of TREES) await pruneEmpty(join(root, tree, name), true);
   }
-  return { from: product.version, to, already, files, settings: taken.settings, your_lines: yourLines, weekly_rows: weeklyRows };
+  return { from: product.version, to, already, files, settings: taken.settings, your_lines: yourLines, ...named };
 }

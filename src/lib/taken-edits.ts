@@ -217,9 +217,11 @@ function valuesOf(workspace: Workspace, { edits = [], lifecycle = [] }: TakenEnt
 
 const stands = (one: One | { property: string | null }): one is One => "target" in one;
 
-function replyOf(workspace: Workspace, entry: TakenEntry): EditsReply {
+export const editsStillIn = (workspace: Workspace): EditsReply[] => (readTakenIn(workspace.root)?.taken ?? []).map((entry) => replyOf(workspace, entry, new Set(entry.back))).filter(({ items }) => items.length > 0);
+
+function replyOf(workspace: Workspace, entry: TakenEntry, without: ReadonlySet<string> = new Set()): EditsReply {
   const say = notionEditsTexts();
-  const values = valuesOf(workspace, entry).filter(stands);
+  const values = valuesOf(workspace, entry).filter(stands).filter(({ id }) => !without.has(id));
   const line = ({ shown }: One): string => say.changed(shown.title, shown.property, shown.fresh ? say.fresh : shown.brain, shown.notion);
   const text = values.length === 1 ? say.came_in_one(line(values[0]!), entry.n) : say.came_in(values.map((one) => say.lettered(one.letter, line(one))).join("\n"), entry.n);
   return { n: entry.n, items: values.map(({ letter, id, target, property }) => ({ letter, id, target, property })), text };
