@@ -61,9 +61,16 @@ function linksOf(program) {
   return all;
 }
 
+function packageOf(path) {
+  const inside = path.match(/^(.*\/node_modules)\/((?:@[^/]+\/)?[^/]+)\//);
+  if (inside === null) return [];
+  const own = join(inside[1], inside[2]);
+  return [existsSync(join(own, "node_modules")) ? own : inside[1]];
+}
+
 function readable(program, home) {
   const prefix = (file) => { const folder = dirname(dirname(file)); return isWithin(folder, home) ? file : folder; };
-  return [TOOL, real(join(TOOL, "node_modules")), prefix(realpathSync.native(process.execPath)), ...linksOf(program), realpathSync.native(program)];
+  return [TOOL, real(join(TOOL, "node_modules")), prefix(realpathSync.native(process.execPath)), ...linksOf(program), realpathSync.native(program), ...packageOf(realpathSync.native(program))];
 }
 
 export function profileOf({ work, denied, program, ports, home, terminal = null, writes = true }) {

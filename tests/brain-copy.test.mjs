@@ -579,6 +579,29 @@ test("a program that is a link from the copy to another place isn't started, nor
   await assert.rejects(it.run([join(it.to, "tmp", "folder")], UNSEARCHED), /there is no program/);
 });
 
+test("a program installed with npm below the home folder runs with its own files, and its neighbours stay closed", ONLY_MACOS, async (context) => {
+  const it = await world(context);
+  await it.make();
+  const holds = (path, text, mode = 0o644) => { mkdirSync(join(path, ".."), { recursive: true }); writeFileSync(path, text, { mode }); };
+  const dependency = { "package.json": '{"name":"words","type":"module","exports":"./index.js"}', "index.js": 'export default "its own files";\n' };
+  for (const [prefix, beside] of [["nested", false], ["hoisted", true]]) {
+    const modules = join(it.home, prefix, "lib", "node_modules");
+    const own = join(modules, "@made-up", "tool");
+    holds(join(own, "package.json"), '{"name":"@made-up/tool","type":"module"}');
+    holds(join(own, "bin", "tool.js"), '#!/usr/bin/env node\nimport { readFileSync } from "node:fs";\nimport said from "../src/said.js";\nconst open = process.argv.slice(2).filter((path) => { try { readFileSync(path); return true; } catch { return false; } });\nconsole.log(said, open.length);\n', 0o755);
+    holds(join(own, "src", "said.js"), 'export { default } from "words";\n');
+    for (const [name, text] of Object.entries(dependency)) holds(join(beside ? modules : join(own, "node_modules"), "words", name), text);
+    holds(join(modules, "neighbour", "index.js"), "private\n");
+    holds(join(it.home, prefix, "notes.txt"), "private\n");
+    const link = join(it.home, prefix, "bin", "tool");
+    mkdirSync(join(link, ".."));
+    symlinkSync(join(own, "bin", "tool.js"), link);
+    const closed = [join(it.home, prefix, "notes.txt"), ...(beside ? [] : [join(modules, "neighbour", "index.js")])];
+    const { stdout, stderr } = await it.run([link, ...closed], UNSEARCHED);
+    assert.equal(stdout, "its own files 0\n", `${prefix}: ${stderr}`);
+  }
+});
+
 test("what a command names can't send its own codes to the terminal", () => {
   assert.equal(shown("a\u001b]0;x\u0007b\nc\u202e\u009b"), "a\\u001b]0;x\\u0007b\nc\\u202e\\u009b");
 });
