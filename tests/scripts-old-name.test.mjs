@@ -55,7 +55,7 @@ test("what people see changes, in both languages", () => {
     ["brain/brain-sync/SKILL.md", "`npm install -g ultimate-brain`", "install-line"],
     ["src/lib/x.ts", "`npm install -g ultimate-brain@${version}`", "install-line"],
     ["docs/setup.md", "npm install -g ultimate-brain@latest", "install-line"],
-    ["docs/setup.md", "Download `ultimate-brain-<version>.mcpb`", "file-name"],
+    ["docs/setup.md", "Download `ultimate-brain-<version>.tgz`", "file-name"],
     ["src/lib/skills.ts", "value.name === \"ultimate-brain\"", "package-name"],
     ["docs/setup.md", "$(npm root -g)/ultimate-brain", "package-name"],
     ["docs/setup.md", "`%LOCALAPPDATA%\\ultimate-brain`", "install-folder"],

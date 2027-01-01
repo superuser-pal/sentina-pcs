@@ -44,7 +44,7 @@ Reach follows 0009, default deny:
 
 **A place named in the brain's folder (0.26.0, 0198 §5).** When the user names an Area or a project there, `--place <id>` (cli.md §5.33, §5.13.1) makes it the caller's place for that one call, and the table applies to it as it does to a folder linked to it: a project brings its own lessons and those of its Area, an Area its own. No other place's come, and `stack` memories stay out. A Domain keeps no lessons: its Areas do, each by its id. In a linked folder, `--place` changes nothing. Only the brain's own folder has it, not a folder inside it.
 
-A caller never widens the reach the writer declared. The brain itself, run with `--repo` naming the brain or with no `.brain`, is a caller with no project, area or stacks: only `general` memories reach it. (One exception: the retirement review in the brain's own session, and Weekly's count of it, cover every memory whatever its reach, §6.5.) So is Claude Desktop, through the local server (0.21.0,): it starts in no folder of yours, and no tool lets it name one.
+A caller never widens the reach the writer declared. The brain itself, run with `--repo` naming the brain or with no `.brain`, is a caller with no project, area or stacks: only `general` memories reach it. (One exception: the retirement review in the brain's own session, and Weekly's count of it, cover every memory whatever its reach, §6.5.)
 
 ### 2.2 Labels
 
@@ -349,4 +349,4 @@ The count never fails or changes an answer, and never makes one wait for another
 - **A brain whose `.gitignore` has no `_runs/` line** gets no count, so the file can never be committed by accident. `brain init` writes the line and `brain upgrade` adds it (cli.md §5.15 step 1c); reading never edits `.gitignore`.
 - **You can delete the file** at any time: the count starts again.
 
-**One place.** The answer module counts (`countDeliveries` in `src/lib/answers.ts`), and whoever delivers the answer calls it once with the items it delivered: the four modes above, and the local server, after its private-content scan, so a memory the scan kept back isn't counted.
+**One place.** The answer module counts (`countDeliveries` in `src/lib/answers.ts`), and whoever delivers the answer calls it once with the items it delivered: the four modes above.

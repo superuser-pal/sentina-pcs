@@ -90,7 +90,7 @@ Which to-dos become tasks is the agent's reading, held only in the session. So t
 
 **Exit 1** when a task is left unsettled, is `unsure` or `dropped`, or a record failed; an `orphaned` entry is a warning and leaves the exit code as it is (0 when nothing else failed); `--answer`, `--drop`, `--body-written`, `--end` and `--settle` exit 0 when they recorded what they were given. Errors: `USAGE` (no or two forms, `--end` without one end, `--answer` without `--yes` or `--no`, `--drop` or `--body-written` with another form), `MODULE_OFF` (Tasks off), `UNKNOWN_ID` (a key not in the list), `INPUT_INVALID`, `INPUT_UNREADABLE`, `WRITE_CONFLICT` (the publish lock held), `NOT_IN_A_JOB`.
 
-**No token, no header and no page body** is in the list, the write record or any output. On the program's path every Notion call goes through `notionCall` (§5.57.4); `run-due` and the local server read neither the token nor this list's Notion calls.
+**No token, no header and no page body** is in the list, the write record or any output. On the program's path every Notion call goes through `notionCall` (§5.57.4); `run-due` reads neither the token nor this list's Notion calls.
 
 **A space that isn't in English** (0.24.0, CC-694; [notion-manifest.md](../notion-manifest.md) §7): `started[].properties`, and the items of `sync tasks`, have a task's Kind and Who does it in the space's language, and Who does it as `AI` or `IA` when the mapped property has the product's name of today, else as `Brain` or `Cerebro` (any space; the agent that writes it checks the options the field holds, notion-manifest.md §7). The kept entry and the record of writes stay in English.
 

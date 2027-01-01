@@ -33,7 +33,7 @@ Writes **new** notes (lifecycle `draft`, 0003; an attended ingest's notes become
 
 | Key | Req | Rule |
 |---|---|---|
-| `type` | ✔ | any v1 type except `view`, `proposal` and `concept` (retired in 0.9.1: write a `reference` with `origin: learned`, 0071) |
+| `type` | ✔ | any v1 type except `view` and `proposal` |
 | `id` | | from `id new`; must match the type's prefix and be unused. Generated if absent |
 | `title` | ✔ | |
 | `file_date` | | for dated types without `date` (sources) |

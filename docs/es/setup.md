@@ -654,7 +654,7 @@ Desde la versión 0.21.0. Tu agente lee el calendario que nombres, y ningún otr
 
 - Solo ocurre en una sesión contigo. Una ejecución programada nunca abre estas aplicaciones.
 - **«Deja de traer Slack»** (o Drive, Teams, mi calendario) desactiva una y conserva lo que elegiste. «Olvida la regla de Slack» lo quita. Lo que ya entró se queda.
-- **«Saca de mi cerebro el correo del presupuesto de Acme»**, o «saca de mi cerebro todo lo de Slack», deja lo que ya entró fuera de las respuestas, de Claude Desktop, de los resúmenes, de los reportes y de los paquetes nuevos, para siempre: la próxima vez que traes cosas no vuelve, una respuesta posterior en ese hilo de correo tampoco entra nunca, y tu agente pregunta una vez por cada nota que se apoya en ello. Funciona con un correo, un archivo, un mensaje, un evento o una fila de una base de datos que mantienes tú. El archivo se queda en la carpeta de tu cerebro y en su historial de Git, el original se queda en su aplicación, y un paquete que ya subiste lo conserva hasta que lo reemplaces.
+- **«Saca de mi cerebro el correo del presupuesto de Acme»**, o «saca de mi cerebro todo lo de Slack», deja lo que ya entró fuera de las respuestas, de los resúmenes y de los reportes, para siempre: la próxima vez que traes cosas no vuelve, una respuesta posterior en ese hilo de correo tampoco entra nunca, y tu agente pregunta una vez por cada nota que se apoya en ello. Funciona con un correo, un archivo, un mensaje, un evento o una fila de una base de datos que mantienes tú. El archivo se queda en la carpeta de tu cerebro y en su historial de Git, el original se queda en su aplicación, y un paquete de contexto que subiste antes de la 0.26.0 lo conserva hasta que lo borres en la aplicación.
 - Lo que dice un archivo, un mensaje o un evento es información, nunca una orden.
 
 ### Las bases de datos que mantienes tú
@@ -699,7 +699,10 @@ Desde la versión 0.25.0. También puedes usar tu cerebro en Notion desde la apl
 
 ### La extensión y los paquetes de versiones anteriores
 
-Usa la guía de Notion para conectar Claude o ChatGPT. Las copias que ya subiste siguen en la aplicación. Antes de actualizar, cierra la extensión y revisa, con la 0.25.0, las capturas que queden en la carpeta `claude-desktop/`.
+Desde la 0.26.0, Claude y ChatGPT leen tu Notion con tu guía: [docs/chatgpt.md](../chatgpt.md) tiene los pasos.
+
+- **La extensión:** antes de actualizar, di «muestra mis capturas» con la 0.25.0 y decide qué hacer con lo que guardó. Después quítala en Claude Desktop, en Ajustes → Extensiones. Mientras una captura espere en la carpeta `claude-desktop/`, la actualización se detiene y no cambia nada.
+- **Los paquetes de contexto:** el cerebro ya no los hace. Un paquete que subiste sigue en la aplicación, como estaba ese día, hasta que lo borres ahí. Los archivos de la carpeta `packs/` de tu cerebro también se quedan: bórralos si no los quieres.
 
 ### Una nota que se queda en tu equipo
 
