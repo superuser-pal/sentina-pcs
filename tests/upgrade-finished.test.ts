@@ -40,6 +40,7 @@ async function cutShort(context: TestContext, kept: "staged" | "unstaged") {
   for (const args of [["init", "-q"], ["config", "user.name", "Test"], ["config", "user.email", "test@example.test"], ["add", "."], ["commit", "-qm", "init"]]) await git(...args);
   const whole = await upgrade();
   assert.equal(whole.code, 0, whole.stdout);
+  await rm(at(".git/hooks/pre-commit"));
   const tree = await git("rev-parse", "HEAD^{tree}");
   const written = [...(whole.json.data.files as Array<{ path: string }>).map(({ path }) => path), LOG].sort();
   for (const path of [SKILL, LEFT_OVER, "AGENTS.md", ".gitignore", ".gitattributes"]) assert.ok(written.includes(path), path);
