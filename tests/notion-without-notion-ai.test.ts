@@ -74,7 +74,6 @@ const SAID: Record<string, readonly RegExp[]> = {
   "brain/brain-setup/references/notion.md": [/^## Notion Brain Assistant$/, /It is no longer part of the product/, /isn't part of Sentina PCS any more/],
   "brain/brain-setup/references/es.md": [/^### Notion Brain Assistant$/, /ya no es parte de Sentina PCS/, /^### They show a need, and don't ask/, /Sentina PCS no usa Notion AI/],
   "brain/brain-setup/references/report.md": [/before 0\.26\.0 only/],
-  "brain/ultimate-assistant/SKILL.md": [/^description: /],
 };
 
 async function productTexts(): Promise<string[]> {

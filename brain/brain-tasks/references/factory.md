@@ -4,7 +4,7 @@ spec/connected-workflows.md §3.5, §8.4, §15 (decision 0113). A **Factory** is
 
 **In a Spanish space** (`notion.language` is `es`), the names here are the English ones: every query and write takes the space's own, from `names` in `brain sync properties` (for Tasks, the mapped ones).
 
-Everything in SKILL.md section 4 holds in a Factory, with these differences. The overview is in overview.md, and notion.md has the snapshot and the operations. A skill named here that this folder doesn't have (brain-connect-notion, brain-sync) is read in the brain's own `.agents/skills/` (every command's reply gives the brain's path, `brain`).
+Everything in folder-work.md section 4 holds in a Factory, with these differences. The overview is in overview.md, and notion.md has the snapshot and the operations. A skill named here that this folder doesn't have (brain-connect-notion, brain-sync) is read in the brain's own `.agents/skills/` (every command's reply gives the brain's path, `brain`).
 
 **A plan in task sections** (the factory starter's `TASKS.md`, task-sections.md): a task you take (step 6) and a request with no task (step 8) get their section there before work starts, as the folder's AGENTS.md says, and at the close (step 12), before the overview, a section still open gets its Stopped line. The section's status is the repo's and the item's is Notion's: neither is copied to the other, and no section becomes a task.
 
@@ -17,8 +17,8 @@ Everything in SKILL.md section 4 holds in a Factory, with these differences. The
 4. **Paused** (Workflow is Standard or empty on the row, or the row is archived): say once that this Factory is paused and how to resume (**Workflow: Connected** on its row). When the record still says `connected`, `echo '{ "state": "paused" }' | brain workflow set <wf> --rev <n> --input -`. Read and change no task, reconcile nothing, write no overview, and work from the user's request.
 
 **A task of the user's**
-5. **Agree how, in the session.** When the task's **Process** (`Proceso`) names a page of Skills, read `ultimate-assistant/references/tasks-for-the-brain.md`, "A task that names a process", in the brain's own skills, and do what it says: an approved one that hasn't changed leaves no plan to agree, and step 6 takes `process` in place of `approve`. Otherwise propose how you would do it: its scope, and the points that make it done. Build only after the user's yes to exactly that. A yes that asks for a change is not the agreement: show the changed how and ask again. The agreement is the user's, here in the session; Notion gets no step for it.
-6. **Take it,** in one command, then claim it (SKILL.md step 4). Say it is saved only after both returned:
+5. **Agree how, in the session.** When the task's **Process** (`Proceso`) names a page of Skills, read [tasks-for-the-brain.md](tasks-for-the-brain.md), "A task that names a process", in the brain's own skills, and do what it says: an approved one that hasn't changed leaves no plan to agree, and step 6 takes `process` in place of `approve`. Otherwise propose how you would do it: its scope, and the points that make it done. Build only after the user's yes to exactly that. A yes that asks for a change is not the agreement: show the changed how and ask again. The agreement is the user's, here in the session; Notion gets no step for it.
+6. **Take it,** in one command, then claim it (folder-work.md step 4). Say it is saved only after both returned:
 
    ```json
    { "title": "Speed up login", "scope": "Cache the session lookup; no change to the login page.",
@@ -35,9 +35,9 @@ Everything in SKILL.md section 4 holds in a Factory, with these differences. The
 
 **The close** (the end of the work, or the user says so)
 9. **Work that had no task:** offer a task for it, with the title it would have, so the Factory shows it. On a yes, one `item put` (no `id`) with `"approve": true`, and with `"status": "done"` and `"accepted": { "statement": "<their words>" }` when the user accepts it as done, else its own status; its Notion task comes from the next reconcile's `create_task`. On a no, pass it to the overview (`done`, or `building_now`).
-10. **Follow-up work you found,** and what the session settled without being asked for ([where-things-go.md](where-things-go.md), "When"): offer them in one question, each with its title and where it goes. On a yes to a follow-up, `brain sync tasks --direct --input <file>` with `{ "items": [ { "title": "…", "factory": "<fac id>", "projects": ["<prj id>"] } ] }`, `projects` only when the Factory has exactly one, leaving out any title an open task of the Factory already has, then create each returned page through the MCP in its `database_id` with its `properties` (leave out `pending_relations`). A plain To Do task: nothing is recorded, no `sync record`. With Tasks' Factory property unmapped (`INPUT_INVALID`), say so and list the titles in the report.
-11. **Statuses** of the tasks this session took: through their items and operations only. Finished work goes to `review`, a merged PR's too; Done only on the user's words (SKILL.md step 6). Never past the user's value: Done set in Notion wins with no question, and is recorded as their acceptance.
-12. Release the claims of items you stop working on, reconcile again, run the `ops`, then write **the overview** (overview.md), once per session and only here, after the offers and the statuses, and report (SKILL.md section 6), naming the Needs you and what isn't in Notion yet.
+10. **Follow-up work you found,** and what the session settled without being asked for ([folder-places.md](folder-places.md), "When"): offer them in one question, each with its title and where it goes. On a yes to a follow-up, `brain sync tasks --direct --input <file>` with `{ "items": [ { "title": "…", "factory": "<fac id>", "projects": ["<prj id>"] } ] }`, `projects` only when the Factory has exactly one, leaving out any title an open task of the Factory already has, then create each returned page through the MCP in its `database_id` with its `properties` (leave out `pending_relations`). A plain To Do task: nothing is recorded, no `sync record`. With Tasks' Factory property unmapped (`INPUT_INVALID`), say so and list the titles in the report.
+11. **Statuses** of the tasks this session took: through their items and operations only. Finished work goes to `review`, a merged PR's too; Done only on the user's words (folder-work.md step 6). Never past the user's value: Done set in Notion wins with no question, and is recorded as their acceptance.
+12. Release the claims of items you stop working on, reconcile again, run the `ops`, then write **the overview** (overview.md), once per session and only here, after the offers and the statuses, and report (folder-work.md section 6), naming the Needs you and what isn't in Notion yet.
 
 **Notion unreachable:** say so, and work from the user's request, or from a taken task's saved record when the user names it. Write records only: no task listed or taken, none created, no overview. The next run reconciles.
 
@@ -54,7 +54,7 @@ Sessions here start from the tasks you write for it. Level: Tasks only. Work typ
 ```
 
 - **With Factories on** (`modules.factories` in `brain status`), its first line ends "in the Area Training." Off, whether it was never asked about, declined or turned off: as above, and the yes turns it on.
-- **A no writes nothing:** no module, no record, nothing here. Offer no Project or Area in its place, and ask again only when the user asks to connect. The folder keeps its own tracker (SKILL.md section 2).
+- **A no writes nothing:** no module, no record, nothing here. Offer no Project or Area in its place, and ask again only when the user asks to connect. The folder keeps its own tracker (folder-work.md section 2).
 - **The brain's own folder is never a Factory.**
 
 **Find, or ask in the same message** (setup.md, section 1): the Area and, if it serves any, the Projects (a linked repo's come from its kit: never ask them); for a plain folder its **plan files**, the files that say what the plan is and hold its checklist, named by the user or confirmed from what the folder has (no other file there is read for the overview); the work type, the level and the status mapping.
@@ -77,12 +77,12 @@ Sessions here start from the tasks you write for it. Level: Tasks only. Work typ
 
 Work connected before 0.26.0 to a Project or an Area (`destination.project` or `destination.area`) stays readable there, and nothing new is written under it until it moves to this folder's Factory (0192 §3).
 
-**Say why, once in this session and not again,** the first time you meet it here: "Connected folders are Factories now, and this one's work is still tied to the Project Acme website. It is as you left it. To go on with it in Notion, say \"move acme-api's work to its Factory\"." Say no more about it: work in the folder's own tracker (SKILL.md section 2).
+**Say why, once in this session and not again,** the first time you meet it here: "Connected folders are Factories now, and this one's work is still tied to the Project Acme website. It is as you left it. To go on with it in Notion, say \"move acme-api's work to its Factory\"." Say no more about it: work in the folder's own tracker (folder-work.md section 2).
 
 **What you may do with it,** and no other write, adoption included (`WORK_NOT_MOVED`, which writes nothing):
 - **Read it:** `show`, `find`, `render`, `summary`, `publish-history`.
 - **Bring back what an AI already finished on it,** so nothing done is lost: on an item it has, `item put` with `progress_add`, `acceptance` (every `text` unchanged, `met_at` and `evidence` filled in), `links`, and `status` `review`, or `done` with the user's words; `artifact put` for a file made for one of its items, or the user's approval of one it has; `item claim … --release`. It reaches Notion after the move.
-- **Move it, or end it** (SKILL.md section 5), on the user's yes.
+- **Move it, or end it** (folder-work.md section 5), on the user's yes.
 
 **The move.** When the user says the words, or wants to go on with this work in Notion:
 
@@ -107,4 +107,4 @@ On the yes, in this order; before each step look at what is there, so a move tha
 
 - **Work type and level:** the user says so in a session ("log the plans too"). Show the change, then `workflow set` with `{ "settings": { "logging": "full" } }`. Future work only.
 - **Pause or resume:** the user's, with Workflow on the row. The first session after they resume it reconciles, and writes the first overview when there is none.
-- **End** (SKILL.md section 5's steps and yes): the row's `Workflow` is set to Standard. A linked repo's row stays, because its folder is still linked. A plain folder's row is archived by the same command: publish it behind a current pull, as above (`brain sync render --ids <fac> --plan <plan.json>`, MCP, `brain sync record`), and say that its tasks and last overview stay. The folder's paragraph goes with `brain link <folder>` run again, when the user wants it.
+- **End** (folder-work.md section 5's steps and yes): the row's `Workflow` is set to Standard. A linked repo's row stays, because its folder is still linked. A plain folder's row is archived by the same command: publish it behind a current pull, as above (`brain sync render --ids <fac> --plan <plan.json>`, MCP, `brain sync record`), and say that its tasks and last overview stay. The folder's paragraph goes with `brain link <folder>` run again, when the user wants it.

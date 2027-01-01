@@ -11,4 +11,4 @@ The other person knows something the user needs. Find what the notes leave open,
 
 When nothing is open, say so and give what the notes answer, instead of making up questions.
 
-The user sends it. Before writing, read `.agents/write-path.md`. "Save it" is a Session Document (ultimate-assistant's references/where-things-go.md, "Saving a plan"). When the answers come, the user pastes them here and brain-ingest takes them in.
+The user sends it. Before writing, read `.agents/write-path.md`. "Save it" is a Session Document (brain-tasks' references/where-things-go.md, "Saving a plan"). When the answers come, the user pastes them here and brain-ingest takes them in.

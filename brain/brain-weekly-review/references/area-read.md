@@ -26,7 +26,7 @@ A recommendation is words only. The weekly run decides nothing: it writes no pro
 ## "Refresh this area's brief" (in a session)
 
 "Refresh the brief of Clients", "refresh this area's brief" (the Area the conversation is about; ask when it isn't clear which).
-1. **Read Notion live** into the assistant snapshot as step 2 does (ultimate-assistant references/snapshot.md, with `meetings_to_review`), written to `<base>.area-snapshot.json` beside `weekly_snapshot`.
+1. **Read Notion live** into the assistant snapshot as step 2 does (brain-tasks references/snapshot.md, with `meetings_to_review`), written to `<base>.area-snapshot.json` beside `weekly_snapshot`.
 2. `brain area read <the Area's title or id> --snapshot <that file>` (no `--week`: this week's report is used, when there is one). `INPUT_INVALID` naming two ids: two Areas share the title; ask which. `changed: false`: say `The brief of <Area> is up to date (as of <D Mon>).` and write nothing.
 3. Write the Highlights and the Recommendation as above, then `brain area brief <area id> --input <base>.area.json --snapshot <that file> --by session`.
 4. **Commit** only the read's `path` and the month's log file `log/<YYYY-MM>.md`: `area: read <area title>`. **Publish** that Area behind a current pull (brain-sync references/publishing.md; `brain sync render --ids <area id> --plan <plan.json>`, brain-sync's Push, step 10, whose `brain sync brief <area id>` writes the brief, commit `publish: <area title> brief`): the request covers it. Push per `settings.push`.
@@ -34,4 +34,4 @@ A recommendation is words only. The weekly run decides nothing: it writes no pro
 
 ## A recommendation, after a yes
 
-Nothing a read recommends changes until the user says yes to it in a session, naming the change ("yes, merge them", "move Pilot to Training"). Carry it out through an action that exists, as Ultimate Assistant carries out a yes (ultimate-assistant references/answers.md, its table: a `move_project`, a `merge_projects`, an `archive_area`, …), with its preview and its own confirmation line; a recommendation no action matches is the user's to do in Notion. Later, the user asks for it in their own words, and it is carried out the same way. What someone types in the toggle in Notion stays (`brain sync brief`), and is no answer to a recommendation.
+Nothing a read recommends changes until the user says yes to it in a session, naming the change ("yes, merge them", "move Pilot to Training"). Carry it out through an action that exists, as Ultimate Assistant carries out a yes (brain-tasks references/answers.md, its table: a `move_project`, a `merge_projects`, an `archive_area`, …), with its preview and its own confirmation line; a recommendation no action matches is the user's to do in Notion. Later, the user asks for it in their own words, and it is carried out the same way. What someone types in the toggle in Notion stays (`brain sync brief`), and is no answer to a recommendation.

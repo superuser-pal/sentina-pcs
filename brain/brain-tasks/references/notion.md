@@ -72,7 +72,7 @@ Never drop an operation yourself: only the user's "drop" does (`--state dropped`
 | `STATUS_UNMAPPED`: a Notion status with no meaning | one of `todo`, `in_progress`, `waiting`, `review`, `done`, `dropped` |
 | `TASK_ARCHIVED` | `drop` · `restore` (you restore the task in Notion; the next reconcile sees it) |
 | `TASK_DELETED` | `drop` · `recreate` |
-| `UNKNOWN_TASK`: asked before 0.26.0 and still open | `adopt` (run brain-workflow-adopt on it, origin `notion`) · `outside` (keep it out) |
+| `UNKNOWN_TASK`: asked before 0.26.0 and still open | `adopt` (follow [adopt.md](adopt.md) for it, origin `notion`) · `outside` (keep it out) |
 | `ARTIFACT_CHANGED`: the file changed since approval | `approve` (then `artifact put` with the new hash) · `ignore` |
 | `DOCUMENT_BOTH_CHANGED`: the file and its Document both changed | `keep_notion` · `publish_mine` |
 

@@ -336,8 +336,8 @@ test("no skill promises on the hosted connection what only a read of Notion can 
     ["brain-apply/references/forget.md", "**Meeting only**", /the next catch-up proposes/],
     ["brain-apply/references/orphan.md", "after the next sync", null],
     ["brain-ingest/references/checked.md", "no row can be written", null],
-    ["brain-workflow/references/where-things-go.md", "an Inbox capture (below)", /takes in at its next catch-up/],
-    ["ultimate-assistant/references/ramble.md", "an Inbox capture for the normal ingest", /the next catch-up takes it in/],
+    ["brain-tasks/references/folder-places.md", "an Inbox capture (below)", /takes in at its next catch-up/],
+    ["brain-tasks/references/ramble.md", "an Inbox capture for the normal ingest", /the next catch-up takes it in/],
     ["brain-query/references/research.md", "Take this into your brain?", null],
     ["brain-connect-notion/references/connect.md", "what the next catch-up does with it", null],
   ];

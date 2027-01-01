@@ -751,7 +751,7 @@ test("sync record: another page is NOTION_ID_MISMATCH, another key INVALID_RESUL
   assert.equal((await record({ id: "fac-00000000" })).reason, "UNKNOWN_ID");
 });
 
-const PARAGRAPH = (name: string) => `This folder is the Factory **${name}** in Notion. Start a session here with the \`brain-workflow\` skill, which reads this Factory's open tasks (To Do and Doing). With no request from the user, list them and ask which one before you plan anything; with a request, stop only if one of them might be it. Agree how to do a task before you build it. At the end set its status and write the Factory's overview.`;
+const PARAGRAPH = (name: string) => `This folder is the Factory **${name}** in Notion. Start a session here with the \`brain-tasks\` skill, which reads this Factory's open tasks (To Do and Doing). With no request from the user, list them and ask which one before you plan anything; with a request, stop only if one of them might be it. Agree how to do a task before you build it. At the end set its status and write the Factory's overview.`;
 const READ_ONLY = " Its overview changes only through `brain factory overview`.";
 const link = async (c: Awaited<ReturnType<typeof setup>>, path: string, extra: string[] = []) => product(["link", path, "--area", AREA, "--brain", c.dir, "--now", NOW, ...extra, "--json"], { product: await testPackageRoot(), home: dirname(c.dir) });
 const agents = (path: string) => readFile(join(path, "AGENTS.md"), "utf8");

@@ -8,7 +8,7 @@ spec/connected-workflows.md §16 (decision 0133 §9, the author's answers of 202
 |---|---|
 | work on this folder, when it is a Factory (and its connected work, if any, is on it) | a Task with its Factory, and its Project when the Factory has exactly one ("Write a task" below) |
 | work on this folder, whose connected work isn't moved to its Factory yet | the folder's own tracker, until it moves (factory.md, "Work not moved yet") |
-| work on this folder, standard | the folder's own tracker (SKILL.md section 2) |
+| work on this folder, standard | the folder's own tracker (folder-work.md section 2) |
 | any other to-do, or someone else's commitment ("call Felix Friday about the Kessel proposal", "Ana sends the logo Monday") | Tasks, placed as in the brain: its Project or Area; for a commitment, Waiting On and the person's name |
 | anything else for the brain: an idea, a fact or a decision about something the brain holds, a new person, project or goal, "read this later: <link>" | an Inbox capture (below), which the brain takes in at the next catch-up that reads Notion. With no Notion token and none of your tools named `API-…`, none does: say brain-sync's references/no-token.md's line for it |
 | "remember that I…" | a memory, through `brain-query`'s closing review ("wrap up") |

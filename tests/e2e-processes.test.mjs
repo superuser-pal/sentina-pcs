@@ -54,11 +54,11 @@ async function prepared(t, change) {
   return { brain, dir, git, guard, cli };
 }
 
-test("the two scenarios of CC-780 run from 0.26.0 in both agents, say nothing of the process, and ultimate-assistant names them", () => {
+test("the two scenarios of CC-780 run from 0.26.0 in both agents, say nothing of the process, and brain-tasks names them", () => {
   for (const id of ["r-process-approved", "r-process-changed"]) {
     const one = scenarios({}).find((each) => each.id === id);
     assert.deepEqual([one.run, one.cwd, one.since, one.agents], ["agent", "brain", "0.26.0", undefined], id);
-    assert.ok(SKILL_SCENARIOS["ultimate-assistant"].includes(id), id);
+    assert.ok(SKILL_SCENARIOS["brain-tasks"].includes(id), id);
     assert.doesNotMatch(one.prompt({}), /process|approv|yes|plan/i);
   }
 });

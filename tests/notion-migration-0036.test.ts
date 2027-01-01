@@ -259,7 +259,7 @@ test("where the schema is at hand, the option sent is the one the field holds, w
 });
 
 test("the agent that writes a task for the brain reads the field's options first", async () => {
-  for (const path of ["spec/notion-manifest.md", ".agents/skills/ultimate-assistant/references/tasks-for-the-brain.md"]) assert.match(await read(path), /the one of (?:the four it holds|AI, Brain, IA or Cerebro it has)/, path);
+  for (const path of ["spec/notion-manifest.md", ".agents/skills/brain-tasks/references/tasks-for-the-brain.md"]) assert.match(await read(path), /the one of (?:the four it holds|AI, Brain, IA or Cerebro it has)/, path);
 });
 
 test("a task of the brain is known under all four names, and a row handed in says the English one", () => {

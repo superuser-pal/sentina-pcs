@@ -2,7 +2,7 @@
 
 The brain's AGENTS.md has a section "Where things go": its table says where each thing the user asks for, or settles, belongs. This file is how you act on it, in the main session of any session in the brain folder (spec/assistant.md §14; spec/capture-and-review.md §17). It never runs in a sub-agent, and never in an unattended run: an unattended run writes only what its own operation writes, and offers, parks and saves nothing.
 
-Read Notion live for what a request needs (the snapshot of SKILL.md step 2 when this session has one; otherwise one read of the database the item goes to, through the MCP). Never use a task list from an earlier session, and never write a task, a plan or a to-do into a note, a brief, a report or a file such as `TODO.md`: Notion holds them. The two exceptions are a memory and a connected folder's own tracker.
+Read Notion live for what a request needs (the snapshot of review.md step 2 when this session has one; otherwise one read of the database the item goes to, through the MCP). Never use a task list from an earlier session, and never write a task, a plan or a to-do into a note, a brief, a report or a file such as `TODO.md`: Notion holds them. The two exceptions are a memory and a connected folder's own tracker.
 
 ## A clear request is the yes
 
@@ -55,7 +55,7 @@ When facts the user gave in this session are written (a person's role, a deadlin
 
 ## Parking
 
-At the close (SKILL.md, "Close"), the items the session named but couldn't place (the user didn't choose a project, or left one for later without a place) are offered once, in one line:
+At the close (review.md, "Close"), the items the session named but couldn't place (the user didn't choose a project, or left one for later without a place) are offered once, in one line:
 
 ```text
 2 things weren't placed: park them in the Inbox as New? (1. Call the printer · 2. A podcast about small studios)

@@ -16,7 +16,7 @@ Then we choose what your brain should know about it. I read no file in full befo
 ```
 
 - **One project on the map:** "Shall we start with <project>, or with another one?"
-- **Another one:** it goes on the map first, with one yes: the ultimate-assistant skill's ramble, one line with its name and its Area.
+- **Another one:** it goes on the map first, with one yes: the brain-tasks skill's ramble, one line with its name and its Area.
 - **"I don't know":** propose the one with the nearest date, or else the first, and say why in half a sentence.
 
 ## 2. Where its material is

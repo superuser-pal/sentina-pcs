@@ -73,7 +73,7 @@ test("nothing but the block asks for the line: not a scheduled run, a catch-up, 
   const files = readdirSync(resolve(root, "brain"), { recursive: true }).map((path) => `brain/${path.replaceAll("\\", "/")}`).filter((path) => path.endsWith(".md"));
   assert.deepEqual(files.filter((path) => read(path).includes("status-line --session")), []);
   const project = { id: "prj-4z086p0f", attributes: { title: "Harbor" } };
-  const linked = instructionBlock(project, undefined, ["brain-query", "brain-workflow"], true, [], undefined, "Harbor factory");
+  const linked = instructionBlock(project, undefined, ["brain-query", "brain-tasks"], true, [], undefined, "Harbor factory");
   assert.match(linked, /This folder is the Factory \*\*Harbor factory\*\*/);
   assert.doesNotMatch(linked, /status-line|first reply/);
 });
@@ -110,7 +110,7 @@ test("a smaller decision with no meeting is a dated line on its project, in the 
 });
 
 test("no skill says to retry every exit 2 or 4: it stops where the message or the skill says so (0189 §2)", () => {
-  const skills = readdirSync(resolve(root, "brain"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => ({ name: entry.name, text: read(`brain/${entry.name}/SKILL.md`) }));
+  const skills = readdirSync(resolve(root, "brain"), { recursive: true }).map((path) => path.replaceAll("\\", "/")).filter((path) => /\/(?:SKILL|references\/(?:review|folder-work|connect))\.md$/.test(path)).map((name) => ({ name, text: read(`brain/${name}`) }));
   const told = skills.filter(({ text }) => /\b2 or 4\b/.test(text));
   assert.ok(told.length >= 8, told.map(({ name }) => name).join(", "));
   for (const { name, text } of told) assert.match(text, /\b2 or 4: stop where the message or this skill says so, else fix it\b/, name);

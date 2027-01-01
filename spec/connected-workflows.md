@@ -904,9 +904,9 @@ brain workflow publish-history <wf>
 ## 13. Skills (CC-104)
 
 CC-104's three skills, written in the sentina-pcs-skills fork's `brain/` since CC-105 (0059, skills-delivery §9.1):
-- **`brain-workflow-adopt`:** adoption (§11).
+- **`brain-tasks`, `references/adopt.md`:** adoption (§11).
 - **`brain-repos`:** linked repos (linked-repos.md §10).
-- **`brain-workflow`:** setup (§3.1), and running work as standard or connected. Other skills that track work hand over to it when a folder has a pointer. Its execution discipline:
+- **`brain-tasks`, `references/folder-work.md`:** setup (§3.1), and running work as standard or connected. Other skills that track work hand over to it when a folder has a pointer. Its execution discipline:
   - read the pointer: none, ended or missing → standard; paused → work locally and say how to resume; connected → continue;
   - at the start: `reconcile --start`, ask the Needs you batch, run `ops` (§10.2, §10.3);
   - before executing an item: claim it, and approve its scope and criteria when needed;
@@ -955,7 +955,7 @@ Tests on synthetic data, in `tests/work-not-moved.test.ts` and, with a person wh
 
 ## 15. A session in a Factory (0.18.0, 0113 §5)
 
-A session opened in the folder of a Factory whose workflow is open follows this, in Claude Code and in Codex alike. The Factory paragraph of the folder's instruction block (cli.md §5.12) starts it, and the `brain-workflow` skill carries it out. Everything §13 says of a connected run holds; this section says what starts it, what is asked, and how it closes.
+A session opened in the folder of a Factory whose workflow is open follows this, in Claude Code and in Codex alike. The Factory paragraph of the folder's instruction block (cli.md §5.12) starts it, and the `brain-tasks` skill carries it out. Everything §13 says of a connected run holds; this section says what starts it, what is asked, and how it closes.
 
 ### 15.1 The start
 1. The skill reads the pointer, the row and the Factory's tasks through the MCP, and runs `reconcile --start` (§8.4). It asks the Needs you batch and runs `ops`, as in any run.
@@ -998,9 +998,9 @@ On synthetic data:
 
 ## 16. Where things go in a connected folder or a Factory (0.23.0, 0133 §9; CC-475)
 
-0133 §1 to §5 hold in a session in the brain folder, through its rules block (capture-and-review §17). A session in another folder doesn't read that block: it reads the folder's instruction block, which `brain link` writes (cli/link.md). This section says what reaches that session, through one paragraph of that block and the `brain-workflow` skill's `references/where-things-go.md`. It follows the author's answers of 2026-12-23 to CC-475's scope review.
+0133 §1 to §5 hold in a session in the brain folder, through its rules block (capture-and-review §17). A session in another folder doesn't read that block: it reads the folder's instruction block, which `brain link` writes (cli/link.md). This section says what reaches that session, through one paragraph of that block and the `brain-tasks` skill's `references/folder-places.md`. It follows the author's answers of 2026-12-23 to CC-475's scope review.
 
-**Where it holds.** In a session in a folder whose instruction block has the `brain-workflow` skill linked, in any mode: standard, or on a Factory. A folder with only `brain-query` linked gets no paragraph and no routing: it reads the brain, as before 0.23.0.
+**Where it holds.** In a session in a folder whose instruction block has the `brain-tasks` skill linked, in any mode: standard, or on a Factory. A folder with only `brain-query` linked gets no paragraph and no routing: it reads the brain, as before 0.23.0.
 
 ### 16.1 Where it goes
 
@@ -1008,7 +1008,7 @@ On synthetic data:
 |---|---|
 | work on this folder, when the folder is a Factory (Factories on, its entry not archived) | a Task with its Factory, plus its Project when the Factory has exactly one, otherwise no Project, and the Factory's Area (cli/sync-tasks.md, **A task's Area**) |
 | work on this folder, tied to a Project or an Area and not moved (§3.6) | the folder's own tracker, until the work moves to its Factory |
-| work on this folder, standard | the folder's own tracker (brain-workflow, "Standard") |
+| work on this folder, standard | the folder's own tracker (brain-tasks, "Standard") |
 | any other to-do of theirs, or someone else's commitment | Tasks, placed as in the brain (capture-and-review §17.1; assistant.md §14.1): its Project or Area, Waiting On and the person for a commitment, asked when the place is unclear |
 | anything else for the brain: an idea, a fact or a decision about something the brain holds, a new person, project or goal, "read this later" | an Inbox capture (docs/notion-space-design.md §3.11): Kind Capture, Brain Status Ready (New for "later" and for read-later), the user's words as its body, its Project or Area when named; the brain takes it in at its next catch-up (0133 §6: the one door from outside a session) |
 | "remember that I…" | a memory, through `brain-query`'s closing review: the one write this folder makes to the brain's Git (cli/link.md, the recall paragraph) |

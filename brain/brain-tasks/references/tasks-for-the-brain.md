@@ -22,7 +22,7 @@ After your first reply in the session, read Tasks once through the Notion MCP: r
 ] }
 ```
 
-Keep only each task's title, status, due date and page id, for this session. Listing stores nothing: no file, no note, no line in Git (decision 0018). Look at who has each: `brain workflow find --destination brain`, then `brain workflow show <wf>`. With `ops` waiting, Send first ("The record", step 3). An item in `review` is finished and waits for the user, so leave it out of the list; an item with a `claim` is listed with its holder. A task with a Factory is done in that folder (brain-workflow), whatever Who does it says, so the filter leaves it out.
+Keep only each task's title, status, due date and page id, for this session. Listing stores nothing: no file, no note, no line in Git (decision 0018). Look at who has each: `brain workflow find --destination brain`, then `brain workflow show <wf>`. With `ops` waiting, Send first ("The record", step 3). An item in `review` is finished and waits for the user, so leave it out of the list; an item with a `claim` is listed with its holder. A task with a Factory is done in that folder ([folder-work.md](folder-work.md)), whatever Who does it says, so the filter leaves it out.
 
 - **The session opened with a request:** answer it first. Then, at the end of that reply or the next one, one line: `2 tasks are waiting for me: Write a brief for the kickoff · Draft the Q1 plan. Start one?` (with one: `1 task is waiting for me: <title>. Start it?`).
 - **It opened without one** (a greeting, "hi", an empty first message): the list is the answer, numbered, Doing first, then To Do by Due (no Due last), then `Start one?`.
@@ -46,9 +46,9 @@ Never start one by yourself: the user asks for it. In a Spanish space (`notion.l
    - append one paragraph at the end of the task's page, unless a line with the link to this result is there already: `Done by the brain, <YYYY-MM-DD>: <what>`, with `<what>` a link to the page you made (the Document's, the report's). The line is in the language of the space: when `brain.json` has `notion.language: "es"` (not `settings.language`, which is how you talk), write `Hecho por el cerebro, <YYYY-MM-DD>: <what>`. Copy those words exactly, comma included: the brain finds your text by them;
    - `item put` with `"status": "review"` and `"progress_add": ["<what you made, with its link>"]`, release the claim (`item claim … --release`), and Send: its operation sets To review;
    - confirm in one line: `Ready for you to review: Write a brief for the kickoff · Kickoff brief in Documents`. In a database with no To review the task stays in Doing: say that it is finished.
-5. **Done is the user's.** They set it in Notion, or say so here ("that's good, mark it done"). On those words, and only on them, `item put` with `{ "id", "status": "done", "accepted": { "statement": "<their words>" }, "task": <the task as you just read it, left out when Notion can't be reached> }`, and Send. A task with no item is a Notion-owned field (SKILL.md). Their yes to the how, a thank you or silence is not that. Never ask for it twice.
+5. **Done is the user's.** They set it in Notion, or say so here ("that's good, mark it done"). On those words, and only on them, `item put` with `{ "id", "status": "done", "accepted": { "statement": "<their words>" }, "task": <the task as you just read it, left out when Notion can't be reached> }`, and Send. A task with no item is a Notion-owned field (review.md). Their yes to the how, a thank you or silence is not that. Never ask for it twice.
 
-These are the only statuses you write without a `notion_change` proposal. Everything else about a task (Due, Project, Area, another status) still goes through SKILL.md's "A Notion-owned field".
+These are the only statuses you write without a `notion_change` proposal. Everything else about a task (Due, Project, Area, another status) still goes through review.md's "A Notion-owned field".
 
 - **What you can't do** (a call, a purchase, a meeting, code in a repo): say so in one line and leave the task as it is, with no Doing and no To review. For code: `This is code: set the task's Factory and do it in that folder.`
 - **A session that stops halfway** leaves the task Doing and its how in the record. The next session lists it first.
@@ -70,7 +70,7 @@ A process is a page of Skills that says how a kind of work is done. The task lin
 
 ## The record
 
-The same record as connected work, kept in this folder ([brain-workflow](../../brain-workflow/SKILL.md) section 4 has the input shapes; spec/connected-workflows.md §8.5). Run each command with `--json`, commit what other steps wrote before it (`DIRTY_TREE`), and follow its errors.
+The same record as connected work, kept in this folder ([folder-work.md](folder-work.md) section 4 has the input shapes; spec/connected-workflows.md §8.5). Run each command with `--json`, commit what other steps wrote before it (`DIRTY_TREE`), and follow its errors.
 
 1. **Its workflow:** `brain workflow find --destination brain`; of several, the first that isn't `ended`. With none, make it once, on the yes to the first how, and say nothing about it: `brain workflow new --input -` with
 
@@ -80,7 +80,7 @@ The same record as connected work, kept in this folder ([brain-workflow](../../b
      "status_map": { "todo": "To Do", "in_progress": "Doing", "waiting": "Waiting On", "review": "To review", "done": "Done", "dropped": "Won't Do" }, "status_read": { "Someday": "todo" } }
    ```
 
-   The options are the ones the Status property has, in its language: read them first. With no To review, `review` is the option of Doing. For a database the user mapped, propose the six and ask once (brain-workflow references/setup.md, step 1.6).
+   The options are the ones the Status property has, in its language: read them first. With no To review, `review` is the option of Doing. For a database the user mapped, propose the six and ask once (brain-tasks references/setup.md, step 1.6).
 2. **Take:** `brain workflow item put <wf> --input -` with the task exactly as you just read it:
 
    ```json
@@ -92,7 +92,7 @@ The same record as connected work, kept in this folder ([brain-workflow](../../b
    - with an `item` of this workflow: the AI took it before, and it goes on or is done again. Claim that one, then `item put` with `{ "id", "status": "in_progress", "task": <the same task, as you read it> }` (and the changed `scope` and `acceptance` with `"approve": true`, when the user agreed a new how; with `process` in its place when the task names one), and Send: Notion says Doing before you work. `CLAIMED`: `<holder> has <title> since <time>. Take it over?`, and `--take` only on a yes;
    - with an `item` elsewhere, or none and no `status`: say where it was taken, and leave it;
    - with a `status`: `<title> is in <status>: someone started it, a chat app or you. Take it over?` Only on a yes, the same command with `"take_over": true`.
-3. **Send:** the snapshot, then `brain workflow reconcile <wf> --input <file>` (`--start` the first time in the session), then the operations in `ops` as [brain-workflow's notion.md](../../brain-workflow/references/notion.md), "Operations", says, with no Work record on the page. The snapshot is `{ "read_at", "destination": { "brain": true }, "tasks": [...] }`, its tasks in that file's form:
+3. **Send:** the snapshot, then `brain workflow reconcile <wf> --input <file>` (`--start` the first time in the session), then the operations in `ops` as [notion.md](notion.md), "Operations", says, with no Work record on the page. The snapshot is `{ "read_at", "destination": { "brain": true }, "tasks": [...] }`, its tasks in that file's form:
    - every task of the check's query (AI, no Factory, To Do or Doing), each with `"ai": true`;
    - every page in `pages` of `brain workflow show <wf>`, read by its id, whatever its status now.
 
@@ -100,7 +100,7 @@ The same record as connected work, kept in this folder ([brain-workflow](../../b
 
    **Another computer has it:** `routine` says `taken_elsewhere`, and the item has no `notion` any more. Two of the user's computers took the task before either told Notion, and Notion holds the other's Brain ID. Stop, and write nothing in Notion. Save what you made with `item put` and `"progress_add": ["Made so far: <what, with its link>"]`, and say `Another of your computers has <title>: I stopped. What I made so far: <link>`.
 
-   Ask what `needs_you` holds in one question, as brain-workflow does.
+   Ask what `needs_you` holds in one question, as brain-tasks does.
 
 Notion unreachable: say so, keep the record (`review` too, when you finished), and Send when it answers: later in this session or in the next one.
 

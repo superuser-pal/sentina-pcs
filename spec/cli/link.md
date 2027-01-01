@@ -8,7 +8,7 @@ brain link <repo-path> [--project <id>] [--area <id>] [--stack <name>]… [--rep
 
 **Language** ([language.md](../language.md)): the result, the warnings, the refusals about the pinned skills and what it says when a write fails are in the brain's language. The block it writes into AGENTS.md and CLAUDE.md stays English.
 
-Connects a consuming repo, or any working folder, to the brain (0006, 0009; CX-08). Allowed root: `<repo-path>`; writes only `.brain`, `AGENTS.md`, `CLAUDE.md`, and the folders of the linked skills in `.agents/skills/` and `.claude/skills/` there (`brain-query`; from the 0.9.2 snapshot also `brain-workflow` and `brain-workflow-adopt`, skills-delivery §9.7). Refuses if `<repo-path>` is the brain or the product repo, or if any part of a linked or retired skill folder is a symbolic link or the wrong file type (`OUTSIDE_ROOT`, before any write). The brain passes the pin guard first (§5.28); the linked repo has no pin and is not guarded.
+Connects a consuming repo, or any working folder, to the brain (0006, 0009; CX-08). Allowed root: `<repo-path>`; writes only `.brain`, `AGENTS.md`, `CLAUDE.md`, and the folders of the linked skills in `.agents/skills/` and `.claude/skills/` there (`brain-query`; from the 0.9.2 snapshot also the workflow skills, `brain-tasks` from 0.26.0, skills-delivery §9.7). Refuses if `<repo-path>` is the brain or the product repo, or if any part of a linked or retired skill folder is a symbolic link or the wrong file type (`OUTSIDE_ROOT`, before any write). The brain passes the pin guard first (§5.28); the linked repo has no pin and is not guarded.
 
 1. **`.brain`** (JSON, committed with the repo; holds no machine paths):
    ```json
@@ -45,23 +45,23 @@ The brain is read-only from this repo. Never edit its files from here.
 
 **The `How:` paragraph names `brain recall`** (CC-444, from 0.19.0; [memory.md](../memory.md) §7). `brain query --candidates` leaves memories out by default (§5.13 step 2), so an agent that follows the two commands without the `brain-query` skill also runs `brain recall --search` before it says the brain has nothing. **It sends the agent to the skill first, and its commands are the skill's own steps** (CC-448, from 0.19.0). Claude Code may answer from this paragraph without loading the skill, so the paragraph carries what the skill's steps 1 and 2 would have made it do: search with the question in the user's words, since a paraphrase can rank the note that holds the answer below `--limit` (§5.13 step 5), and read a fact where it lives, in the `facts` and `timeline` of the project, person or org it belongs to, where a disputed value is marked `contested`. In the brain itself, the rules block's "Reading notes" says the same of a fact (`templates/brain/AGENTS.md`, which `brain upgrade` writes, §5.15 step 1). A block an earlier release wrote differs only in this paragraph; `brain link`, and `brain upgrade` for a registered linked project (§5.15 step 9), writes the new one. Where this section says a block is "exactly as" in an earlier release, it means everything but this paragraph.
 
-**Workflow lines** (skills-delivery §9.7). When the linked skills include `brain-workflow`:
-- a paragraph goes between the `How:` paragraph and the read-only line, with one blank line before and after it: ``To track this repo's work, the standard way or connected to Notion as a Factory, use the `brain-workflow` skill.`` When the linked skills also include `brain-workflow-adopt`, its final `.` is replaced by ``; to take over its existing plans and tasks, use `brain-workflow-adopt`.``
+**Workflow lines** (skills-delivery §9.7). When the linked skills include `brain-tasks`:
+- a paragraph goes between the `How:` paragraph and the read-only line, with one blank line before and after it: ``To track this repo's work, the standard way or connected to Notion as a Factory, or to take over its existing plans and tasks, use the `brain-tasks` skill.`` Before 0.26.0 the skills were `brain-workflow` and `brain-workflow-adopt`, and the paragraph named both; `brain link`, or `brain upgrade` for a registered linked project, writes this one.
 - the read-only line gains, after one space, ``A connected workflow's records change only through `brain workflow` commands.``
 - **Where things go** (0.23.0, CC-475; [connected-workflows.md §16](../connected-workflows.md#16-where-things-go-in-a-connected-folder-or-a-factory-0230-0133-9-cc-475)): a paragraph goes right after the workflow paragraph, with one blank line before it:
 
   ```markdown
-  Where things go: this folder's work is tracked as the `brain-workflow` skill says, on its Factory when it has one. Any other to-do or commitment goes to Notion's Tasks; anything else for the brain becomes an Inbox row. Plans stay here. Write a clear request at once; offer what was settled in one question at the close, as that skill's where-things-go reference says.
+  Where things go: this folder's work is tracked as the `brain-tasks` skill says, on its Factory when it has one. Any other to-do or commitment goes to Notion's Tasks; anything else for the brain becomes an Inbox row. Plans stay here. Write a clear request at once; offer what was settled in one question at the close, as that skill's folder-places reference says.
   ```
 
   It is the whole of 0133 §1 to §5 in a folder's block (63 words); the rules are in the skill's reference. A block an earlier release wrote lacks it, and `brain link`, or `brain upgrade` for a registered linked project (§5.15 step 9), writes it.
 
-With all three skills linked, the end of the block reads:
+With both skills linked, the end of the block reads:
 
 ```markdown
-To track this repo's work, the standard way or connected to Notion as a Factory, use the `brain-workflow` skill; to take over its existing plans and tasks, use `brain-workflow-adopt`.
+To track this repo's work, the standard way or connected to Notion as a Factory, or to take over its existing plans and tasks, use the `brain-tasks` skill.
 
-Where things go: this folder's work is tracked as the `brain-workflow` skill says, on its Factory when it has one. Any other to-do or commitment goes to Notion's Tasks; anything else for the brain becomes an Inbox row. Plans stay here. Write a clear request at once; offer what was settled in one question at the close, as that skill's where-things-go reference says.
+Where things go: this folder's work is tracked as the `brain-tasks` skill says, on its Factory when it has one. Any other to-do or commitment goes to Notion's Tasks; anything else for the brain becomes an Inbox row. Plans stay here. Write a clear request at once; offer what was settled in one question at the close, as that skill's folder-places reference says.
 
 The brain is read-only from this repo. Never edit its files from here. A connected workflow's records change only through `brain workflow` commands.
 <!-- ultimate-brain:end -->
@@ -69,10 +69,10 @@ The brain is read-only from this repo. Never edit its files from here. A connect
 
 With only `brain-query` linked and `settings.recall` not `opening`, the block is exactly as before 0.9.2: no workflow paragraph, and the last line ends after `from here.`.
 
-**Factory paragraph** (0.18.0, 0113 §5; linked-repos.md §8, connected-workflows.md §15). When the brain's Factories module is on, the folder is the folder of a Factory that isn't archived (real paths compared), a workflow whose destination is that Factory isn't ended, and the linked skills include `brain-workflow`, a paragraph goes right before the workflow paragraph, with one blank line before and after it:
+**Factory paragraph** (0.18.0, 0113 §5; linked-repos.md §8, connected-workflows.md §15). When the brain's Factories module is on, the folder is the folder of a Factory that isn't archived (real paths compared), a workflow whose destination is that Factory isn't ended, and the linked skills include `brain-tasks`, a paragraph goes right before the workflow paragraph, with one blank line before and after it:
 
 ```markdown
-This folder is the Factory **{factory name}** in Notion. Start a session here with the `brain-workflow` skill, which reads this Factory's open tasks (To Do and Doing). With no request from the user, list them and ask which one before you plan anything; with a request, stop only if one of them might be it. Agree how to do a task before you build it. At the end set its status and write the Factory's overview.
+This folder is the Factory **{factory name}** in Notion. Start a session here with the `brain-tasks` skill, which reads this Factory's open tasks (To Do and Doing). With no request from the user, list them and ask which one before you plan anything; with a request, stop only if one of them might be it. Agree how to do a task before you build it. At the end set its status and write the Factory's overview.
 ```
 
 and the read-only line gains, after the workflow sentence and one space, ``Its overview changes only through `brain factory overview`.`` In every other case there is none, a run of `brain link` removes one an earlier run wrote, and the block is exactly as in 0.17.0. It names no task and nothing of the brain's content: the block is committed with the folder.

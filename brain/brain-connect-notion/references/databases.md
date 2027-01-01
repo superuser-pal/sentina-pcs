@@ -17,7 +17,7 @@ Before you make anything new, look for the smallest thing that already carries t
 | A "space" for something | an Area, a Domain, a Project or a module. Never a page at the top of the space |
 
 - **Nothing is built for a thing done once.** Do the work, and say a structure can follow if it repeats.
-- Work tracked in a folder is brain-workflow's, as before.
+- Work tracked in a folder is brain-tasks', as before.
 - When the Notion MCP can't make a view or a template, name the step for the user to do.
 
 ## Make a database

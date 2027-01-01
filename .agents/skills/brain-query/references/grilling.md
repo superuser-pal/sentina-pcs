@@ -12,7 +12,7 @@ Interview the user until each choice in the plan is settled or named as open. Th
    - An answer goes against a note: show the note, and ask which stands.
    - What the user doesn't know stays open, with who could answer it. Go on.
 4. **End** when no choice is left that would change the plan, or when the user stops. Give two lists: **Settled**, and **Open** with who or what could answer each. For the open ones, name what they can say next: "what do I need to ask Marta?" or "research this".
-5. **Write what the user asks for, and nothing else.** Before writing, read `.agents/write-path.md`. "Save it" is a Session Document (ultimate-assistant's references/where-things-go.md, "Saving a plan") in three parts: **Settled**, **Open**, and **Reasoning**, marked as yours and not from the notes. The offers of AGENTS.md's "Where things go" wait for step 4, as one numbered list.
+5. **Write what the user asks for, and nothing else.** Before writing, read `.agents/write-path.md`. "Save it" is a Session Document (brain-tasks' references/where-things-go.md, "Saving a plan") in three parts: **Settled**, **Open**, and **Reasoning**, marked as yours and not from the notes. The offers of AGENTS.md's "Where things go" wait for step 4, as one numbered list.
 
 **Notes and reasoning stay apart.** A line from a note has its citation and its trust label. Any other line is yours: say so ("I think…").
 

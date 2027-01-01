@@ -33,6 +33,6 @@ test("no file of the program or of the skills reads the eight, but the move of w
   const names = /logging_level|log_artifacts|Logging level|Log artifacts|Nivel de registro|Qué registrar/;
   const found: string[] = [];
   for (const file of [...await files("src"), ...await files("brain")]) for (const line of (await read(file)).split("\n")) if (names.test(line)) found.push(`${file}: ${line.trim().slice(0, 60)}`);
-  const allowed = [/^brain\/brain-connect-notion\/SKILL\.md: - \*\*Retired fields:\*\*/, /^brain\/brain-workflow\/references\/factory\.md: (?:4\. \*\*The old page:\*\*|\*\*First read the old page's four settings\*\*)/, /^brain\/brain-howto\/references\//];
+  const allowed = [/^brain\/brain-connect-notion\/references\/connect\.md: - \*\*Retired fields:\*\*/, /^brain\/brain-tasks\/references\/factory\.md: (?:4\. \*\*The old page:\*\*|\*\*First read the old page's four settings\*\*)/, /^brain\/brain-howto\/references\//];
   assert.deepEqual(found.filter((line) => !allowed.some((one) => one.test(line))), []);
 });

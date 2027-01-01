@@ -171,7 +171,7 @@ export const weeklyTexts = texts({
   },
   command: {
     calls_to_make: (calls: number) => `${plural(calls, "Notion call", "Notion calls")} to make first; then run this again.\n`,
-    no_read_here: "The brain has no Notion token it can use here, and no scheduled run's hook saves its replies: an agent with the local Notion tools (API-…) reads Notion and writes the snapshot as ultimate-assistant's references/snapshot.md says; on Notion's hosted connection run this again with --notion-failed no-token, or login when a token is set up and can't be used, and the review covers only the brain",
+    no_read_here: "The brain has no Notion token it can use here, and no scheduled run's hook saves its replies: an agent with the local Notion tools (API-…) reads Notion and writes the snapshot as brain-tasks' references/snapshot.md says; on Notion's hosted connection run this again with --notion-failed no-token, or login when a token is set up and can't be used, and the review covers only the brain",
     snapshot_written: (path: string, tasks: number) => `Notion read: ${plural(tasks, "task", "tasks")}; the snapshot is in ${path}.\n`,
     snapshot_brain_only: (path: string) => `Notion wasn't read whole, so the snapshot in ${path} holds only what the brain knows.\n`,
     quiet: (week: string) => `${week}: quiet, nothing to write.\n`,
@@ -343,7 +343,7 @@ export const weeklyTexts = texts({
   },
   command: {
     calls_to_make: (calls) => `Primero hay que hacer ${cuantos(calls, "llamada")} a Notion; después, repite este comando.\n`,
-    no_read_here: "El cerebro no tiene aquí un token de Notion que pueda usar, y ninguna ejecución programada guarda las respuestas: un agente con las herramientas locales de Notion (API-…) lee Notion y escribe los datos como dice references/snapshot.md de ultimate-assistant; con la conexión de Notion en la que entras con tu cuenta, repite este comando con --notion-failed no-token, o login si hay un token configurado que no se puede usar, y la revisión solo cubre el cerebro",
+    no_read_here: "El cerebro no tiene aquí un token de Notion que pueda usar, y ninguna ejecución programada guarda las respuestas: un agente con las herramientas locales de Notion (API-…) lee Notion y escribe los datos como dice references/snapshot.md de brain-tasks; con la conexión de Notion en la que entras con tu cuenta, repite este comando con --notion-failed no-token, o login si hay un token configurado que no se puede usar, y la revisión solo cubre el cerebro",
     snapshot_written: (path, tasks) => `Notion leído: ${cuantos(tasks, "tarea")}; los datos están en ${path}.\n`,
     snapshot_brain_only: (path) => `No se leyó todo Notion, así que ${path} solo tiene lo que sabe el cerebro.\n`,
     quiet: (week) => `${week}: sin novedades, no hay nada que escribir.\n`,

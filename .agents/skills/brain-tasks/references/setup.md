@@ -8,7 +8,7 @@ A connected folder is a Factory (0192 §3): factory.md's "Connect a folder" has 
 
 ## 1. Find what you can
 
-1. **The working folder:** the current folder unless the user names another. Note whether it is a Git repo, and whether it is a linked repo: `brain status` lists `repos`; a folder whose path is a `repos` entry's `path` is that repo, and its name goes in `folder.repo`. When the folder is not the brain and has no `.brain` file, or its `.brain` (JSON, a plain file read) has a `skills.names` list without `brain-workflow`, connecting also installs the brain skills there, as the question says.
+1. **The working folder:** the current folder unless the user names another. Note whether it is a Git repo, and whether it is a linked repo: `brain status` lists `repos`; a folder whose path is a `repos` entry's `path` is that repo, and its name goes in `folder.repo`. When the folder is not the brain and has no `.brain` file, or its `.brain` (JSON, a plain file read) has a `skills.names` list without `brain-tasks`, connecting also installs the brain skills there, as the question says.
 2. **The brain:** `brain status`. Exit 3 means no brain resolves: stop and say so (set `BRAIN_DIR`, or pass `--brain <the brain>`). Any command that stops with `WRONG_BRAIN`: run it again with `--brain <the brain you mean>`. Note `modules` and `notion.tasks_database`.
 3. **The Area, and the Projects it serves** if any: search `brain index --json` (titles and aliases) for close matches to the folder's name and what the user said; list the best few, each with where it sits (its Area, and the Area's Domain, from the "Your structure" section of the brain's AGENTS.md), so two similar names can be told apart. A linked repo's come from its kit: never ask them. Create a new one only when the user asks: read `<brain path>/.agents/write-path.md`, the rules for every write there, then `brain note new` through the normal path, then publish it (brain-sync) so it has a Notion page.
 4. **Relations** (optional): a Goal, People, Orgs. Only ids the brain has.
@@ -63,4 +63,4 @@ On the yes, and only as the step of factory.md that names it:
 - `MODULE_OFF`, `BRAIN_CONFIG_INVALID`: section 2.
 - `UNKNOWN_ID`: a Factory, relation or repo that isn't in the brain.
 
-After setup, the first run (SKILL.md section 4) publishes the tasks as the user agrees on them.
+After setup, the first run (folder-work.md section 4) publishes the tasks as the user agrees on them.

@@ -1353,7 +1353,7 @@ Nothing in a session writes these, so the table has no row for them. A new datab
 
 ### 17.3 Never a copy outside Notion, and the line between the Inbox and Documents
 
-- **Never a copy.** The agent keeps no substitute for Tasks, Projects or the Inbox: no `TODO.md`, no task lines in a note, a brief or a report. Two exceptions: a connected folder's own tracker and plans (brain-workflow), and a memory.
+- **Never a copy.** The agent keeps no substitute for Tasks, Projects or the Inbox: no `TODO.md`, no task lines in a note, a brief or a report. Two exceptions: a connected folder's own tracker and plans (brain-tasks), and a memory.
 - **The Inbox** is what comes in for the brain to learn from, with its history. **Documents** is what you keep to read and link. A Document always comes from something (an input, a task, a decision, a report, a session); it is never where a raw thought is dropped.
 - **Scope.** These rules hold in a session in the brain folder. A session in a connected folder or a Factory follows connected-workflows.md §16 (0133 §9, CC-475): a to-do goes to Tasks, on the folder's Factory for its own work, anything else for the brain becomes an Inbox row, and its plans stay in the folder.
 
@@ -1362,7 +1362,7 @@ Nothing in a session writes these, so the table has no row for them. A new datab
 - **Saved only on a yes.** A plan, brief, write-up or draft the agent wrote with the user in a session stays in the chat unless the user says to save it ("save it", "keep this plan"). Saved, it is a Document: a `reference` note with `origin: session` (schema §4 reference), written with `brain note new`, its body the text as agreed, placed with its Project (`projects`) or Area (`area`): asked when the session doesn't name one (0120). It has no `sources`, and arrives `reviewed`: the user's yes is the review. `brain sync render` publishes it to Documents with **Origin Session** (cli/sync-render.md).
 - **The body is the user's from then on.** It is sent once, when the page is created, and never again: an `update_body` or a `replace_line` on it is refused, and the user edits it in Notion, as with a promoted Document (schema §4 reference). Its file in Git keeps the text as saved.
 - **Never ingested, never cited.** The brain doesn't learn from its own prose (0043's rule for a report): `brain query` neither finds nor reads it (`--candidates` leaves it out, `--read` gives `withheld`, `not_eligible`, cli/query.md), and so neither do the answers of the local server, the context packs or the key layer, which read through the same rule; reflection leaves it out (`brain reflect`, the weekly corrections and additions); no note cites it in `sources`, since a source is a `src-` note. No catch-up or ingest reads a Documents row as an input, so its row is never taken in.
-- **A plan for a connected folder stays in the folder** (brain-workflow).
+- **A plan for a connected folder stays in the folder** (brain-tasks).
 
 ### 17.5 The Inbox's four uses (0133 §6)
 

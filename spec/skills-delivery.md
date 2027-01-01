@@ -605,6 +605,8 @@ So the CLI's code changes only in `brain link`'s instruction block. The rest of 
 
 ### 9.7 The workflow skills in any working folder (CC-107's finding 9; the user's choice, 2026-11-05)
 
+**From 0.26.0 the two workflow skills are one, `brain-tasks`** (§9.15), and what follows holds for it. The names below are the ones of 0.9.2.
+
 - **Through `brain link`.** CC-105's fork release sets `snapshot.config.json`'s `linked_repo` to `["brain-query", "brain-workflow", "brain-workflow-adopt"]`. `brain link <folder>` then installs the three skills, pinned to the brain's version, in any folder it links, a Git repo or not (cli.md §5.12). A later `brain link` there refreshes them, and a later release that drops one from `linked_repo` retires it from the folder (§6.2).
 - **The instruction block** names the workflow skills and lets a connected workflow write its records through `brain workflow` commands (cli.md §5.12). A block written before is replaced in place, as every link run replaces it. A snapshot that links brain-workflow-adopt without brain-workflow gets no workflow lines: adoption runs brain-workflow's setup (brain-workflow-adopt step 1), so such a snapshot is a fork mistake, which the block doesn't hide.
 - **Never global.** The CLI still never writes a global skill folder (§4). A global copy of a workflow skill is a competing copy (§5). Without a brain, standard tracking is the fork's general skills' job (0059).
@@ -744,7 +746,7 @@ Where it runs: `npm test` (its `pretest`) and `npm run build` (so `prepack`) wit
 
 [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3. **Every phrase of 0.25.0's 19 skills still works.** Only the folder it opens changes.
 
-**What a request reads gets no longer.** A merged skill's `SKILL.md` says what all its requests share and names one reference for each, so a review doesn't read how to adopt a plan. For each request, the rules block, `SKILL.md` and the reference it names add up to no more words than in 0.25.0, by more than the phrase that was added here (`tests/twelve-skills.test.ts`).
+**What a request reads gets no longer.** A merged skill's `SKILL.md` says what all its requests share and names one reference for each, so a review doesn't read how to adopt a plan. For each request, the rules block, `SKILL.md` and the reference it names add up to no more words than in 0.25.0, by more than the phrase that was added here (`tests/twelve-skills.test.mjs`).
 
 | 0.25.0's skill | Its text goes to |
 |---|---|

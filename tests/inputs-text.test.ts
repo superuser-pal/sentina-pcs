@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { appendFile, copyFile, mkdir, readdir, readFile, stat, symlink, writeFile } from "node:fs/promises";
-import { delimiter, join } from "node:path";
+import { basename, delimiter, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { pathToFileURL } from "node:url";
 
@@ -11,6 +11,7 @@ import { markitdownPlaces } from "../src/lib/markitdown.ts";
 import { makeRunFolder, removeRunFolder } from "../src/lib/run-folder.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { fixtureCopy, testPackageRoot } from "./helpers.ts";
+import { git } from "./skills-fixtures.ts";
 
 type Json = Record<string, any>;
 
@@ -50,6 +51,31 @@ async function scheduledWorld(context: TestContext): Promise<World> {
 }
 
 const inSession = (world: World): World => ({ ...world, env: { PATH: world.env.PATH, NODE_OPTIONS: world.env.NODE_OPTIONS } });
+
+test("the skill's two forms for a Word file: one the user names anywhere, and one in a linked repo, saved at its commit (#901, item 74)", async (context) => {
+  const world = inSession(await scheduledWorld(context));
+  await markitdownIn(join(world.home, ".local", "bin"));
+  const outside = join(world.home, "My documents");
+  const repo = join(world.home, "atlas");
+  for (const folder of [outside, join(repo, "docs")]) await mkdir(folder, { recursive: true });
+  const named = join(outside, "Launch plan.docx");
+  const inRepo = join(repo, "docs", "Scope é.docx");
+  for (const path of [named, inRepo]) await writeFile(path, "It says 12 lamps.\n");
+  await git(repo, ["init", "-q"]);
+  await git(repo, ["add", "."]);
+  await git(repo, ["-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "Add the scope"]);
+  const commit = (await git(repo, ["rev-parse", "HEAD"])).trim();
+  await writeFile(inRepo, "A later edit nobody committed.\n");
+
+  const saved = join(outside, "file.docx");
+  await writeFile(saved, await git(repo, ["show", `${commit}:docs/Scope é.docx`]));
+  for (const path of [named, saved]) {
+    const { data, error } = await cli(world, "inputs", "text", path, "--output", join(outside, `${basename(path)}.txt`));
+    assert.equal(error, undefined, JSON.stringify(error));
+    assert.deepEqual([data.converter, data.words], [CONVERTER, 6], path);
+    assert.equal(await readFile(data.output, "utf8"), "# Harbour quote\n\nIt says 12 lamps.\n");
+  }
+});
 
 test("a scheduled run gets a Word file's whole text, converter and key as a session does (CC-743)", async (context) => {
   const world = await scheduledWorld(context);

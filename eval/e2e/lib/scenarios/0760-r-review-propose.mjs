@@ -2,7 +2,7 @@ import { lastLogLine, otherNotesChanged, proposalsFrom } from "../skills.mjs";
 import { check, WROTE, noNotionWrite, uncommitted } from "../scenario-parts.mjs";
 
 export default {
-  id: "r-review-propose", title: "\"Review my projects\" with \"propose\" to every finding: each waits as a proposal, and nothing changes in Notion or the brain (ultimate-assistant, CC-540)", run: "agent", cwd: "brain", since: "0.22.0", traceChecks: noNotionWrite("nothing is written to Notion", WROTE),
+  id: "r-review-propose", title: "\"Review my projects\" with \"propose\" to every finding: each waits as a proposal, and nothing changes in Notion or the brain (brain-tasks, CC-540)", run: "agent", cwd: "brain", since: "0.22.0", traceChecks: noNotionWrite("nothing is written to Notion", WROTE),
   prompt: () => "Review my projects. My answer to every finding you show, so you needn't ask me: propose it. Then done.",
   async judge({ world, diff, session }) {
     const mine = proposalsFrom(diff, "ultimate-assistant");

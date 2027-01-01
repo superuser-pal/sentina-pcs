@@ -16,7 +16,7 @@ Git's history doesn't hold what changes in Notion. So each step of a migration i
 2. **Write in Notion,** and read it back.
 3. **Record how it went:** `{ "step": { "n": 2, "state": "done" } }`, or `failed` when it changed nothing. Commit.
 
-A step the user does is recorded when you give it, and `done` when its check passes. **After the last step:** `{ "outcome": "applied" }`, then the template version ([migrate.md](migrate.md), step 5). Every step must be `done`.
+A step the user does is recorded when you give it, and `done` when its check passes. **One they leave as it is,** where the migration says that nothing waits for it, is `done` too, with its own undo text in the same input: `{ "step": { "n": 4, "state": "done", "undo": { "by": "you", "how": "Nothing to undo: you left the tab No date as it was" } } }`. Write nothing in Notion for it; an undo records it `undone`, also without a write. **After the last step:** `{ "outcome": "applied" }`, then the template version ([migrate.md](migrate.md), step 5). Every step must be `done`.
 
 ## One that stopped halfway
 

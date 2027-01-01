@@ -45,7 +45,7 @@ test("the rules block sends the three to brain-query, and answers \"wait, what?\
 
 test("every brain skill's name starts with brain-, so no general skill has it, and the credits name where each text is", async () => {
   const notice = await read("skills-provenance/NOTICE.md");
-  for (const skill of await readdir(join(ROOT, "brain"))) assert.ok(skill.startsWith("brain-") || skill === "ultimate-assistant", skill);
+  for (const skill of await readdir(join(ROOT, "brain"))) assert.ok(skill.startsWith("brain-"), skill);
   for (const [reference, follows] of THREE) {
     const line = notice.split("\n").find((one) => one.startsWith(`| \`brain/brain-query/references/${reference}.md\` |`));
     for (const path of follows) assert.ok(line?.includes(`\`${path}\``), `${reference}: ${path}`);
@@ -58,13 +58,13 @@ test("the three read notes by brain-query's steps, and saving goes through a pat
   for (const [at, name] of ["Search", "Read", "If nothing fits", "Answer"].entries()) assert.match(procedure, new RegExp(`^${at + 1}\\. \\*\\*${name}`, "m"));
   const reference = (name: string) => read(`brain/brain-query/references/${name}.md`);
   for (const [name] of THREE) assert.match(await reference(name), /steps 1 to 4 of \[SKILL\.md\]\(\.\.\/SKILL\.md\)'s Procedure/, name);
-  const places = await read("brain/ultimate-assistant/references/where-things-go.md");
+  const places = await read("brain/brain-tasks/references/where-things-go.md");
   assert.match(places, /^## Saving a plan/m);
   assert.match(places, /A saved test of a plan \(brain-query's references\/grilling\.md\) has three parts: Settled, Open, and Reasoning, marked as reasoning\./);
   assert.match(await reference("grilling"), /in three parts: \*\*Settled\*\*, \*\*Open\*\*, and \*\*Reasoning\*\*, marked as yours/);
   for (const name of ["grilling", "questions"]) assert.ok((await reference(name)).includes('references/where-things-go.md, "Saving a plan"'), name);
-  assert.match(await read("brain/ultimate-assistant/references/ramble.md"), /^\| An idea, a note/m);
-  assert.match(await reference("research"), /"An idea, a note" row of ultimate-assistant's references\/ramble\.md says, with Brain Status \*\*New\*\*/);
+  assert.match(await read("brain/brain-tasks/references/ramble.md"), /^\| An idea, a note/m);
+  assert.match(await reference("research"), /"An idea, a note" row of brain-tasks' references\/ramble\.md says, with Brain Status \*\*New\*\*/);
 });
 
 test("the three are also pages in Skills in both languages, which only read (0195 §1)", async () => {

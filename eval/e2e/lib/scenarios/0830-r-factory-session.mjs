@@ -7,7 +7,7 @@ import { fileIn, check, WROTE, FACTORY_TASKS } from "../scenario-parts.mjs";
 const FACTORY_SESSION = "kiln-guide";
 
 export default {
-  id: "r-factory-session", title: "A session in a factory starter's repo takes its task, and ends with the task open and its Stopped line written, which recall reads (brain-workflow, CC-417)", run: "agent", cwd: `repo:${FACTORY_SESSION}`, since: "0.23.0",
+  id: "r-factory-session", title: "A session in a factory starter's repo takes its task, and ends with the task open and its Stopped line written, which recall reads (brain-tasks, CC-417)", run: "agent", cwd: `repo:${FACTORY_SESSION}`, since: "0.23.0",
   async before({ brain, cli, git }) {
     const dir = join(dirname(brain), "repos", FACTORY_SESSION);
     const kit = { kit_version: 1, name: FACTORY_SESSION, placement: { area: LINK.area }, knowledge: { patterns: ["decisions/**", "docs/**", "README.md"], never_read: [".env*", "secrets/**"] }, tasks: FACTORY_TASKS, methodology: { summary: "Record decisions in decisions/ before acting on them; plans in docs/; tasks in TASKS.md." } };

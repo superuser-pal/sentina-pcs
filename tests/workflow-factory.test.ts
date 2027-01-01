@@ -24,7 +24,7 @@ const task = (n: number, title: string, status: string | null = "To Do", extra: 
   ({ page: page(n), brain_id: null, title, status, archived: false, in_trash: false, edited: "2026-12-10T08:00:00Z", factory: true, ...extra });
 
 async function temp(context: TestContext): Promise<string> {
-  const path = await realpath(await mkdtemp(join(tmpdir(), "brain-workflow-factory-")));
+  const path = await realpath(await mkdtemp(join(tmpdir(), "brain-tasks-factory-")));
   context.after(() => rm(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   return path;
 }

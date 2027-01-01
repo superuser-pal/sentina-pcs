@@ -70,10 +70,10 @@ Content the user excluded from the brain (a subject or item marked Meeting only,
 
 ## Thinking with the user's notes
 
-Only with the user present, and read only these files when they ask:
-- **Test a plan, a decision or an idea** («ponme a prueba con…», «pon a prueba mi plan», «cuestiona esta decisión», «pensemos esto a fondo»): [references/grilling.md](references/grilling.md).
+Only with the user present:
+- **Test a plan or a decision** («ponme a prueba con…», «pon a prueba mi plan», «cuestiona esta decisión», «pensemos esto a fondo»): [references/grilling.md](references/grilling.md).
 - **Questions for someone else** («¿qué tengo que preguntarle a Marta?», «preguntas para la imprenta», «haz un cuestionario para…»): [references/questions.md](references/questions.md).
-- **Look outside, on the web** («investiga esto», «búscalo en internet»), only when they ask to: [references/research.md](references/research.md).
+- **Look on the web** («investiga esto», «búscalo en internet»), only when asked: [references/research.md](references/research.md).
 
 ## Memory, "My rules" and "wrap up" (decision 0074)
 

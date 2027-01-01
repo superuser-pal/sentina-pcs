@@ -120,12 +120,12 @@ const NAMED_WITH_NO_RULE: Record<string, [why: string, ...names: string[]]> = {
   "brain-sync/references/formats.md": ["a file's rows are read in either language, and a task's properties are the mapped ones", "Documents", "Tasks"],
   "brain-weekly-review/SKILL.md": ["the user sets them, and the row is read by additions.md, which has the rule", "Brain Status", "Done", "Ready"],
   "brain-weekly-review/references/proposals.md": ["the status goes out as a notion_change, which the CLI names", "On Hold"],
-  "brain-workflow/SKILL.md": ["it sends to notion.md and setup.md, which have the rule", "Done", "Workflow"],
-  "ultimate-assistant/references/answers.md": ["the status goes out as a notion_change, which the CLI names", "On Hold"],
-  "ultimate-assistant/references/brain-assistant-skills.md": ["the space's own copy of each skill has its names", "Ready", "Tasks"],
-  "ultimate-assistant/references/skips.md": ["the status goes out as a notion_change, which the CLI names", "Waiting On"],
-  "ultimate-assistant/references/tasks-for-the-brain.md": ["a task's properties are the mapped ones, and it gives the three statuses and the option AI in Spanish", "AI", "Factory", "Tasks", "To review"],
-  "ultimate-assistant/references/where-things-go.md": ["the CLI's render gives the page's properties", "Origin"],
+  "brain-tasks/references/folder-work.md": ["it sends to notion.md and setup.md, which have the rule", "Done", "Workflow"],
+  "brain-tasks/references/answers.md": ["the status goes out as a notion_change, which the CLI names", "On Hold"],
+  "brain-tasks/references/brain-assistant-skills.md": ["the space's own copy of each skill has its names", "Ready", "Tasks"],
+  "brain-tasks/references/skips.md": ["the status goes out as a notion_change, which the CLI names", "Waiting On"],
+  "brain-tasks/references/tasks-for-the-brain.md": ["a task's properties are the mapped ones, and it gives the three statuses and the option AI in Spanish", "AI", "Factory", "Tasks", "To review"],
+  "brain-tasks/references/where-things-go.md": ["the CLI's render gives the page's properties", "Origin"],
 };
 
 async function namesInACall(file: string, names: string[]): Promise<string[]> {

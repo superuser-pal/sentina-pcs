@@ -14,7 +14,7 @@ The skills Sentina PCS ships are read-only: an edit to one is refused at the com
 
 ## Make it theirs
 
-1. Say it in one message and ask once: `I'll make brain-catch-up your own version. No upgrade will change it, and when the product's changes I'll show you what's new. Use your version in scheduled runs too?` The second question only for a skill a scheduled job uses: brain-catch-up, brain-weekly-review, brain-ingest, brain-sync, brain-apply, brain-query, brain-reflect and ultimate-assistant.
+1. Say it in one message and ask once: `I'll make brain-catch-up your own version. No upgrade will change it, and when the product's changes I'll show you what's new. Use your version in scheduled runs too?` The second question only for a skill a scheduled job uses: brain-catch-up, brain-weekly-review, brain-ingest, brain-sync, brain-apply, brain-query, brain-reflect and brain-tasks.
 2. On a yes, `brain skills own <name> --unattended <yes|no>`. It keeps an edit that is already there. `SKILL_TREES_DIFFER`: the two copies differ: show how, ask which, and run it again with `--from <tree>`.
 3. Make the change in **both** `.agents/skills/<name>/` and `.claude/skills/<name>/`, the same bytes. Show the change before you write it. Leave the `metadata` lines as they are.
 4. `brain lint`, then commit both folders and `_skills/<name>.json`: `skills: your version of <name>`.

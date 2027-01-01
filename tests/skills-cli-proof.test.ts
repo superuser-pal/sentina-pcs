@@ -16,7 +16,7 @@ const GUIDANCE: [file: string, says: string, commands: string[]][] = [
   ["brain-apply/SKILL.md", "To check a change before it, read the note with `brain query --read <id>`", ["brain query --read", "git diff --stat"]],
   ["brain-howto/SKILL.md", "a commit is no source for the answer", ["brain schedule show --run last"]],
   ["brain-sync/SKILL.md", "Name each item by the title `brain query --read <its id>` returns", ["brain query --read"]],
-  ["brain-workflow-adopt/references/input.md", "never search the brain's files or `_workflows/` for it", []],
+  ["brain-tasks/references/adopt-input.md", "never search the brain's files or `_workflows/` for it", []],
 ];
 
 test("the shipped skills check a run's work through the CLI, citing the commands they name (CC-660, #605)", async () => {

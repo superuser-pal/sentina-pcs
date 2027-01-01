@@ -4,7 +4,7 @@
 
 **"This must never leave my computer"** («que esto nunca salga de mi equipo»), "not on GitHub either", "nowhere online": another request, which this mark doesn't meet. Write nothing, and go to [the section below](#this-must-never-leave-my-computer).
 
-**Only on the user's word.** Never suggest it, never add or remove it on your own, and never in a run without the user. "Keep this one local" about a task is another thing: brain-workflow.
+**Only on the user's word.** Never suggest it, never add or remove it on your own, and never in a run without the user. "Keep this one local" about a task is another thing: brain-tasks.
 
 ## Where Notion shows it
 

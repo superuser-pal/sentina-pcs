@@ -2,7 +2,7 @@
 
 The map is the user's work in one short list: who they are, the Areas they look after, the Projects they have now, and the people and companies in them. They tell it their way, see one list, and say yes once. Notion isn't mentioned before the map is saved.
 
-The writes are those of the ultimate-assistant skill's `references/ramble.md`, "Seeding". This file holds what the user reads, what goes in the list, and the order.
+The writes are those of the brain-tasks skill's `references/ramble.md`, "Seeding". This file holds what the user reads, what goes in the list, and the order.
 
 ## 1. Ask
 
@@ -85,5 +85,5 @@ Then say it, and go on to Notion ([notion.md](notion.md)) in the same message:
 
 ## Later
 
-- **"Change my map", "add a project":** an ordinary change, at any time and without waiting for the private copy: a new Area or Project by the ultimate-assistant skill's ramble, a correction by brain-apply. Never the whole list again.
+- **"Change my map", "add a project":** an ordinary change, at any time and without waiting for the private copy: a new Area or Project by the brain-tasks skill's ramble, a correction by brain-apply. Never the whole list again.
 - **A map agreed on an earlier version** is done: nothing of it is asked again, and its people stay as they are.

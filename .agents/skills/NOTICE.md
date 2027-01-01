@@ -1,6 +1,6 @@
 # Notice
 
-sentina-pcs-skills holds the agent skills of Sentina PCS: the `brain-*` skills and `ultimate-assistant`, which each brain pins. It began as a copy of [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock, and keeps its full Git history, under the MIT licence in [LICENSE](LICENSE). The commit of his repository last merged is recorded in [upstream.json](upstream.json). It is not affiliated with or endorsed by him.
+sentina-pcs-skills holds the agent skills of Sentina PCS: the `brain-*` skills, which each brain pins. It began as a copy of [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock, and keeps its full Git history, under the MIT licence in [LICENSE](LICENSE). The commit of his repository last merged is recorded in [upstream.json](upstream.json). It is not affiliated with or endorsed by him.
 
 His general skills left this repository in December 2026 (Sentina PCS decision 0188). They are in his repository, where he maintains them, and in this one's history.
 
