@@ -141,6 +141,7 @@ Every note, Document, report and question this run writes follows [the writing r
 6. **The first meeting after setup** (decision 0078 §5), said once: when this run ingested a Ready meeting, read [references/publish.md](references/publish.md), "Step 4.6", for when to add its line and how to count it.
 
 7. **The decisions waiting** (decision 0096 §5). When `brain proposal list --waiting` or `brain sync sends` has any, ask the first round right after the report, as [references/publish.md](references/publish.md), "Step 4.7", says. When there are none, say nothing.
+8. **The offer, once.** When this run asked about the user's edits in Notion: brain-sync references/your-edits.md, "The offer, once".
 
 ## Unattended: "catch up unattended"
 

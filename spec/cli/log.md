@@ -15,6 +15,8 @@ brain log ingest mtg-8c4n2p7w created=4 proposals=3 tasks=1 --json
 { "data": { "path": "log/2026-12.md", "line": "- 2026-12-03T10:22:00Z ingest mtg-8c4n2p7w \"Acme sync\" created=4 proposals=3 tasks=1" } }
 ```
 
+**A `setup` line of `step=backup`** (0.26.0, CC-810) that changes whether the private copy counts, in a brain whose `settings.notion_edits` is `true`, also marks `_assistant/taken-in.json`, so the next plan asks about every edit ([sync-edits.md](sync-edits.md), "The first plan asks"). `data` then has `files`, and the skill commits both.
+
 **What a question writes (0045).** This is the one place for the rule; other documents refer to it.
 - **An ordinary answer changes no knowledge:** no note, source or proposal, and nothing in Notion.
 - **Asked in the home brain,** the brain-query skill then logs the question's statistics, `brain log query - notes_read=<n> seconds=<s>`: how many notes it read and how long the answer took, never the question, the answer or a note's name. The line goes in with the brain's next commit.

@@ -259,7 +259,7 @@ const summaryAndFacts = projectRow({ Summary: "Edited in\nNotion.", "Key Facts":
 test("sync edits shows what waits in the user's language, with both values when both sides changed, and writes nothing (cli §5.14.24)", async (context) => {
   const dir = await fixtureCopy(context);
   await published(dir);
-  assert.deepEqual(await question(dir), { on: false, why: "NOT_ANSWERED", list: "", text: "", items: [], deleted: { text: "", items: [] } });
+  assert.deepEqual(await question(dir), { on: false, why: "NOT_ANSWERED", list: "", text: "", items: [], deleted: { text: "", items: [] }, offer: null });
   assert.equal((await brain(["sync", "edits", "--brain", dir])).stdout, "Nothing you changed in Notion waits.\n");
   await edit(dir, PROJECT_PATH, (a) => { a.facts = { ...(a.facts as Record<string, unknown>), budget: "90000 EUR" }; });
   await syncApply(dir, await plan(dir, [summaryAndFacts]));

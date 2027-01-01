@@ -174,7 +174,7 @@ function withheldValue(workspace: Workspace, item: PlannedCorrection, hashes: Re
   return note === undefined || bytesOnDisk(workspace, note) !== hashes[note.id] ? undefined : withTheNotesValue(workspace, item);
 }
 
-function keepQueue({ root }: Workspace, request: ApplyRequest, run: PlanRun): Promise<void> {
+function keepQueue({ root }: Workspace, request: ApplyRequest, run: PlanRun): Promise<boolean> {
   const { plan, takeEdits: attended, edits } = request;
   const outcomeOf = ({ target, field }: PlannedCorrection): Outcome | undefined => run.items[`corrections/${target}/${field}`];
   return saveEdits(root, ({ queued, edits_from: from }) => {

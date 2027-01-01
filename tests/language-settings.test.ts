@@ -139,6 +139,7 @@ test("the vendored 0.23.0 schema is the published one", async (context) => {
 });
 
 const goingBack = async () => /^### 8\.3 [\s\S]*?(?=^## )/m.exec(await readFile(join(ROOT, "spec/skills-delivery.md"), "utf8"))![0];
+const firstTheStepOf84TakesOut = ["config", "unset", "settings.notion_edits"] as const;
 const previousSchema = async () => new Ajv2020({ allErrors: true, strict: false }).compile(JSON.parse(await readFile(PREVIOUS_SCHEMA, "utf8")));
 
 test("going back before 0.24.0: the steps of skills-delivery.md §8.3, in their order, leave a brain 0.23.0 reads, with its English commit hook", async (context) => {
@@ -147,6 +148,7 @@ test("going back before 0.24.0: the steps of skills-delivery.md §8.3, in their 
   await exec("git", ["init", "-q"], { cwd: target });
   await exec("git", ["config", "user.name", "Test"], { cwd: target });
   await exec("git", ["config", "user.email", "test@example.com"], { cwd: target });
+  await cli(...firstTheStepOf84TakesOut);
   await cli("config", "set", "settings.style", '{ "preset": "simple" }');
   await cli("config", "set", "notion.databases.areas", JSON.stringify(AREAS));
   await exec("git", ["add", "-A"], { cwd: target });
@@ -172,6 +174,7 @@ test("going back before 0.24.0: the steps of skills-delivery.md §8.3, in their 
 test("a Spanish space goes back only without Notion: its language is refused while it is connected, and the commands of §8.3 leave a brain 0.23.0 reads", async (context) => {
   const { cli, config, save, target } = await freshBrain(context);
   const valid = await previousSchema();
+  await cli(...firstTheStepOf84TakesOut);
   const original = await config();
   const connected = { ...original, notion: { ...original.notion, language: "es", databases: { ...original.notion.databases, areas: AREAS }, tasks: { ...original.notion.tasks, database: AREAS.replace("2c", "3c") } } };
   await save(connected);

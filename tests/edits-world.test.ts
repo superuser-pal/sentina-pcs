@@ -70,6 +70,8 @@ const TAKEN_IN: Readonly<Record<string, Step[]>> = {
     steps(...ON, ["type_many", SUMMARY, SEVEN], ["pull", SUMMARY, NOBODY_THERE], ["pull", SUMMARY, READ], ["read_list", SUMMARY], ["answer", SUMMARY, ONLY_ONE], ["pull", SUMMARY, READ], ["pull", SUMMARY, READ_ALL]),
   "what was typed before the switch is asked, also when no run had read it":
     steps(["pull", SUMMARY, READ_ALL], ["type", SUMMARY], ["switch", SUMMARY], ["type", BUDGET], ["pull", SUMMARY, READ], ["type", BUDGET], ["pull", SUMMARY, READ]),
+  "others could edit for a while, and no sync ran meanwhile: what was typed then is asked, and the next edit comes in":
+    steps(...ON, ["share", SUMMARY], ["type", ROLE], ["share", SUMMARY], ["pull", SUMMARY, READ], ["read_list", ROLE], ["answer", ROLE, YES], ["type", SUMMARY], ["pull", SUMMARY, READ]),
   "a Lifecycle alone comes in, the run is cut, and the next reply lists it":
     steps(...ON, ["lifecycle", SUMMARY, REVIEWED_NOW], ["pull", SUMMARY, CUT_LATE], ["undo", SUMMARY, ALL_OF_IT]),
   "a run is cut before it has written much, and the same command lists what came in":
@@ -88,6 +90,7 @@ const HAPPENS: Readonly<Record<string, readonly string[]>> = {
   "an undo after a later change asks, and goes on with a yes": ["an undo asked first"],
   "an edit a scheduled run found comes in at the next session": ["a scheduled run queued an edit", "a queued edit came in"],
   "the switch goes on in the middle: what was asked stays asked, and the next edit comes in": ["came in by itself", "came in with a yes"],
+  "others could edit for a while, and no sync ran meanwhile: what was typed then is asked, and the next edit comes in": ["came in with a yes", "came in by itself"],
   "what takes something away is asked": ["came in with a yes"],
   "a Lifecycle alone comes in, the run is cut, and the next reply lists it": ["a command was cut", "an undo of all"],
   "a value whose source was excluded since doesn't come back": ["an undo met an excluded value"],

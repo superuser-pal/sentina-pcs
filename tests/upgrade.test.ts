@@ -472,6 +472,20 @@ test("a new brain has Claude Code's own memory off, and no upgrade asks about it
   assert.deepEqual([run.data.asks, run.data.files], [[], []]);
 });
 
+test("no upgrade turns edits in Notion on: a brain that never answered stays so, and an answer stays as it is (0191 §7)", async (context) => {
+  const old = await brainWithSettings(context, null);
+  const path = join(old.target, "brain.json");
+  for (const answer of [undefined, false, true]) {
+    const config = JSON.parse(await old.config());
+    if (answer === undefined) delete config.settings.notion_edits;
+    else config.settings.notion_edits = answer;
+    await writeFile(path, `${JSON.stringify(config, null, 2)}\n`);
+    await rm(join(old.target, ".agents/skills/brain-query/SKILL.md"));
+    assert.ok((await old.upgrade()).data.files.length > 0);
+    assert.equal(JSON.parse(await old.config()).settings.notion_edits, answer);
+  }
+});
+
 const claudeMemoryIn = (project: { autoMemoryEnabled?: boolean }, user: { autoMemoryEnabled?: boolean }): boolean => project.autoMemoryEnabled ?? user.autoMemoryEnabled ?? true;
 const upgradeLines = async (target: string) => (await readFile(join(target, `log/${NOW.slice(0, 7)}.md`), "utf8")).split("\n").filter((line) => line.includes(" upgrade - "));
 

@@ -51,7 +51,7 @@ A no is never asked about again, and nothing offers the token after it.
 
 After the token's answer, before step 4, whether or not part 4 of [notion.md](notion.md) found other things there. ChatGPT, Claude or the user may have filled Notion before setup.
 
-- **The token is saved:** `brain sync pull --output <a new folder>/snapshot.json`, then the list, by brain-sync references/first-list.md. Nothing to show: go on in silence. Apply nothing else of that pull: the first catch-up does. "Later" or no answer: go on, and the first catch-up shows the list.
+- **The token is saved:** when `notion.shared` is `false` and `settings.notion_edits` is `true` in `brain.json`, first say the line of brain-sync references/your-edits.md, "Only they can edit it", unless you said it already. Then `brain sync pull --output <a new folder>/snapshot.json`, then the list, by brain-sync references/first-list.md. Nothing to show: go on in silence. Apply nothing else of that pull: the first catch-up does. "Later" or no answer: go on, and the first catch-up shows the list.
 - **No token, and your Notion tools are the local connection's:** the same list, from a read by hand (brain-sync references/by-hand.md, "Pull").
 - **No token, on the hosted connection:** take in nothing, and never read the rows one by one yourself. When notion.md part 4 found other things there, say once:
   - after "later": "The <n> other things in your Notion are still only there, not in your brain. Once your token is saved, I'll show you one list of them the next time we catch up."

@@ -1,6 +1,6 @@
 import type { Brain } from "../lib/brain.ts";
 import type { Command, CommandResult } from "../lib/command.ts";
-import { editsSwitch } from "../lib/edits-switch.ts";
+import { editsOffer, editsSwitch } from "../lib/edits-switch.ts";
 import { BrainError } from "../lib/errors.ts";
 import { atomicWriteFile } from "../lib/fs-safe.ts";
 import { isRecord } from "../lib/input.ts";
@@ -22,8 +22,9 @@ export const syncEditsCommand: Command = {
   async run({ args, brain, environment }) {
     const edits = await editsSwitch(brain!);
     const question = editsQuestion(await Workspace.open(brain!), args.options.all === true, edits);
-    if (!inAJob(environment.env ?? process.env)) await wereAsked(brain!.root, asksAbout(question));
-    return { data: { ...edits, ...question }, human: `${questionText(question) || notionEditsTexts().nothing}\n` };
+    const scheduled = inAJob(environment.env ?? process.env);
+    if (!scheduled) await wereAsked(brain!.root, asksAbout(question));
+    return { data: { ...edits, ...question, offer: scheduled ? null : await editsOffer(brain!) }, human: `${questionText(question) || notionEditsTexts().nothing}\n` };
   },
 };
 

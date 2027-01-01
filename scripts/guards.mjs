@@ -28,6 +28,7 @@ export const CHECKS = [
   { name: "installer", run: `${TEST} tests/installer.test.mjs`, repair: "make the install prompt, both scripts, their pins and the skill's words for a no agree, in both languages" },
   { name: "product name", run: `${TEST} tests/product-name.test.ts`, repair: "write the product's names, old and new, where the test looks for them (spec/product-name.md)" },
   { name: "command lists", run: `${TEST} tests/made-up-language.test.ts tests/text-space-rows.test.ts`, repair: "put a new command, or a new input of one, on the list the test names, with its reason" },
+  { name: "product files", run: `${TEST} --test-name-pattern="is known by its hash" tests/skill-commits.test.ts`, repair: "add the hash it prints to RELEASED_PRODUCT_FILES in src/lib/product-files.ts, and keep the earlier ones: without it, an upgrade or a step back takes the file for one the user edited" },
   { name: "going back", run: `${TEST} tests/rollback-before-0-22-0.test.ts`, repair: "name a new setting of brain.json in the test's list and where going back is explained: spec/skills-delivery.md §8.1, docs/setup.md, docs/releasing.md" },
   { name: "setup texts", run: `${TEST} tests/setup-spanish.test.ts tests/setup-used.test.ts`, repair: "make brain/brain-setup/ and its references/es.md say the same, or change the test with the text it quotes" },
 ];

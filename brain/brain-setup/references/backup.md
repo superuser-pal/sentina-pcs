@@ -71,7 +71,7 @@ Ask **one yes for the whole of it**, naming what will happen: "Your work on add-
 
 One line: `Backup fixed: <n> changes backed up.` (`<n>` the commits the push sent), or `Backup checked: nothing to fix.` when every check passed at once. Give the details (the branches merged, the commands run) only when asked.
 
-**When checks 3 and 5 passed, unless `backup.copy.works` is `true` and the latest `backup` line is `done`,** before that line: `brain log setup - step=backup result=done`, commit `setup: private copy`, and push that commit too. It is how `brain status` knows that the copy counts. Otherwise write nothing: Git's history holds what was done.
+**When checks 3 and 5 passed, unless `backup.copy.works` is `true` and the latest `backup` line is `done`,** before that line: `brain log setup - step=backup result=done`, commit `setup: private copy` with the reply's `files`, and push that commit too. It is how `brain status` knows that the copy counts. Otherwise write nothing: Git's history holds what was done.
 
 ## The brain's warnings, and "I know"
 

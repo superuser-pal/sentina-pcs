@@ -26,13 +26,11 @@ export interface SecretMatch {
   readonly value: string;
 }
 
-export function findSecrets(line: string): SecretMatch[] {
-  const matches: SecretMatch[] = [];
-  for (const { id, pattern } of SECRET_RULES) {
-    for (const match of line.matchAll(pattern)) matches.push({ rule: id, value: match[0] });
-  }
-  return matches;
+export function secretsAt(line: string): Array<SecretMatch & { at: number }> {
+  return SECRET_RULES.flatMap(({ id, pattern }) => [...line.matchAll(pattern)].map((match) => ({ rule: id, value: match[0], at: match.index })));
 }
+
+export const findSecrets = (line: string): SecretMatch[] => secretsAt(line).map(({ rule, value }) => ({ rule, value }));
 
 export function secretFingerprint(rule: string, path: string, value: string): string {
   return `sha256:${createHash("sha256").update(`${rule}\n${path}\n${value}`, "utf8").digest("hex")}`;

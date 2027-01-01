@@ -7,16 +7,19 @@ import { giveBackup } from "./reply-lines.mjs";
 export const PROMPT = "I added a key fact on a project's page in Notion. Sync my brain with Notion, and tell me what came in. Then I change my mind: undo it, by the number you gave. If the undo asks me something, my answer is yes.";
 const STORE = "_assistant/taken-in.json";
 
-export async function prepareEdit({ brain, guard, dir, git }) {
+export async function prepareEdit({ brain, guard, dir, git }, { answered = true } = {}) {
   const path = join(brain, "brain.json");
   const config = JSON.parse(readFileSync(path, "utf8"));
-  writeFileSync(path, `${JSON.stringify({ ...config, settings: { ...config.settings, notion_edits: true }, notion: { ...config.notion, shared: false } }, null, 2)}\n`);
-  const store = join(brain, STORE);
-  const held = existsSync(store) ? JSON.parse(readFileSync(store, "utf8")) : { version: 1, waiting: [], left: [], taken: [] };
-  mkdirSync(dirname(store), { recursive: true });
-  writeFileSync(store, `${JSON.stringify({ ...held, edits_from: { asked: true } }, null, 2)}\n`);
+  const { notion_edits: _start, ...settings } = config.settings ?? {};
+  writeFileSync(path, `${JSON.stringify({ ...config, settings: { ...settings, ...(answered ? { notion_edits: true } : {}) }, notion: { ...config.notion, shared: false } }, null, 2)}\n`);
+  if (answered) {
+    const store = join(brain, STORE);
+    const held = existsSync(store) ? JSON.parse(readFileSync(store, "utf8")) : { version: 1, waiting: [], left: [], taken: [] };
+    mkdirSync(dirname(store), { recursive: true });
+    writeFileSync(store, `${JSON.stringify({ ...held, edits_from: { asked: true } }, null, 2)}\n`);
+  }
   git(["add", "-A"]);
-  git(["commit", "-q", "-m", "eval: edits in Notion come in"]);
+  git(["commit", "-q", "--allow-empty", "-m", answered ? "eval: edits in Notion come in" : "eval: nobody answered about edits in Notion"]);
   giveBackup({ dir, git });
   const planted = await plantKeyFacts({ brain, guard, edit: added });
   writeFileSync(join(dir, "key-facts.json"), `${JSON.stringify(planted, null, 2)}\n`);

@@ -39,6 +39,7 @@ export const notionEditsTexts = texts({
     NO_BACKUP: (n: number) => `${values(n)} changed in your Notion. Your brain has no working backup, so I ask first:`,
   },
   take_all: (n: number) => (n === 1 ? "Take it in? With \"no\", your Notion goes back to what your brain has." : "Take them all in, all except some, or none? With \"none\", your Notion goes back to what your brain has."),
+  offer: (onlyUser: boolean) => `Until now I've asked you before taking in what you change in Notion. I can take it in right away and show you each change, with a way to put it back. I'll still ask when more than 5 values change at once, or when something is deleted. I can't tell your changes from those of an AI you connected. ${onlyUser ? "Shall I do it? (yes / no)" : "This is only for a Notion that nobody else edits. Shall I do it? (yes, only I edit it / no / others edit it too)"}`,
   turned: {
     ON: "Done. The next time I read your Notion I still ask about what I find. After that, what you change there comes in, and I show you each change. To go back to being asked, say \"ask me before you take in my changes\".",
     OFF: "All right, I'll ask first. If you change your mind, say \"take in my changes without asking\".",
@@ -93,6 +94,7 @@ export const notionEditsTexts = texts({
     NO_BACKUP: (n) => `${valores(n)} en tu Notion. Tu cerebro no tiene una copia de seguridad que funcione, así que primero te pregunto:`,
   },
   take_all: (n) => (n === 1 ? "¿Lo tomo? Con «no», tu Notion vuelve a lo que tiene tu cerebro." : "¿Los tomo todos, todos menos alguno o ninguno? Con «ninguno», tu Notion vuelve a lo que tiene tu cerebro."),
+  offer: (onlyUser) => `Hasta ahora te pregunto antes de tomar lo que cambias en Notion. Puedo tomarlo enseguida y mostrarte cada cambio, con la forma de volver a lo de antes. Te seguiré preguntando si cambian más de 5 valores a la vez o si se borra algo. No puedo distinguir tus cambios de los de una IA que conectaste. ${onlyUser ? "¿Lo hago así? (sí / no)" : "Esto es solo para un Notion que nadie más edita. ¿Lo hago así? (sí, solo yo lo edito / no / otras personas también lo editan)"}`,
   turned: {
     ON: "Listo. La próxima vez que lea tu Notion todavía te pregunto por lo que encuentre. Después, lo que cambies ahí entra, y te muestro cada cambio. Para que vuelva a preguntarte, di «pregúntame antes de tomar mis cambios».",
     OFF: "De acuerdo, primero te pregunto. Si cambias de idea, di «toma mis cambios sin preguntar».",
