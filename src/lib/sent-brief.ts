@@ -6,7 +6,7 @@ import { flatLines, linesOf, printOf, saysOf, type Sent } from "./brief-lines.ts
 import { briefPaths } from "./brief-page.ts";
 import { decodePath, linkTargets } from "./lint-links.ts";
 import { parseNote, type Note } from "./notes.ts";
-import { briefSectionSent } from "./sync.ts";
+import { briefSectionSent, contentHash } from "./sync.ts";
 import { git } from "./upgrade-git.ts";
 import { Workspace } from "./workspace.ts";
 
@@ -16,7 +16,13 @@ export async function sentInGit(brain: Brain, note: Note, content: string): Prom
   if (commit === "") return sent;
   const views = await notesAt(brain.root, commit, briefPaths(note));
   const named = new Set(views.flatMap((view) => linkTargets(view.body).map((target) => posix.normalize(posix.join(posix.dirname(view.path), decodePath(target.split(/[?#]/)[0]!))))));
-  const then = Workspace.of(brain, [...views, ...await notesAt(brain.root, commit, [...named].filter((path) => path.endsWith(".md") && !views.some((view) => view.path === path)))]);
+  const paths = [...named].filter((path) => path.endsWith(".md") && !views.some((view) => view.path === path));
+  const linked = await notesAt(brain.root, commit, paths);
+  const hadPage = new Set((await notesAt(brain.root, `${commit}^`, paths)).filter((one) => typeof one.attributes.notion === "string").map((one) => one.path));
+  const recorded = Workspace.of(brain, [...views, ...linked]);
+  const beforeItsPages = Workspace.of(brain, [...views, ...linked.map((one) => hadPage.has(one.path) ? one : { ...one, attributes: { ...one.attributes, notion: undefined } })]);
+  const sentBy = (then: Workspace) => LANGUAGES.find((language) => inLanguage(language, () => contentHash(note, then)) === content);
+  const then = sentBy(recorded) === undefined && sentBy(beforeItsPages) !== undefined ? beforeItsPages : recorded;
   for (const language of LANGUAGES) for (const view of views) for (const line of flatLines(linesOf(inLanguage(language, () => briefSectionSent(view, then))))) {
     const words = printOf(line.key);
     sent.set(words, (sent.get(words) ?? new Set()).add(saysOf(line)));

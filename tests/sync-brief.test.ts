@@ -1102,6 +1102,24 @@ for (const path of ["program", "agent"] as const) test(`${path}: on a page from 
   relink(withdrawn.notion, id, ELSEWHERE);
   await change(withdrawn.dir, "- Launch date: 2027-02 ([project](project.md))\n", "");
   assert.deepEqual((await withdrawn.brief()).question, [{ section: "Project brief", yours: [LAUNCH], removed: [], instead: [] }], "the brain no longer says it: yours stays");
+  for (const asks of [false, true]) {
+    const late = await world(context, path);
+    const git = gitIn(late.dir);
+    git("init", "-q"); git("add", "-A"); git("commit", "-q", "-m", "before the brief");
+    if (asks) await givePage(late.dir, NAMED[0]!, pageNumber(1));
+    const brief = await before026(late);
+    const carlos = late.notion.ids(brief).get(CARLOS)!;
+    if (asks) relink(late.notion, carlos, null);
+    else {
+      assert.equal(linkOn(late.notion, carlos) ?? null, null);
+      await givePage(late.dir, NAMED[0]!, pageNumber(1));
+      git("add", "-A"); git("commit", "-q", "--amend", "--no-edit");
+    }
+    await change(late.dir, "Budget: 80000 EUR", "Budget: 95000 EUR");
+    const next = await late.brief();
+    assert.deepEqual([next.state, next.question?.[0].yours], asks ? ["asks", [CARLOS]] : ["written", undefined], "a page made after the text was sent and recorded with it is no edit; a link that was sent and taken out is");
+    assert.equal(linkOn(late.notion, carlos) !== null && linkOn(late.notion, carlos) !== undefined, !asks);
+  }
 });
 
 test("a page with no toggles gets them, one with others is left whole and recorded, and an Area's goes at its end", async (context) => {

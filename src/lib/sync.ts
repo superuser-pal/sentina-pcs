@@ -467,7 +467,7 @@ function planExisting(workspace: Workspace, asOf: string, row: SnapshotRow, note
     if (wasHeld && sameValue(n, b) && !linksUnpublished(workspace, note, brainField)) { publish(name, row.properties[name]); continue; }
     const brainChanged = !wasHeld && (!sameField(name, b, s) || linksUnpublished(workspace, note, brainField));
     if (s === undefined) { if (sameValue(n, b) && !brainChanged) publish(name, row.properties[name]); continue; }
-    if (!wasHeld && sameValue(n, s)) { planCorrection(out, pending, { state: "SET_BACK" }); continue; }
+    if (!wasHeld && sameField(name, n, s)) { planCorrection(out, pending, { state: "SET_BACK" }); if (!sameValue(n, s)) publish(name, row.properties[name]); continue; }
     const read = brainValue(workspace, row, name, brainField, out.conflicts);
     const hidden = brainField === "people" ? hiddenPeople(workspace, note, published?.[name]) : [];
     const value = Array.isArray(read) && hidden.length > 0 ? [...new Set([...read, ...hidden])].sort(compareCodePoints) : read;
@@ -1058,7 +1058,12 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
       if (!isCreate && Object.hasOwn(rendered, name) && !(capturePage !== undefined && name === "Name") && !sameValue(rendered[name], renamedValue(database, name, published[name]))) heldBack.push({ id: note.id, database, property: name, reason: whyHeld(note, name, correcting, holds) });
       delete rendered[name];
     }
-    if (isRecord(properties.Deadline) && isRecord(rendered.Deadline) && moreThanADay(published.Deadline)) warnings.push({ code: "TIME_GOES", message: spaceTexts().time_goes(String(shownTitle(shared, note)), propertyName(spaceLanguage(workspace.config), database, "Deadline"), dayMonthYear(String(dateValue(rendered.Deadline))), [published.Deadline.start, published.Deadline.end].filter((moment) => moment !== null && moment !== undefined).map(asInNotion).join(" – ")), id: note.id });
+    if (isRecord(properties.Deadline) && moreThanADay(published.Deadline)) {
+      const named = [String(shownTitle(shared, note)), propertyName(spaceLanguage(workspace.config), database, "Deadline")] as const;
+      const was = [published.Deadline.start, published.Deadline.end].filter((moment) => moment !== null && moment !== undefined).map(asInNotion).join(" – ");
+      const day = dateValue(rendered.Deadline);
+      warnings.push({ code: "TIME_GOES", message: typeof day === "string" ? spaceTexts().time_goes(...named, dayMonthYear(day), was) : spaceTexts().date_goes(...named, was), id: note.id });
+    }
     const day = isCreate && note.type === "source" ? ownDay(note) : undefined;
     if (day !== undefined) properties.Date = { type: "date", value: dateOutput(day) };
     const content = renderedContent(form, shared); if (content.hash !== undefined) rendered["@content"] = content.hash;
@@ -1321,6 +1326,7 @@ function sourceMoved(note: Note, workspace: Workspace): boolean {
 export function renderedContent(note: Note, workspace: Workspace): Rendered {
   return isWeekly(note) ? inLanguage(writtenIn(note.body), () => contentOf(note, workspace)) : isKeyContextPage(note) ? inLanguage(pageWrittenIn(note), () => contentOf(note, workspace)) : inSpaceLanguage(workspace.config, () => contentOf(note, workspace));
 }
+export const contentHash = (note: Note, workspace: Workspace): string | undefined => contentOf(note, workspace).hash;
 interface Rendered { body: string | null; sections: Record<string, string> | null; hash?: string; before?: string }
 function contentOf(note: Note, workspace: Workspace): Rendered {
   const section = (view: Note | undefined, base: Note): string => view !== undefined && publishState(workspace).withheld.has(view.id) ? (outbound(workspace).resting.has(view.id) ? pageTexts().out_of_date : pageTexts().withheld) : notionMarkdown(generatedBlock(view?.body ?? ""), base, workspace, { draftsUnlinked: true });

@@ -553,9 +553,9 @@ test("what came in is said until it was: by an error too, once, and a scheduled 
   assert.deepEqual((await w.run(["status"])).json.warnings.filter(({ code }: Json) => code === "TAKEN_IN_FINISHED"), []);
 });
 
-for (const [language, goes] of [
-  ["en", "the new day is 15 Jul 2027. Your Notion had 2 Jul 2027, 10:00 (UTC-06:00). Your brain keeps only the day, so the rest goes from your Notion when I write it."],
-  ["es", "el nuevo día es el 15 jul 2027. Tu Notion tenía 2 jul 2027, 10:00 (UTC-06:00). Tu cerebro guarda solo el día, así que lo demás se va de tu Notion cuando lo escriba."],
+for (const [language, goes, gone] of [
+  ["en", "the new day is 15 Jul 2027. Your Notion had 2 Jul 2027, 10:00 (UTC-06:00). Your brain keeps only the day, so the rest goes from your Notion when I write it.", "your brain has no date any more. Your Notion had 2 Jul 2027, 09:00 (UTC-06:00). It goes from your Notion when I write it."],
+  ["es", "el nuevo día es el 15 jul 2027. Tu Notion tenía 2 jul 2027, 10:00 (UTC-06:00). Tu cerebro guarda solo el día, así que lo demás se va de tu Notion cuando lo escriba.", "tu cerebro ya no tiene fecha. Tu Notion tenía 2 jul 2027, 09:00 (UTC-06:00). Se va de tu Notion cuando lo escriba."],
 ] as const) test(`the time of a goal's Deadline stays in Notion while the day is the same, and its going is said, ${language} (cli §5.14.2, §5.14.4, #951 item 44)`, async (context) => {
   const { w, session, edit } = await bench(context, { language });
   await session();
@@ -582,6 +582,19 @@ for (const [language, goes] of [
   const moved = await toSend();
   assert.equal(moved.item!.properties.Deadline.value.start, "2027-07-15");
   assert.ok(moved.warnings[0]!.message.endsWith(`Deadline: ${goes}`), JSON.stringify(moved.warnings));
+
+  w.types(GOAL, "Deadline", { start: "2027-07-02T09:00:00.000-06:00", end: null });
+  assert.equal(await session(), null, "a time typed beside the day last sent is no edit, with another day in the brain");
+  assert.equal(((await w.ok(["sync", "edits"])).items as Json[]).length, 0);
+  assert.equal((await attributes()).facts.deadline, "2027-07-15");
+  const typed = await toSend();
+  assert.deepEqual([typed.item!.properties.Deadline.value.start, typed.warnings.length], ["2027-07-15", 1]);
+  assert.match(typed.warnings[0]!.message, /2027, 09:00/, "what goes is what Notion has now");
+
+  await edit(path, (a) => { delete a.facts.deadline; a.timeline = a.timeline.filter(({ field }: Json) => field !== "deadline"); });
+  const emptied = await toSend();
+  assert.equal(emptied.item!.properties.Deadline.value, null);
+  assert.ok(emptied.warnings[0]!.message.endsWith(`Deadline: ${gone}`), JSON.stringify(emptied.warnings));
 });
 
 const exclude = async (dir: string): Promise<void> => {
