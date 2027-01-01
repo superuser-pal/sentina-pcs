@@ -19,7 +19,7 @@ const CORRECTED = [
   { place: "the upgrade", before: "never your notes", now: ['then `brain upgrade` (never "My rules")'] },
   { place: "exit 2 or 4", before: "your command or input was wrong", now: ["2 or 4 means stop where the message or the skill says so, else fix your command or input and retry;"] },
   { place: "Notion's structure", before: "never edited directly in Notion", now: ["the product's own structure is changed in its repository, never directly in Notion; what the user adds is theirs"] },
-  { place: "a new note", before: "the user reviews it in Notion", now: ["It lands as `draft`; the user's yes in the session reviews it, or they do in Notion."], inFile: true },
+  { place: "a new note", before: "the user reviews it in Notion", now: ["New knowledge the user states and asks to keep starts `reviewed` (`brain note new --user-stated`)."], inFile: true },
   { place: "the backup", before: "how many commits are not pushed", now: ['end the report with `Not backed up: <reason>. Say "fix my backup".`', "**end the report with its `backup.line`,** also when the push worked"], inFile: true },
   { place: "the product's files", before: "the commit hook refuses it", now: ["(the product's skills, written in its repository, installed only by `brain upgrade`)", "the commit hook refuses most such edits."], inFile: true },
   { place: "a smaller decision", before: "a dated line in the project", now: ["Anything smaller stays a line in its meeting; without one, propose a dated project line. Propose a changed fact too."] },

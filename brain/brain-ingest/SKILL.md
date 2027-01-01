@@ -103,6 +103,8 @@ A meeting's Tasks are created once, by its ingest, from the meeting's own items 
 
    **A re-read** (the meeting was ingested before) is snapshotted as references/sources.md, "Re-reads in the meeting procedure", says.
 
+**New knowledge stated by the user in this session** (0196 §2): when they say to keep it, use the normal source and placement checks, then write their new notes with `brain note new --user-stated`. Batch those separately from anything learned from another source. If a value already exists, show both and ask about the change. Group the changes from the same input in one question. When nobody is there, queue the changes.
+
 4. **Match.** Resolve every name in the minutes with `brain query --candidates '<the name as written>' --types <type> --json`:
    - attendees → person notes (`--types person`);
    - the project and client → project and org notes (`--types project`, `--types org`);

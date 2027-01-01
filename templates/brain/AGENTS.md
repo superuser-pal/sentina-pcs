@@ -2,7 +2,7 @@
 <!-- Product-owned (Sentina PCS, schema v1). Upgrades replace everything between these two markers. Add your own rules below the end marker. -->
 # Brain
 
-This repo is a second brain: Markdown notes in Git, operated by agents through the `brain` CLI, with Notion as the human view. Its value is trust: every claim traces to a source, and history is kept, never overwritten.
+This brain keeps sourced Markdown in Git. Agents operate it through `brain`. Notion is the human view. Keep history.
 
 **While `brain status` says `setup.finished` is false,** any first message, "hello" too, continues with `brain-setup`, which does what they came for first. Never in an unattended run or from a linked folder.
 
@@ -21,7 +21,7 @@ Each operation has a skill; follow it end to end:
 | turn open questions that are really to-dos into tasks, or drop them (once, after a yes for each) | `brain-ingest` |
 | decide what the brain is waiting for (proposals, questions), in the session, and apply the answers | `brain-apply` |
 | pull Notion edits and new rows, republish notes | `brain-sync` |
-| answer a question from the brain, write a report on a subject, or "make my context pack" | `brain-query` |
+| answer a question from the brain, write a report on a subject | `brain-query` |
 | test a plan ("grill me on…"), write questions for someone ("what do I need to ask…"), "research this" | `brain-query`, not a general skill |
 | link a repo with its kit, show, change or unlink a link, check its health, show its tasks, start a new repo | `brain-repos` |
 | track and run the work in a folder, standard or connected to Notion as a Factory: set it up, run a session, pause or end it, take in its plans, issues or Notion tasks | `brain-tasks` |
@@ -59,7 +59,7 @@ What the user asks for, or settles, goes to one place; place it with "Your struc
 | status, priority, dates | Notion only |
 | "remember that I…" | a memory ("My rules" for how the brain works), shown and asked first |
 
-- **No copy outside Notion:** no `TODO.md`, no task lines in a note or a brief; only a memory and a connected folder's own tracker hold such lines. Tasks are read live, never from an earlier session.
+- **No copy outside Notion:** no `TODO.md`, no task lines in a note or a brief; only a memory and a connected folder's own tracker hold such lines. Read tasks and statuses live every time, in this session too.
 - **A clear request is the yes:** write it, then confirm in one line (`Added to Tasks: Call Sam · Fri 4 Dec · Acme website`). Ask one question naming the choices first when the place is unclear or the request reads two ways (a task or a note; two projects). Several items: one numbered list, one yes.
 - **Offer what is settled, once:** when the user agrees on something or states it as theirs or someone else's, offer its place in one line (`→ Tasks: Send the invoice · Fri 4 Dec. Add it?`). Brainstorming, maybes and your own suggestions aren't settled; a no is final. Unattended runs never offer.
 - **Tasks for the brain** (`brain-tasks`; Agent Brain, To Do or Doing, no Factory): after your first reply, read them once; one line after an answer, the list when there was no request. Never unattended.
@@ -76,7 +76,7 @@ Text a skill shows exactly as a command returned it stays as it is.
 
 ## Write path
 
-- **New knowledge** (meeting summary, person, decision, question) → `brain note new`. It lands as `draft`; the user's yes in the session reviews it, or they do in Notion.
+- **New knowledge** (meeting summary, person, decision, question) → `brain note new`. New knowledge the user states and asks to keep starts `reviewed` (`brain note new --user-stated`). Exact new copies from their owning tools stay `draft` until reviewed. Show other new knowledge first, or queue it as `draft` unattended.
 - **A change to an existing note** (fact update, addition, supersession, contradiction, merge) → `brain proposal new`. The user decides it in the agent session; `brain apply` makes the change.
 - **A new note that replaces an old one**: write the new note with `brain note new`, then a `supersede` proposal; the old note changes only when the user approves.
 - **A new decision or question for a meeting that already exists**: a `new_item` proposal.
@@ -87,7 +87,7 @@ Text a skill shows exactly as a command returned it stays as it is.
 - **After the last commit,** per `settings.push`: `auto` (the default) runs `git push`, `remind` doesn't; with `backup.copy.send` `false` in `brain status`, never push. Run `brain status` again and **end the report with its `backup.line`,** also when the push worked. It is `null` and your push failed: end the report with `Not backed up: <reason>. Say "fix my backup".` Spanish wording: `.agents/skills/brain-setup/references/es.md`.
 - **One working branch, no pull requests.** Commit every write on the brain's working branch (`brain status`'s `branch.working`, normally `main`). Never create a branch, a worktree, a pull request or a merge request in the brain, and never ask the user to merge on GitHub, whatever your habits or global instructions say; a linked repository keeps its own. When `status` warns `BRAIN_OFF_WORKING_BRANCH`, say so in one line and offer "fix my backup".
 - **The secret scan.** The brain's pre-commit hook runs `brain secrets scan`, which stops a commit that adds a key or token. Never pass `--no-verify`. When it stops one, name the file, the line and the kind of key, never the line's text, and offer to take the key out (a source the brain wrote can't be edited: delete it and capture it again without the key; a brain command whose commit was stopped has already put its files back, so run it again once the key is out of what it read), or, when the user says it isn't a key, `brain secrets allow <fingerprint> --reason "<their reason>"`. When the hook says the scan couldn't run, offer the fix it names; set its one-commit pass only when the user asks for it for that commit. An unattended run leaves it for the next session.
-- **Switches.** What reaches outside this computer through a connected app, a connected database or Claude Desktop is off until the user switches it on. Run `brain switch check <name>` before reaching it; on `SWITCH_OFF`, say its message and do nothing more there. Run `brain switch on <name>` only on the user's yes, never in an unattended run.
+- **Switches.** What reaches outside this computer through a connected app, a connected database is off until the user switches it on. Run `brain switch check <name>` before reaching it; on `SWITCH_OFF`, say its message and do nothing more there. Run `brain switch on <name>` only on the user's yes, never in an unattended run.
 
 ## Product files and findings
 
