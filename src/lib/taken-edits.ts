@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 
-import { applyNotionCorrection, putFieldValue } from "./apply.ts";
+import { applyNotionCorrection, putFactBack, putFieldValue } from "./apply.ts";
 import type { Brain } from "./brain.ts";
 import type { EditsSwitch } from "./edits-switch.ts";
 import { BrainError } from "./errors.ts";
@@ -289,7 +289,9 @@ function putBack(workspace: Workspace, one: One, now: Date): boolean {
   const note = workspace.get(one.target)!;
   const document = workspace.edit(note);
   const today = formatDate(now);
-  putFieldValue(document.attributes, note, one.field, one.was, { date: today, today, source: `user-correction:${one.id}` });
+  const key = one.field.startsWith("facts.") && one.was !== undefined && one.was !== null ? one.field.slice("facts.".length) : null;
+  const asItWas = key !== null && !same(holds(workspace, one), one.was) && putFactBack(document.attributes, key, { was: one.was, came: one.came, proposal: one.id, today });
+  if (!asItWas) putFieldValue(document.attributes, note, one.field, one.was, { date: today, today, source: `user-correction:${one.id}` });
   workspace.save(note.path, document, [one.field]);
   if (workspace.newErrors().length === 0) return true;
   workspace.restore(start);

@@ -1111,6 +1111,12 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A step by hand that nothing waits for can be closed as left, with no undo, and the migration ends. A step of part D run again adds no view twice, and its undo takes out only what it added.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
+### CC-818 · A Factory's progress in Notion, and excluded values stay hidden · `in progress`
+**Release:** 0.26.0
+**Changelog:**
+**Output:**
+**Acceptance:**
+
 ## 0.26.x — The clean-up
 
 At least 30 days after 0.26.0 is published ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §5). It adds nothing. **After it there is no way back to 0.25.0.** Its number is set when it is planned.
