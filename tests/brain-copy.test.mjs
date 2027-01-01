@@ -583,20 +583,23 @@ test("a program installed with npm below the home folder runs with its own files
   const it = await world(context);
   await it.make();
   const holds = (path, text, mode = 0o644) => { mkdirSync(join(path, ".."), { recursive: true }); writeFileSync(path, text, { mode }); };
-  const dependency = { "package.json": '{"name":"words","type":"module","exports":"./index.js"}', "index.js": 'export default "its own files";\n' };
-  for (const [prefix, beside] of [["nested", false], ["hoisted", true]]) {
+  const packages = {
+    words: { "package.json": '{"name":"words","type":"module","exports":"./index.js","dependencies":{"@made-up/letters":"1"}}', "index.js": 'export { default } from "@made-up/letters";\n' },
+    "@made-up/letters": { "package.json": '{"name":"@made-up/letters","type":"module","exports":"./index.js"}', "index.js": 'export default "its own files";\n' },
+  };
+  for (const [prefix, beside, needs] of [["alone", true, false], ["nested", false, true], ["hoisted", true, true]]) {
     const modules = join(it.home, prefix, "lib", "node_modules");
     const own = join(modules, "@made-up", "tool");
-    holds(join(own, "package.json"), '{"name":"@made-up/tool","type":"module"}');
+    holds(join(own, "package.json"), JSON.stringify({ name: "@made-up/tool", type: "module", ...(needs ? { dependencies: { words: "1" } } : {}) }));
     holds(join(own, "bin", "tool.js"), `#!${realpathSync.native(process.execPath)}\nimport { readFileSync } from "node:fs";\nimport said from "../src/said.js";\nconst open = process.argv.slice(2).filter((path) => { try { readFileSync(path); return true; } catch { return false; } });\nconsole.log(said, open.length);\n`, 0o755);
-    holds(join(own, "src", "said.js"), 'export { default } from "words";\n');
-    for (const [name, text] of Object.entries(dependency)) holds(join(beside ? modules : join(own, "node_modules"), "words", name), text);
+    holds(join(own, "src", "said.js"), needs ? 'export { default } from "words";\n' : 'export default "its own files";\n');
+    if (needs) for (const [name, files] of Object.entries(packages)) for (const [file, text] of Object.entries(files)) holds(join(beside ? modules : join(own, "node_modules"), name, file), text);
     holds(join(modules, "neighbour", "index.js"), "private\n");
     holds(join(it.home, prefix, "notes.txt"), "private\n");
     const link = join(it.home, prefix, "bin", "tool");
     mkdirSync(join(link, ".."));
     symlinkSync(join(own, "bin", "tool.js"), link);
-    const closed = [join(it.home, prefix, "notes.txt"), ...(beside ? [] : [join(modules, "neighbour", "index.js")])];
+    const closed = [join(it.home, prefix, "notes.txt"), join(modules, "neighbour", "index.js")];
     const { stdout, stderr } = await it.run([link, ...closed], UNSEARCHED);
     assert.equal(stdout, "its own files 0\n", `${prefix}: ${stderr}`);
   }

@@ -1186,9 +1186,9 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 **Release:** 0.26.0
 **Changelog:** Before you go back to 0.25.0, the list of what came in from Notion leaves out an edit your brain has replaced since. A table of yours in Notion says how many values a rollup lists, and no longer calls them linked rows.
 **Output:** #951. Fixed: items 24, 25, 31, 35, 36, 37, 45, 48, 51, 64, 69, 70, 71 and 72, and the sentence of 47. Settled before this task: 18, 27, 50, 55, 62 and 63. What stays open, each with its reason, is in the PR. From #995's review: `place.md` is shorter, and §9.15 says what a request that names a place reads beyond 0.25.0.
-**Question:** item 47, whether `brain status` names the meeting files that wait. Proposed: no new warning; the next catch-up offers them, as now.
+**Settled by the coordinator on 2027-01-01,** not built here: **47**, `brain status` gets no count of the meeting files that wait; the next catch-up offers them, as now. **21**, an archived Area is no place for a new row: the agent asks, as for an existing task (CC-794). **16**, a claim on the week's row before its edits are given: after 0.26.0. **29**, the places nearest the brain's top page are searched first: later. **`brain recover`** starts a Git process for each file, about 500 after a cut step back: a task of its own that reads them in one go, after the candidate.
 **Acceptance:**
-- [ ] The macOS list holds every file that `scripts/brain-copy.mjs` imports, and a program installed with npm below the home folder runs in the sandbox with its own files only.
+- [ ] The macOS list holds every file that `scripts/brain-copy.mjs` imports, and a program installed with npm below the home folder runs in the sandbox with its own files and those of its dependencies, and nothing else installed beside it.
 - [ ] The step back names an edit that came in only while the brain still holds it.
 - [ ] A failure of the generated tests is reported as it was seen, also when it doesn't come back, and its search for the shortest sequence doesn't play what came after it.
 - [ ] Two applies at once pass when the second gives up on the lock, and its run again writes nothing twice.

@@ -30,8 +30,8 @@ export const notionEditsTexts = texts({
   late_gone: (title: string, property: string, brain: string) => `Your brain changed this after I asked you, so I haven't touched it: ${title} · ${property} is ${brain} in your brain, and you deleted it in Notion. Remove it from the brain too, or put it back?`,
   other_list: (question: string) => `What changed in your Notion isn't what you saw any more, so I did nothing.${question === "" ? " Nothing waits now." : ` This is what waits now:\n\n${question}`}`,
   nothing: "Nothing you changed in Notion waits.",
-  came_in_one: (line: string, n: number) => `Taken in from your Notion: ${sentence(line)} To put it back: undo ${n}.`,
-  came_in: (lines: string, n: number) => `Taken in from your Notion:\n${lines}\nTo put them all back: undo ${n}. Just one: undo ${n}b.`,
+  came_in_one: (line: string, undo: string) => `Taken in from your Notion: ${sentence(line)} To put it back: undo ${undo}.`,
+  came_in: (lines: string, undo: string, one: string) => `Taken in from your Notion:\n${lines}\nTo put them all back: undo ${undo}. Just one: undo ${one}.`,
   asks_first: {
     MANY: (n: number) => `${values(n)} changed in your Notion. That is more than I take in without asking, so your brain hasn't changed yet:`,
     SHARED: (n: number) => `${values(n)} changed in your Notion. Others can edit it too, so I ask first:`,
@@ -85,8 +85,8 @@ export const notionEditsTexts = texts({
   late_gone: (title, property, brain) => `Tu cerebro cambió esto después de que te pregunté, así que no toqué nada: ${title} · ${property} es ${brain} en tu cerebro, y en Notion lo borraste. ¿Lo quito también del cerebro o lo devuelvo a Notion?`,
   other_list: (question) => `Lo que cambió en tu Notion ya no es lo que viste, así que no hice nada.${question === "" ? " Ahora no espera nada." : ` Esto es lo que espera ahora:\n\n${question}`}`,
   nothing: "No espera ningún cambio tuyo en Notion.",
-  came_in_one: (line, n) => `Entró desde tu Notion: ${sentence(line)} Para volver a lo de antes: deshaz ${n}.`,
-  came_in: (lines, n) => `Entró desde tu Notion:\n${lines}\nPara volver a lo de antes en todo: deshaz ${n}. Solo en uno: deshaz ${n}b.`,
+  came_in_one: (line, undo) => `Entró desde tu Notion: ${sentence(line)} Para volver a lo de antes: deshaz ${undo}.`,
+  came_in: (lines, undo, one) => `Entró desde tu Notion:\n${lines}\nPara volver a lo de antes en todo: deshaz ${undo}. Solo en uno: deshaz ${one}.`,
   asks_first: {
     MANY: (n) => `${valores(n)} en tu Notion. Son más de los que tomo sin preguntar, así que tu cerebro sigue igual:`,
     SHARED: (n) => `${valores(n)} en tu Notion. Otras personas también pueden editarlo, así que primero te pregunto:`,
