@@ -94,7 +94,7 @@ Written by `brain index` from your Domain, Area and Project notes (active Projec
 
 {databases}
 
-When the user names a Domain, Area or Project to ask about or work on, use `brain query --place "<their words>" --json` first and read its briefs. Use brain-query to say which place it found, ask when several match, or search when none does. Read its tasks from Notion every time you state a task or status, including in this session.
+When the user names a Domain, Area or Project to ask about or work on, use `brain query --place "<their words>" --brain . --json` first and read its briefs. Use brain-query to say which place it found, ask when several match, or search when none does. Read its tasks from Notion every time you state a task or status, including in this session.
 <!-- ultimate-brain:structure:end -->
 ```
 

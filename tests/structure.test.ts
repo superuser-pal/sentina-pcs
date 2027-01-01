@@ -13,7 +13,7 @@ import { initBrain, productRoot, run, SNAPSHOTS, temp } from "./skills-fixtures.
 const NOW = "2026-12-03T10:22:00Z";
 const RULES_END = "<!-- ultimate-brain:rules:end -->";
 const INTRO = "Written by `brain index` from your Domain, Area and Project notes (active Projects only); edits inside this block are overwritten. Use it to place what you write. It never authorises a new Domain, Area or Project, and it is not a source for an answer.";
-const LOOKUP = "When the user names a Domain, Area or Project to ask about or work on, use `brain query --place \"<their words>\" --json` first and read its briefs. Use brain-query to say which place it found, ask when several match, or search when none does. Read its tasks from Notion every time you state a task or status, including in this session.";
+const LOOKUP = "When the user names a Domain, Area or Project to ask about or work on, use `brain query --place \"<their words>\" --brain . --json` first and read its briefs. Use brain-query to say which place it found, ask when several match, or search when none does. Read its tasks from Notion every time you state a task or status, including in this session.";
 
 const DOM_ACME = "dom-3k8m2p4q";
 const DOM_HOME = "dom-7h2k9m4p";
