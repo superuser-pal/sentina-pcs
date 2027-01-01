@@ -866,8 +866,11 @@ They were found by their wording, so the guides are read once more for others.
 **Release:** 0.26.0
 **Changelog:** development only: 0.26.0 was tried on a copy of a real brain and by people who start from nothing, before it was published.
 **Output:** [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4: the backups restored, the copy taken forward, back and forward again, and the people who start from nothing. The record says what was tried and what failed, as counts. **Nothing of a real brain is in it:** no name, title, text or number of rows. Their full install is CC-738's.
+**From CC-790, a step to check here:** the same brain on two computers, with its private copy, as [cli/upgrade.md](../spec/cli/upgrade.md) §5.15 says ("A brain on more than one computer"). Computer A upgrades, and its commit reaches the copy. Computer B runs `git pull --ff-only`, then upgrades. Check it for both steps, to 0.25.0 and to 0.26.0, and check the refusal when B has a commit of its own. The sequence was not run in CC-790.
+**For after 0.26.0, not built here:** "fix my backup" offers the merge after a yes when the copy has changes this computer lacks. Today it names the case and merges nothing ([0086](../decisions/0086-the-brain-works-on-main-and-early-access-requires-gh.md) §4), so no phrase joins two computers that both changed. It needs a decision first.
 **Acceptance:**
 - [ ] The restored brain has the same files, passes `brain lint`, and three questions get the same answers.
+- [ ] With the brain on two computers, B's upgrade after `git pull --ff-only` changes no file and makes no commit, and a refused pull leaves B as it was.
 - [ ] Nothing outside the copy was touched: CC-770's file of the original is the same before and after.
 - [ ] No rule of [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4 that stops the release was hit, or its fix is in CC-794 and the part it touches was tried again.
 - [ ] The leak and PR format checks pass.
