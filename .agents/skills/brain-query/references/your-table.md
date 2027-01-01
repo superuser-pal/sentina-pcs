@@ -77,7 +77,7 @@ Read it again at every question, and never answer from rows seen earlier in this
 - `up_to_25` names a field: "Notion works that out from 25 linked rows at most, so it may be short." Never give it as exact.
 - `{ "linked": 0 }`: "none that the brain's connection can see". Notion leaves out what isn't shared with it.
 - **Through your own `API-…` read, keep the same rules:** a relation is its number of rows, "25 or more" when `has_more` is true; a rollup is its number or date, or how many values it lists, never their texts; a rollup, or a formula in a table with relations, may be short.
-- `SWITCH_OFF`: it isn't read. "Clients is turned off. Removing the Notion token does that, because your yes was for the brain's program." Then offer the question of section 2 again, with who would read it now. Never turn it on without that yes.
+- `SWITCH_OFF`: it isn't read. "Clients is turned off." Only when `notion_token.name` is `null`, add: "Removing the Notion token does that, because your yes was for the brain's program." Then offer the question of section 2 again, with who would read it now. Never turn it on without that yes.
 - `DATABASE_NOT_FOUND` with a state: it isn't read. Say so and stop.
 - `fields_gone`: name the field, and offer the question of section 2 again.
 

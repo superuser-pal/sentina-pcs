@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 
@@ -361,6 +361,13 @@ test("a source made of added text whose parts were never asked is named until it
   const job: string[] = [];
   await runCli([...look, "--brain", lib.world.dir, "--now", minute(21), "--json"], { io: { stdout: { write: (text) => job.push(String(text)) }, stderr: { write: () => true } }, env: { UB_RUN_JOB: "catch-up" }, homeDirectory: lib.world.parent });
   assert.deepEqual(JSON.parse(job.join("")).data.to_take_in, [], "nobody is there to be asked");
+  const { source_key } = (await lib.open()).get(source)!.attributes;
+  const excluded = join(lib.world.dir, "_suppressions", "added.json");
+  await mkdir(dirname(excluded), { recursive: true });
+  await writeFile(excluded, JSON.stringify({ input: source_key, records: [{ version: 1, kind: "forget", written: minute(21), passages: [{ n: 1 }], status: "active" }] }));
+  assert.deepEqual((await lib.world.ok(look, minute(22))).to_take_in, [], "a source the user excluded is never offered");
+  await rm(excluded);
+  assert.equal((await lib.world.ok(look, minute(22))).to_take_in.length, 1);
   await lib.world.note({ type: "decision", title: "Two doors", frontmatter: { area: lib.area, date: "2027-01-01", assessment: "accepted", summary: "Two doors", sources: [source] }, body: "Two doors.\n" });
   assert.deepEqual((await lib.world.ok(look, minute(22))).to_take_in, [], "a note made from it cites it");
 });
