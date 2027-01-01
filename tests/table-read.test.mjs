@@ -346,7 +346,7 @@ test("a relation of 24 or 25 is exact, and one Notion cuts is 25 or more, never 
 
 test("a rollup gives numbers, dates and counts, never a text of another table, and none that Notion may have cut is given as exact", async (context) => {
   const columns = Object.fromEntries(["Titles", "Many", "Options", "People", "Worked", "Unique", "Sums", "Amounts", "Days", "Last", "Count", "Big", "Odd"].map((name) => [name, { rollup: {} }]));
-  const { json, text } = await oneRow(context, columns, {
+  const { it, json, text } = await oneRow(context, columns, {
     Titles: rollup("array", names(3), "show_original"), Many: rollup("array", names(25), "show_original"),
     Options: rollup("array", [{ type: "select", select: { name: ODD_HIDDEN } }], "show_original"), People: rollup("array", [{ type: "people", people: [{ name: ODD_HIDDEN }] }], "show_original"),
     Worked: rollup("array", [{ type: "formula", formula: { type: "string", string: ODD_HIDDEN } }], "show_original"), Unique: rollup("array", names(2), "show_unique"),
@@ -356,17 +356,21 @@ test("a rollup gives numbers, dates and counts, never a text of another table, a
   });
   const { Client: _client, ...row } = json.data.rows[0];
   assert.deepEqual(row, {
-    Titles: { linked: 3 }, Many: { linked: 25, or_more: true }, Options: { linked: 1 }, People: { linked: 1 }, Worked: { linked: 1 }, Unique: { linked: 2 }, Sums: 900, Amounts: [4], Days: ["2027-01-04"], Last: "2027-02-01", Count: 24, Big: { linked: 25, or_more: true }, Odd: null,
+    Titles: { values: 3 }, Many: { values: 25, or_more: true }, Options: { values: 1 }, People: { values: 1 }, Worked: { values: 1 }, Unique: { values: 2 }, Sums: 900, Amounts: [4], Days: ["2027-01-04"], Last: "2027-02-01", Count: 24, Big: { linked: 25, or_more: true }, Odd: null,
   });
   assert.deepEqual([json.data.not_whole, json.data.up_to_25], [["Many", "Big", "Odd"], ["Many", "Unique", "Sums", "Last", "Odd"]]);
+  const printed = (await it.run(["database", "read", "clients"], { json: false })).text;
+  for (const shown of ["Titles: 3 in its list", "Many: 25 or more in its list", "Big: 25 or more linked"]) assert.ok(printed.includes(shown), printed);
   assert.ok(!text.includes(ODD_HIDDEN));
+  await assertNowhere(it, [ODD_HIDDEN, "2027-02-01"]);
 });
 
 test("a formula gives its value, a text too, and may be short only in a table that reaches other rows", async (context) => {
   const formulas = { Says: { formula: {} }, Done: { formula: {} }, Odd: { formula: {} } };
-  const given = { Says: { formula: { type: "string", string: "Late" } }, Done: { formula: { type: "boolean", boolean: false } }, Odd: { formula: { type: "unsupported", unsupported: {} } } };
-  const alone = (await oneRow(context, formulas, given)).json.data;
-  assert.deepEqual([alone.rows[0], alone.not_whole, alone.up_to_25], [{ Client: "Harbor", Says: "Late", Done: false, Odd: null }, ["Odd"], []]);
+  const given = { Says: { formula: { type: "string", string: "Late by 7315 days" } }, Done: { formula: { type: "boolean", boolean: false } }, Odd: { formula: { type: "unsupported", unsupported: {} } } };
+  const { it, json: { data: alone } } = await oneRow(context, formulas, given);
+  await assertNowhere(it, ["Late by 7315 days"]);
+  assert.deepEqual([alone.rows[0], alone.not_whole, alone.up_to_25], [{ Client: "Harbor", Says: "Late by 7315 days", Done: false, Odd: null }, ["Odd"], []]);
   const reaching = (await oneRow(context, { ...formulas, Projects: { relation: {} } }, given)).json.data;
   assert.deepEqual(reaching.up_to_25, ["Says", "Done", "Odd"]);
 });
