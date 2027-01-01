@@ -77,7 +77,6 @@ test("a test keeps the old name only in the text its rule is about, and the next
     ["tests/skills-upgrade.test.ts", "first-skills-in-tests", "manifest.name = \"ultimate-brain\"; manifest.version = \"1.0.0\";"],
     ["tests/skills-pin.test.ts", "pinned-range-in-tests", "need ultimate-brain >=0.25.0 <0.26.0; this CLI is 0.10.0"],
     ["tests/skills-release.test.mjs", "skills-release-of-0-23-0", "packageName: \"ultimate-brain\", run: world(paths)"],
-    ["tests/upgrade-0-12-fixture.ts", "published-0-12-0", "ultimate-brain@${LATEST}"],
     ["tests/native-run.test.mjs", "result-of-0-13-0", "ultimate-brain-0.25.0.tgz"],
     ["tests/scripts-touched.test.mjs", "old-second-command", "program(bin, \"ultimate-brain\", \"kept\")"],
     ["tests/product-name.test.ts", "last-old-version-in-its-test", "[\"ultimate-brain\", \"0.26.0\", undefined"],

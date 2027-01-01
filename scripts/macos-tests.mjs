@@ -179,7 +179,6 @@ export const MACOS_FILES = [
   "tests/twelve-skills-upgrade.test.ts",
   "tests/unattended-guard.test.ts",
   "tests/unattended.test.ts",
-  "tests/upgrade-0-12-fixture.ts",
   "tests/weekly-snapshot.test.ts",
   "tests/weekly.test.ts",
   "tests/workflow-factory.test.ts",
