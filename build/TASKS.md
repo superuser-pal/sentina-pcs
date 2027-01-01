@@ -633,7 +633,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] An approved process can't open what is off: a switch, a send, a deletion.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-781 · Every connected folder is a Factory · `in progress`
+### CC-781 · Every connected folder is a Factory · `done` (#987)
 **Release:** 0.26.0
 **Changelog:** A folder you connect is always a Factory, and Areas and Projects lose eight settings you no longer need.
 **Output:** [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §3, spec first: `spec/connected-workflows.md` §3.5 and `spec/cli.md` (`MODULE_OFF`). **With the Factories module off,** the question that connects the folder says that a yes turns the module on, and a no connects nothing. `MODULE_OFF` stays for a Factory whose module was turned off later. The upgrade lists the work tied to a Project or an Area; each one moves on its own yes.
