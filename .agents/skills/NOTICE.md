@@ -4,6 +4,10 @@ Sentina PCS ships the managed `brain-*` skills from [its product repository](htt
 
 The skills lineage began as a copy of [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock under the MIT licence in [LICENSE](LICENSE). Sentina PCS is unaffiliated with Matt Pocock. The product keeps the imported fork and upstream revisions in `skills-provenance/import.json` and `skills-provenance/upstream.json`. The shipped manifest records the upstream repository and commit in `upstream`. His general skills are available from his own repository.
 
+## Product-owned paths
+
+The product contributors maintain `brain/`, `snapshot.config.json`, and the attribution records in `skills-provenance/`. The `.agents/skills/` copy is generated from those paths. The original upstream copyright and licence cover the upstream material identified here.
+
 ## Texts that follow a skill of Matt Pocock's
 
 Sentina PCS contributors wrote these texts for the brain after reading the corresponding skills at the recorded upstream commit. The paths on the right are in Matt Pocock's repository.
