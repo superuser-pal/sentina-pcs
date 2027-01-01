@@ -152,8 +152,8 @@ The **invalid reason** is one of `not a file`, `unreadable`, `not JSON`, `schema
 
 | | Operational | General |
 |---|---|---|
-| Source | the fork's `brain/` folder (from CC-105, §9.1; in phase A the product's `skills/`) | any other repository; until 0.25.0, also the other skill folders in the fork (§10.5) |
-| Released as | a snapshot (§2), tag `brain-v<version>` | its own repository's releases, outside this contract |
+| Source | the product's `brain/` folder (§9.12); the fork supplied them from CC-105 until CC-642 | any other repository; until 0.25.0, also the other skill folders in the fork (§10.5) |
+| Released as | a snapshot (§2), in the product tag and npm package (§9.16); also a fork asset through 0.25.0 | its own repository's releases, outside this contract |
 | Installed by | `brain init` / `brain upgrade` into the brain; `brain link` (only `targets` with `linked_repo`) into a linked repo or folder | the user, by that repository's instructions, into `~/.claude/skills/` and `~/.agents/skills/` |
 | Pinned | per brain, by `skills.lock.json` | never |
 | Updated by | `brain upgrade` only | the user, any time |
@@ -965,9 +965,9 @@ The public repository holds what each product release publishes, with the tools 
 
 | Job | Credential | Scope |
 |---|---|---|
-| Fork: release, CI checks | the fork's `GITHUB_TOKEN` | its own repository |
+| Fork: release, CI checks | the fork's `GITHUB_TOKEN` | its own repository for its historical tooling |
 | Fork: upstream sync (retired in 0.25.0, §10.5: nothing reads this token) | `UPSTREAM_SYNC_TOKEN`, a fine-grained token or GitHub App installation | the fork only; contents, pull requests, issues and workflows write. Workflows write is needed because the pushed upstream commits may touch `.github/`, even though the merge keeps the fork's version. A PR opened with `GITHUB_TOKEN` would not start the fork's CI, so the impact check would never run on it. |
-| Product: release | the user's `gh` login, through `release.mjs` | the product repo, and the public repository it publishes the skills to (§10.7) |
+| Product: release | the user's `gh` login, through `release.mjs` | the product repo (§9.16); releases through 0.25.0 also used the fork (§10.7) |
 
 Credentials live only in the repositories' Actions secrets or the user's `gh` login. They are never stored in a file, an issue, a snapshot or a log. A lost credential is recovered by reauthorising (a new token in the secret), never by committing one. A missing or rejected credential is a failed check, never a pass.
 
