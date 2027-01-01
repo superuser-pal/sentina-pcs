@@ -126,7 +126,7 @@ A meeting's Tasks are created once, by its ingest, from the meeting's own items 
 
    **A re-read** analyses only the changed lines, and a changed line corrects the old one: references/sources.md, "Re-reads in the meeting procedure".
 
-7. **Prepare the new notes** (nothing is written yet). One `brain note new` batch holds the source, the meeting, new people, new decisions and new questions (shapes in [references/cli-inputs.md](references/cli-inputs.md) §2; a complete batch in [references/example-batch.json](references/example-batch.json)).
+7. **Prepare the new notes** (nothing written yet). One `brain note new` batch: the source, the meeting, people, decisions and questions; what the user said, its own (shapes in [references/cli-inputs.md](references/cli-inputs.md) §2; a batch in [references/example-batch.json](references/example-batch.json)).
    1. **Get ids** with `brain id new <type> --count <n>`, so the notes can reference each other by id. The meeting lists its `decisions` and `questions`, and each decision's `decided_in` and each question's `raised_in` names the meeting, so the pair is consistent.
    2. **Get paths:** run the batch with `--dry-run`, with bodies that contain **no links** between notes of this batch. Read each note's `path` from the result. Never guess a path: long titles are shortened, and taken names get `-2`.
       **A person or org skipped as `WITHHELD_MATCH`**: never write them again under another title; read [references/cli-inputs.md](references/cli-inputs.md), "A person or org skipped as WITHHELD_MATCH", before the next dry run.

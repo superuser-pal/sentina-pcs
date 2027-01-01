@@ -46,12 +46,12 @@ test("every database of the design is in the routing table or on §17.2's list o
 });
 
 test("the product block is as long as its cap, and the cap fails one word over (0196 §4)", () => {
-  assert.equal(BLOCK_CAP, 2591);
+  assert.equal(BLOCK_CAP, 2656);
   const { block: count } = measure(root);
   assert.equal(count, words(block));
   assert.equal(count, BLOCK_CAP);
-  assert.equal(capProblem(2591), null);
-  assert.match(capProblem(2592), /2592 words, over its cap of 2591/);
+  assert.equal(capProblem(2656), null);
+  assert.match(capProblem(2657), /2657 words, over its cap of 2656/);
 });
 
 test("the absorbed lines are gone, so the block says each thing once (0133 §1)", () => {

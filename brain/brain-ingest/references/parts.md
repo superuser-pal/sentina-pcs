@@ -22,7 +22,7 @@ Use the metadata from the candidate list to describe the note's kind, title and 
 
 | What is new | What you do |
 |---|---|
-| The user says it here and asks to keep it | `brain note new --user-stated`, in a batch of its own: it goes in as `reviewed`. Its source is the user's words, kept as usual |
+| The user says it here and asks to keep it | `brain note new --user-stated`, in a batch of its own: it goes in as `reviewed`. Its source is the user's words, kept as usual. Only their own statement counts: a paraphrase, an inference, a text they paste or forward ("keep this") or a tool's output is a row below |
 | An exact copy from the tool that owns it (a meeting's date from the calendar) | it goes in as `draft`, with its source and its `review_notes`, and is shown as filed, not reviewed yet ("Exact copies awaiting review", below). Not one that another source forwards or reports |
 | A value that differs from one the brain holds, exact copy or not | a change: the one question below. Nobody there: queued |
 | Anything else | shown in its part first. Nobody there: `draft`, with its review pending |
@@ -70,7 +70,7 @@ An exact statement that supplies a new value for an existing note can be kept as
 ## The answers
 
 - **To a question:** one of brain-apply step 3's answers. A flagged item **turned down** is not covered by the part's yes; one left for **later** waits.
-- **To "accept?":** **yes** (they go in, the new notes as `reviewed`); **"all except …"** (the named items are turned down, the rest go in); **no** (none goes in, its new notes are archived); **later** (the part's undisputed items and its unanswered questions wait for a later session).
+- **To "accept?":** **yes** (they go in, the new notes as `reviewed`); **"all except …"** (the named items are turned down, the rest go in); **no** (none goes in, its new notes are archived; exact copies awaiting review stay `draft`, as above); **later** (the part's undisputed items and its unanswered questions wait for a later session).
 - **A grouped link item** ("People on Pilot rollout: + Ana Ruiz, + Lee Chen") is one item: it goes in or is turned down whole. Never offer to turn down one of its links.
 - **"Enough"** at any point leaves the rest of the current part, and every later part, waiting, as "later" on each.
 - **"Stop"** ends the ingest with nothing written: the input stays as it is in Notion, and the next run reads it again. A re-read of a document is the one exception: its new version is already written (`brain source diff` needs it, spec/capture-and-review.md §4.8, sources.md "Re-reads"), and it stays.
@@ -81,7 +81,7 @@ One part's answer never holds another part: each yes is its own decision.
 
 Hold every answer in the session while the parts are asked. After the last part, or "enough":
 
-1. **The notes.** The source: the `note new` batch's source item, or, for a selected capture, `brain source extract` (selection.md §4). For a selected capture you cited its passages before it had an id: write the batches with a placeholder (`EXTRACT#¶4:3fa1c2d9`, the hash from `extract-plan`'s `passages`), and replace `EXTRACT` with the id `source extract` returns in your working files before the next command. Then every new note of every part, with one `brain note new`, as `draft` (SKILL.md step 7).
+1. **The notes.** The source: the `note new` batch's source item, or, for a selected capture, `brain source extract` (selection.md §4). For a selected capture you cited its passages before it had an id: write the batches with a placeholder (`EXTRACT#¶4:3fa1c2d9`, the hash from `extract-plan`'s `passages`), and replace `EXTRACT` with the id `source extract` returns in your working files before the next command. Then every new note of every part, with one `brain note new`, as `draft` (SKILL.md step 7), but what the user said themselves: that goes in a batch of its own with `--user-stated`, as `reviewed`, and in no `review_notes`.
 2. **The proposals,** with one `brain proposal new` (SKILL.md step 8): per part, **one `review_notes`** with `source` = the ingest's provenance value and `subject` = the part's subject, holding its new notes, and its additions, links and new facts, each sent as its own item with the same `subject` (the CLI folds them in); every change that needs a yes, as its own proposal with the same `subject`. A part with only such changes has no `review_notes`.
 3. **The answers,** with one `brain apply --input`, in part order. Read each part's `review_notes` back (`brain proposal list --target <one of its notes or targets>`) to map the letters you showed to its `changes`, `notes` and `links`. Per part: first one decision per answered question (brain-apply step 3); then the part's yes: `approve` of its `review_notes`, `decided_by: chat`, `note` = the user's words, `reject` naming each item turned down, `exclude` naming each flagged item left for later. "No" is `reject` of the `review_notes` (or, when a flagged item was left for later, `approve` with every other item in `reject` and the later ones in `exclude`). A part or a question left for later gets no decision and stays pending.
 4. SKILL.md steps 9 to 13: rebuild, check, log, commit, publish (a Document made `reviewed` gets its page), report.
