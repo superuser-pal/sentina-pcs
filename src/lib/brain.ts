@@ -4,8 +4,9 @@ import { join } from "node:path";
 import { resolveBrainDirectory, type ResolveBrainDirectoryOptions } from "./brain-path.ts";
 import { BrainError } from "./errors.ts";
 import { installedProduct } from "./skills.ts";
-import { readLock } from "./skills-pin.ts";
-import { comparePrecedence, parseVersion } from "./skills-range.ts";
+import { parseLock, readLock } from "./skills-pin.ts";
+import { comparePrecedence } from "./skills-range.ts";
+import { committedFile, lockCommits } from "./upgrade-git.ts";
 import { inLanguage, languageOf } from "../text/language.ts";
 import { openTexts } from "../text/upgrade.ts";
 
@@ -30,7 +31,7 @@ export async function openBrain(options: ResolveBrainDirectoryOptions = {}, allo
     config = JSON.parse(raw);
   } catch (error) {
     if (allowInvalidConfig) {
-      requireSupportedVersion(root, {});
+      await requireSupportedVersion(root, {});
       return { root, config: {} };
     }
     const detail = error instanceof Error ? error.message : String(error);
@@ -49,18 +50,25 @@ export async function openBrain(options: ResolveBrainDirectoryOptions = {}, allo
   }
 
   const record = config as Record<string, unknown>;
-  requireSupportedVersion(root, record);
+  await requireSupportedVersion(root, record);
 
   return { root, config: record };
 }
 
-function requireSupportedVersion(root: string, config: Record<string, unknown>): void {
+async function requireSupportedVersion(root: string, config: Record<string, unknown>): Promise<void> {
+  if (comparePrecedence(installedProduct().version, "0.26.0-0") < 0) return;
+  const installed = await recordedVersion(root);
+  if (installed !== null && comparePrecedence(installed, "0.25.0") >= 0) return;
+  const message = inLanguage(languageOf(config), () => installed === null ? openTexts().unknown_brain : openTexts().old_brain(installed));
+  throw new BrainError("BRAIN_VERSION_UNSUPPORTED", message, { installed_by: installed, first_supported: "0.25.0" });
+}
+
+async function recordedVersion(root: string): Promise<string | null> {
   const pin = readLock(root);
-  if (pin.kind === "valid") {
-    const installed = pin.lock.installed_by;
-    if (parseVersion(installed) !== undefined && comparePrecedence(installed, "0.25.0") < 0 && comparePrecedence(installedProduct().version, "0.26.0-0") >= 0) {
-      const message = inLanguage(languageOf(config), () => openTexts().old_brain(installed));
-      throw new BrainError("BRAIN_VERSION_UNSUPPORTED", message, { installed_by: installed, first_supported: "0.25.0" });
-    }
+  if (pin.kind === "valid") return pin.lock.installed_by;
+  for (const commit of await lockCommits(root).catch(() => [])) {
+    const past = parseLock((await committedFile(root, commit, "skills.lock.json"))?.toString("utf8") ?? "");
+    if (past.kind === "valid") return past.lock.installed_by;
   }
+  return null;
 }

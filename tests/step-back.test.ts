@@ -296,6 +296,7 @@ test("forward, used, back, used and forward again: the product's files go back a
   assert.ok((await readFile(join(w.brain, "log/2027-01.md"), "utf8")).startsWith(logBefore));
   assert.match(await readFile(join(w.brain, "log/2027-01.md"), "utf8"), /upgrade - "0\.25\.0" files=\d+ back_from=0\.26\.0/);
   assert.equal((await git(w.brain, ["log", "-1", "--format=%s"])).trim(), "upgrade: ultimate brain 0.25.0, skills ultimate-brain-skills 1.0.0");
+  assert.equal(JSON.parse(await git(w.brain, ["show", "HEAD:skills.lock.json"])).installed_by, "0.25.0");
   assert.equal((await git(w.brain, ["status", "--porcelain"])).trim(), "");
   for (const tree of TREES) assert.deepEqual((await readdir(join(w.brain, tree))).sort(), ["brain-apply", "brain-old", "brain-query"]);
 

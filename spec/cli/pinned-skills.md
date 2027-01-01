@@ -13,7 +13,7 @@ Every brain pins the operational skills it uses in `skills.lock.json` at its roo
 
 | State | Guarded command |
 |---|---|
-| `unpinned` | runs as before 0.9.0, with no warning (skills-delivery §9) |
+| `unpinned` | runs with no warning (skills-delivery §9); from 0.26.0 only when the brain's Git history says 0.25.0 or later (cli.md §4) |
 | `invalid` | refuses `SKILLS_PIN_INVALID` |
 | `incompatible` | refuses `SKILLS_INCOMPATIBLE` |
 | `missing` | refuses `SKILLS_SNAPSHOT_MISSING` |

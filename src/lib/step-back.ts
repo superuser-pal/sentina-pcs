@@ -19,8 +19,7 @@ import { comparePrecedence } from "./skills-range.ts";
 import { byteOrder, packageSnapshot, sha256, TREES } from "./skills-snapshot.ts";
 import { readTakenIn, TAKEN_IN_PATH, withEdits } from "./taken-in.ts";
 import { isNoise, listFiles, pruneEmpty, readFileIfRegular } from "./tree-files.ts";
-import { gitUnreadable } from "./unreadable.ts";
-import { git, gitContext } from "./upgrade-git.ts";
+import { committedFile, gitContext, lockCommits } from "./upgrade-git.ts";
 import { needsLines, upgradeNeeds, type NeedItem } from "./upgrade-needs.ts";
 import { baselineBefore026, oldTextInNotion, rowToWrite, weeklyRowName } from "./sync.ts";
 import { isoWeek, localDate, readState } from "./weekly-state.ts";
@@ -55,19 +54,13 @@ function notPossible(reason: "not_git" | "not_after" | "no_lock" | "never_there"
 interface Earlier { lock: Lock; read: (path: string) => Promise<Buffer | null> }
 
 async function earlierVersion(root: string): Promise<Earlier | null> {
-  const blob = (commit: string, path: string): Promise<Buffer | null> => git(root, ["cat-file", "blob", `${commit}:./${path}`]).then((run) => run.stdout, () => null);
-  let commits: string[];
-  try {
-    commits = (await git(root, ["log", "--format=%H", "--diff-filter=AM", "--", LOCK])).stdout.toString("utf8").split("\n").filter(Boolean);
-  } catch (error) {
-    throw gitUnreadable(root, error);
-  }
+  const commits = await lockCommits(root);
   for (const [index, commit] of commits.entries()) {
-    const past = parseLock((await blob(commit, LOCK))?.toString("utf8") ?? "");
+    const past = parseLock((await committedFile(root, commit, LOCK))?.toString("utf8") ?? "");
     if (past.kind !== "valid" || !isBackVersion(past.lock.installed_by)) continue;
     const trees = index === 0 ? [commit] : [`${commits[index - 1]!}^`, commit];
     return { lock: past.lock, read: async (path) => {
-      for (const tree of trees) { const bytes = await blob(tree, path); if (bytes !== null) return bytes; }
+      for (const tree of trees) { const bytes = await committedFile(root, tree, path); if (bytes !== null) return bytes; }
       return null;
     } };
   }

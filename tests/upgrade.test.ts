@@ -53,6 +53,84 @@ async function setInstalledBy(target: string, version: string): Promise<void> {
   await writeFile(pin, JSON.stringify({ ...JSON.parse(await readFile(pin, "utf8")), installed_by: version }));
 }
 
+async function loseRecord(target: string, how: "missing" | "damaged"): Promise<void> {
+  const pin = join(target, "skills.lock.json");
+  await (how === "missing" ? rm(pin) : writeFile(pin, "{ \"installed_by\": \"0.25.0\""));
+}
+
+async function commit(target: string, message: string): Promise<void> {
+  await git(target, ["add", "--all"]);
+  await git(target, ["commit", "--allow-empty", "-m", message]);
+}
+
+const TWO_STEPS = { en: /First install sentina-pcs@0\.25\.0 .*Then install sentina-pcs@0\.26\.0/, es: /Primero instala sentina-pcs@0\.25\.0 .*Después instala sentina-pcs@0\.26\.0/ } as const;
+
+async function refusedUnchanged(target: string, pkg: string, installedBy: string | null, args: readonly string[] = ["upgrade"]): Promise<void> {
+  const before = await treeDigest(target);
+  const result = await brain([...args, "--brain", target, "--json"], target, pkg);
+  assert.equal(result.json.error?.code, "BRAIN_VERSION_UNSUPPORTED", result.stdout);
+  assert.equal(result.json.error.details.installed_by, installedBy);
+  const { settings } = JSON.parse(await readFile(join(target, "brain.json"), "utf8"));
+  assert.match(result.json.error.message, TWO_STEPS[(settings?.language ?? "en") as "en" | "es"]);
+  assert.deepEqual(changedPaths(before, await treeDigest(target)), []);
+}
+
+for (const how of ["missing", "damaged"] as const) {
+  test(`a ${how} version record is read from the Git history: 0.25.0 goes on, 0.24.0 and none are refused in both languages`, async (context) => {
+    const { root, target } = await freshBrain(context);
+    const pkg = await package026(root);
+    for (const language of ["en", "es"]) {
+      await setLanguage(target, language);
+      await rm(join(target, ".git"), { recursive: true, force: true });
+      const good = await readFile(join(target, "skills.lock.json"));
+      await loseRecord(target, how);
+      await refusedUnchanged(target, pkg, null);
+      await git(target, ["init"]);
+      await git(target, ["config", "user.name", "Test"]);
+      await git(target, ["config", "user.email", "test@example.test"]);
+      await refusedUnchanged(target, pkg, null);
+      await commit(target, "upgrade: ultimate brain 0.25.0, skills ultimate-brain-skills 1.0.0");
+      await refusedUnchanged(target, pkg, null);
+
+      await writeFile(join(target, "skills.lock.json"), good);
+      await setInstalledBy(target, "0.24.0");
+      await commit(target, "init: ultimate brain (schema v1)");
+      await loseRecord(target, how);
+      await refusedUnchanged(target, pkg, "0.24.0");
+      await refusedUnchanged(target, pkg, "0.24.0", ["status"]);
+      await commit(target, "upgrade: ultimate brain 0.25.0, skills ultimate-brain-skills 1.0.0");
+      await refusedUnchanged(target, pkg, "0.24.0", ["upgrade", "--dry-run"]);
+      await writeFile(join(target, "skills.lock.json"), good);
+    }
+
+    await setInstalledBy(target, "0.25.0");
+    await commit(target, "my own words");
+    await loseRecord(target, how);
+    await commit(target, "notes");
+    const upgraded = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root, pkg);
+    assert.equal(upgraded.code, 0, upgraded.stdout + upgraded.stderr);
+    assert.equal(JSON.parse(await readFile(join(target, "skills.lock.json"), "utf8")).installed_by, "0.26.0");
+  });
+}
+
+test("a lost version record gives the version a reverted upgrade went back to, and a history Git can't read is refused", async (context) => {
+  const { root, target } = await freshBrain(context);
+  const pkg = await package026(root);
+  await setInstalledBy(target, "0.24.0");
+  await gitBrain(target);
+  await setInstalledBy(target, "0.25.0");
+  await commit(target, "upgrade: ultimate brain 0.25.0, skills ultimate-brain-skills 1.0.0");
+  await git(target, ["revert", "--no-edit", "HEAD"]);
+  await loseRecord(target, "missing");
+  await refusedUnchanged(target, pkg, "0.24.0");
+  await git(target, ["checkout", "--", "skills.lock.json"]);
+  await setInstalledBy(target, "0.25.0");
+  await commit(target, "upgrade: ultimate brain 0.25.0, skills ultimate-brain-skills 1.0.0");
+  await loseRecord(target, "missing");
+  await writeFile(join(target, ".git", "HEAD"), "damaged\n");
+  await refusedUnchanged(target, pkg, null);
+});
+
 test("a brain of 0.24.0 is refused before one byte of it changes, with the two steps in its language", async (context) => {
   const { root, target } = await freshBrain(context);
   await gitBrain(target);
