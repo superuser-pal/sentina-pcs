@@ -597,7 +597,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] "What has no place?" and «¿qué no tiene lugar?», said in a session, list every open row with no Area, in a space in English and in Spanish: tasks, meetings, documents, captures, projects and goals.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-779 · One way to do a task, with any AI · `in progress`
+### CC-779 · One way to do a task, with any AI · `done` (#982)
 **Release:** 0.26.0
 **Changelog:** Give a task to any AI you connected: it agrees the plan, does it and leaves it in To review. Only you mark it Done.
 **Output:** [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1, on the record of `spec/connected-workflows.md`, spec first. §5.1 gives `review` its own status, and §5.2 no longer lets a merged pull request close a task. The result is copied into the brain as an AI's work.
