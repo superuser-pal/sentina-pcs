@@ -11,7 +11,7 @@ For an email, a file, a message, a calendar event or a database row that a pull 
 
 ## Steps
 
-1. **Find it.** `brain query --candidates "<the user's words>" --types source --json`, then `--read` the likely ones. A pulled source has `pulled_by` and `source_key` in its frontmatter. Name it by title, date and app, and ask when more than one fits. A source with no `pulled_by` can't be forgotten this way (above). For a whole app: `gmail`, `drive`, `slack`, `teams`, `calendar`, or `database:<its name>`.
+1. **Find it.** `brain query --candidates '<their words>' --types source --json`, then `--read` the likely ones. A pulled source has `pulled_by` and `source_key` in its frontmatter. Name it by title, date and app, and ask when more than one fits. A source with no `pulled_by` can't be forgotten this way (above). For a whole app: `gmail`, `drive`, `slack`, `teams`, `calendar`, or `database:<its name>`.
 2. **Look first:** `brain source forget <src id> --dry-run`, or `brain source forget --from <app> --dry-run`: `forgotten` lists what it would take out, with every version. Nothing there, and nothing in `already`: say the brain holds nothing from it, and stop.
 3. **Ask once,** with what stays. Forgetting doesn't turn the app off. For a whole app, a request in the guide's order (above), or when the user doesn't want more of the kind, the same question also asks whether to stop new ones (the last line below): `brain switch off <app>`, or `brain pull rule <app> --remove` to drop its rule. Any other request, or an app already off: leave that line out. Ask nothing the request already answers: "yes to each step" is a yes to both.
    ```

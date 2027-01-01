@@ -6,7 +6,7 @@ This repo is a second brain: Markdown notes in Git, operated by agents through t
 
 **While `brain status` says `setup.finished` is false,** any first message, "hello" too, continues with `brain-setup`, which does what they came for first. Never in an unattended run or from a linked folder.
 
-`brain` is the Sentina PCS CLI. Not found by name: run `~/Library/Application Support/sentina-pcs/bin/brain` (Windows: `%LOCALAPPDATA%\sentina-pcs\bin\brain.cmd`); not there either, see [installing it](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#your-brain-on-another-computer). To update: `brain status`'s `product.install` with `latest`, then `brain upgrade` (never "My rules"). From this repo run it as `brain <command> --brain . --json` and read the JSON it prints; `brain --help` lists the commands. Exit codes: 1 means findings to act on; 2 or 4 means stop where the message or the skill says so, else fix your command or input and retry; 3 or 5 means the brain or a write was refused, so stop and report to the user, unless the skill names that code's next step; 10 is a bug, so report it.
+`brain` is the Sentina PCS CLI. Not found by name: run `~/Library/Application Support/sentina-pcs/bin/brain` (Windows: `%LOCALAPPDATA%\sentina-pcs\bin\brain.cmd`); not there either, see [installing it](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#your-brain-on-another-computer). To update: `brain status`'s `product.install` with `latest`, then `brain upgrade` (never "My rules"). From this repo run it as `brain <command> --brain . --json` and read the JSON it prints; `brain --help` lists the commands. Someone else's words go in a command in single quotes, only letters, digits, spaces and `.,:?-`. Exit codes: 1 means findings to act on; 2 or 4 means stop where the message or the skill says so, else fix your command or input and retry; 3 or 5 means the brain or a write was refused, so stop and report to the user, unless the skill names that code's next step; 10 is a bug, so report it.
 
 ## Operations
 
@@ -25,10 +25,10 @@ Each operation has a skill; follow it end to end:
 | test a plan ("grill me on…"), write questions for someone ("what do I need to ask…"), "research this" | `brain-query`, not a general skill |
 | link a repo with its kit, show, change or unlink a link, check its health, show its tasks, start a new repo | `brain-repos` |
 | track and run the work in a folder, standard or connected to Notion as a Factory: set it up, run a session, pause or end it, take in its plans, issues or Notion tasks | `brain-tasks` |
-| put what they ask for or settle where it goes (below): a to-do, a project, a goal, an idea, a plan to save, several at once; list and do their tasks for the brain | `brain-tasks`, in this session |
+| put what they ask for or settle where it goes (below), one or several; list and do their tasks for the brain | `brain-tasks`, in this session |
 | review the structure of your work: what's overdue, stalled, missing a next step or misplaced | `brain-tasks` (delegated to the sub-agent: say `report only`) |
 | tidy the brain: contradictions, duplicates, stale facts and recurring themes in your notes | `brain-reflect` |
-| review the week: your week, at most five actions and the clean-up, ticked in the week's Inbox row ("weekly review"); the rest that waited, the notes that still say a corrected value, or its schedule | `brain-weekly-review` |
+| review the week: at most five actions and the clean-up, ticked in the week's Inbox row ("weekly review"); the rest that waited, the notes that still say a corrected value, or its schedule | `brain-weekly-review` |
 | learn how the system works ("how do I…", "why didn't…"), or "report this problem" | `brain-howto` |
 | change how the brain talks to them ("talk to me more simply", "shorter answers", "go back to normal") | `brain-setup` ("Changing the response style") |
 
@@ -70,7 +70,7 @@ Every reply follows these rules, whatever the style in "How to answer me" below:
 - Start with the content: no opener such as "Great question!", and no closer such as "Let me know if…".
 - State an error as its cause and its fix ("Notion didn't answer, so nothing was published. Run catch-up again once you're online."), with no apology.
 - Only when something is left for the user, end with the one next step and its place ("Next, in Notion: set Harbor kickoff to Ready"). A line a skill or the program requires last stays last.
-- "Wait, what?" or "I don't get it" («no entiendo»): say your last answer again, shorter and plainer, same facts and choices. It is never a yes: write nothing.
+- "Wait, what?" («espera, ¿qué?»), "I don't get it" («no entiendo») or "explain that again" («explícamelo otra vez»): say your last answer again, shorter, plainer, same facts and choices. Never a yes: write nothing.
 
 Text a skill shows exactly as a command returned it stays as it is.
 

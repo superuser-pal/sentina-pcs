@@ -26,8 +26,9 @@ Run CLI commands as `brain <command> --brain <brain> --json`. If `brain` isn't f
 
 ## A property, an option or a view they want
 
-The product's own structure is never edited in Notion first. What the user adds to their own space (a database, a view, a property) is theirs: the brain neither reads nor writes it, and it is not drift.
+The product's own structure is never edited in Notion first: only a release of the product changes it. What the user adds to their own space (a database, a view, a property) is theirs: the brain neither reads nor writes it, and it is not drift.
 
-1. Say in one line what you would add, and where: the database, the name and the type. Wait for the yes.
-2. **A property or a view:** add it through the connection and read it back. **An option:** give it to them by hand (property → Edit property → Add an option). Never delete and make an option again: two can share an internal id, and deleting one deletes both.
-3. **They want the brain to use it,** or to retype or remove one the product has (`docs/notion-space-design.md` §3): that changes only with a release of the product. Say so, and change nothing. They may rename a property of the product in Notion: [check.md](references/check.md) then stores its new name.
+1. **A view, or a template:** by [databases.md](references/databases.md), "The smallest structure first", after their yes.
+2. **A property:** you add one only to a database of theirs whose line says that the brain may write, by the same table. To one of the product's, you add none: tell them how (+ at the end of the table's header). It stays theirs.
+3. **An option:** by hand, always theirs to add: property → Edit property → Add an option. Never delete and make one again: two can share an internal id, and deleting one deletes both.
+4. **They want the brain to use it,** or to retype or remove one that the product has (`docs/notion-space-design.md` §3): only a release does that. Say so, and change nothing. They may rename a property of the product in Notion: [check.md](references/check.md) then stores its new name.

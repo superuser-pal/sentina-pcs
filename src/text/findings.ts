@@ -147,6 +147,7 @@ export const inputsPrintedTexts = texts({
   no_file: { "no-address": "Notion gave no address for such a file.", several: "It holds more than one file: choose one with --file.", "too-many-blocks": "The page is too long to look through: give the id of the file's block.", "other-host": "The file isn't kept in Notion, so it wasn't opened.", refused: "Notion's file store refused the address: it may be too old.", "too-large": "The file is too large to download.", "no-answer": "It didn't answer in time." },
   text_saved: (output: string, words: number) => `${count(words, "word")} saved in ${output}\n`,
   file_saved: (output: string) => `Downloaded to ${output}\n`,
+  text_kept: (output: string) => `Saved in ${output}\n`,
   left_out: (n: number) => `${count(n, "file")} left out: not proposed again unless you ask\n`,
 }, {
   outcomes: { taken: "procesada", proposed: "propuesta", duplicate: "duplicada", dropped: "descartada", empty: "vacía", blocked: "bloqueada", deferred: "aplazada", gone: "ya no está" },
@@ -170,6 +171,7 @@ export const inputsPrintedTexts = texts({
   no_file: { "no-address": "Notion no dio la dirección de ningún archivo así.", several: "Contiene más de un archivo: elige uno con --file.", "too-many-blocks": "La página es demasiado larga para revisarla entera: indica el id del bloque del archivo.", "other-host": "El archivo no está guardado en Notion, así que no se abrió.", refused: "El almacén de archivos de Notion rechazó la dirección: puede que haya caducado.", "too-large": "El archivo es demasiado grande para descargarlo.", "no-answer": "No respondió a tiempo." },
   text_saved: (output, words) => `${count(words, "palabra")} en ${output}\n`,
   file_saved: (output) => `Descargado en ${output}\n`,
+  text_kept: (output) => `Guardado en ${output}\n`,
   left_out: (n) => `${count(n, "archivo")} fuera: no se ${n === 1 ? "propondrá" : "propondrán"} de nuevo si no lo pides\n`,
 });
 

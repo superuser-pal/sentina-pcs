@@ -23,7 +23,7 @@ One way is enough, and so is a short answer. Nothing is saved until you say yes.
 
 - **They already told you something about their work** in that first message: don't show this. Go to the list with what they said.
 - **"2", or a text from another AI:** the brain-ingest skill's `references/choosing.md`, "2. What another AI knows about their work", steps 1 to 4: its prompt, the names they want, and nothing else kept. Its lines go in the list below, marked.
-- **A document:** showing it is the yes to read it, whole and here (`markitdown "<file>"`, its text never written in the brain). Take only Areas, Projects and the people in them. Its text isn't saved now: say once that the document itself can come in later, with its project.
+- **A document:** showing it is the yes to read it, whole and here (`brain inputs text '<file>' --output "<new file outside the brain>"`, quoted as brain-ingest's references/ledger.md, "A path in a command", says; its text never written in the brain). Take only Areas, Projects and the people in them. Its text isn't saved now: say once that the document itself can come in later, with its project.
 - **A folder:** say that a folder comes with its project, in a few steps, and ask them to tell you about the work itself.
 - **A mix** goes in one list.
 - **What they said gives no Area, or no Project:** ask one question, once ("What are you working on now that has an end?"). One of each is enough to go on. Never ask for more names, for an email, for a job title or for goals: what isn't said stays out.

@@ -7,6 +7,7 @@ import { runCli } from "../src/cli.ts";
 import type { AgentProcess, AgentSpawn } from "../src/lib/agent-start.ts";
 import { RETIRED_SKILLS } from "../src/lib/own-skills.ts";
 import { JOBS, labelFor, localEntries, xml } from "../src/lib/schedule.ts";
+import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { buildManifest, serializeManifest } from "../src/lib/skills-snapshot.ts";
 import { SURFACE_SKILLS } from "../src/lib/surface.ts";
@@ -23,7 +24,9 @@ const NINETEEN = [...SURFACE_SKILLS.filter((name) => name !== "brain-tasks"), ..
 
 type Platform = "darwin" | "win32";
 interface World { root: string; home: string; env: NodeJS.ProcessEnv; before: string; after: string }
-interface Extra { agent?: AgentProcess; env?: NodeJS.ProcessEnv }
+interface Extra { agent?: AgentProcess; env?: NodeJS.ProcessEnv; secureStore?: SecureStore }
+
+const notAsked = async (): Promise<never> => { throw new Error("the upgrade only asks whether it is there"); };
 
 async function product(context: TestContext, names: readonly string[], version: string, skills: string, linked: readonly string[]): Promise<string> {
   const folder = join(await temp(context), "skills");
@@ -42,6 +45,7 @@ async function cli(w: World, args: string[], now: string, extra: Extra = {}, roo
   const code = await runCli([...args.filter((arg) => arg !== "--human"), ...(args.includes("--brain") ? [] : ["--brain", w.root]), "--now", now, ...json], {
     io: { stdout: { write: (value) => out.push(String(value)) }, stderr: { write: (value) => out.push(String(value)) } },
     env: extra.env ?? w.env, homeDirectory: w.home, hostname: HOST,
+    ...(extra.secureStore === undefined ? {} : { secureStore: extra.secureStore }),
     ...(extra.agent === undefined ? {} : { agentProcess: extra.agent }),
   });
   return { code, text: out.join(""), json: json.length === 0 ? null : JSON.parse(out.join("")) };
@@ -275,7 +279,7 @@ test("the upgrade says which old names stop working: a path in a script, and you
 
   const dry = (await cli(w, ["upgrade", "--dry-run", "--human"], UPGRADED)).text;
   assert.match(dry, /^Your Factory Shop has the path of brain-workflow \(start\.sh:2\)\. This release takes that folder away, so what opens it there fails\. brain-tasks does that now, with other files: change the path\.$/m);
-  assert.match(dry, /^A script in your brain has the path of ultimate-assistant \(tools\/week\.sh:2\)\./m);
+  assert.match(dry, /^A file of yours in the brain has the path of ultimate-assistant \(tools\/week\.sh:2\)\./m);
   assert.match(dry, /^Your skill brain-weekly-review names ultimate-assistant \(.+\)\. Its scheduled run finds no skill with that name, so it can't do that part\. That is brain-tasks now: change the name there\.$/m);
   const upgraded = await cli(w, ["upgrade"], UPGRADED);
   assert.equal(upgraded.code, 0, upgraded.text);
@@ -288,6 +292,49 @@ test("the upgrade says which old names stop working: a path in a script, and you
     "factory Shop start.sh brain-workflow path",
     "repo site docs/run.ps1 brain-workflow-adopt path",
   ]);
+});
+
+test("your own sub-agent, command and rule that name an old skill are listed, and what a link doesn't let the brain read stays unread", async (context) => {
+  const w = await world(context);
+  const site = await temp(context, "twelve-site-");
+  await git(site, ["init", "-q"]);
+  await writeFile(join(site, "run.sh"), "cat .claude/skills/ultimate-assistant/SKILL.md\n");
+  await git(site, ["add", "--all"]);
+  const config = JSON.parse(await readFile(join(w.root, "brain.json"), "utf8"));
+  config.repos = [{ name: "site", path: site, area: "area-2m7c4h8n", patterns: ["docs/**"], commit: "" }];
+  await writeFile(join(w.root, "brain.json"), `${JSON.stringify(config, null, 2)}\n`);
+  for (const folder of ["agents", "commands"]) await mkdir(join(w.root, ".claude", folder), { recursive: true });
+  await writeFile(join(w.root, ".claude", "agents", "my-assistant.md"), "---\nname: my-assistant\ndescription: Mine.\n---\nLoad the skill `ultimate-assistant`.\n");
+  await writeFile(join(w.root, ".claude", "commands", "plan.md"), "Use brain-grilling.\n");
+  const rules = await readFile(join(w.root, "AGENTS.md"), "utf8");
+  await writeFile(join(w.root, "AGENTS.md"), `${rules}\n- On Mondays, open brain-research.\n`);
+  await commit(w);
+  const dry = (await cli(w, ["upgrade", "--dry-run", "--human"], UPGRADED)).text;
+  assert.match(dry, /^A file of yours in the brain names ultimate-assistant \(\.claude\/agents\/my-assistant\.md:5\)\. That is brain-tasks now: change the name there\.$/m);
+  const upgraded = await cli(w, ["upgrade"], UPGRADED);
+  assert.equal(upgraded.code, 0, upgraded.text);
+  assert.deepEqual(upgraded.json.data.skills.old_names.map(({ owner, path, old, new: now, breaks }: any) => [owner, path, old, now, breaks]), [
+    ["brain", ".claude/agents/my-assistant.md", "ultimate-assistant", "brain-tasks", null],
+    ["brain", ".claude/commands/plan.md", "brain-grilling", "brain-query", null],
+    ["brain", "AGENTS.md", "brain-research", "brain-query", null],
+  ]);
+});
+
+test("the upgrade says that a scheduled job can't run when its saved sign-in is missing or can't be read", async (context) => {
+  const w = await world(context);
+  await scheduled(w);
+  const config = JSON.parse(await readFile(join(w.root, "brain.json"), "utf8"));
+  config.settings.schedule.token = "claude-token";
+  await writeFile(join(w.root, "brain.json"), `${JSON.stringify(config, null, 2)}\n`);
+  await commit(w, "token");
+  const store = (presence: SecureStore["presence"]): SecureStore => ({ available: true, presence, prompt: notAsked, read: notAsked, remove: notAsked } as SecureStore);
+  const ready = async (presence: SecureStore["presence"]) => (await cli(w, ["upgrade"], UPGRADED, { secureStore: store(presence) })).json.data.schedule;
+  const not = [{ job: "weekly-review", ready: false, reason: "secret-store", skill: null }];
+  assert.deepEqual(await ready(async () => "missing"), not);
+  assert.deepEqual(await ready(async () => "unreadable"), not);
+  assert.deepEqual(await ready(async () => { throw new Error("locked"); }), not);
+  assert.deepEqual(await ready(async () => "saved"), [{ job: "weekly-review", ready: true, reason: null, skill: null }]);
+  assert.match((await cli(w, ["upgrade", "--human"], UPGRADED, { secureStore: store(async () => "missing") })).text, /^Your weekly review can't run as it is: .+ Its schedule stays as it was\.$/m);
 });
 
 test("a linked folder holds the new skills and none of the old, also after a step back to 0.25.0 and the upgrade again", async (context) => {

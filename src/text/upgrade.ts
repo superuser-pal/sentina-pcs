@@ -110,7 +110,7 @@ export const needsTexts = texts({
   replaced: (now: string | null) => now === null ? "The product's rules do that now." : `The product does that in ${now} now.`,
   yours_replaced: (name: string, now: string | null): string => `Your ${name} stays. ${now === null ? "The product's rules do that now." : `The product does that in ${now} now.`}`,
   old_name: (owner: "skill" | "factory" | "repo" | "brain", where: string, old: string, now: string | null, breaks: "path" | "schedule" | null, at: string) => {
-    const who = { skill: `Your skill ${where}`, factory: `Your Factory ${where}`, repo: `Your linked folder ${where}`, brain: "A script in your brain" }[owner];
+    const who = { skill: `Your skill ${where}`, factory: `Your Factory ${where}`, repo: `Your linked folder ${where}`, brain: "A file of yours in the brain" }[owner];
     if (breaks === "path") return `${who} has the path of ${old} (${at}). This release takes that folder away, so what opens it there fails. ${now === null ? "No skill does that now, the brain's rules do: take the path out." : `${now} does that now, with other files: change the path.`}`;
     return `${who} names ${old} (${at}). ${breaks === "schedule" ? "Its scheduled run finds no skill with that name, so it can't do that part. " : ""}${now === null ? "No skill does that now, the brain's rules do: take the name out." : `That is ${now} now: change the name there.`}`;
   },
@@ -149,7 +149,7 @@ export const needsTexts = texts({
   replaced: (now) => now === null ? "Ahora lo hacen las reglas del producto." : `Ahora el producto lo hace en ${now}.`,
   yours_replaced: (name, now) => `Tu ${name} se queda. ${now === null ? "Ahora lo hacen las reglas del producto." : `Ahora el producto lo hace en ${now}.`}`,
   old_name: (owner, where, old, now, breaks, at) => {
-    const who = { skill: `Tu skill ${where}`, factory: `Tu fábrica ${where}`, repo: `Tu carpeta enlazada ${where}`, brain: "Un script de tu cerebro" }[owner];
+    const who = { skill: `Tu skill ${where}`, factory: `Tu fábrica ${where}`, repo: `Tu carpeta enlazada ${where}`, brain: "Un archivo tuyo del cerebro" }[owner];
     if (breaks === "path") return `${who} tiene la ruta de ${old} (${at}). Esta versión quita esa carpeta, así que lo que la abra ahí va a fallar. ${now === null ? "Ya no lo hace una skill, sino las reglas del cerebro: quita la ruta." : `Ahora lo hace ${now}, con otros archivos: cambia la ruta.`}`;
     return `${who} nombra ${old} (${at}). ${breaks === "schedule" ? "Su ejecución programada no encuentra ninguna skill con ese nombre, así que no puede hacer esa parte. " : ""}${now === null ? "Ya no lo hace una skill, sino las reglas del cerebro: quita el nombre." : `Ahora es ${now}: cambia el nombre ahí.`}`;
   },

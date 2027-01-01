@@ -18,8 +18,8 @@ Read the request's file, and only what it sends you to.
 
 | In any other folder, or about one | Read |
 |---|---|
-| its work, connected or not; connect, move, pause or end it | [folder-work.md](references/folder-work.md) (with [factory](references/factory.md), [setup](references/setup.md), [notion](references/notion.md), [overview](references/overview.md), [task-sections](references/task-sections.md)) |
-| a to-do or anything else for the brain | [folder-places.md](references/folder-places.md) |
+| its work, "add a task" and "mark it done" included; connect, move, pause or end it | [folder-work.md](references/folder-work.md) (with [factory](references/factory.md), [setup](references/setup.md), [notion](references/notion.md), [overview](references/overview.md), [task-sections](references/task-sections.md)) |
+| "remind me to…", a to-do of theirs, a commitment or anything else for the brain | [folder-places.md](references/folder-places.md) |
 | its plan, issues or Notion tasks taken in | [adopt.md](references/adopt.md) (with [adopt-input](references/adopt-input.md)) |
 
-Something of the first table asked for elsewhere: say it is for a chat in the brain's folder.
+In another folder, what the second table lacks is for a chat in the brain's folder: say so.

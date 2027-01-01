@@ -17,6 +17,7 @@ const THREE: ReadonlyArray<readonly [reference: string, follows: string[], phras
   ["research", ["skills/engineering/research"], PHRASES.research_this, { en: "Research", es: "Investigar" }],
 ];
 const WAIT_WHAT = [PHRASES.wait_what.en, PHRASES.wait_what.es, "explain that again", PHRASES.wait_what.also![0]!];
+const EVERY_WAIT_WHAT = ["Wait, what?", "espera, ¿qué?", "I don't get it", "no entiendo", "explain that again", "explícamelo otra vez"];
 
 test("brain-query's description holds the three English phrases, its body the Spanish ones, and no other skill claims them (skills-delivery §9.15)", async () => {
   const skills = await readdir(join(ROOT, "brain"));
@@ -40,7 +41,7 @@ test("the rules block sends the three to brain-query, and answers \"wait, what?\
   }
   const lines = section("How to reply").filter((line) => /wait, what\?/i.test(line));
   assert.equal(lines.length, 1);
-  for (const held of ["shorter", "same facts and choices", "never a yes", "write nothing"]) assert.ok(lines[0]!.includes(held), held);
+  for (const held of [...EVERY_WAIT_WHAT, "shorter", "same facts and choices", "Never a yes", "write nothing"]) assert.ok(lines[0]!.includes(held), held);
 });
 
 test("every brain skill's name starts with brain-, so no general skill has it, and the credits name where each text is", async () => {

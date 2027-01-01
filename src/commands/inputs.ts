@@ -7,6 +7,7 @@ import { FIRST_FILES, firstPartOf, LEFT_OUT_OP, leftOutIds, lookAt, type Looked 
 import { Effects } from "../lib/inputs-effects.ts";
 import { BLOCKERS, INPUT_ID, QUESTIONS, readLedgers, REASONS, requireOpenLedger, STEPS, updateLedger, writeLedgers, type Ledger } from "../lib/inputs-ledger.ts";
 import { saveTextOf } from "../lib/file-text.ts";
+import { saveRepoFile } from "../lib/repo-file.ts";
 import { keyOfDownload } from "../lib/inputs-key.ts";
 import { moveFromQueue } from "../lib/inputs-move.ts";
 import { listPlaces, pageKey, readPullPlan } from "../lib/inputs-places.ts";
@@ -306,15 +307,21 @@ async function notionReader({ brain, environment, now }: CommandContext): Promis
 
 const inputsFetch: Command = {
   name: "inputs fetch",
-  usage: "brain inputs fetch <page or block id> [--file <file id>] [--from <saved reply>] --output <new file> [--json]",
-  summary: "Download a file attached in Notion into a new file outside the brain, and give its source key.",
+  usage: "brain inputs fetch <page, block or input id> [--file <file id>] [--from <saved reply>] --output <new file> [--json]",
+  summary: "Save a file attached in Notion, or one of a linked repo's changes, in a new file outside the brain, and give its source key.",
   options: { file: "string", from: "string", output: "string" },
   maxPositionals: 1,
   needsBrain: true,
   async run(context) {
     const { args, brain, environment } = context;
-    const id = plainId(args.positionals[0] ?? "");
-    if (!NOTION_ID.test(id)) throw new BrainError("USAGE", "brain inputs fetch needs the id of the Notion page or block that holds the file");
+    const given = args.positionals[0] ?? "";
+    if (INPUT_ID.test(given)) {
+      if (args.options.file !== undefined || args.options.from !== undefined) throw new BrainError("USAGE", "--file and --from are for a file attached in Notion");
+      const data = await saveRepoFile({ id: given, output: requireOutput(args, "inputs fetch"), config: brain!.config, root: brain!.root, home: environment.homeDirectory, env: environment.env ?? process.env });
+      return { data, human: inputsPrintedTexts().text_kept(data.output) };
+    }
+    const id = plainId(given);
+    if (!NOTION_ID.test(id)) throw new BrainError("USAGE", "brain inputs fetch needs the id of the Notion page or block that holds the file, or the input id of a linked repo's file");
     const text = (option: "file" | "from") => (args.options[option] === undefined ? undefined : String(args.options[option]));
     const data = await fetchAttached({
       id, file: text("file"), from: text("from"), output: requireOutput(args, "inputs fetch"),

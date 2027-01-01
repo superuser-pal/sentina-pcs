@@ -102,6 +102,7 @@ An example, in a release that doesn't exist: `| 9.9.0 | field | proposal list --
 **What is read,** as text, files up to 1 MB that are UTF-8:
 - each skill of yours: every file of every folder in the two trees that isn't a product skill as pinned; your version of a product skill, and an edited one, included;
 - each Factory that isn't archived, at its folder on this computer: the files Git tracks there, leaving out what its kit's `never_read` matches, the linked skills and the managed block of `AGENTS.md` and `CLAUDE.md`. In a folder without Git: `AGENTS.md`, `CLAUDE.md`, `TASKS.md` and the two skill trees. A folder that isn't here is named as not checked;
+- **for a skill's old name only** (0.26.0): in the brain, the instructions you wrote: `AGENTS.md` after the rules block, `CLAUDE.md`, your sub-agents in `.claude/agents/` (not the product's two) and your commands in `.claude/commands/`, as far as Git tracks them;
 - **for the folder of a skill that goes, and nothing else** (0.26.0): the files Git tracks in the brain outside the two trees, but Markdown and JSON, which are notes and records; and in each linked folder with no Factory, the files that its `patterns` let the brain read and its `never_read` doesn't.
 
 **A name is found** when the file has, in any place:
@@ -114,7 +115,12 @@ An example, in a release that doesn't exist: `| 9.9.0 | field | proposal list --
 
 Each find is `{ "where": "<your skill's name, or the Factory's>", "path", "line", "release", "kind", "old", "new", "do" }`, one per file and changed name, at its first line. `path` is relative to the brain or to the Factory's folder.
 
-**Its limits.** It matches words and runs nothing. A script that builds a command's name from parts, or that reads the field in another file than the one that calls the command, isn't found; a word that is there for another reason is. It reads a Factory's files only to match them: none of their text is printed or kept.
+**Its limits.** It matches words and runs nothing. A script that builds a command's name from parts, or that reads the field in another file than the one that calls the command, isn't found; a word that is there for another reason is. **An old skill's name stays unseen,** and the upgrade says nothing of it, in:
+- a linked folder's file that the link's `patterns` leave out or its `never_read` matches, such as a script at the top of a folder linked for `docs/**`: a link says what the brain may read, and an upgrade doesn't read more;
+- a linked folder's file that names the skill without its path, when the folder has no Factory;
+- a file Git doesn't track, a folder no brain is linked to, and instructions kept for the whole computer, such as `~/.claude/`.
+
+It reads a Factory's files only to match them: none of their text is printed or kept.
 
 ## 4. The test
 

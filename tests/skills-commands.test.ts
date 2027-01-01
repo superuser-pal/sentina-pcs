@@ -101,6 +101,7 @@ const NAMED_WITH_NO_RULE: Record<string, [why: string, ...names: string[]]> = {
   "brain-catch-up/references/closed-tasks.md": ["the CLI gives the query", "Tasks"],
   "brain-catch-up/references/places.md": ["the CLI gives the queries, and the property and value of each write; Area is the word for a place", "Area"],
   "brain-catch-up/references/read-only-pass.md": ["it reads by brain-sync's by-hand.md and writes by publish.md, which have the rule", "Brain ID", "Done", "Ready"],
+  "brain-query/references/your-table.md": ["a column of a table the user keeps outside Notion", "Client"],
   "brain-connect-notion/references/connect.md": ["a Spanish space follows spanish-space.md, and a Tasks database its mapping", "Brain", "Question", "Status", "Tasks"],
   "brain-connect-notion/references/modules.md": ["a Spanish space follows spanish-space.md, which covers a module's steps", "Document asked", "Domains"],
   "brain-connect-notion/references/spanish-space.md": ["it is the rule for connecting a Spanish space", "Areas"],

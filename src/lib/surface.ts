@@ -82,6 +82,9 @@ export function setSurfaceChangesForTests(changes: readonly SurfaceChange[] | un
 export interface SurfaceFind { where: string; owner: "skill" | "factory" | "repo" | "brain"; folderGone: boolean; path: string; line: number; release: string; kind: SurfaceKind; old: string; new: string; do: string }
 
 const MAX_BYTES = 1024 * 1024;
+const YOUR_INSTRUCTIONS = /^(?:AGENTS\.md|CLAUDE\.md|\.claude\/(?:agents|commands)\/.+\.md)$/;
+const PRODUCT_SUB_AGENTS: ReadonlySet<string> = new Set([".claude/agents/brain-reader.md", ".claude/agents/ultimate-assistant.md"]);
+const RULES_END = "<!-- ultimate-brain:rules:end -->";
 
 const releaseOf = (version: string): string => {
   const { major, minor, patch } = parseVersion(version)!;
@@ -180,6 +183,11 @@ function withoutBlock(path: string, text: string): string {
   }
 }
 
+function afterTheRules(path: string, text: string): string {
+  const end = path === "AGENTS.md" ? text.lastIndexOf(RULES_END) : -1;
+  return end === -1 ? text : `${text.slice(0, end).replace(/[^\n]/g, "")}${text.slice(end)}`;
+}
+
 async function jsonIn(path: string): Promise<{ value: unknown } | null | "unreadable"> {
   let text: string;
   try { text = await readFile(path, "utf8"); } catch (error) { return (error as NodeJS.ErrnoException).code === "ENOENT" ? null : "unreadable"; }
@@ -234,8 +242,11 @@ export async function checkSurface(input: { root: string; config: Record<string,
     const paths = listed.filter((path) => matchesAny(repo.patterns, path) && !isNoise(path) && !matchesAny(neverRead, path) && !linked.some((prefix) => path.startsWith(prefix)));
     finds.push(...await read({ root: folder, where: repo.name, owner: "repo", paths, stays, foldersOnly: true, text: withoutBlock }, gone));
   }
-  const scripts = (await filesOf(input.root) ?? []).filter((path) => !isNoise(path) && !/\.(?:md|jsonl?)$/i.test(path) && !TREES.some((tree) => path.startsWith(`${tree}/`)));
-  finds.push(...await read({ root: input.root, where: "", owner: "brain", paths: scripts, stays: (skill) => own.has(skill), foldersOnly: true }, gone));
+  const listed = (await filesOf(input.root) ?? []).filter((path) => !isNoise(path) && !TREES.some((tree) => path.startsWith(`${tree}/`)));
+  const yours = { root: input.root, where: "", owner: "brain" as const, stays: (skill: string) => own.has(skill) };
+  const instructions = listed.filter((path) => YOUR_INSTRUCTIONS.test(path) && !PRODUCT_SUB_AGENTS.has(path));
+  finds.push(...await read({ ...yours, paths: instructions, text: afterTheRules }, gone.filter(({ old }) => !own.has(old))));
+  finds.push(...await read({ ...yours, paths: listed.filter((path) => !/\.(?:md|jsonl?)$/i.test(path)), foldersOnly: true }, gone));
   return { finds, notChecked: notChecked.sort(byteOrder) };
 }
 
