@@ -1065,7 +1065,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] `docs/releasing.md` says when the top PR of a stack may land alone, and that changing a PR's base doesn't rerun CI.
 - [ ] `npm run guards` and the tests of both scripts pass.
 
-### CC-814 · What a person reads is true before the first candidate · `in progress`
+### CC-814 · What a person reads is true before the first candidate · `done` (#986)
 **Release:** 0.26.0
 **Changelog:** When you take your Notion token away, the tables your brain read when you asked are turned off until you say yes again. A plan of what changed in Notion no longer shows your agent an old value you excluded. Text you added to a document is taken in to its end, also after a run that was cut.
 **Output:** #951, items 6, 33, 34, 52 and 55, each settled before the first candidate. **6:** CC-800's Changelog line says when the latest copy can't be asked for. **33:** `database look` counts a table inside a task's page as held by a saved copy. **34:** `brain notion token remove` also turns off each table read when asked, and says which and why; the agent asks again before it reads one itself. **52:** `sync plan` gives `before_withheld` in place of an old value that may repeat something excluded, a fact's in a conflict too; `sync apply` takes the value from the note. **55:** `brain sync added` names in `to_take_in` the sources a cut run left without their parts asked; no other list covered them. **Found in #984's review:** what follows when nobody else edits the space is said only where something reads Notion, and names what is still asked. Not in this task: item 53, which waits for the owner.
