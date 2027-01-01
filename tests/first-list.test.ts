@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
@@ -410,6 +410,41 @@ test("a take or an undo killed between any two writes is finished by the next co
     assert.ok(cuts >= 7, `${cuts} cuts`);
   }
   assert.equal((await attributes(w, map.id))[1].notion, undefined);
+});
+
+for (const [language, joined, parted, left] of [
+  ["en", "Joined with what your brain had: \"—\".", "No longer joined with Notion: \"—\".", 'Stays only in Notion: "Hidden Money".'],
+  ["es", "Unido con lo que ya tenía tu cerebro: «—».", "Ya no está unido con Notion: «—».", "Se queda solo en Notion: «Hidden Money»."],
+] as const) test(`a list or its undo told after an exclusion names no note it hides, and keeps the rows as typed, ${language} (cli §5.14.23)`, async (context) => {
+  const w = await firstListWorld(context, { language });
+  const held = await w.note({ type: "area", title: "Hidden Clients", frontmatter: { summary: "s" } });
+  const home = await w.note({ type: "project", title: "Home", frontmatter: { summary: "s", area: held.id, status: "active" } });
+  const decision = await excludableDecision(w.dir, "src-ex1a3b4c", home.id);
+  await writeFile(join(w.dir, held.path), `${await readFile(join(w.dir, held.path), "utf8")}\n${SECRET} ${mark(2, SECRET)}\n`);
+  w.commit("start");
+  const taken = await w.snapshot([area(1, "Hidden Clients"), area(2, "Hidden Money"), area(3, "Health")]);
+  const answers = await w.answers(taken, { yes: true, rows: { [page("areas", 2)]: { do: "out" } } });
+  const take = ["sync", "take", "--input", taken, "--answers", answers];
+  const untold = async (from: FirstListWorld, command: readonly string[]): Promise<FirstListWorld> => {
+    for (let writes = 1; ; writes += 1) {
+      const copy = await from.clone();
+      assert.ok(copy.kill(command, writes), `${command[1]} ended before it was cut there`);
+      if (existsSync(join(copy.dir, "_assistant", "taken-in-unfinished.json"))) return copy;
+    }
+  };
+  const first = await untold(w, take);
+  await w.ok(take);
+  w.commit("taken");
+  const second = await untold(w, ["sync", "undo", "1"]);
+  await decision.exclude();
+  for (const copy of [first, second]) for (const path of ["_suppressions", join("sources", "notion")]) await cp(join(w.dir, path), join(copy.dir, path), { recursive: true });
+  const again = await first.run(take);
+  assert.equal(again.code, 0, again.stdout);
+  assert.ok(!again.stdout.includes("Hidden Clients"), again.stdout);
+  for (const line of [joined, left]) assert.ok(again.json.data.text.includes(line), again.json.data.text);
+  assert.equal(again.json.data.taken.length, 1);
+  const told = (await second.run(["status"])).json.warnings.find((warning: any) => warning.code === "TAKEN_IN_FINISHED").message;
+  assert.ok(told.includes(parted) && !told.includes("Hidden Clients"), told);
 });
 
 test("what someone changed between the cut and the finish is never overwritten", async (context) => {

@@ -14,7 +14,7 @@ import { publishableNote, contextFor, requireSuppressions, titleWithheld } from 
 import { propertyName, spaceLanguage } from "./space-names.ts";
 import { createFromRow, type Snapshot, type SnapshotRow } from "./sync.ts";
 import { nextNumber, noneTakenIn, readTakenIn, serializeTakenIn, TAKEN_IN_PATH, withPlanning, type LeftRow, type TakenEntry, type TakenIn } from "./taken-in.ts";
-import { commitOrFinish, LINK_KEYS } from "./unfinished-take.ts";
+import { commitOrFinish, LINK_KEYS, type Told } from "./unfinished-take.ts";
 import { idOfPage, LIST_TYPES, waitingRows } from "./waiting-rows.ts";
 import { Workspace } from "./workspace.ts";
 import { firstListTexts, PAIR_ANSWERS, type PairAnswer } from "../text/first-list.ts";
@@ -74,7 +74,7 @@ const nearName = (a: Name, b: Name): boolean => !sameName(a, b) && (a.joined ===
 
 const noteNames = (note: Note): Name[] => [note.attributes.title, ...(Array.isArray(note.attributes.aliases) ? note.attributes.aliases : [])].filter((name): name is string => typeof name === "string").map(nameOf);
 
-function brainTitles(workspace: Workspace): (note: Note) => string | null {
+export function titleOrNull(workspace: Workspace): (note: Note) => string | null {
   const context: Context = contextFor(workspace.notes, requireSuppressions(workspace.root));
   return (note) => (titleWithheld(publishableNote(note, context)) ? null : namedTitle(note, context));
 }
@@ -113,7 +113,7 @@ export function firstList(workspace: Workspace, snapshot: Snapshot): FirstList {
   for (const item of lacking) if (item.default === "in") item.default = "later";
   const lines = [...same, ...near, ...lacking.map((item) => ({ kind: "lacks" as const, rows: [item], note: null })), ...asked.filter((item) => item.tooLong).map((item) => ({ kind: "name_too_long" as const, rows: [item], note: null }))]
     .map((line, index): Line => ({ ...line, n: index + 1 }));
-  const brainTitle = brainTitles(workspace);
+  const brainTitle = titleOrNull(workspace);
   const known = workspace.notes.filter((note) => note.type === "area").map(brainTitle).find((title) => title !== null);
   const shape = [rows.map((item) => [item.page, item.type, item.title, item.lacks, item.default]), lines.map((line) => [line.kind, line.rows.map((item) => item.page), line.note?.id ?? null])];
   return {
@@ -463,6 +463,17 @@ function takenText(result: Omit<TakeResult, "text">): string {
   return `${lines.join("\n")}\n`;
 }
 
+export function takenAgain(workspace: Workspace, data: Told): Told {
+  const result = data as unknown as TakeResult;
+  const linked = withTitles(workspace, result.linked).map((note) => ({ ...note, title: note.title ?? staysEnglish("—") }));
+  return { ...data, linked, text: takenText({ ...result, linked }) };
+}
+
+function withTitles<T extends { id: string }>(workspace: Workspace, items: readonly T[]): Array<T & { title: string | null }> {
+  const title = titleOrNull(workspace);
+  return items.map((item) => { const note = workspace.get(item.id); return { ...item, title: note === undefined ? null : title(note) }; });
+}
+
 export function noteMark(note: Note): string {
   const own = Object.entries(note.attributes).filter(([key]) => !SYNCED_KEYS.has(key)).sort(([a], [b]) => compareCodePoints(a, b));
   return `sha256:${createHash("sha256").update(JSON.stringify([own, note.body])).digest("hex")}`;
@@ -535,7 +546,7 @@ export function planUndo(workspace: Workspace, n: number): UndoPlan {
 
 export function askedFirst(workspace: Workspace, { entry, changed }: UndoPlan, agreed: ReadonlySet<string>): Record<string, unknown> | null {
   if (changed.every((note) => agreed.has(note.id))) return null;
-  const title = brainTitles(workspace);
+  const title = titleOrNull(workspace);
   const shown = changed.map((note) => ({ id: note.id, title: title(note) }));
   return { n: entry.n, asks: true, changed: shown, text: `${firstListTexts().ask_changed(named(shown.map((note) => note.title ?? staysEnglish("—"))), changed.length, entry.n)}\n` };
 }
@@ -547,7 +558,7 @@ function lifecycleIsAnother({ id, attributes }: Note, entry: TakenEntry): boolea
 
 export async function undoTaken(workspace: Workspace, plan: UndoPlan, now: Date): Promise<Record<string, unknown>> {
   const { entry, removed, unlinked, changed, kept, joined, paths, turnsPlanningOff, next } = plan;
-  const title = brainTitles(workspace);
+  const title = titleOrNull(workspace);
   const shown = (note: Note): { id: string; title: string | null } => ({ id: note.id, title: title(note) });
   const told = { n: entry.n, removed: removed.map(shown), unlinked: unlinked.map(shown), changed: changed.map(shown), kept: kept.map(shown), joined: joined.map(shown), lifecycle: [...unlinked, ...joined].filter((note) => lifecycleIsAnother(note, entry)).map(shown), planning: turnsPlanningOff };
   const data = { ...told, text: undoText(told, entry, propertyName(spaceLanguage(workspace.config), "people", "Lifecycle")) };
@@ -583,7 +594,16 @@ function withoutTheGone(workspace: Workspace, note: Note, paths: ReadonlySet<str
   if (changed) workspace.save(note.path, document);
 }
 
-function undoText(data: { removed: Array<{ title: string | null }>; unlinked: Array<{ title: string | null }>; changed: Array<{ title: string | null }>; kept: Array<{ title: string | null }>; joined: Array<{ title: string | null }>; lifecycle: Array<{ title: string | null }>; planning: boolean }, entry: TakenEntry, property: string): string {
+const NAMED = ["removed", "unlinked", "changed", "kept", "joined", "lifecycle"] as const;
+type Undone = Record<(typeof NAMED)[number], Array<{ id: string; title: string | null }>> & { planning: boolean };
+
+export function undoneAgain(workspace: Workspace, entry: TakenEntry, data: Told): Told {
+  const undone = data as unknown as Undone;
+  const again = { ...undone, ...Object.fromEntries(NAMED.map((key) => [key, withTitles(workspace, undone[key])])) } as Undone;
+  return { ...data, ...again, text: undoText(again, entry, propertyName(spaceLanguage(workspace.config), "people", "Lifecycle")) };
+}
+
+function undoText(data: Undone, entry: TakenEntry, property: string): string {
   const say = firstListTexts();
   const names = (items: ReadonlyArray<{ title: string | null }>): string => named(items.map((item) => item.title ?? staysEnglish("—")));
   const lines: string[] = [];

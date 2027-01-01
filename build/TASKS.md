@@ -456,12 +456,14 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-811 · A date with a time comes in, and a link you took out of a brief stays out · `in progress`
 **Release:** 0.26.0
 **Changelog:** A project whose date has a time of day in Notion comes in like the others. A link you took out of a brief before the update isn't put back without asking.
-**Output:** #951, items 44 and 46. **44:** the brain takes the day and the time stays in Notion; the first list says so for that project before the yes. **46:** at the first write of a page from before 0.26.0, the brain asks about each of its links that the page no longer has, or that points elsewhere.
+**Output:** #951, items 44 and 46. **44:** the brain takes the day and the time stays in Notion; the first list says so for that project before the yes. **46:** at the first write of a page from before 0.26.0, the brain asks about each of its links that the page no longer has, or that points elsewhere. **Found in the reviews of CC-768:** a text told later is made again with the exclusions of that moment, and a line says `a value you excluded` only when the old value may come from what was excluded.
 **Acceptance:**
 - [ ] A project date with a time of day comes in as its day, in the first list and in any later read, with the other rows; before the yes the person reads which project and which date it is.
 - [ ] A publication never erases or changes that time while the day is the same. If the brain changes the day, the reply says that the time went, or the time is kept on the new day: the simpler of the two that loses nothing silently.
 - [ ] A link removed, or pointed at another page, before the update is asked about at that page's first write, once.
 - [ ] `tests/edits-world.test.ts` also plays the text of a document's page (from CC-768, now that CC-809 is there): every line a person typed on it is still there, was replaced by that person, or was named to them. A planted fault that loses a line is caught.
+- [ ] What came in, or was undone, and is told by a later command (`TAKEN_IN_FINISHED`, or the same command again) holds nothing that was excluded in between, in English and Spanish. What the person typed in Notion stays as typed.
+- [ ] In a brain that excluded something unrelated, a changed Name, Summary or Why shows its old value in the list and in the undo. One whose note rests on something excluded still hides it.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-769 · What you typed on the week's row is kept · `done` (#962)
