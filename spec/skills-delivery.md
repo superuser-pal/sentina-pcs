@@ -415,7 +415,7 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 
 **It names first what 0.25.0 would do badly** (cli.md §5.15.2), in the dry run, in the refusal and at the end, so the user can settle it while 0.26.0 is there:
 - **It stops for a key fact's deletion** that waits for an answer, or that has a yes not yet applied. 0.25.0 refuses that yes and leaves the fact.
-- **It names each edit of theirs that came in from Notion and is still in,** with its undo (`edits_in`).
+- **It names each edit of theirs that came in from Notion and is still in,** with its undo (`edits_in`). One that the brain has replaced since isn't in any more.
 - **It names each link held for a page the brain doesn't have,** in a field that also links a note with no page (`held_links`): once 0.25.0 makes that page it sends the field whole, without the held link.
 - **It names each Document or report whose page Notion may have made** with no answer (`unsure_pages`), and each weekly review 0.25.0 can write whole (`weekly_rows`).
 - **It names each Factory whose Overview may hold lines the user typed,** so they look and copy theirs out first (`overviews`).

@@ -217,7 +217,7 @@ function valuesOf(workspace: Workspace, { edits = [], lifecycle = [] }: TakenEnt
 
 const stands = (one: One | { property: string | null }): one is One => "target" in one;
 
-export const editsStillIn = (workspace: Workspace): EditsReply[] => (readTakenIn(workspace.root)?.taken ?? []).map((entry) => replyOf(workspace, entry, new Set(entry.back))).filter(({ items }) => items.length > 0);
+export const editsStillIn = (workspace: Workspace): EditsReply[] => (readTakenIn(workspace.root)?.taken ?? []).map((entry) => replyOf(workspace, entry, new Set([...(entry.back ?? []), ...replacedSince(workspace, entry)]))).filter(({ items }) => items.length > 0);
 
 function replyOf(workspace: Workspace, entry: TakenEntry, without: ReadonlySet<string> = new Set()): EditsReply {
   const say = notionEditsTexts();
@@ -234,6 +234,7 @@ type Left = { id: string; text: string };
 type Because = "ASKED" | "SAME_FIELD_ASKED" | "NOT_WRITTEN" | "BRAIN_CHANGED";
 interface ThereNow { letter: string; id: string; in_notion: boolean; because: Because | null; text: string }
 
+const replacedSince = (workspace: Workspace, entry: TakenEntry): string[] => valuesOf(workspace, entry).filter(stands).filter((one) => !same(holds(workspace, one), one.came)).map(({ id }) => id);
 const holds = (workspace: Workspace, one: One): unknown => brainFieldValue(workspace.get(one.target)!, one.field);
 const same = (a: unknown, b: unknown): boolean => isDeepStrictEqual(a ?? null, b ?? null);
 

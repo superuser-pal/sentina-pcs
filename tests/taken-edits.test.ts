@@ -9,7 +9,7 @@ import { runCli } from "../src/cli.ts";
 import { parseFrontmatter, serializeFrontmatter } from "../src/lib/frontmatter.ts";
 import { exclusionsMark } from "../src/lib/unfinished-take.ts";
 import { openBrain } from "../src/lib/brain.ts";
-import { withholdExcluded } from "../src/lib/taken-edits.ts";
+import { editsStillIn, withholdExcluded } from "../src/lib/taken-edits.ts";
 import { Workspace } from "../src/lib/workspace.ts";
 import { World, removeTemplate } from "./edits-world.ts";
 import { cutAfter, firstListWorld, person } from "./first-list-world.ts";
@@ -219,6 +219,22 @@ test("a run that forgets --take-edits asks and takes nothing, and the option ref
   assert.deepEqual([applied.edits, applied.corrections.map((item: Json) => item.result), (await attributes(PROJECT_PATH)).summary], [undefined, ["written"], before]);
 });
 
+test("the step back names what came in and the brain still holds, not an edit it has replaced since (#951, item 69)", async (context) => {
+  const { w, session, edit } = await bench(context);
+  await session();
+  w.types(PROJECT, "Client", [NEW_ORG]);
+  w.types(PROJECT, "Summary", "Typed.");
+  await session();
+  const named = async () => editsStillIn(await Workspace.open(await openBrain({ brainFlag: w.dir, env: {} }))).map(({ items }) => items.map(({ letter, property }) => `${letter} ${property}`).sort());
+  const both = await named();
+  assert.deepEqual([both.length, both[0]!.map((one) => one.slice(2)).sort()], [1, ["Client", "Summary"]]);
+  const client = both[0]!.filter((one) => one.endsWith("Client"));
+  await edit(PROJECT_PATH, (a) => { a.summary = "Later."; });
+  assert.deepEqual(await named(), [client], "it keeps its letter for the undo");
+  await edit(PROJECT_PATH, (a) => { delete a.client; });
+  assert.deepEqual(await named(), []);
+});
+
 test("an undo asks before it writes over a later value, names what can't go back, and goes on without it (cli §5.14.24)", async (context) => {
   const { w, session, edit, attributes, undo } = await bench(context);
   await session();
@@ -299,7 +315,9 @@ test("two applies of one plan at the same moment take an edit in once (#688)", {
   const done = await race(context, apply, apply);
   const winner = done.findIndex((said) => said.code === 0);
   assert.notEqual(winner, -1);
-  assert.deepEqual([done[1 - winner]!.json?.error?.code, done[1 - winner]!.json?.error?.details?.reason], ["PLAN_STALE", "OTHER_APPLY"]);
+  const other = done[1 - winner]!.json?.error;
+  const late = other?.code === "WRITE_CONFLICT" ? (await w.run(apply.slice(4))).json?.error : other;
+  assert.deepEqual([late?.code, late?.details?.reason], ["PLAN_STALE", "OTHER_APPLY"], "the other one, or its run again when the first held the records for too long");
   assert.deepEqual([(await state()).taken.length, (await attributes(PROJECT_PATH)).timeline.filter((entry: Json) => entry.value === "95000 EUR").length], [1, 1]);
 });
 
