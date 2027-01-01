@@ -441,7 +441,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Text added to a document already taken in is asked about once, at the next catch-up. A no isn't asked again; a later addition is asked about anew; three documents make one question. Nothing enters before the yes, and a run with nobody there keeps the question.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-810 · Your edits in Notion count from the start in a new brain, and a brain from 0.25.0 is asked once · `in progress`
+### CC-810 · Your edits in Notion count from the start in a new brain, and a brain from 0.25.0 is asked once · `done` (#984)
 **Release:** 0.26.0
 **Changelog:** A new brain takes in what you change in Notion as soon as it has a backup and only you edit your space. A brain from an earlier version asks you once.
 **Split from CC-768 on 2026-12-31:** the switch, the take-in and the undo are there; this row decides who has it on.
