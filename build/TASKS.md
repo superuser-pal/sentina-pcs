@@ -1097,7 +1097,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] After a no to "can anyone else edit your Notion", the person reads that changes can come in without asking only when something on that computer reads Notion, and reads that the first read, more than five at once and anything taken away are still asked about, in English and Spanish.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-815 · Migration 0036 says who does each step, and what to do when something is missing · `in progress`
+### CC-815 · Migration 0036 says who does each step, and what to do when something is missing · `done` (#988)
 **Release:** 0.26.0
 **Changelog:** The update of your Notion says at each step whether your agent does it or only you can, and what happens when your space doesn't have what the step names.
 **Output:** what a close reading of migration 0036 found before anyone applied it. Each part says who does each step: deleting a tab or a view is always the person's, as the skill already has it. Each says what it does when a tab, a view, a template, a field or a page isn't there, or when one that an earlier migration took away still is. Parts G and H say where the parts are listed that they ask for their own yes. The default of Status is compared with what the API gave before, which may be none. Text only: no part, step, field or option is added. The skill's own words are CC-786's.
