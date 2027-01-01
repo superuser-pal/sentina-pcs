@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { lstat, readFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
@@ -8,6 +9,7 @@ import { AGREED_PATH, agreedUnreadable, baselineNotes, entryAfterWrite, isKnowle
 import { AGENT_SETTINGS, givenSignInRules, planAgentSettings, settingsProblem, shippedSignInRules, withGivenSignInRules } from "../lib/agent-settings.ts";
 import type { Command, CommandContext, CommandResult, Warning } from "../lib/command.ts";
 import { planConceptConversion } from "../lib/concept-upgrade.ts";
+import { requireEmptyCaptureQueue } from "../lib/drop-folder.ts";
 import { BrainError, type ErrorCode } from "../lib/errors.ts";
 import { installLine } from "../lib/install-line.ts";
 import { ownNames } from "../lib/own-skills.ts";
@@ -77,6 +79,10 @@ export const upgradeCommand: Command = {
   needsBrain: true,
   allowInvalidBrainConfig: true,
   async run(called) {
+    if (called.args.options.back !== true) {
+      const { environment } = called;
+      await requireEmptyCaptureQueue(called.brain!.root, environment.homeDirectory ?? homeOf(environment.env) ?? homedir(), environment.env ?? process.env);
+    }
     const work = () => (called.args.options.back === true ? goBack(called) : forward.run(called));
     return called.args.options["dry-run"] === true ? work() : whileRunsWait(called, work);
   },

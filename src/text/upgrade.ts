@@ -26,6 +26,7 @@ export const identityTexts = texts({
 });
 
 export const upgradeTexts = texts({
+  captures_pending: (unreadable: boolean) => `${unreadable ? "The Claude Desktop capture folder could not be read." : "Claude Desktop captures are still waiting."} Quit the extension and settle the waiting captures with ${PACKAGE}@0.25.0, then try the upgrade again. Nothing was written.`,
   unreleased: `brain upgrade requires a published ${PACKAGE} package`,
   structure_markers: "AGENTS.md's structure markers are missing, out of order or duplicated; the structure block was left as it is.",
   no_rules_block: `AGENTS.md has no single block of ${PRODUCT} rules; left unchanged.`,
@@ -55,6 +56,7 @@ export const upgradeTexts = texts({
     files_back: (refused: string, state: string, paths: string, unstage: string) => `${refused}. Every file is back as it was, but ${state}. ${paths}. ${unstage === "" ? "Look at `git status`" : unstage}, fix the cause, then run brain upgrade again.`,
   },
 }, {
+  captures_pending: (unreadable) => `${unreadable ? "No se pudo leer la carpeta de capturas de Claude Desktop." : "Hay capturas de Claude Desktop pendientes."} Cierra la extensión y revisa las capturas pendientes con ${PACKAGE}@0.25.0. Después vuelve a intentar la actualización. No se escribió nada.`,
   unreleased: `brain upgrade necesita un paquete publicado de ${PACKAGE}`,
   structure_markers: "En AGENTS.md, las marcas del bloque de estructura faltan, están desordenadas o se repiten; ese bloque se dejó como estaba.",
   no_rules_block: `AGENTS.md no tiene un único bloque de reglas de ${PRODUCT}; se dejó sin cambios.`,

@@ -146,7 +146,6 @@ export const statusCommand: Command = {
       setup: await setupStatus({ root: brain!.root, config: brain!.config, notes, log, backup: input.backup, home, env, folder: dropFolder }),
       drop_folder: dropFolder === null ? null : { path: dropFolder.path, protected: dropFolder.protected, read: dropFolder.read },
       branch,
-      packs: input.packs,
       key_layer: await keyLayerSummary(brain!, now),
       captures: { waiting: input.captures?.length ?? null },
       kept_tasks: { orphaned: input.orphanedTasks ?? null },

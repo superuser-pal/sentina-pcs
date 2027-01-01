@@ -4,7 +4,6 @@ import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, re
 import { delimiter, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { buildExtension } from "./build-extension.mjs";
 import { buildOldPackage } from "./old-package/build.mjs";
 import { LAST_OLD_VERSION, LAST_VERSION, NAMES, OLD_PACKAGE } from "./product-name.mjs";
 
@@ -86,8 +85,6 @@ async function asReleased(installed, folder, version) {
   change(".agents/skills/snapshot.json", (manifest) => ({ ...manifest, version: MADE_UP_SKILLS, cli: `>=${major}.${minor}.0-0 <${major}.${minor + 1}.0`, integrity: computeIntegrity(manifest.skills) }));
 }
 
-const slug = (text) => text.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-_.]/g, "").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
-const extensionId = ({ author, name }) => `local.mcpb.${slug(typeof author === "string" ? author : author.name)}.${slug(name)}`;
 const MOVE_LINES = [`npm uninstall -g ${OLD_PACKAGE}`, `npm install -g ${NEW}`, "brain upgrade --brain ."].join("\n");
 
 export async function checkMove(installed, folder, { version, takesOldSkills }) {
@@ -149,7 +146,7 @@ export async function checkMove(installed, folder, { version, takesOldSkills }) 
     const items = [(await built("secure-store.js")).tokenItem(brain), (await built("notion-access.js")).notionTokenItem(brain)];
     return items.map(({ service, account, target, label }) => ({ service, account, target, label }));
   };
-  const before = { entry: entry(), tokens: await tokensOf(OLD_PACKAGE), settings: JSON.parse(read(join(brain, "brain.json"))).settings, extension: extensionId(JSON.parse(read(join(mine.modules, OLD_PACKAGE, "package.json")))) };
+  const before = { entry: entry(), tokens: await tokensOf(OLD_PACKAGE), settings: JSON.parse(read(join(brain, "brain.json"))).settings };
 
   const over = await mine.npm("install", "-g", next);
   assert.notEqual(over.code, 0);
@@ -204,15 +201,6 @@ export async function checkMove(installed, folder, { version, takesOldSkills }) 
   assert.deepEqual((await mine.json("upgrade", "--brain", brain)).data.files, []);
   assert.deepEqual([await head(), entry(), read(hookOf(brain))], once);
   lines.push("The move done twice changes nothing.");
-
-  const extension = await buildExtension(join(folder, "extension"), join(mine.modules, NEW));
-  const unpacked = join(folder, "extension", "unpacked");
-  mkdirSync(unpacked);
-  const opened = windows ? await call(join(process.env.SystemRoot, "System32", "tar.exe"), ["-xf", extension, "-C", unpacked], { env: process.env }) : await call("unzip", ["-q", extension, "-d", unpacked], { env: process.env });
-  assert.equal(opened.code, 0, opened.stderr);
-  const manifest = JSON.parse(read(join(unpacked, "manifest.json")));
-  assert.deepEqual([extensionId(manifest), manifest.display_name], [before.extension, NAMES.product]);
-  lines.push("The Claude Desktop extension keeps the old one's id and has the new name.");
 
   const other = computerIn(join(folder, "other"), shared);
   await npmOk(other, "install", "-g", old);

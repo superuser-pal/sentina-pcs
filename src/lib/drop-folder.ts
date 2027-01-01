@@ -4,8 +4,10 @@ import { fileURLToPath } from "node:url";
 
 import { answerWait, NoAnswer, runBounded } from "./bounded.ts";
 import { CAPTURE_FILE, CAPTURES_FOLDER } from "./captures.ts";
+import { BrainError } from "./errors.ts";
 import { rawPlatform } from "./schedule.ts";
 import { dropFolder } from "./setup.ts";
+import { upgradeTexts } from "../text/upgrade.ts";
 import { staysEnglish } from "../text/language.ts";
 
 export type Unread = "no-answer" | "not-allowed" | "missing" | "unreadable";
@@ -121,4 +123,10 @@ export async function dropFolderFacts(root: string, home: string, env: NodeJS.Pr
     read,
     captures: read === "missing" ? [] : names?.filter((name) => CAPTURE_FILE.test(name)).sort() ?? null,
   };
+}
+
+export async function requireEmptyCaptureQueue(root: string, home: string, env: NodeJS.ProcessEnv): Promise<void> {
+  const folder = await dropFolderFacts(root, home, env);
+  if (folder === null || folder.captures?.length === 0) return;
+  throw new BrainError("DESKTOP_CAPTURES_PENDING", upgradeTexts().captures_pending(folder.captures === null));
 }
