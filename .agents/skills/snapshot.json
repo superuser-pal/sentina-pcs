@@ -63,8 +63,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "fee2c13269956eaf9af473805dddc3db5c5bd63c856b612fc6ff47dcca3df97a",
-          "bytes": 29286
+          "sha256": "371c0ef141fb7f2777501bcd71bcf7ebe8de66c63b22b7ded8c3762a5fb1e300",
+          "bytes": 29173
         },
         {
           "path": "references/closed-tasks.md",
@@ -346,8 +346,8 @@
         },
         {
           "path": "references/key-layer.md",
-          "sha256": "e853a5aacedc1f39f75d34e532dc121fbefba8ed148801f67e52f1b17cb8c679",
-          "bytes": 2510
+          "sha256": "26db0f72be71947942c0a9002f0f77e7fcef18ef354d47395d4846d74c3bae81",
+          "bytes": 2498
         },
         {
           "path": "references/memory.md",

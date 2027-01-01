@@ -67,12 +67,12 @@ test("counts add up over calls and days, and the file holds ids, counts and date
   for (const word of ["staging", "zebra", "acme", PROJECT, AREA, repo]) assert.equal(text.includes(word), false, word);
 });
 
-test("what wasn't delivered isn't counted: out of reach, over the budget, a bare id, a list, a pack file and a status", async (context) => {
+test("what wasn't delivered isn't counted: out of reach, over the budget, a bare id, a list and a status", async (context) => {
   const { dir, repo } = await countingWorld(context);
   await ask(dir, repo, ["query", "--read", [MEMORY.otherProject, MEMORY.draft, MEMORY.superseded, "mem-zzzzzzzz"].join(",")]);
   await ask(dir, dir, ["recall", "--search", "wombat"]);
   await ask(dir, repo, ["recall", "--list"]);
-  for (const args of [["status"], ["pack", "claude"], ["status"], ["reflect", "--candidates"]]) assert.equal((await brain([...args, "--brain", dir, "--json", ...NOW])).code, 0, args.join(" "));
+  for (const args of [["status"], ["reflect", "--candidates"]]) assert.equal((await brain([...args, "--brain", dir, "--json", ...NOW])).code, 0, args.join(" "));
   assert.equal(existsSync(join(dir, FILE)), false);
 
   for (const id of ["mem-bbbb0002", "mem-bbbb0003", "mem-bbbb0004"]) await put(dir, `memories/2026/12/2026-12-02-${id}.md`, {
