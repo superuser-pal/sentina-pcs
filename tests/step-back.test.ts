@@ -85,7 +85,7 @@ const CHANGED_SINCE: Readonly<Record<string, string>> = {
   "assistant": "3f7723bba6729eb00f38dcaedfe38864662b6d829f4bd93e41f0193fc24d6dea",
   "migration-record": "5345b0cd327fa65b604f81e24aca61c337367ae031bfe7b6936934de7749d72e",
   "weekly": "4f8b70b29b6f4205c29aef237b1a4a0c7db19dce81768c23bb390f13ef2ae0ea",
-  "workflow": "d2e6a721f4864ea3107a41a07cc5461cf9431f11f95b47d7985d9ba5d4c20524",
+  "workflow": "8b6e8fce9104ec459e6ccc8930549b7e08d5713b2926de40b3fce8fdd865df71",
 };
 
 test("the vendored 0.25.0 schema is the published one", async (context) => {

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 
-import { documentSequence, firstFailure, happened, play, processesOf, removeTemplate, report, tasksOf, type Hands, type Step, type StepKind } from "./edits-world.ts";
+import { documentSequence, firstFailure, happened, movesOf, play, processesOf, removeTemplate, report, tasksOf, type Hands, type Step, type StepKind } from "./edits-world.ts";
+import { MOVES_AS_TOLD, type MoveHands } from "./move-desk.ts";
 import { PROCESSES_AS_TOLD, type ProcessHands } from "./process-desk.ts";
 import { AS_TOLD as TASKS_AS_TOLD, type TaskHands } from "./task-desk.ts";
 
@@ -201,6 +202,26 @@ for (const [name, seed, hand, says] of [
   ["an agent approves a text that changed after it was shown", 2, "asksAgain", /words the person wasn't shown/],
 ] as Array<[string, number, keyof ProcessHands, RegExp]>) test(`a planted fault is caught in a process: ${name}`, async () => {
   const failed = await play(processesOf(seed), { skill: "as_told", processes: { ...PROCESSES_AS_TOLD, [hand]: false } });
+  assert.match(failed?.message ?? "nothing was caught", says);
+});
+
+test("work tied to an Area moves to its folder's Factory: cut anywhere, with an AI at work and a person who types, nothing is lost or doubled", async () => {
+  const failure = await firstFailure(Array.from({ length: Number(process.env.UB_SEEDS ?? 5) }, (_, index) => index + 1), AS_TOLD, movesOf);
+  assert.equal(failure, null, failure === null ? "" : report(failure));
+  const expected = ["work was moved", "work was left", "a move was cut", "a move was cut at Notion", "an AI brought its work back", "a write on work that wasn't moved was refused", "the person changed a task during a move"];
+  assert.deepEqual(expected.filter((what) => !happened.has(what)), [], JSON.stringify([...happened]));
+});
+
+for (const [name, seed, hand, says] of [
+  ["an agent moves work after a no", 7, "asksFirst", /the person never said yes/],
+  ["an agent makes the Factory's row without looking for the one it made before the cut", 9, "looksForTheRow", /is 2 Factories/],
+  ["an agent moves the record before the tasks, and is cut", 12, "recordsLast", /isn't connected, or the old page still says/],
+  ["an agent takes a task out of another Factory", 1, "leavesOthers", /was in another Factory, and the move took it/],
+  ["an agent writes the Factory without looking again", 1, "looksBeforeWriting", /was in another Factory, and the move took it/],
+  ["an agent sends the whole task and not only its Factory", 2, "setsOnlyTheFactory", /was written over with/],
+  ["an agent sets the Area's Workflow to Standard", 1, "leavesTheOldPage", /the Area's own settings are/],
+] as Array<[string, number, keyof MoveHands, RegExp]>) test(`a planted fault is caught in a move: ${name}`, async () => {
+  const failed = await play(movesOf(seed), { skill: "as_told", moves: { ...MOVES_AS_TOLD, [hand]: false } });
   assert.match(failed?.message ?? "nothing was caught", says);
 });
 

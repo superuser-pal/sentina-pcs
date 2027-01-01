@@ -183,7 +183,7 @@ Failure:
 | `REPO_IS_BRAIN` | 4 | `repo add` was given the brain itself (0042) |
 | `INSTRUCTIONS_SYMLINK` | 4 | `link`: the repo's `CLAUDE.md` is a symbolic link that doesn't resolve to its own `AGENTS.md` (§5.12) |
 | `REPO_COMMIT_UNKNOWN` | 4 | a commit given to, or recorded for, a `repo` command doesn't exist in the repo, or isn't an ancestor of the commit it is compared with |
-| `MODULE_OFF` | 4 | a command needs a module that `brain.json` `modules` turns off (0048, schema §12): `sync tasks` with Tasks off, and from 0.23.0 `sync closed`, `sync closed-question` and `sync closed-record` (§5.14.18); from 0.18.0 the `factory` write commands, `factory read` and a Factory's workflow with Factories off (§5.39, connected-workflows.md §12) |
+| `MODULE_OFF` | 4 | a command needs a module that `brain.json` `modules` turns off (0048, schema §12): `sync tasks` with Tasks off, and from 0.23.0 `sync closed`, `sync closed-question` and `sync closed-record` (§5.14.18); from 0.18.0 the `factory` write commands, `factory read` and a Factory's workflow whose module was turned off later, with Factories off (§5.39, connected-workflows.md §12) |
 | `KIT_MISSING` | 4 | a `repo` command needs a linked repo's `brain-kit.json` and there is none; or `kit write --replace` names a kit that isn't there (§5.29) |
 | `KIT_INVALID` | 4 | a link kit fails its schema or a check of linked-repos.md §2.2; `details` lists `{pointer, message}` (§5.29) |
 | `KIT_EXISTS` | 4 | `kit write` without `--replace` found a `brain-kit.json` (§5.29) |
@@ -204,6 +204,7 @@ Failure:
 | `POINTER_EXISTS` | 4 | `workflow new` in a folder whose pointer names an open workflow (§3.1) |
 | `WORKFLOW_NOT_FOUND` | 4 | a `workflow` command names no workflow in the brain (§12) |
 | `WORKFLOW_UNREADABLE` | 5 | a record under `_workflows/` or, from 0.26.0, `_tasks/` exists and can't be read, or isn't a JSON record: every command that looks a workflow up or loads its records refuses, so an open workflow is never taken for none; `details` `{ path, reason }`; nothing is written (`lint` flags it, `workflow-record`; connected-workflows.md §12; 0.21.0) |
+| `WORK_NOT_MOVED` | 4 | a `workflow` command that would write on work still tied to a Project or an Area, other than the move, the end and bringing back what an AI finished; `details` `{ workflow, folder, destination }`; nothing is written (connected-workflows.md §3.6; 0.26.0) |
 | `WORKFLOW_ENDED` | 4 | a `workflow` command other than `find` and `show` on an ended workflow (§12) |
 | `BRAIN_BUSY` | 5 | Git's index stayed locked for 10 seconds; run the command again (connected-workflows.md §10.1). |
 | `RETIRED` | 2 | a command retired in this version (`source full-text`, 0049; `proposal revise`, 0096); the message names what replaces it |

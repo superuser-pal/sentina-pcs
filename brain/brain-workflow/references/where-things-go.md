@@ -1,13 +1,13 @@
 # Where things go, in a folder that isn't the brain
 
-spec/connected-workflows.md §16 (decision 0133 §9, the author's answers of 2026-12-23). In the brain's own folder its rules block says where things go. Here, in a folder linked to the brain, this reference does, in every mode: standard, connected to a Project or Area, or a Factory. The brain stays read-only from here: you never edit its files, only the `brain` commands below write to it, and you make no note, proposal or saved Document from here.
+spec/connected-workflows.md §16 (decision 0133 §9, the author's answers of 2026-12-23). In the brain's own folder its rules block says where things go. Here, in a folder linked to the brain, this reference does, in every mode: standard or connected. The brain stays read-only from here: you never edit its files, only the `brain` commands below write to it, and you make no note, proposal or saved Document from here.
 
 ## Where it goes
 
 | The user asks for or settles… | Goes to |
 |---|---|
-| work on this folder, when it is a Factory | a Task with its Factory, and its Project when the Factory has exactly one ("Write a task" below) |
-| work on this folder, connected to a Project or an Area | a work item of its workflow, with the user's yes (SKILL.md step 5): reconcile makes its task |
+| work on this folder, when it is a Factory (and its connected work, if any, is on it) | a Task with its Factory, and its Project when the Factory has exactly one ("Write a task" below) |
+| work on this folder, whose connected work isn't moved to its Factory yet | the folder's own tracker, until it moves (factory.md, "Work not moved yet") |
 | work on this folder, standard | the folder's own tracker (SKILL.md section 2) |
 | any other to-do, or someone else's commitment ("call Felix Friday about the Kessel proposal", "Ana sends the logo Monday") | Tasks, placed as in the brain: its Project or Area; for a commitment, Waiting On and the person's name |
 | anything else for the brain: an idea, a fact or a decision about something the brain holds, a new person, project or goal, "read this later: <link>" | an Inbox capture (below), which the brain takes in at the next catch-up that reads Notion. With no Notion token and none of your tools named `API-…`, none does: say brain-sync's references/no-token.md's line for it |

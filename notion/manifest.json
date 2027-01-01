@@ -422,7 +422,8 @@
           "writers": [
             "you",
             "brain"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "work_type",
@@ -451,7 +452,8 @@
           "writers": [
             "you",
             "brain"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "logging_level",
@@ -494,7 +496,8 @@
           "writers": [
             "you",
             "brain"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "log_artifacts",
@@ -544,7 +547,8 @@
           "writers": [
             "you",
             "brain"
-          ]
+          ],
+          "retired": "0.26.0"
         }
       ]
     },
@@ -1378,7 +1382,8 @@
           "writers": [
             "you",
             "brain"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "work_type",
@@ -1407,7 +1412,8 @@
           "writers": [
             "you",
             "brain"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "logging_level",
@@ -1450,7 +1456,8 @@
           "writers": [
             "you",
             "brain"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "log_artifacts",
@@ -1500,7 +1507,8 @@
           "writers": [
             "you",
             "brain"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "last_edited_time",

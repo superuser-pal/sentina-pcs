@@ -1483,26 +1483,12 @@
         "destination": {
           "anyOf": [
             {
-              "description": "All five keys for a Project or an Area; only page and workflow for a Factory, whose row carries no other setting (connected-workflows.md §4.1, §8.4). Which form a workflow takes is the CLI's check.",
+              "description": "The row of a Factory, which carries one setting (connected-workflows.md §4.1, §8.4).",
               "type": "object",
               "required": [
                 "page",
                 "workflow"
               ],
-              "dependentRequired": {
-                "work_type": [
-                  "logging_level",
-                  "log_artifacts"
-                ],
-                "logging_level": [
-                  "work_type",
-                  "log_artifacts"
-                ],
-                "log_artifacts": [
-                  "work_type",
-                  "logging_level"
-                ]
-              },
               "additionalProperties": false,
               "properties": {
                 "page": {
@@ -1513,24 +1499,6 @@
                     "string",
                     "null"
                   ]
-                },
-                "work_type": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "logging_level": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "log_artifacts": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
                 }
               }
             },

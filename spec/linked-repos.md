@@ -18,8 +18,8 @@ How this file fits: [cli.md §5.29](cli.md) holds the commands, [schema.md §12]
 8. The kit names its plan files in a new optional key, `plan` (§2.2), so a repo whose tasks are in Notion, or that tracks none, still has a plan the overview can read. Nothing is guessed: a kit that names no plan shows "Plan: not found".
 9. A repo that serves several Projects: its rollup (module off) goes on the Area page, `brain link` gets no `--project`, and each note the ingest takes from it is linked to the Projects it is about, not to all of them (§2.3).
 10. A Project in another Area than the repo's is allowed (§2.2). 0.9.0 to 0.17.0 refused it.
-11. With Factories on, the three-part message of §1.2 replaces §8's question. After an answer without the last part, the link back stays available on request.
-12. `modules.factories` absent means "never asked". A link, or a folder connected, without it writes `false`, so the module is offered once; refusing the link itself ("no") leaves it absent, since nothing was linked (§1.2, schema §12).
+11. The message of §1.2 replaces §8's question. After an answer without the last part, the link back stays available on request.
+12. `modules.factories` absent means "never asked". Since 0.26.0 connecting a folder asks it whatever is there, and a no writes nothing (§1.2, schema §12).
 
 ---
 
@@ -32,7 +32,7 @@ How this file fits: [cli.md §5.29](cli.md) holds the commands, [schema.md §12]
 
   | Mode | Who owns the tasks | What the hub does |
   |---|---|---|
-  | `connected` | Notion Tasks, through a connected workflow (0059) | Its Project or Area shows the workflow's dated summary (connected-workflows.md §9). The kit only declares the mode; the status mapping lives in the workflow record. |
+  | `connected` | Notion Tasks, through a connected workflow (0059) | Its Factory shows the overview (connected-workflows.md §9.1). The kit only declares the mode; the status mapping lives in the workflow record. |
   | `tracked-in-repo` | The repo: a Markdown plan, or GitHub or GitLab issues | Shows a **read-only rollup** on the Project or Area (§4). It writes nothing to the repo's tracker and creates no Notion task from it. The 0.10.0 brain assistant reviews the rollup. |
   | no `tasks` key | Nobody | No rollup and no workflow: knowledge only. |
 
@@ -47,7 +47,7 @@ A **Factory** is a working folder where agents build: a linked repo, or any othe
 - **The same id for life.** A folder linked first and connected later, connected first and linked later, or unlinked and linked again, keeps its entry, its id and its row (cli.md §5.39).
 - **The brain owns the row.** Name, Area, Projects, Overview as of and Archived are written from Git and never read back. The user changes a Factory by changing the link, in the session. Workflow is the user's (connected-workflows.md §4.1).
 - **One Area, several Projects.** A Factory has one Area, and its Domain follows that Area (0055). It may serve several Projects, in any Area, and a Project may be served by several Factories.
-- **A module** (0048), `factories`, off in a new space. The first link, or the first folder connected, offers it, once (§1.2; connected-workflows.md §3.5). **With it off, linked repos behave as in 0.17.0:** no row, no overview, no Factory paragraph in the instruction block, and §4's toggle.
+- **A module** (0048), `factories`, off in a new space. Connecting a folder turns it on, with the yes that connects it (§1.2; connected-workflows.md §3.5). **With it off, linked repos behave as in 0.17.0:** no row, no overview, no Factory paragraph in the instruction block, and §4's toggle.
 - **Turning it on** gives each `repos` entry that has no Factory an entry, in `repos` order (`brain modules on factories`, cli.md §5.20). The next publish creates the rows. A 0.17.0 `brain.json`, with `project` and no `factories`, stays valid and is read as it was.
 - **Turning it off** deletes nothing: entries, rows and tasks stay, and nothing of them is read or written until it is on again (schema §12). A workflow whose destination is a Factory works locally meanwhile (connected-workflows.md §3.5), and `brain upgrade` still refreshes what `brain link` wrote in its folder (cli.md §5.15 step 9), without the Factory paragraph.
 - **The task mode says only where the detailed plan is tracked.** A `tracked-in-repo` repo is still a Factory: it has the overview, and the user may write tasks for it and connect it, with no change to its kit.
@@ -60,19 +60,18 @@ Linking a repo asks one message, with the kit's whole content above it (§3), an
 
 ```text
 1. Link acme-api: the brain reads the files named above and writes brain-kit.json there.
-2. Show it in Notion: turn on Factories. Each linked folder gets a row with your tasks for it and an overview of what is being built.
-3. Connect its work: sessions in acme-api start from the tasks you write for it. Level: Tasks only. Work type: Software. Statuses: To Do, Doing, To review, Waiting On, Done, Won't Do. It also writes .brain, a block in AGENTS.md and the brain skills there.
-Answer: all / 1 / 1, 2 / no
+2. Connect it: it becomes a Factory in the Area Clients, and this turns on Factories in Notion: a row for each connected folder, with your tasks for it and an overview of what is being built. Sessions in acme-api start from the tasks you write for it. Level: Tasks only. Work type: Software. Statuses: To Do, Doing, To review, Waiting On, Done, Won't Do. It also writes .brain, a block in AGENTS.md and the brain skills there.
+Answer: all / 1 / no
 ```
 
-- **Part 2 is shown only the first time,** while `modules.factories` is absent. With Factories on, the message has parts 1 and 3, numbered 1 and 2 (`all / 1 / no`), and part 1 ends "and its row in Notion". With `modules.factories` `false`, the module isn't offered again, and linking is 0.17.0's, §8's question included.
-- **Parts run in order,** each after the one before it succeeded. An answer with 3 and without 2 is asked once more: "3 needs 2. All three?" A yes to 1 without 2 records that no with `brain modules off factories`, which is how "once" is kept.
-- **Part 1** is §3 and `repo add --kit`. **Part 2** is `brain modules on factories`, the Notion steps of `notion/modules/factories.md`, and the publish of the rows (cli.md §5.14.4). **Part 3** is the setup of connected-workflows.md §3.5 with the Factory as its destination; its last step is the link back of §8.
+- **The message has these two parts always** (0.26.0, 0192 §3). Part 2 says that it turns Factories on whenever `modules.factories` isn't `true`: never asked about, declined or turned off. With Factories on, it says only that the folder becomes a Factory, and part 1 ends "and its row in Notion". Up to 0.25.0 the module was a part of its own, and a declined one wasn't offered again.
+- **Parts run in order,** each after the one before it succeeded. A yes to 1 alone links the repo, and writes nothing about the module.
+- **Part 1** is §3 and `repo add --kit`. **Part 2** is the question of connected-workflows.md §3.5, answered here: `brain modules on factories` when it is off, the Notion steps of `notion/modules/factories.md` and the publish of the rows (cli.md §5.14.4), then that setup's steps; its last one is the link back of §8.
 - **Its effect on the kit.** None: connecting a Factory doesn't change `tasks`.
 - **What fails stays undone,** and what succeeded before it stays: the report says which part is missing and the words that do it later ("connect acme-api").
-- **A no to all** writes nothing: no repo was linked and the module wasn't answered, so the next link shows part 2 again. Only a link without part 2 is a no to the module.
+- **A no to all** writes nothing, and no Project or Area is offered to connect the work to.
 
-The text is normative in its parts, order and answers; the words in part 1 to 3 name the repo, the level, the work type and the statuses the setup found.
+The text is normative in its parts, order and answers; the words in parts 1 and 2 name the repo, the level, the work type and the statuses the setup found.
 
 ### 1.3 The same outcome everywhere (0104 §7)
 
@@ -492,7 +491,7 @@ The guide shows how to copy this task format using §2.4's `pattern` source. The
 
 After a link (or `repo new`), the skill asks once: "Let this repo read the brain too? It adds `.brain`, a block in AGENTS.md, and the brain-query, brain-workflow and brain-workflow-adopt skills there." (The skills are those the brain's snapshot links, skills-delivery §9.7; before 0.9.2 the offer names brain-query only.) On yes, it runs `brain link <path> --repo-name <name> --area <area>` (with `--project <project>` when the kit has one). This is the existing §5.12 command, a separate write with its own yes; it doesn't pass through the kit. On no, nothing is written, and it isn't asked again for this link. The answer goes in the skill's report.
 
-**With Factories (0.18.0).** When the message of §1.2 is shown, its last part is this offer together with the connection, and this question isn't asked on its own. The user can still ask for the link back alone ("let acme-api read the brain too"). A repo linked back and not connected gets no Factory paragraph.
+**In a brain with Notion** the message of §1.2 has this offer in its last part, together with the connection, and this question isn't asked on its own. The user can still ask for the link back alone ("let acme-api read the brain too"). A repo linked back and not connected gets no Factory paragraph.
 
 **The Factory paragraph** of the instruction block (cli.md §5.12) is the line that starts a session from the Factory's tasks (0113 §5; connected-workflows.md §15). `brain link` writes it when the folder's Factory has an open workflow whose destination is that Factory, and removes it when it no longer has. `--project` is given when the placement names exactly one Project.
 

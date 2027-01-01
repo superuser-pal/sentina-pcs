@@ -75,7 +75,7 @@ Every database that mirrors a brain note has three kinds of properties. Each pro
 | **You** | Operational fields | Status, Priority, Progress, Lifecycle, Archived, Brain status | Notion → brain as pointers; the brain never writes them |
 | **System** | Bridge plumbing | Brain ID, Last synced, Created time, Last edited time | Brain → Notion only (the two timestamps are filled by Notion itself). Never edit |
 
-**Workflow settings (0059)** on Projects and Areas (§3.19) are yours like Status, with one exception: the brain sets them when you connect a piece of work to Notion and when you end that connection, each time after your yes (spec/connected-workflows.md §3.1, §3.4). It never changes them otherwise.
+**Workflow settings (0059)** on Projects and Areas are retired (0.26.0, [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §3): nothing reads or writes them (§3.19). A Factory's Workflow is yours like Status, with one exception: the brain sets it when you connect the folder and when you end that connection, each time after your yes (spec/connected-workflows.md §3.4, §3.5).
 
 **A task's Area (0.18.0, 0113 §9, 0114)** is yours, with one exception: the brain fills it when it is empty, from the task's Project or Factory, and never changes one that is set (spec/capture-and-review.md §6.5).
 
@@ -88,7 +88,7 @@ Every database that mirrors a brain note has three kinds of properties. Each pro
 **Page bodies (0026, 0041, 0043):** the brain writes only inside named toggle headings: "Project brief" and "Decision log" on project pages, "Area brain brief" on area pages (from 0.19.0, the author's names, [0121](../decisions/0121-the-area-brief-gets-the-brain-s-read-weekly-in-0-19-0.md) §5; both were "Brief" before, and a page not yet through migration 0032 keeps working, cli.md §5.14.4). The Area brain brief opens with the brain's weekly read, then the facts (spec/schema.md §16.3.1). From 0.26.0 what you write inside those toggles stays too: the brain changes only its own lines there, and asks once about yours (cli.md §5.14.20). It owns the whole body of the Documents kept from an input or learned (0071), of the Inbox rows it creates, except a Weekly row's ticks and Your note lines, which are yours (below and §3.11; a digest of what came in; "Full text" toggles written before 0.6.0 stay), and of a report's Documents row (0071). A Document promoted from a decision is seeded once, then its body is yours (0049). It publishes no body for Goals, People and Orgs, and never edits Meetings (0007), a capture you wrote or an Ask row. Everything else on a page is yours, including the **"My notes"** toggle.
 
 **Workflow and rollup toggles (0059, 0066).** Three more brain-owned toggle headings, written by the skills and never by `sync render`; no template creates them, and the skill appends one at the end of the page the first time it writes it (drag it up once):
-- **Workflow** on a Project or Area page that is the destination of a connected workflow: the dated summary of progress, what is not yet in Notion and what needs you (spec/connected-workflows.md §9).
+- **Workflow** on a Project or Area page that work was connected to before 0.26.0: the last dated summary it got. Nothing writes it any more, and moving the work to its Factory removes it (spec/connected-workflows.md §3.6, §9).
 - **Work record** on a Task page of a connected workflow, also in a mapped external Tasks database: scope, acceptance criteria, dependencies, documents and progress (spec/connected-workflows.md §6.1).
 - Toggle headings named **`Repo tasks · <repo>`** on the Project or Area page where a linked repo with tasks tracked in the repo is placed: a dated, read-only rollup of those tasks, one toggle per repo (spec/linked-repos.md §4).
 
@@ -98,7 +98,7 @@ Every database that mirrors a brain note has three kinds of properties. Each pro
 |---|---|---|
 | Overview (toggle) | Brain | never |
 | Name, Area, Projects, Overview as of, Archived | Brain | never: you change a Factory by changing its link, in the session |
-| Workflow | You (the brain sets it at setup and when you end the connection, after your yes, as §3.19) | by reconcile and by a session |
+| Workflow | You (the brain sets it at setup and when you end the connection, after your yes) | by reconcile and by a session |
 | the tasks, and Factory on a task | You | by a session and by reconcile; at a catch-up, Factory on a task with no Area (spec/capture-and-review.md §6.5) |
 | My notes | You | never |
 
@@ -142,13 +142,9 @@ Ongoing responsibilities (clients, health, learning…).
 | Archive | Button labelled **Archive this**: asks first, then ticks Archived (0.19.0, [0119](../decisions/0119-notion-changes-and-the-test-setup-in-0-19-0-the-planned-features-one-version-up.md) §2; §3.15) | You |
 | People via projects | Rollup: Projects → People, show original | You (derived, Notion-only) |
 | Clients via projects | Rollup: Projects → Client, show original | You (derived, Notion-only) |
-| Workflow | Select: Standard, Connected. Empty = Standard (§3.19) | You (the brain sets it at workflow setup and end, with your yes) |
-| Work type | Select: Software, General (§3.19) | You (as Workflow) |
-| Logging level | Select: Tasks only, Tasks + final outputs, Full durable record, Custom. Empty = Tasks + final outputs (§3.19) | You (as Workflow) |
-| Log artifacts | Multi-select: Briefs, Plans, Specifications, Decisions, Final deliverables. Read only with Custom (§3.19) | You (as Workflow) |
 
 
-Page body: a toggle heading **Area brain brief** ("Brief" before 0.19.0; brain-written, 0041: the brain's weekly read, then the area's projects, reviewed decisions, and open questions and risks, 0121), then the template's linked views and "My notes" on a page made before 0.19.0; from 0.19.0 the template puts one tabs block first and the toggle last, with no "My notes" (§4). The publish appends the toggle at the end of a page that has none. Connected work adds **Workflow**, and a linked repo with tasks tracked in the repo adds **`Repo tasks · <repo>`** (§2).
+Page body: a toggle heading **Area brain brief** ("Brief" before 0.19.0; brain-written, 0041: the brain's weekly read, then the area's projects, reviewed decisions, and open questions and risks, 0121), then the template's linked views and "My notes" on a page made before 0.19.0; from 0.19.0 the template puts one tabs block first and the toggle last, with no "My notes" (§4). The publish appends the toggle at the end of a page that has none. A linked repo with tasks tracked in the repo adds **`Repo tasks · <repo>`** (§2).
 
 ### Domains database (0055; in every space, 0065)
 
@@ -207,15 +203,11 @@ Notion-owned entirely (0020). Not mirrored as brain notes; the brain snapshots t
 | Countdown | Formula: the end of Dates in time bands (0.19.0, 0119 §5): `🔴 Overdue`, `🟠 Due today`, `🟡 N days left` (1 to 3 days), `🟢 N days left` (4 to 7) and `N days left` (8 or more), with `1 day left` for one; empty when Dates is empty or Status is Done or Cancelled. The skill Today reads the word Overdue in it | You (derived, Notion-only) |
 | Alert | Formula: `⚠️ Missing: ` and what is missing, in this order, joined by `, `: Status, Priority, Area, Dates; empty when nothing is, and on a closed project, Done or Cancelled (0.19.0, 0119 §1; closed rows show no Alert, as Goals, the views of rows with no place and Countdown, the author's answer of 2026-11-30) | You (derived, Notion-only; the brain never reads it) |
 | Task Progress | Formula: completed and dropped counts separately, with completed / (total − dropped); zero active scope shows no percentage (0055) | You (derived, Notion-only) |
-| Workflow | Select: Standard, Connected. Empty = Standard (§3.19) | You (the brain sets it at workflow setup and end, with your yes) |
-| Work type | Select: Software, General (§3.19) | You (as Workflow) |
-| Logging level | Select: Tasks only, Tasks + final outputs, Full durable record, Custom. Empty = Tasks + final outputs (§3.19) | You (as Workflow) |
-| Log artifacts | Multi-select: Briefs, Plans, Specifications, Decisions, Final deliverables. Read only with Custom (§3.19) | You (as Workflow) |
 | Last edited time | Last edited time | System (Notion fills it) |
 | Domain | Rollup: Area → Domain, Show original (0.16.1, 0105 §1; in every space, hidden with the Domains module off) | Notion (derived from the Area; you never edit it, and the brain never writes or reads it) |
 
 
-Page body: toggle headings **Project brief** ("Brief" before 0.19.0) and **Decision log** (brain-written, 0026), then the template's linked views and "My notes" on a page made before 0.19.0; from 0.19.0 the template puts one tabs block first, then the two toggles and the gray line, with no "My notes" (§4). Connected work adds **Workflow**, and a linked repo with tasks tracked in the repo adds **`Repo tasks · <repo>`** (§2).
+Page body: toggle headings **Project brief** ("Brief" before 0.19.0) and **Decision log** (brain-written, 0026), then the template's linked views and "My notes" on a page made before 0.19.0; from 0.19.0 the template puts one tabs block first, then the two toggles and the gray line, with no "My notes" (§4). A linked repo with tasks tracked in the repo adds **`Repo tasks · <repo>`** (§2).
 
 ### 3.5 Meetings
 The inbound source. Your meeting notes live here (0012, 0007). **From 0.17.0** (0101 §8.1, spec/capture-and-review.md §3.4.1) a row holds a transcript, minutes in the format, or both, from any tool: Notion's own notes, a notetaker through its Notion integration or an automation, text you paste, or a transcript file from the drop folder, which the brain makes into a row (one toggle **Transcript**, Brain Status New). A pasted transcript goes under a heading or in a toggle titled **Transcript**, so the brain can tell it from a summary. No property is added: nothing records which tool wrote a row.
@@ -442,7 +434,7 @@ The defaults are the ones the brain handles a row by. A task starts at the Statu
 
 **Domain on Projects, Meetings and Documents (0.16.1, 0105 §1), and on Tasks, Inbox and Goals (0.18.0).** The Domain rollup sits in the group More, right after Area, with the Domains module on (on Projects, whose Area is shown first, it opens the group), and is hidden with it off. You change the Area, not the Domain. The Domains layout shows no Type (0105 §3).
 
-**Workflow settings are not pinned** (§3.19): on Projects and Areas, Workflow, Work type, Logging level and Log artifacts sit at the end of the group More. You set them once per piece of work, usually through the setup chat.
+**The retired Workflow settings are hidden** (§3.19): Workflow, Work type, Logging level and Log artifacts on Projects and Areas, in a space that has them (migration 0036, step C2).
 
 **The boxes a button ticks, and Only keep, are not pinned** (#144): they sit at the top of the group More. The button already says what it does, and the box is only the brain's to clear.
 
@@ -494,22 +486,14 @@ The contract is [spec/capture-and-review.md](../spec/capture-and-review.md). For
 - **History (retired in 0.16.0, [0096](../decisions/0096-one-place-to-decide.md)): layouts and controls (CC-81).** Review gained **Decided**, **Decided at**, **Accept all** and the Your call option **Request revision** (Fix is kept), and two buttons set by hand: **Submit decisions** (Decided → checked, Decided at → now) and **Submit and accept all** (also Accept all → checked). A Review row from a source is a page: a first-use note and the brain-owned summary at the top, then a section per change (**Creates** or **Changes**, links to the target and the source, *Current*, the toggle **Proposed final wording**, *Why it matters*, *What Accept does*, `Decision:`). The explanation of each action is page text, never hover-only help; property descriptions are the only tooltip-like help used. The Proposed property is a short pointer. Meetings gain a gray notice ("All subjects included unless marked Meeting only. Mark Reviewed to confirm."); the Inbox gains a second template **Voice note** (starts at New; the user sets Ready); the minutes and voice prompts are [notion/minutes-format.md](../notion/minutes-format.md) and [notion/voice-format.md](../notion/voice-format.md); Brain Assistant gains **Voice summary**. Domains stay optional (module off by default). Migration: [0013](../notion/migrations/0013-domains-selected-capture-editable-review.md). Rendering the new Review layout is switched by the presence of the Decided property.
 - **The API's limits (T8, corrected on 2026-12-30):** it ignores the relation limit with a 200, so the limit is set in the UI. A status option goes to its group when the write names the group; on 2026-11-02 it landed in To-do. Read back after any schema write.
 
-### 3.19 Workflow settings on Projects and Areas (0.9.0, decision 0059)
+### 3.19 Workflow settings on Projects and Areas (0.9.0, decision 0059; retired in 0.26.0, 0192 §3)
 
-The contract is [spec/connected-workflows.md](../spec/connected-workflows.md) §4. A Project or an Area can be the **destination** of a connected workflow: one working folder (a software repo or any folder) whose tasks and documents the brain publishes to Notion. The page that holds the settings is the destination; there is no destination property. Every space has the four properties on both databases, used or not; none needs a module, and they are not in `brain.json`: the skills read them by these fixed names, as they read a Project's Status.
+Up to 0.25.0 a Project or an Area could be the destination of a connected workflow, and four properties on each of the two databases said how: **Workflow** (Standard, Connected), **Work type** (Software, General), **Logging level** (Tasks only, Tasks + final outputs, Full durable record, Custom) and **Log artifacts** (Briefs, Plans, Specifications, Decisions, Final deliverables), added by migration [0015](../notion/migrations/0015-workflow-settings-on-projects-and-areas.md). Every connected folder is a Factory now ([spec/connected-workflows.md](../spec/connected-workflows.md) §3.5), and its work type and level are in its record.
 
-| Property | Type | Options, in this order | Empty means |
-|---|---|---|---|
-| Workflow | Select | Standard, Connected | Standard: nothing is published. A connected workflow whose destination says Standard is paused, not deleted |
-| Work type | Select | Software, General | Asked at setup. Software keeps the engineering checks; General follows clarify, plan, execute, verify and approve |
-| Logging level | Select | Tasks only, Tasks + final outputs, Full durable record, Custom | Tasks + final outputs (the suggested choice) |
-| Log artifacts | Multi-select | Briefs, Plans, Specifications, Decisions, Final deliverables | Nothing; read only when Logging level is Custom |
-
-- **What each level publishes** (0059): Tasks only, the tasks and links to deliverables kept elsewhere; Tasks + final outputs, also the approved final deliverables; Full durable record, also the approved briefs, plans, specifications and decisions; Custom, the tasks and the categories ticked in Log artifacts. Drafts and logs stay local. A per-task or per-artifact exception is asked in chat and kept in the brain's records, not here.
-- **Owner: you.** The brain sets them only at setup ("Connect this work to Notion?", after your yes) and sets Workflow back to Standard when you end the connection (§2). Changing one affects future work only; publishing older material is a separate request.
-- **Labels** are read case-insensitively. An option that isn't in the table (one you added) is read as empty and reported.
-- **No values are filled in** by the build or by migration [0015](../notion/migrations/0015-workflow-settings-on-projects-and-areas.md): every Project and Area starts as Standard.
-- **What a connected workflow writes on pages:** the **Workflow** toggle on the destination, the **Work record** toggle on each of its Task pages (§2). A connected workflow needs the Tasks module with the Brain ID property mapped, and the Documents module for any level above Tasks only; setup offers what is missing once and never turns a module on silently. It adds no Tasks property and no new database or view.
+- **Nothing reads or writes the eight:** no command, skill or prompt.
+- **A new space has none of them.** A space that has them keeps them, with their values and options: migration 0036's step C2 hides them from the page, and deletes none (0190 §5).
+- **Work tied to a Project or an Area** stays readable, and moves to its folder's Factory when you say so (spec/connected-workflows.md §3.6). The move removes the brain's **Workflow** toggle from the old page, and changes none of the four values there.
+- **What a connected workflow writes on pages:** the **Work record** toggle on each of its Task pages (§2), and on a Factory's page the **Overview**. A connected workflow needs the Tasks module with the Brain ID property mapped, and the Documents module for any level above Tasks only; setup offers what is missing once and never turns a module on silently. It adds no Tasks property.
 
 ### 3.20 Factories (0.18.0, decision [0113](../decisions/0113-factories-and-domain-homes-in-0-18-0-the-fourteen-features-in-0-19-0-espanol-in-0-20-0.md) §1 to §6; Factories module)
 
@@ -571,7 +555,7 @@ Each template is the default for its database. Every linked view has its databas
 | Documents | (brain-written body, or yours on a promoted Document); no template needed |
 | Inbox | None: a capture's body is yours, and the brain writes the body of the rows it creates (§3.11) |
 
-No template creates the Workflow, Work record or `Repo tasks · <repo>` toggles: the skills append them to the pages that need them (§2).
+No template creates the Work record or `Repo tasks · <repo>` toggles: the skills append them to the pages that need them (§2).
 
 No template uses a callout to show a property: a callout can't display one, and the page layout already shows it.
 

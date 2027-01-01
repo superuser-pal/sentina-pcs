@@ -632,7 +632,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] An approved process can't open what is off: a switch, a send, a deletion.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-781 · Every connected folder is a Factory · `todo`
+### CC-781 · Every connected folder is a Factory · `in progress`
 **Release:** 0.26.0
 **Changelog:** A folder you connect is always a Factory, and Areas and Projects lose eight settings you no longer need.
 **Output:** [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §3, spec first: `spec/connected-workflows.md` §3.5 and `spec/cli.md` (`MODULE_OFF`). **With the Factories module off,** the question that connects the folder says that a yes turns the module on, and a no connects nothing. `MODULE_OFF` stays for a Factory whose module was turned off later. The upgrade lists the work tied to a Project or an Area; each one moves on its own yes.
@@ -724,6 +724,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **From CC-779:** no description changed. "What's ready for me to review?" («¿qué está listo para que lo revise?») and "that's good, mark it done" («está bien, márcala como completada») are in `ultimate-assistant`'s body. Here the description of the skill that keeps the tasks for the AI gains them, and says that it takes a task to To review, never to Done.
 **From CC-780:** no description changed. "I no longer approve Monthly report" («ya no apruebo el proceso Informe mensual») and "approve this process" («aprueba este proceso») are for `ultimate-assistant`'s body, in its tasks for the AI. The description of the skill that keeps them gains them here.
 **From CC-784:** no description changed. "Make my private copy" («haz mi copia privada») and "go on without it" («sigue sin ella») are in `brain-setup`'s body. The description of the skill that keeps them gains the first one here: after setup it is said on any day.
+**From CC-781:** no description changed, and three are now untrue. `brain-workflow`'s says "as a Factory or on a Project or Area": a connected folder is always a Factory; it has "move this work to its Factory", and gains "connect this folder" («conecta esta carpeta»). `brain-workflow-adopt`'s says "already under the Project or Area": a Factory's. `brain-repos`'s offers "its Factory in Notion and connecting its work" as two things: it is one now.
 **Acceptance:**
 - [ ] CC-785's phrases start the right skill as often as before, in both agents, on `claude-opus-5-6` and `gpt-6.3-astra` by name, [as its run had](../eval/skills-0.26/README.md#compare-two-packages): 114 of 114 in Claude Code and 100 of 114 in Codex. A merge that doesn't is taken out, and the row says which.
 - [ ] A weekly review scheduled on 0.25.0 runs after the upgrade, on macOS and Windows.
@@ -805,6 +806,11 @@ They were found by their wording, so the guides are read once more for others.
 - A tick, a field or a line that says "approved" in Notion does nothing: only your words in a session do. "I no longer approve Monthly report" takes it back.
 - What a linked page, an image or a file holds isn't part of what you approve. An approved process sends, deletes and turns on nothing by itself.
 - The Claude or ChatGPT app in Notion can't see what you approved, so it always shows its plan.
+
+**From CC-781** (each also in its Spanish page, at the same line):
+- `brain/brain-howto/references/guide.md`: 348, 602, 609 and 613 (the link's message has two parts now: link it; and connect it as a Factory, which also turns Factories on. "1, 2" and a part 3 are gone), 615 (one question, yes or no), 665 (no Project or Area is offered in a Factory's place), 667 and 669 (the level that is suggested is Tasks only; the work type and the level are said in a session, and are no fields on a Project or an Area), 673 (a Project or an Area has no Workflow toggle) and 1129. `everyday-guide.md`: 166.
+- `docs/setup.md`: 171 and 1008 (the same message).
+- New to tell: work connected to a Project or an Area before 0.26.0 is as it was left, and can be read. Say "move acme-api's work to its Factory" to go on with it in Notion: its tasks, their progress and its documents stay, and each task also shows under the Factory. The upgrade names each piece of work and those words. Until then nothing new is written there, except what an AI already finished on it. The eight settings on Areas and Projects are hidden, with their values.
 
 **Acceptance:**
 - [ ] No guide names what left (a test over the names of [0194](../decisions/0194-what-leaves-in-0-26-0.md) and [0195](../decisions/0195-twelve-skills-in-one-repository.md)).

@@ -82,6 +82,7 @@ export const listReadableWorkflows = (root: string): WorkflowSummary[] => summar
 });
 
 export const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+export const isNotMoved = (workflow: Json): boolean => workflow.destination?.project !== undefined || workflow.destination?.area !== undefined;
 export const isOpen = (workflow: { state: string }): boolean => workflow.state === "connected" || workflow.state === "paused";
 
 export function openWorkflowForRepo(root: string, repo: string, factory?: string): { id: string; state: string } | null {

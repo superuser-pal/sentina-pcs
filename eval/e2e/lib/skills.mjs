@@ -22,7 +22,7 @@ export const SKILL_SCENARIOS = {
   "brain-to-questionnaire": ["r-questionnaire", "r-which-skill"],
   "brain-wait-what": ["r-wait-what", "r-which-skill"],
   "brain-weekly-review": ["weekly", "r-scheduled-weekly", "r-spanish-weekly", "r-first-weekly", "r-row-kept", "r-no-token-weekly"],
-  "brain-workflow": ["factory", "r-factory-session", "r-folder-where", "r-folder-settled"],
+  "brain-workflow": ["factory", "r-factory-session", "r-folder-where", "r-folder-settled", "r-connect-asked", "r-work-moved", "r-work-not-moved"],
   "brain-workflow-adopt": ["r-adopt-notion-tasks"],
   "ultimate-assistant": ["r-review-propose", "r-say-today", "r-say-prep", "r-task-started-elsewhere", "r-task-marked-done", "r-process-approved", "r-process-changed"],
 };

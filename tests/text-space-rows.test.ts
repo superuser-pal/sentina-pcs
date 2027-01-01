@@ -7,6 +7,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
 import { area, areaRow, findings, meeting, note, project, projectRow, snapshot, STATUSES, task, world, type NoteSpec } from "./assistant-world.ts";
+import { asBefore026 } from "./earlier-work.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { fixtureCopy } from "./helpers.ts";
 import { brain } from "./pull-fixture.ts";
@@ -376,23 +377,24 @@ test("a factory and a workflow name the space's headings, and a workflow reads t
   const commit = () => exec("git", ["-C", dir, "commit", "-qam", "saved"]);
   await commit();
   const STATUS_MAP = { todo: "Por hacer", in_progress: "En curso", waiting: "En espera", review: "En curso", done: "Completado", dropped: "Descartada" };
-  const work = await mkdtemp(join(tmpdir(), "brain-space-work-"));
-  context.after(() => rm(work, { recursive: true, force: true }));
-  const wf = (await ok(["workflow", "new", "--input", await file({ folder_path: work, opted_in: { statement: "Connect it" }, destination: { project: ACME }, settings: { work_type: "general", logging: "tasks_only", custom: [] }, status_map: STATUS_MAP })])).id;
+  const wf = (await ok(["workflow", "new", "--input", await file({ folder_path: folder, opted_in: { statement: "Connect it" }, destination: { factory }, settings: { work_type: "general", logging: "tasks_only", custom: [] }, status_map: STATUS_MAP })])).id;
   await ok(["workflow", "item", "put", wf, "--input", await file({ title: "Print the cards", scope: "One set", acceptance: [], approve: true })]);
   const [item] = (await ok(["workflow", "show", wf])).items;
   const overview = await file({ by: "session", plan: null, building_now: [], done: [] });
+  await asBefore026(dir, wf, { destination: { project: ACME } });
   const heads = async () => [(await ok(["factory", "overview", factory, "--input", overview])).heading, (await ok(["workflow", "summary", wf])).heading, (await ok(["workflow", "render", wf, "--item", item.id])).toggle.heading];
   assert.deepEqual(await heads(), ["Overview", "Workflow", "Work record"]);
   await spanishSpace(dir);
   await commit();
   assert.deepEqual(await heads(), ["Vista general", "Flujo de trabajo", "Registro de trabajo"]);
 
-  const destination = { page: "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1aff", workflow: "Conectado", work_type: "Software", logging_level: "Personalizado", log_artifacts: ["Planes", "Resultados finales"] };
-  await ok(["workflow", "reconcile", wf, "--input", await file({ read_at: LATER, destination, tasks: [] })]);
-  const shown = await ok(["workflow", "show", wf]);
-  const { state, settings } = shown.workflow ?? shown;
-  assert.deepEqual([state, settings.work_type, settings.logging, settings.custom], ["connected", "software", "custom", ["plan", "final"]]);
+  const { workflow } = await ok(["workflow", "show", wf]);
+  await ok(["workflow", "set", wf, "--rev", String(workflow.rev), "--input", await file({ destination: { factory } })]);
+  const state = async (named: string) => {
+    await ok(["workflow", "reconcile", wf, "--input", await file({ read_at: LATER, destination: { page: "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1aff", workflow: named }, tasks: [] })]);
+    return (await ok(["workflow", "show", wf])).workflow.state;
+  };
+  assert.deepEqual([await state("Estándar"), await state("Conectado")], ["paused", "connected"]);
 });
 
 test("a brief and a context pack of a Spanish space show its words, whatever language you are spoken to in", async (context) => {
@@ -462,7 +464,7 @@ test("the skills name the Spanish toggles and lines as the program does", async 
   const skill = (path: string) => readFile(new URL(`../brain/${path}`, import.meta.url), "utf8");
   const es = { notion: { language: "es" } };
   const [workflow, overview, factory, tasks, wording] = await Promise.all(["brain-workflow/references/notion.md", "brain-workflow/references/overview.md", "brain-workflow/references/factory.md", "ultimate-assistant/references/tasks-for-the-brain.md", "brain-sync/references/accepted-wording.md"].map(skill));
-  for (const name of [sectionName(es, "tasks", "Work record"), sectionName(es, "projects", "Workflow"), sectionName(es, "projects", "Project brief"), sectionName(es, "projects", "Decision log")]) assert.ok(workflow!.includes(name), name);
+  for (const name of [sectionName(es, "tasks", "Work record"), sectionName(es, "projects", "Project brief"), sectionName(es, "projects", "Decision log")]) assert.ok(workflow!.includes(name), name);
   assert.ok(overview!.includes(sectionName(es, "factories", "Overview")) && factory!.includes(sectionName(es, "projects", "Workflow")));
   for (const line of [`${NOTION_TEXT.done_by_the_brain.en}, <YYYY-MM-DD>`, `${NOTION_TEXT.done_by_the_brain.es}, <YYYY-MM-DD>`, TASK_STATUS.Doing!, TASK_STATUS.Done!]) assert.ok(tasks!.includes(line), line);
   for (const { en, es: spanish } of [NOTION_TEXT.proposed_revision, NOTION_TEXT.proposed_refresh]) assert.ok(wording!.includes(`"${en}" or "${spanish}"`), spanish);

@@ -6,7 +6,6 @@ import { MEANINGS, type Meaning } from "./link-kit.ts";
 import { modulesOf } from "./modules.ts";
 import type { Note } from "./notes.ts";
 import { countParts, formatAsOf, formatDay, percentOf } from "./repo-tasks.ts";
-import { optionKeyRead } from "./notion-manifest.ts";
 import { spaceLanguage, taskOption } from "./space-names.ts";
 import { formatTimestamp } from "./time.ts";
 import { compare, type Json, type Records, type TaskHolder } from "./workflow-store.ts";
@@ -15,13 +14,6 @@ import { staysEnglish } from "../text/language.ts";
 
 export const OP_ORDER = ["create_task", "update_task", "publish_artifact", "mark_original"] as const;
 const OPEN_STATES = new Set(["pending", "in_flight", "failed", "uncertain"]);
-const SETTING_OPTIONS = {
-  work_type: { software: "software", general: "general" },
-  logging_level: { tasks_only: "tasks_only", tasks_final_outputs: "tasks_and_finals", full_durable_record: "full", custom: "custom" },
-  log_artifacts: { briefs: "brief", plans: "plan", specifications: "specification", decisions: "decision", final_deliverables: "final" },
-} as const;
-const LEVEL_WHEN_EMPTY = "tasks_and_finals";
-const LEAST_PUBLISHED = "tasks_only";
 const PUBLISHABLE: Record<string, readonly string[]> = { tasks_only: [], tasks_and_finals: ["final"], full: ["brief", "plan", "specification", "decision", "final"] };
 const TWO_HOURS = 2 * 3600 * 1000;
 const TEN_MINUTES = 10 * 60 * 1000;
@@ -275,22 +267,6 @@ const CHOICES: Record<string, string[]> = {
 
 const minute = (stamp: string): string => stamp.slice(0, 16);
 
-export interface UnknownOption { property: keyof typeof SETTING_OPTIONS; value: string }
-
-function settingRead(property: keyof typeof SETTING_OPTIONS, value: string | null, unknown: UnknownOption[]): string | null {
-  if (value === null || value.trim() === "") return null;
-  const read = (SETTING_OPTIONS[property] as Record<string, string>)[optionKeyRead("projects", property, value) ?? ""];
-  if (read === undefined) unknown.push({ property, value });
-  return read ?? null;
-}
-
-function destinationSettings(destination: Json, settings: Json, unknown: UnknownOption[]): Json {
-  const level = settingRead("logging_level", destination.logging_level, unknown);
-  const logging = level ?? (unknown.some(({ property }) => property === "logging_level") ? LEAST_PUBLISHED : LEVEL_WHEN_EMPTY);
-  const artifacts = [...new Set((destination.log_artifacts as string[]).map((value) => settingRead("log_artifacts", value, unknown)).filter((value): value is string => value !== null))];
-  return { work_type: settingRead("work_type", destination.work_type, unknown) ?? settings.work_type, logging, custom: logging === "custom" ? artifacts : settings.custom };
-}
-
 export const ownsItsTasks = (workflow: Json): boolean => workflow.destination.factory !== undefined || workflow.destination.brain === true;
 
 export function openTasks({ workflow, items }: Pick<Records, "workflow" | "items">, snapshot: Json, holderOf: (page: string, brainId: string | null) => TaskHolder | null): Json[] {
@@ -320,7 +296,7 @@ function leaveToTheOther(records: Records, item: Json, other: string, now: Date)
   progress(item, now, findingsTexts().record.taken_elsewhere(other));
 }
 
-export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<string, Note>, now: Date, start: boolean, config: Record<string, unknown>, own?: { archived: boolean }): { routine: Routine[]; busy: string[]; ops: string[]; unknown: UnknownOption[] } {
+export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<string, Note>, now: Date, start: boolean, config: Record<string, unknown>, own: { archived: boolean }): { routine: Routine[]; busy: string[]; ops: string[] } {
   const workflow = records.workflow;
   const asked = findingsTexts().question;
   const routine: Routine[] = [];
@@ -328,14 +304,8 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
   const readAt = new Date(snapshot.read_at);
 
   const destination = snapshot.destination as Json;
-  const state = destination.workflow !== null && destination.workflow.toLowerCase() === "connected" && own?.archived !== true ? "connected" : "paused";
+  const state = destination.workflow !== null && destination.workflow.toLowerCase() === "connected" && !own.archived ? "connected" : "paused";
   if (state !== workflow.state) { routine.push({ kind: "state_changed", target: workflow.id, from: workflow.state, to: state }); workflow.state = state; }
-  const settings = workflow.settings as Json;
-  const unknown: UnknownOption[] = [];
-  const next: Json = own !== undefined ? { ...settings } : destinationSettings(destination, settings, unknown);
-  for (const key of ["work_type", "logging", "custom"]) {
-    if (JSON.stringify(next[key]) !== JSON.stringify(settings[key])) { routine.push({ kind: "settings_changed", target: workflow.id, from: { [key]: settings[key] }, to: { [key]: next[key] } }); settings[key] = next[key]; settings.read_at = snapshot.read_at; }
-  }
   const connected = workflow.state === "connected";
 
   if (start) for (const op of records.ops.values()) {
@@ -384,7 +354,7 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
 
   for (const item of records.items.values()) {
     const task = item.notion !== null ? taskOf(item) : undefined;
-    if (ownsItsTasks(workflow) && !fromAdoption.has(item.id) && /^wi-/.test(task?.brain_id ?? "") && task!.brain_id !== item.id) {
+    if (!fromAdoption.has(item.id) && /^wi-/.test(task?.brain_id ?? "") && task!.brain_id !== item.id) {
       if (openOps(records, item.id).some((op) => op.state === "in_flight")) continue;
       leaveToTheOther(records, item, task!.brain_id, now);
       routine.push({ kind: "taken_elsewhere", target: item.id, from: item.id, to: task!.brain_id });
@@ -449,17 +419,6 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
     }
   }
 
-  const pages = new Set([...records.items.values()].filter((item) => item.notion !== null).map((item) => item.notion.page.replaceAll("-", "")));
-  const outside = new Set((workflow.outside as string[]).map((page) => page.replaceAll("-", "")));
-  const adopted = new Set(((records.adoption?.map as Json[] | undefined) ?? []).filter((entry) => entry.origin.kind === "notion").map((entry) => String(entry.origin.key).replaceAll("-", "")));
-  for (const task of tasks) {
-    const page = task.page.replaceAll("-", "");
-    if (own !== undefined || task.factory === true) continue;
-    if (task.archived || task.in_trash || pages.has(page) || outside.has(page) || adopted.has(page) || (task.brain_id !== null && wiIds.has(task.brain_id))) continue;
-    const hint = typeof task.brain_id === "string" && /^(mtg|src)-/.test(task.brain_id) ? asked.action_item : "";
-    raise(needsYou("UNKNOWN_TASK", task.page, asked.unknown_task(task.title, hint), CHOICES.UNKNOWN_TASK!));
-  }
-
   const files = new Map(((snapshot.artifacts as Json[] | undefined) ?? []).map((entry) => [entry.id, entry.sha256]));
   for (const artifact of records.artifacts.values()) {
     const file = files.get(artifact.id);
@@ -494,7 +453,7 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
   workflow.needs_you = kept;
 
   const runnable = connected ? sortOps([...records.ops.values()].filter((op) => op.state === "pending" && !(op.kind === "update_task" && held(op.target)))).map((op) => op.id) : [];
-  return { routine, busy: [...busy].sort(), ops: runnable, unknown };
+  return { routine, busy: [...busy].sort(), ops: runnable };
 }
 
 export function resolve(records: Records, answers: Json[], config: Record<string, unknown>, now: Date): string[] {

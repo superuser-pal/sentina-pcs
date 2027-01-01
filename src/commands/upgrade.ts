@@ -40,6 +40,7 @@ import {
 import { listFiles, pruneEmpty, readOptionalBuffer, writeChanges, type Change } from "../lib/tree-files.ts";
 import { needsError, needsLines, uncheckedWarning, upgradeNeeds, yourVersionLines, yourVersions, type Needs } from "../lib/upgrade-needs.ts";
 import { waitForIndex } from "../lib/workflow-store.ts";
+import { workToMove, workToMoveLines } from "../lib/work-to-move.ts";
 import { RUNS_IGNORE } from "../lib/run-log.ts";
 import { backUp, clearFailedPush, copyNow, recordFailedPush } from "../lib/backup.ts";
 import { hookLine, hookWarnings, installSecretScanHook, scanStoppedMessage } from "../lib/secret-scan.ts";
@@ -482,6 +483,7 @@ export const upgradeCommand: Command = {
     const asks = memoryOpen && memory === undefined ? [{ kind: "claude-memory", question: say.claude_memory.question, answers: say.claude_memory.answers }] : [];
     const asked = asks.map(({ question, answers }) => [question, ...answers].join(" "));
     const yours = yourVersions(root, manifest!);
+    const work = workToMove(root, notes);
     const wouldAsk = wouldRefuse === "UPGRADE_NEEDS_YOU";
     warnings.push(...projectWarnings(reports));
     return {
@@ -491,7 +493,7 @@ export const upgradeCommand: Command = {
         skills: { from, to: { name: manifest!.name, version: manifest!.version }, retired, previous_cli: previousCli, competing, yours }, needs_you: needs.items,
         lint: { errors: lint.filter((x) => x.severity === "error").length, warnings: lint.filter((x) => x.severity === "warning").length }, notion_migrations: migrations, commit, pushed, secret_scan: secretScan,
         uncommitted, would_refuse: dryRun ? wouldRefuse : undefined,
-        projects: reports, asks, next: [...asked, ...nextLines(reports)] },
+        projects: reports, work_to_move: work, asks, next: [...asked, ...nextLines(reports)] },
       human: [
         say.files(written.length, dryRun, unchanged),
         ...(wouldRefuse !== null ? [say.would_stop(wouldAsk ? needsError(needs).human! : refusalText(wouldRefuse, operation, uncommitted, agreedRefusal))] : []),
@@ -499,6 +501,7 @@ export const upgradeCommand: Command = {
         ...yourVersionLines(yours),
         ...(wouldRefuse === null && uncommitted !== null && uncommitted.unrelated.length > 0 ? [leftAsTheyWere(uncommitted.unrelated.length)] : []),
         ...(hookLine(secretScan) === null ? [] : [hookLine(secretScan)!]),
+        ...workToMoveLines(work),
         `${notionMigrationsLine(product.root, migrations)}\n${projectsHuman(reports, asked)}`,
       ].join("\n"),
     };

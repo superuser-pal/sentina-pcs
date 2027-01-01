@@ -326,7 +326,7 @@ The headings that sit above a view (Objetivos, Personas, Organizaciones, Fábric
 | Commitments | Compromisos | Nota de voz |
 | Ideas to explore | Ideas por explorar | Nota de voz |
 | Transcript | Transcripción | Nota de voz |
-| The brain writes only inside its toggles: Project brief and Decision log, and Workflow or Repo tasks when you connect work or link a repo. | El cerebro escribe solo dentro de sus desplegables: Resumen del proyecto y Registro de decisiones, y Flujo de trabajo o Tareas del repo cuando conectas un trabajo o enlazas un repo. | Proyecto |
+| The brain writes only inside its toggles: Project brief and Decision log, and Repo tasks when you link a repo. | El cerebro escribe solo dentro de sus desplegables: Resumen del proyecto y Registro de decisiones, y Tareas del repo cuando enlazas un repo. | Proyecto |
 | Write here. | Escribe aquí. | Espacio nuevo |
 
 The published template's Nota de voz holds a meeting notes block and has no `[s1] Voice note` and no `Selection: Use in brain`: skip those two rows and add nothing. A brain reads a missing Selection line as «Usar en el cerebro». The Dominio template has no Mis notas: add nothing there either.

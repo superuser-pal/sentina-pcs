@@ -150,12 +150,20 @@ brain upgrade --json
       { "name": "acme-api", "path": "~/code/acme-api", "state": "upgraded", "reason": null, "message": null, "files": [ { "path": "AGENTS.md", "action": "updated" } ] },
       { "name": "old-site", "path": "~/code/old-site", "state": "unfinished", "reason": "path_missing", "message": "~/code/old-site doesn't exist or can't be read", "files": [] }
     ],
+    "work_to_move": [],
     "asks": [],
     "next": ["Commit what changed in each upgraded project.", "Folders linked with brain link alone aren't tracked by the upgrade: register them with brain repo add, or run brain link there again.", "Start fresh agent sessions in the brain and in every project: a session opened before the upgrade keeps the old instructions."]
   } }
 ```
 
 **Notion migrations newer than the template (0078, from 0.14.0; [setup.md](../setup.md) §9).** `notion_migrations.template_version` is `brain.json` `notion.template_version` (`null` when absent). `newer` lists the file names in the installed package's `notion/migrations/` that match `^[0-9]{4}-.+\.md$` and whose number is higher than it, sorted; `[]` when there is none; `null` when the version is unknown, since nothing can be compared. It is read only: upgrade never writes the version, and `--dry-run` reports the same. Human output adds one line after the files: `Notion: 2 migrations newer than your space: <product.path>/notion/migrations/0025-….md, …. Ask your agent to apply them ("apply the Notion migrations").` with the full paths (one migration is `Notion: 1 migration newer than your space: …`, in the singular); `Notion: your space has every migration (template 0024).` for `[]`; `Notion: template version unknown, so upgrade can't tell which migrations your space needs; ask your agent which ones apply (<product.path>/notion/migrations/).` for `null`.
+
+**Work to move (0.26.0, connected-workflows.md §3.6).** `work_to_move` lists each open workflow still tied to a Project or an Area, sorted by id: `{ "workflow", "folder", "state", "destination": { "id", "title" }, "say" }`. `title` is the note's, or its id when the note is gone, and `say` the words that move it, in the brain's language. Read only, at every upgrade and with `--dry-run` too; `[]` when there is none. A record that can't be read is passed over: `lint` names it. The human output has one line with the reason, then one for each:
+
+```text
+1 piece of work is still tied to a project or an area. Connected folders are Factories now, so nothing new is written there until you move it. What it has stays as it is.
+  acme-api (Acme website): say "move acme-api's work to its Factory"
+```
 
 `files` lists only the files created, updated, removed or skipped, sorted by path; `unchanged` counts the rest. `skills` (skills-delivery §6.3): `to` is the package snapshot; `retired` the retired skill names, sorted; `previous_cli` the old lock's `installed_by` when step 3a wrote over a valid lock, else `null`; `competing` per skills-delivery §5.2 for the package snapshot's skills, with warning `SKILLS_COMPETING` when non-empty (never a refusal). An immediate second upgrade with the same CLI reports `files: []`. `commit` is the short hash, or `null` when nothing was committed; `pushed` is `false` unless a push succeeded. `uncommitted` is as **Uncommitted work** below says (item 5). `--dry-run` adds `dirty` and `would_refuse` and reports `commit: null`, `pushed: false`.
 

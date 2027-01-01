@@ -37,7 +37,7 @@ Create a default page template for each database below. Each item "Heading: data
     tab "People": People where Projects contains this page, showing Name, Role.
 [Documents]     tab "Documents": Documents where Project is this page and Origin is not Report, sorted Last edited time descending, showing Name, Summary.
   Then, below the tabs block and outside it, a toggle heading 2 "Project brief" containing one empty paragraph and a toggle heading 2 "Decision log" containing one empty paragraph.
-  Then a gray paragraph: "The brain writes only inside its toggles: Project brief and Decision log, and Workflow or Repo tasks when you connect work or link a repo."
+  Then a gray paragraph: "The brain writes only inside its toggles: Project brief and Decision log, and Repo tasks when you link a repo."
 - Meetings:
   A gray callout containing a heading 3 "Before setting Ready", a divider, and the to-do items "Attendees linked", "Project linked", "Minutes follow the format", "Minutes checked and corrected", then a gray line "Check the minutes, fix them, then set Brain Status to Ready. Fixed them after the brain took them in? Set Ready again: it reads only what changed."
   A gray callout (the notice, decision 0055): "All subjects included unless marked Meeting only. Set Ready to confirm." followed by a gray line "Tick the quick follow-ups you've done: the ones left unticked become Tasks when you set Ready. To leave a subject out, open For the brain and change its line to Selection: Meeting only. To leave one item out, write Meeting only: at the start of its quote line there. Nothing is added to the brain until you set Ready."
