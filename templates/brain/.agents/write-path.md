@@ -5,7 +5,7 @@ The rules for every write in this brain. "This block" below is the rules block o
 
 ## Write path
 
-- **New knowledge** (meeting summary, person, decision, question) → `brain note new`. What the user says in their own words and asks to keep goes in as `reviewed` (`--user-stated`), never your paraphrase, a text they forward or a tool's output. Everything else lands as `draft`: an exact copy from the tool that owns it at once, the rest once shown, or unattended. The user's yes in the session reviews it, or they do in Notion.
+- **New knowledge** (meeting summary, person, decision, question) → `brain note new`. What the user says in their own words and asks to keep goes in as `reviewed` (`--user-stated`), never your paraphrase, a text they paste or forward or a tool's output. Everything else lands as `draft`: an exact copy from the tool that owns it at once, the rest once shown, or unattended. The user's yes in the session reviews it, or they do in Notion.
 - **A change to an existing note** (fact update, addition, supersession, contradiction, merge) → `brain proposal new`. The user decides it in the agent session; `brain apply` makes the change.
 - **A new note that replaces an old one**: write the new note with `brain note new`, then a `supersede` proposal; the old note changes only when the user approves.
 - **A new decision or question for a meeting that already exists**: a `new_item` proposal.

@@ -1385,7 +1385,7 @@ An unattended run writes only what its own operation writes (the trust rule "The
 |---|---|
 | The block's table is §17.1's | `tests/where-things-go.test.mjs`: the block's and §17.1's tables name the same databases |
 | Every database of the design has its line (0134 §7) | the same test: each database of `notion/manifest.json` that isn't retired is named in §17.1's table or in §17.2's |
-| The block holds at most 2,656 words, its own length (0196 §4): the eleven rules and what a session needs before it writes. A longer one needs its reason in a decision | `scripts/word-budget.mjs`'s `BLOCK_CAP`, checked by `tests/scripts-word-budget.test.mjs` with the baseline and by `tests/where-things-go.test.mjs`: it fails at 2,657 |
+| The block holds at most 2,654 words, its own length (0196 §4): the eleven rules and what a session needs before it writes. A longer one needs its reason in a decision | `scripts/word-budget.mjs`'s `BLOCK_CAP`, checked by `tests/scripts-word-budget.test.mjs` with the baseline and by `tests/where-things-go.test.mjs`: it fails at 2,655 |
 | The block says each thing once | the reviewer: "Know where things go" and the Notion half of trust rule 7 are gone |
 | Behaviour in a session | the scenarios `r-where-task`, `r-where-keep`, `r-where-save`, `r-where-offer` and the restraint scenarios `r-where-later`, `r-where-nothing`, `r-where-maybe`, `r-where-mixed` (`since: "0.23.0"`, Claude Code and Codex) |
 | A Session Document is never read for an answer | `tests/session-document.test.ts` |
