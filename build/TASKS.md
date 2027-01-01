@@ -730,6 +730,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **From CC-780:** no description changed. "I no longer approve Monthly report" («ya no apruebo el proceso Informe mensual») and "approve this process" («aprueba este proceso») are for `ultimate-assistant`'s body, in its tasks for the AI. The description of the skill that keeps them gains them here.
 **From CC-784:** no description changed. "Make my private copy" («haz mi copia privada») and "go on without it" («sigue sin ella») are in `brain-setup`'s body. The description of the skill that keeps them gains the first one here: after setup it is said on any day.
 **From CC-781:** no description changed, and three are now untrue. `brain-workflow`'s says "as a Factory or on a Project or Area": a connected folder is always a Factory; it has "move this work to its Factory", and gains "connect this folder" («conecta esta carpeta»). `brain-workflow-adopt`'s says "already under the Project or Area": a Factory's. `brain-repos`'s offers "its Factory in Notion and connecting its work" as two things: it is one now.
+**Not proven (2027-01-01):** whether the twelve skills start as often as the nineteen did. The comparison with CC-785's run wasn't made, by the author's decision, for its cost ([0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md)). The phrases were only checked on paper: each of 0.25.0's is in exactly one description, but for the kinds that `tests/twelve-skills.test.mjs` names. CC-817 has the comparison.
 **Acceptance:**
 - [ ] A weekly review scheduled on 0.25.0 runs after the upgrade, on macOS and Windows.
 - [ ] A linked folder holds the new skills and none of the old, also after CC-772's step back.
@@ -1260,7 +1261,7 @@ Post-beta candidates under [0170](../decisions/0170-narrow-0-23-0-and-move-four-
 
 | Reference | Work | Prerequisite |
 |---|---|---|
-| CC-817 | Compare skill selection with the 0.25.0 baseline | After 0.26.0, with the author’s permission for the agent runs (0202) |
+| CC-817 | Compare skill selection with the 0.25.0 baseline | The author's yes to the cost of the agent runs (0202). Not a gate of 0.26.0 |
 | CC-461 follow-up | Scheduled app pulls | Recheck unattended connector access in both agents on macOS and Windows |
 | CC-406 to CC-408, U-49 | Obsidian as an optional reading room | Recheck setup and links before the contract. U-49 follows delivery |
 | CC-498 | Offer a wrap-up once | Contract, then skill and scenarios for both agents |
@@ -1271,8 +1272,9 @@ Post-beta candidates under [0170](../decisions/0170-narrow-0-23-0-and-move-four-
 ### CC-817 · Compare skill selection with the 0.25.0 baseline · `todo`
 **Release:** Unscheduled (after 0.26.0)
 **Changelog:** development only: compare which skill each baseline phrase starts in Claude Code and Codex.
-**Output:** [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md). With the author's permission for the agent runs, use [the CC-785 comparison](../eval/skills-0.26/README.md#compare-two-packages) and record both packages, agents and model versions.
-**Acceptance:** report the results against the 0.25.0 baseline of 114 of 114 in Claude Code and 100 of 114 in Codex. Name each changed or missed route and record its follow-up.
+**Output:** [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md). When the author says yes to the cost, run the phrases of the nine changed skills (54 of the 114) with the existing runner, `--skills` naming them, as [the CC-785 comparison](../eval/skills-0.26/README.md#compare-two-packages) says, and record both packages, agents and model versions.
+It is not a gate of 0.26.0.
+**Acceptance:** report the results against the same 54 phrases in [0.25.0's run](../eval/skills-0.26/RESULTS.md), in Claude Code and Codex. Name each changed or missed route and record its follow-up.
 
 ### Scheduled app pulls
 
