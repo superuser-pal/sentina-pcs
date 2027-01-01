@@ -1117,7 +1117,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A step by hand that nothing waits for can be closed as left, with no undo, and the migration ends. A step of part D run again adds no view twice, and its undo takes out only what it added.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-818 · A Factory's progress in Notion, and excluded values stay hidden · `in progress`
+### CC-818 · A Factory's progress in Notion, and excluded values stay hidden · `done` (#993)
 **Release:** 0.26.0
 **Changelog:** A connected folder's plan stays in the folder, and its page in Notion shows the progress, which the brain writes itself with your Notion token. A value an undo put back is hidden too when you exclude its source later.
 **Output:** two answers of the author on 2027-01-01, spec first. **Plans:** [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md), `spec/connected-workflows.md` §8.4, §9.1 and §11, and `spec/cli/factory.md`. The Overview existed, with its refresh at the end of a session and at a catch-up, but the agent typed it: `brain factory overview --publish` writes and records it. Adoption takes only tasks already in Notion, and its refusal says where progress is seen and how to ask what is left. **#951, item 53:** `spec/eligibility.md` §9.5 and `spec/cli/sync-edits.md`. An undo puts a fact back as the entry it was, with its source, so a later exclusion hides it.
