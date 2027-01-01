@@ -91,7 +91,6 @@ function everyWarning(): AttentionInput {
     changedHook: { path: ".git/hooks/pre-commit", digest: "d1" },
     repos: [{ name: "acme-api", path: "/gone/acme-api", found: false }],
     tasksStatusNote: statusTexts.all.en.tasks_status("Won't Do", "2026-12-01T12:00:00Z"),
-    packs: [],
     captures: ["one.md", "two.md"],
     orphanedTasks: [{ key: "k1", note: "per-3h8w2n6c", title: null, kept: null }],
     briefs: [{ id: "prj-5v8k2m7c", type: "project", title: "Acme website", reason: "WRITE_REFUSED", notion_code: null }],

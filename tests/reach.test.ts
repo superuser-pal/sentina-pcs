@@ -9,9 +9,8 @@ import { passageHash } from "../src/lib/selection.ts";
 import { buildPlan, parseSnapshot, render } from "../src/lib/sync.ts";
 import { Workspace } from "../src/lib/workspace.ts";
 import { areaPage, areaRow, daysAgo, area, meeting, note, project, projectPage, projectRow, snapshot, task, world } from "./assistant-world.ts";
-import { AREA, INPUT, PROJECT, put } from "./answers-world.ts";
+import { AREA, INPUT, PROJECT, answersWorld, put } from "./answers-world.ts";
 import { agreeAllNotes, brain as cli, withPassages } from "./helpers.ts";
-import { ask, desktopWorld, refused } from "./mcp-world.ts";
 import { plan, runWeek } from "./weekly-world.ts";
 
 const NOW = "2026-12-10T09:00:00Z";
@@ -61,8 +60,7 @@ const silent = (value: unknown, what: string) => {
 };
 
 async function kept(context: TestContext, marked = true) {
-  const desktop = await desktopWorld(context);
-  const { dir } = desktop;
+  const { dir } = await answersWorld(context);
   const reach = marked ? { reach: "local" } : {};
   const common = { lifecycle: "reviewed", ...dates, ...reach };
   await put(dir, PRICE_PATH, { id: PRICE, type: "decision", title: "The narwhal price", summary: "The narwhal price is 90k.", assessment: "accepted", date: "2026-12-04", area: AREA, projects: [PROJECT], aliases: ["website launch"], ...common }, "## Decision\nThe narwhal price is 90k for the website launch.\n");
@@ -75,7 +73,7 @@ async function kept(context: TestContext, marked = true) {
   await put(dir, "knowledge/references/launch-notes.md", { id: LAUNCH, type: "reference", title: "Launch notes", summary: "How we launch.", lifecycle: "reviewed", origin: "learned", area: AREA, projects: [PROJECT, SIDE], ...dates }, "Start from [The narwhal price](../decisions/narwhal-price.md).\n");
   await edit(dir, PROJECT_PATH, (a) => { a.people = [...a.people, NADIA]; }, (body) => `${body}\nRests on [The narwhal price](../../${PRICE_PATH}).\n`);
   await databases(dir);
-  return desktop;
+  return { dir };
 }
 async function databases(dir: string): Promise<void> {
   const config = JSON.parse(await read(dir, "brain.json"));
@@ -84,36 +82,6 @@ async function databases(dir: string): Promise<void> {
 }
 const payloads = async (dir: string, id: string) => render(await Workspace.open(await openBrain({ brainFlag: dir, env: {} })), new Date(NOW), [id]).items;
 const mark = (dir: string, path: string) => edit(dir, path, (a) => { a.reach = "local"; });
-
-test("the five tools never show, count or name a local note, and a shared note that links to it reads \"a note\"", async (context) => {
-  const { dir } = await kept(context);
-  const plain = await kept(context, false);
-  const visible = await ask(plain.dir, "search_brain", { question: "narwhal price" });
-  assert.match(JSON.stringify(visible), SECRET, "the same note without the mark is found");
-
-  for (const question of ["narwhal price", "90k", "website launch", "Nadia", "open plan"]) silent(await ask(dir, "search_brain", { question }), question);
-  const found = await ask(dir, "search_brain", { question: "open plan" });
-  assert.match(JSON.stringify(found), new RegExp(OPEN));
-  const shared = await ask(dir, "read_note", { note_id: OPEN });
-  silent(shared, "a shared note that links to it");
-  assert.match(JSON.stringify(shared), /as in a note/);
-  silent(await ask(dir, "list_current_work"), "current work");
-  assert.match(JSON.stringify(await ask(plain.dir, "list_current_work")), SECRET);
-  for (const id of [PROJECT, AREA]) silent(await ask(dir, "get_current_state", { note_id: id }), `the state of ${id}`);
-  silent(await ask(dir, "capture", { title: "The narwhal price", text: "Is the website launch price 90k?", capture_key: "near-one" }).then(({ title: _title, ...reply }) => reply), "near notes");
-});
-
-test("a direct read is refused explicitly, with no title or cause, past reads included, and writes nothing", async (context) => {
-  const { dir } = await kept(context);
-  const before = (await readdir(dir, { recursive: true })).sort();
-  for (const [name, args] of [["read_note", { note_id: PRICE }], ["read_note", { note_id: PRICE, historical: true }], ["read_note", { note_id: FILE }], ["get_current_state", { note_id: SIDE }]] as const) {
-    const reply = await refused(dir, name, args);
-    assert.match(JSON.stringify(reply), /NOTE_WITHHELD/, name);
-    assert.match(JSON.stringify(reply), /not_eligible/);
-    assert.doesNotMatch(JSON.stringify(reply), /narwhal|reach|local/i);
-  }
-  assert.deepEqual((await readdir(dir, { recursive: true })).sort(), before);
-});
 
 const WAYS = [
   PRICE, `_${PRICE}_`, `"${PRICE.toUpperCase()}".`, "text:narwhal", PAGE(1), PAGE(1).replaceAll("-", ""),
@@ -125,7 +93,7 @@ const WAYS = [
   "narwhal plans (old).md", "../decisions/narwhal%20plans%20(old).md", `[${PRICE}](open-plan.md)`, "![narwhal-price.md](../decisions/open-plan.md)",
 ];
 
-test("an id, a path or a file name typed in any text field of a shared note becomes \"a note\", in Notion and in the tools (§18.6)", async (context) => {
+test("an id, a path or a file name typed in any text field of a shared note becomes \"a note\", in Notion (§18.6)", async (context) => {
   const { dir } = await kept(context);
   await edit(dir, PRICE_PATH, (a) => { a.notion = PAGE(1); });
   await put(dir, "knowledge/decisions/narwhal plans (old).md", { id: "dec-cccc0008", type: "decision", title: "Narwhal plans", summary: "Old.", lifecycle: "reviewed", assessment: "accepted", date: "2026-12-04", ...dates, reach: "local" }, "Old.\n");
@@ -135,10 +103,6 @@ test("an id, a path or a file name typed in any text field of a shared note beco
     silent([item!.properties, item!.body], `Notion: ${way}`);
     assert.match(item!.body!, /Plain .*a note.* words/s, way);
     assert.match(item!.body!, /Last line\./);
-    const reply = await ask(dir, "read_note", { note_id: LAUNCH });
-    silent(reply, `read_note: ${way}`);
-    assert.match(reply.text, /Last line\./);
-    silent(await ask(dir, "search_brain", { question: "launch start plain words" }), `search_brain: ${way}`);
   }
 });
 
@@ -153,65 +117,18 @@ test("a file name a shared note has too, and ordinary words, stay as they are; t
   assert.match(item!.body!, /; a note\s*$/);
 });
 
-test("a passage mark is taken out once its source is local", async (context) => {
-  const { dir } = await kept(context);
-  const live = "The vendor stays Acme.";
-  await edit(dir, OPEN_PATH, (a) => { a.lineage_cleared = [INPUT]; }, () => `${live} ^[src-ex2a3b4c#¶1:${passageHash(live)}] Then rest.\n`);
-  const text = async () => (await ask(dir, "read_note", { note_id: OPEN })).text.trimEnd();
-  assert.equal(await text(), `${live} ^[src-ex2a3b4c#¶1:${passageHash(live)}] Then rest.`);
-  await mark(dir, "sources/notion/2026-12-01-vendor-extract-v2.md");
-  assert.match(await text(), /^The vendor stays Acme\. +Then rest\.$/);
-});
-
-test("no reply gives a local note's id as replaced or replacing, and an old note isn't shown as current", async (context) => {
-  const { dir } = await kept(context);
-  await edit(dir, OPEN_PATH, (a) => { a.relations = [{ type: "supersedes", target: PRICE }, { type: "supersedes", target: "dec-2p9f6h1r" }]; });
-  assert.deepEqual((await ask(dir, "read_note", { note_id: OPEN })).supersedes, ["dec-2p9f6h1r"]);
-  await edit(dir, OPEN_PATH, (a) => { a.relations = [{ type: "superseded_by", target: PRICE }]; a.assessment = "superseded"; a.lifecycle = "archived"; a.valid_until = "2026-12-05"; });
-  for (const reply of [await ask(dir, "read_note", { note_id: OPEN }), await ask(dir, "search_brain", { question: "open plan" })]) silent(reply, "superseded_by");
-  const old = await ask(dir, "read_note", { note_id: OPEN });
-  assert.deepEqual([old.superseded_by, old.supersedes, old.lifecycle, old.assessment], [undefined, undefined, "archived", "superseded"]);
-});
-
 test("a second file with a local note's id, and a local note with a broken schema, are kept in too", async (context) => {
   const { dir } = await kept(context);
   await put(dir, "knowledge/decisions/second-narwhal.md", { id: PRICE, type: "decision", title: "Second narwhal", summary: "Narwhal again.", lifecycle: "reviewed", assessment: "accepted", date: "2026-12-04", ...dates }, "Narwhal again.\n");
   await put(dir, "knowledge/decisions/broken-narwhal.md", { id: "dec-cccc0010", type: "decision", title: "Broken narwhal", lifecycle: "nonsense", date: 7, projects: "none", notion: PAGE(10), reach: "local" }, "Broken narwhal.\n");
   await edit(dir, "knowledge/references/launch-notes.md", () => {}, () => "See `../decisions/second-narwhal.md`, [this](../decisions/broken-narwhal.md) and dec-cccc0010.\n");
-  for (const question of ["narwhal again", "broken narwhal", "launch notes"]) silent(await ask(dir, "search_brain", { question }), question);
-  silent(await ask(dir, "read_note", { note_id: LAUNCH }), "the note that names them");
-  for (const id of [PRICE, "dec-cccc0010"]) assert.match(JSON.stringify(await refused(dir, "read_note", { note_id: id })), /NOTE_WITHHELD/);
   silent((await changed(dir)).items, "the render");
-  await ok(dir, ["pack", "chatgpt"]);
-  for (const name of await readdir(join(dir, "packs"))) silent(await read(dir, join("packs", name)), name);
-});
 
-test("a mark added between two calls holds on the next one", async (context) => {
-  const { dir } = await kept(context, false);
-  assert.match(JSON.stringify(await ask(dir, "read_note", { note_id: PRICE })), /90k/);
-  await mark(dir, PRICE_PATH);
-  assert.match(JSON.stringify(await refused(dir, "read_note", { note_id: PRICE })), /NOTE_WITHHELD/);
-  assert.doesNotMatch(JSON.stringify(await ask(dir, "search_brain", { question: "narwhal price" })), /90k|cccc0001/);
-});
-
-test("a mark added between two parts of one read: the next part is refused and says to read again", async (context) => {
-  const { dir } = await kept(context, false);
-  const long = (path: string) => edit(dir, path, () => {}, (body) => `${body}\n${"Plain words about the plan. ".repeat(3000)}\n\n## Later\nAs in [The narwhal price](narwhal-price.md).\n`);
-  await long(OPEN_PATH);
-  await long(PRICE_PATH);
-  const [shared, own] = [await ask(dir, "read_note", { note_id: OPEN }), await ask(dir, "read_note", { note_id: PRICE })];
-  await mark(dir, PRICE_PATH);
-  for (const [first, code] of [[shared, "ANSWER_CHANGED"], [own, "NOTE_WITHHELD"]] as const) {
-    const reply = await refused(dir, "read_note", first.next.arguments);
-    assert.ok(JSON.stringify(reply).includes(code), JSON.stringify(reply));
-    assert.doesNotMatch(JSON.stringify(reply), /narwhal/i);
-  }
 });
 
 test("a value the schema doesn't know hides the note too, and lint reports it", async (context) => {
   const { dir } = await kept(context, false);
   await edit(dir, PRICE_PATH, (a) => { a.reach = "everyone"; });
-  assert.match(JSON.stringify(await refused(dir, "read_note", { note_id: PRICE })), /NOTE_WITHHELD/);
   const lint = await run(dir, ["lint"]);
   assert.ok(lint.json.data.issues.some((issue: any) => issue.path === PRICE_PATH && JSON.stringify(issue).includes("reach")), lint.stdout);
 });
@@ -225,20 +142,12 @@ test("the agent in a session still searches and reads it", async (context) => {
 test("the mark never makes a withheld note readable", async (context) => {
   const { dir } = await kept(context);
   const path = "knowledge/decisions/2026-12-01-quokka-budget.md";
-  const before = await ask(dir, "read_note", { note_id: "dec-bbbb0001" });
-  const search = await ask(dir, "search_brain", { question: "quokka" });
+  const before = await ok(dir, ["query", "--read", "dec-bbbb0001"]);
+  const search = await ok(dir, ["query", "--candidates", "quokka"]);
   await mark(dir, "sources/notion/2026-12-01-vendor-extract-v1.md");
   await mark(dir, path);
-  assert.doesNotMatch(JSON.stringify([before, search, await ask(dir, "search_brain", { question: "quokka" })]), /quokka budget is/i);
+  assert.doesNotMatch(JSON.stringify([before, search, await ok(dir, ["query", "--candidates", "quokka"])]), /quokka budget is/i);
   assert.doesNotMatch(JSON.stringify(await ok(dir, ["query", "--read", "dec-bbbb0001"])), /quokka budget is/i);
-});
-
-test("both forms of a pack leave it out, and don't count it", async (context) => {
-  const { dir } = await kept(context);
-  await put(dir, "memories/2026/12/narwhal.md", { id: "mem-cccc0007", type: "memory", title: "Narwhal rule", summary: "Say narwhal first.", lifecycle: "reviewed", scope: "general", confidence: "verified", origin: "x", sources: ["agent:claude-code/2026-12-01-session"], ...dates, reach: "local" }, "Rule.\n");
-  const reply = await ok(dir, ["pack", "chatgpt"]);
-  silent(reply, "the reply");
-  for (const name of await readdir(join(dir, "packs"))) silent(await read(dir, join("packs", name)), name);
 });
 
 test("sync render creates and updates nothing for a local note, and no other page names it", async (context) => {
@@ -282,17 +191,6 @@ test("once recorded, a page with a hidden link has nothing left to send, and an 
   const [correction] = cleared.corrections.filter((entry: any) => entry.field === "people");
   assert.ok((correction!.value as string[]).includes(NADIA), JSON.stringify(cleared.corrections));
   assert.equal((correction!.value as string[]).includes("per-3h8w2n6c"), false);
-});
-
-test("a long shared note read in parts never shows the local note in a later part", async (context) => {
-  const { dir } = await kept(context);
-  await edit(dir, OPEN_PATH, () => {}, (body) => `${body}\n${"Plain words about the plan. ".repeat(3000)}\n\n## Later\nAs in [The narwhal price](narwhal-price.md).\n`);
-  let part = await ask(dir, "read_note", { note_id: OPEN });
-  const parts = [part];
-  while (part.next !== undefined) { part = await ask(dir, "read_note", part.next.arguments); parts.push(part); }
-  assert.ok(parts.length > 1);
-  silent(parts, "every part");
-  assert.match(part.text, /As in a note/);
 });
 
 test("a meeting that began in Notion gets its Brain Status and nothing else", async (context) => {

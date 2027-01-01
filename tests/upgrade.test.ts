@@ -36,7 +36,8 @@ test("a brain last installed before 0.25.0 refuses opening and upgrading in its 
   const config = join(target, "brain.json");
   const agents = join(target, "AGENTS.md");
   const lock = JSON.parse(await readFile(pin, "utf8"));
-  const settings = JSON.parse(await readFile(config, "utf8"));
+  const original = await readFile(config, "utf8");
+  const settings = JSON.parse(original);
   for (const language of ["en", "es"]) {
     await writeFile(pin, JSON.stringify({ ...lock, installed_by: "0.24.0" }));
     await writeFile(config, JSON.stringify({ ...settings, settings: { ...settings.settings, language } }));
@@ -52,6 +53,7 @@ test("a brain last installed before 0.25.0 refuses opening and upgrading in its 
     assert.equal(await git(target, ["status", "--short", "--untracked-files=all"]), " M brain.json\n M skills.lock.json\n");
   }
   await writeFile(pin, JSON.stringify({ ...lock, installed_by: "0.25.0" }));
+  await writeFile(config, original);
   const opened = await brain(["upgrade", "--brain", target, "--dry-run", "--json"], root);
   assert.equal(opened.code, 0, opened.stdout);
 });
