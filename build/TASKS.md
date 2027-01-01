@@ -720,9 +720,9 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 
 ### CC-786 · Twelve skills · `done` (#989)
 **Release:** 0.26.0
-**Changelog:** 12 skills instead of 19. The phrases you use stay the same.
-**Live-only:** the phrases of CC-785 on the twelve skills, in both agents ([how](../eval/skills-0.26/README.md#compare-two-packages)), before the merge if the author says yes to its cost; `r-forget-spanish` and the forget scenario: after "forget", the reply says both things of item 140, in both agents and in Spanish; a Word file named in a session, and one in a linked repo, taken in with the real MarkItDown.
-**Output:** [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3, `spec/skills-delivery.md` first. The schedule and the linked folders move with the upgrade. The three pages in Skills, in both languages. **Item 74 of #901:** the skill gives a command form for a Word file the user names, and for one in a linked repo. **Item 140 of #901,** one of 0.25.0's two known gaps, is here because it is in the same skills: after "forget", the reply says that a note drawn from the email can still repeat its text, and that the note's own file stays, archived. It stays in the release even if a merge leaves. If trial 4 failed, 14 skills.
+**Changelog:** 12 skills instead of 19.
+**Live-only:** `r-forget-spanish` and the forget scenario: after "forget", the reply says both things of item 140, in both agents and in Spanish; a Word file named in a session, and one in a linked repo, taken in with the real MarkItDown.
+**Output:** [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3 as amended by [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md), `spec/skills-delivery.md` first. The schedule and the linked folders move with the upgrade. The three pages in Skills, in both languages. **Item 74 of #901:** the skill gives a command form for a Word file the user names, and for one in a linked repo. **Item 140 of #901,** one of 0.25.0's two known gaps, is here because it is in the same skills: after "forget", the reply says that a note drawn from the email can still repeat its text, and that the note's own file stays, archived. It stays in the release even if a merge leaves. If trial 4 failed, 14 skills.
 **From CC-772:** no skill's description says "take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0»), since CC-785 is measuring them. It is in `brain-notion-change`'s body; the description of the skill that keeps it gains the phrase here.
 **From CC-778:** "what has no place?" («¿qué no tiene lugar?») is in the bodies of `brain-catch-up` and `ultimate-assistant`. `ultimate-assistant`'s description has "place them"; the description of the skill that keeps the question gains "what has no place?" here.
 **From CC-768:** no description changed. "Take in my changes without asking" («toma mis cambios sin preguntar»), "ask me before you take in my changes" («pregúntame antes de tomar mis cambios») and "undo 3" («deshaz 3») are in `brain-sync`'s body. Here the description of the skill that keeps them gains them, and says that the user's edits are taken in or asked about: today `brain-sync`'s says that they are queued "as corrections to ask in the session", and `brain-catch-up`'s "as corrections to ask".
@@ -731,7 +731,6 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **From CC-784:** no description changed. "Make my private copy" («haz mi copia privada») and "go on without it" («sigue sin ella») are in `brain-setup`'s body. The description of the skill that keeps them gains the first one here: after setup it is said on any day.
 **From CC-781:** no description changed, and three are now untrue. `brain-workflow`'s says "as a Factory or on a Project or Area": a connected folder is always a Factory; it has "move this work to its Factory", and gains "connect this folder" («conecta esta carpeta»). `brain-workflow-adopt`'s says "already under the Project or Area": a Factory's. `brain-repos`'s offers "its Factory in Notion and connecting its work" as two things: it is one now.
 **Acceptance:**
-- [ ] CC-785's phrases start the right skill as often as before, in both agents, on `claude-opus-5-6` and `gpt-6.3-astra` by name, [as its run had](../eval/skills-0.26/README.md#compare-two-packages): 114 of 114 in Claude Code and 100 of 114 in Codex. A merge that doesn't is taken out, and the row says which.
 - [ ] A weekly review scheduled on 0.25.0 runs after the upgrade, on macOS and Windows.
 - [ ] A linked folder holds the new skills and none of the old, also after CC-772's step back.
 - [ ] A skill the user made their own is kept and named.
@@ -1260,12 +1259,19 @@ Post-beta candidates under [0170](../decisions/0170-narrow-0-23-0-and-move-four-
 
 | Reference | Work | Prerequisite |
 |---|---|---|
+| CC-817 | Compare skill selection with the 0.25.0 baseline | After 0.26.0, with the author’s permission for the agent runs (0202) |
 | CC-461 follow-up | Scheduled app pulls | Recheck unattended connector access in both agents on macOS and Windows |
 | CC-406 to CC-408, U-49 | Obsidian as an optional reading room | Recheck setup and links before the contract. U-49 follows delivery |
 | CC-498 | Offer a wrap-up once | Contract, then skill and scenarios for both agents |
 | CC-565 | Save a prepared project fact once from Inbox receipts ([0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §4) | A record from Notion, or a confirmation of the product's own, that proves the approval was yours |
 | 0181 §2 | Convert a Notion space from one language to the other | A user who asks for it. No row yet |
 | CC-626, CC-627 | Save this chat, from Claude and ChatGPT ([0166](../decisions/0166-save-this-chat-a-short-handoff-you-approve-once.md)) | Check what each app can do, then the contract, planned again: the local server it was to use leaves in 0.26.0 ([0194](../decisions/0194-what-leaves-in-0-26-0.md) §3). In Claude Code and Codex it shares CC-498's side |
+
+### CC-817 · Compare skill selection with the 0.25.0 baseline · `todo`
+**Release:** Unscheduled (after 0.26.0)
+**Changelog:** development only: compare which skill each baseline phrase starts in Claude Code and Codex.
+**Output:** [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md). With the author's permission for the agent runs, use [the CC-785 comparison](../eval/skills-0.26/README.md#compare-two-packages) and record both packages, agents and model versions.
+**Acceptance:** report the results against the 0.25.0 baseline of 114 of 114 in Claude Code and 100 of 114 in Codex. Name each changed or missed route and record its follow-up.
 
 ### Scheduled app pulls
 

@@ -744,7 +744,7 @@ Where it runs: `npm test` (its `pretest`) and `npm run build` (so `prepack`) wit
 
 ### 9.15 Twelve skills instead of nineteen (CC-786, 0.26.0)
 
-[0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3. **Every phrase of 0.25.0's 19 skills still works.** Only the folder it opens changes.
+[0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3 as amended by [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md). The table maps the 0.25.0 prompts to their destinations. The live comparison of skill selection is deferred to CC-817.
 
 **What a request reads gets no longer.** A merged skill's `SKILL.md` says what all its requests share and names one reference for each, so a review doesn't read how to adopt a plan. For each request, the rules block, `SKILL.md` and the reference it names add up to no more words than in 0.25.0, by more than the phrase that was added here (`tests/twelve-skills.test.mjs`).
 
