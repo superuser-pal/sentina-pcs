@@ -225,7 +225,7 @@ const same = (a: unknown, b: unknown): boolean => isDeepStrictEqual(a ?? null, b
 
 function heldShown(workspace: Workspace, one: One, context: Context): string {
   const held = holds(workspace, one);
-  const shown = one.proposal === undefined ? shownLifecycle(workspace, workspace.get(one.target)!, String(held), one.came as string, context) : shownEdit(workspace, { ...shownProposal(one.proposal, workspace, context).attributes, before: held ?? null }, context);
+  const shown = one.proposal === undefined ? shownLifecycle(workspace, workspace.get(one.target)!, String(held), one.came as string, context) : shownEdit(workspace, shownProposal({ ...one.proposal, attributes: { ...one.proposal.attributes, before: held ?? null } }, workspace, context).attributes, context);
   return shown.quoted.brain;
 }
 
