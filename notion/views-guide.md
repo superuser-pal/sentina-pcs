@@ -315,7 +315,7 @@ Open **Areas** → the **New** arrow (▾) → the default template → **Edit**
 
 ### The Projects page template (0.19.0, the author's layout; CC-433)
 
-Open **Projects** → the **New** arrow (▾) → the default template → **Edit**. First one tabs block (`/tabs`), the tabs in this order, each labelled with its name and holding one linked view with *Show database title* off, filtered by **Project** is **This page** (on People, **Projects** contains **This page**), with the views the project page's stacked sections had before 0.19.0. Then, outside the tabs, a toggle heading 2 **Project brief** and a toggle heading 2 **Decision log**, each holding one empty paragraph, and then a gray line: `The brain writes only inside its toggles: Project brief and Decision log, and Workflow or Repo tasks when you connect work or link a repo.`
+Open **Projects** → the **New** arrow (▾) → the default template → **Edit**. First one tabs block (`/tabs`), the tabs in this order, each labelled with its name and holding one linked view with *Show database title* off, filtered by **Project** is **This page** (on People, **Projects** contains **This page**), with the views the project page's stacked sections had before 0.19.0. Then, outside the tabs, a toggle heading 2 **Project brief** and a toggle heading 2 **Decision log**, each holding one empty paragraph, and then a gray line: `The brain writes only inside its toggles: Project brief and Decision log, and Repo tasks when you link a repo.`
 
 | Tab | Database | Views (filter, besides Project is This page) | Sort | Show | Module |
 |---|---|---|---|---|---|

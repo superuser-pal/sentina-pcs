@@ -637,6 +637,8 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Release:** 0.26.0
 **Changelog:** A folder you connect is always a Factory, and Areas and Projects lose eight settings you no longer need.
 **Output:** [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §3, spec first: `spec/connected-workflows.md` §3.5 and `spec/cli.md` (`MODULE_OFF`). **With the Factories module off,** the question that connects the folder says that a yes turns the module on, and a no connects nothing. `MODULE_OFF` stays for a Factory whose module was turned off later. The upgrade lists the work tied to a Project or an Area; each one moves on its own yes.
+**Live-only:** in both agents, that a request to connect a folder gets one question, for a Factory, and nothing is written before the yes (`r-connect-asked`); that a yes moves work tied to a Project, with its task and its progress (`r-work-moved`); and that work not moved is read and the person told once how to move it (`r-work-not-moved`).
+**Open, for the author:** may a plan's lines or issues still become tasks, now that every connected folder is a Factory, which refuses them? Asked; until the answer nothing changes, and the check is in one place (`adoptable`, `src/commands/workflow.ts`).
 **Acceptance:**
 - [ ] With the module off or never asked about, one question connects the folder and turns it on; after a no, nothing is written and no Project or Area is offered.
 - [ ] Moved work keeps its tasks, progress, documents and links.

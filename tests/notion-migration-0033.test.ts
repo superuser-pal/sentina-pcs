@@ -109,7 +109,7 @@ test("the Spaces' tabs: no Questions or Risks in Tasks, Done and no Factories in
   assert.match(await read("spec/schema.md"), /- `kind` \(0099 §4, from 0\.16\.0\): a select property with the options Task, Question and Risk/);
 });
 
-test("B1 rewrites only the old gray line, in place, from the texts migrations 0003 and 0015 wrote, to the design's line", async () => {
+test("B1 rewrites only the old gray line, in place, from the texts migrations 0003 and 0015 wrote, to the line the design had until 0.26.0", async () => {
   const b1 = between(await read(MIGRATION), "### B1 · ", "\n## Part C");
   const m0003 = await read("notion/migrations/0003-look-pass.md");
   const m0015 = await read("notion/migrations/0015-workflow-settings-on-projects-and-areas.md");
@@ -120,7 +120,7 @@ test("B1 rewrites only the old gray line, in place, from the texts migrations 00
   assert.ok(m0015.includes(olds[2]!), "(c) is 0015's line");
   const current = "The brain writes only inside its toggles: Project brief and Decision log, and Workflow or Repo tasks when you connect work or link a repo.";
   assert.ok(b1.includes(`\`${current}\``));
-  assert.ok((await read("docs/notion-space-design.md")).includes(current));
+  assert.ok((await read("docs/notion-space-design.md")).includes(current.replace("Workflow or Repo tasks when you connect work or link a repo", "Repo tasks when you link a repo")));
   for (const old of olds) assert.ok(old.startsWith("Brief and Decision log") || old.startsWith("The brain writes only inside its toggles: Brief and Decision log"));
   assert.ok(!current.startsWith("The brain writes only inside its toggles: Brief and Decision log"), "the current line is never matched");
   assert.match(b1, /`PATCH \/v1\/blocks\/\{id\}`/);
