@@ -456,6 +456,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-811 · A date with a time comes in, and a link you took out of a brief stays out · `in progress`
 **Release:** 0.26.0
 **Changelog:** A project whose date has a time of day in Notion comes in like the others. A link you took out of a brief before the update isn't put back without asking.
+**Live-only:** a project date and a goal's Deadline typed with a time of day in the test space, late in the evening, come in as the day the person typed: the offset Notion gives a time back with isn't recorded in this repo.
 **Output:** #951, items 44 and 46. **44:** the brain takes the day and the time stays in Notion; the first list says so for that project before the yes. **46:** at the first write of a page from before 0.26.0, the brain asks about each of its links that the page no longer has, or that points elsewhere. **Found in the reviews of CC-768:** a text told later is made again with the exclusions of that moment, and a line says `a value you excluded` only when the old value may come from what was excluded.
 **Acceptance:**
 - [ ] A project date with a time of day comes in as its day, in the first list and in any later read, with the other rows; before the yes the person reads which project and which date it is.
