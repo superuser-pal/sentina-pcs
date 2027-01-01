@@ -94,7 +94,7 @@ export async function isGitWorkTree(root: string): Promise<boolean> {
 }
 
 export const stagedAddedLines = (root: string): Promise<AddedLine[]> => addedLines(root, ["diff", "--cached"]);
-export const historyAddedLines = (root: string): Promise<AddedLine[]> => addedLines(root, ["log", "-p", "-m", "--format="]);
+export const historyAddedLines = (root: string): Promise<AddedLine[]> => addedLines(root, ["log", "--patch", "-m", "--format="]);
 
 async function addedLines(root: string, from: readonly string[]): Promise<AddedLine[]> {
   const { stdout } = await exec("git", [
