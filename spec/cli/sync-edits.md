@@ -27,7 +27,7 @@ In a session, what the user changed in Notion comes in and is shown in the same 
 
 **The switch is on** only while the value is `true` **and** both conditions hold. They are read again at every plan and every apply, so nothing has to be turned on or off when one changes:
 - **Only the user edits the space:** `notion.shared` is `false`. `true`, or never answered, is no (0181 §9).
-- **A working backup,** from `brain status`'s `backup` (status.md): `backup` isn't `null`, `upstream` isn't `null`, `push_failed` is `null` and `unreadable` is empty. Commits not pushed yet don't count against it. A warning answered with "I know" does: it hides the line and makes no backup. CC-784 changes this definition in one place.
+- **A working backup:** `brain status`'s `backup.copy.works` ([status.md](status.md)) is `true`. Only a private copy on GitHub is one. Commits not pushed yet don't count against it. A warning answered with "I know" makes no backup.
 
 `sync plan` and `sync edits` return `on` and `why`, `why` being the first of `OFF`, `NOT_ANSWERED`, `SHARED`, `SHARING_UNKNOWN`, `NO_BACKUP` that holds, or `null`.
 

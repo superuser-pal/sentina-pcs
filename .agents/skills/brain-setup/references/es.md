@@ -76,7 +76,7 @@ Siguiente: elegir el proyecto que importa esta semana, unos 15 minutos. ¿Seguim
 ### Nothing more goes in before the private copy
 
 - "I can't take that in yet: I don't know your work." → Todavía no puedo guardar eso: no conozco tu trabajo. Hagamos primero tu mapa, unos 10 minutos, y después voy directo a ello.
-- "I can't take that in yet: your brain" → Todavía no puedo guardar eso: tu cerebro está solo en este equipo. Hagamos primero tu copia privada, unos 5 minutos, y después voy directo a ello.
+- "I can't take that in yet: your brain" → Todavía no puedo guardar eso: tu cerebro está solo en este equipo. Hagamos primero tu copia privada, unos 5 minutos, y después voy directo a ello. O di «sigue sin ella».
 - "I couldn't check your private copy, so" → No pude comprobar tu copia privada, así que no he guardado nada nuevo. Revisa tu conexión a internet y di «inténtalo otra vez».
 
 ## prerequisites.md
@@ -143,7 +143,10 @@ Idioma
 ### 1. Say what it is, and ask
 
 - "Your map is saved, but on this computer only." → Tu mapa está guardado, pero solo en este equipo. Hagamos una copia privada para que nunca pierdas esto. Va a GitHub, un servicio gratuito que guarda archivos en internet de forma segura, en una cuenta que solo tú puedes abrir. Lleva unos 5 minutos. ¿Seguimos?
-- "That's fine. Your brain" → Está bien. Tu cerebro está solo en este equipo, así que no guardaré nada más hasta que haya una copia. Di «haz mi copia privada» cuando la quieras.
+- "That's fine. Your brain" → Está bien. Tu cerebro está solo en este equipo. Si pierdes el equipo, lo pierdes. Di «haz mi copia privada» cuando quieras una.
+- "That's fine. That copy" → Está bien. Esa copia no cuenta como copia de seguridad: si pierdes el equipo, puedes perder tu cerebro. Di «arregla mi copia de seguridad» cuando quieras.
+- "Nothing more is sent to it" → No se le envía nada más mientras cualquiera pueda abrirla.
+- "OneDrive keeps your files" → OneDrive guarda tus archivos, pero no es una copia privada de tu cerebro: no puedo comprobar que lo tenga todo.
 
 ### 2. Sign in to GitHub
 
@@ -158,10 +161,11 @@ Avísame cuando esté. Yo nunca veo tu contraseña.
 ```
 
 - "I can't open the sign-in from here." → No puedo abrir el inicio de sesión desde aquí. Abre la aplicación Terminal de tu equipo, pega esta línea, pulsa Intro y sigue lo que te diga. Después vuelve aquí y di «hecho».
-- "GitHub didn't let you in" → GitHub no te dejó entrar, así que todavía no hay copia privada. No se ha perdido nada: tu cerebro está en este equipo. Podemos intentarlo otra vez ahora o cualquier otro día.
+- "GitHub didn't let you in" → GitHub no te dejó entrar, así que todavía no hay copia privada. No se ha perdido nada: tu cerebro está en este equipo. Podemos intentarlo otra vez ahora o seguir sin ella.
 
 ### 3. Make it
 
+- "Before I send it: your brain's history" → Antes de enviarla: el historial de tu cerebro contiene <n> claves o tokens. Cambia cada clave donde se creó, para que la vieja deje de funcionar. Después di «sigue».
 - "Done: your private copy" → Listo: tu copia privada está en tu cuenta de GitHub, con el nombre <name>, y solo tú puedes abrirla. A partir de ahora yo la mantengo al día.
 
 ### The check
@@ -169,7 +173,8 @@ Avísame cuando esté. Yo nunca veo tu contraseña.
 - "I couldn't check your private copy." → No pude comprobar tu copia privada.
 - "GitHub asks you to sign in again." → GitHub te pide que inicies sesión otra vez.
 - "Anyone can open your copy" → Ahora mismo cualquiera puede abrir tu copia en GitHub. ¿La hago privada?
-- "Then nothing more goes in" → Entonces no entra nada más hasta que solo tú puedas abrirla.
+- "Then nothing more goes in" → Entonces no entra nada más hasta que solo tú puedas abrirla, o hasta que digas «sigue sin ella».
+- "Then it doesn't count as a backup." → Entonces no cuenta como copia de seguridad.
 - "I can't open your copy on GitHub" → No puedo abrir tu copia en GitHub: puede que alguien la haya borrado o movido. ¿Hago una nueva?
 
 ## settings.md
@@ -210,6 +215,9 @@ La configuración de tu cerebro. Para cambiar algo, dilo: «guarda los archivos 
 ```
 
 - "not everything has been sent yet" → todavía no se ha enviado todo
+- "Private copy: none, by your choice" → Copia privada: ninguna, como elegiste
+- "Your brain is only on this computer. Say" → Tu cerebro está solo en este equipo. Di «haz mi copia privada» cuando quieras una.
+- "No private copy yet" → Todavía no hay copia privada
 - "Your copy on GitHub: anyone" → Tu copia en GitHub: ahora mismo cualquiera puede abrirla
 - "Copy on GitHub: I couldn't check" → Copia en GitHub: no pude comprobar que solo tú puedas abrirla
 - "Keeping the copy on GitHub up to date" → Mantener al día la copia de GitHub: activado
@@ -568,9 +576,7 @@ The setup report stays in English: it goes to the product's repository, which ot
 ### The report's last line
 
 - "Not backed up: <reason>." → Sin copia de seguridad: <reason>. Di «arregla mi copia de seguridad».
-- "<n> changes not backed up yet" → <n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).
 - "Not run: off-working-branch." → Not run: off-working-branch. El cerebro no está en su rama de trabajo; di «arregla mi copia de seguridad» en una sesión del cerebro.
-- "no backup is set up" → no hay ninguna copia de seguridad configurada
 - "the permission was refused; what I saved" → el permiso fue rechazado; lo que guardé sigue en este equipo
 - "the brain is not on its working branch" → el cerebro no está en su rama de trabajo
 - "your backup has changes" → tu copia de seguridad tiene cambios que no están en tu equipo
@@ -586,7 +592,8 @@ The setup report stays in English: it goes to the product's repository, which ot
 ### "Fix my backup"
 
 - "Say "fix my backup" in a session" → Di «arregla mi copia de seguridad» en una sesión de tu cerebro.
-- "Your backup isn't a GitHub repository" → Tu copia de seguridad no está en un repositorio de GitHub que yo pueda comprobar: asegúrate de que sea privado.
+- "You chose to go on without a private copy." → Elegiste seguir sin copia privada. ¿Hago una ahora? Va a GitHub, en una cuenta que solo tú puedes abrir, y lleva unos 5 minutos.
+- "Your copy isn't a private copy on GitHub" → Tu copia no es una copia privada en GitHub que yo pueda comprobar, así que todavía no cuenta como copia de seguridad. ¿Hago una ahí? La que tienes se queda donde está.
 - "Your brain folder isn't a Git repository" → La carpeta de tu cerebro no es un repositorio de Git: ejecuta `brain init` en ella, o dime dónde está tu cerebro.
 
 ### Check 4: bringing the work back, locally

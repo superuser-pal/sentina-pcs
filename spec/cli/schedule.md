@@ -523,6 +523,7 @@ No entry here on macOS or Windows → `SCHEDULE_NOT_INSTALLED`, exit 4: `The sch
    - a sign-in failure (§5.21.4) → `sign-in` `failed` (`why` `refused`), the others `unknown`; from 0.24.0 (CC-719) `says` is the sentence `status` gives for `agent-sign-in` ([status.md](status.md)), which names the step, said again in the brain's language when the result is read;
    - one line per check, `Check <tools | notion | backup>: <passed | failed | unknown>. <sentence>`, the last line for each name counting; a check with no line → `unknown` (`why` `no-answer`);
    - `sign-in` `passed` when at least one `Check` line came, since the agent answered; else `unknown` (`why` `exit`, `timeout` or `no-answer`).
+   - with no private copy by choice (`backup.copy.why` `by-choice`, 0.26.0) and a sign-in that passed, `backup` is `passed`, `why` `not-set`, whatever its line says, and the human output leaves it out: there is nothing to reach.
 8. **What it changed**: the paths changed since the baseline (§5.21.5's definition), as `wrote`; `null` when Git can't be read. Any path, or `null`, means the test didn't pass, and the paths are named; the command changes none of them back.
 
 `passed` is `true` only when the five checks are `passed` and `wrote` is `[]`. **A check that couldn't be made is `unknown`, never `passed`.**

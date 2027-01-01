@@ -92,7 +92,7 @@ test("upgrade speaks Spanish, adds no language key, and its commit and log stay 
     const result = await w.run("upgrade");
     assert.equal(result.code, 0, result.stdout + result.stderr);
     assert.match(result.stdout, language === undefined ? /files changed, \d+ unchanged\n[^]*Projects: 0 upgraded/ : /cambiados?, \d+ sin cambios\n[^]*Proyectos: 0 actualizados/);
-    assert.match(result.stderr, language === undefined ? /Git branch has no upstream/ : /La rama de Git no tiene una rama remota/);
+    assert.match(result.stderr, language === undefined ? /Not backed up: no backup is set up\. Say "fix my backup"\./ : /Sin copia de seguridad: no hay ninguna copia de seguridad configurada\. Di «arregla mi copia de seguridad»\./);
     assert.equal((await w.config()).settings.language, language);
     assert.equal(Object.hasOwn((await w.config()).notion, "language"), false);
     assert.match(git(w.target, "log", "-1", "--format=%s"), /^upgrade: ultimate brain \d/);

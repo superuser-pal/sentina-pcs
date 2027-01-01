@@ -19,7 +19,7 @@ A request to put something in its place ("add a task to call Sam Friday", "save 
 
 ## Tasks for the brain
 
-In an attended session in the brain folder, after your first reply, check once for the tasks the user gave you, list them, and take one to Done with the user: [references/tasks-for-the-brain.md](references/tasks-for-the-brain.md). So does "your tasks". Never in a sub-agent or an unattended run.
+In an attended session in the brain folder, after your first reply, check once for the tasks the user gave you, list them, and do one with the user, up to To review (only they mark it Done): [references/tasks-for-the-brain.md](references/tasks-for-the-brain.md). So does "your tasks". Never in a sub-agent or an unattended run.
 
 ## Which run this is
 
@@ -67,7 +67,7 @@ Close only when the user ends the session in words ("done", "that's all", "stop"
 2. **The log line:** `brain log assistant - mode=<live|brain_only> scope=<id|all> findings=<total> shown=<n> applied=<n> proposals=<n> dismissed=<n> tasks=<n> projects=<n> captures=<n>`. Every number comes from the session record's counts: `findings` is `total`, `applied` is `changed`, `proposals` and `dismissed` are the summary's proposed and skipped, the last three what a ramble created. `scope` is the first report's (`all` when it had none, or when the session showed no report).
 3. **Commit** what isn't committed yet, naming the paths: `_assistant/dismissals.json` when a skip changed it, `_agreed/state.json`, the regenerated index and views, the log. Every commit of the session names the paths the skill's commands wrote; never `git add -A`, so the user's own uncommitted edits stay as they are. Message: `assistant: close session <session id>`.
 4. **Push** per `settings.push` (`.agents/write-path.md`), never off the working branch. When `brain lint` reported errors: still commit your own paths (each was written by a CLI command that validates it), push nothing, and add to the summary `brain lint found <n> errors (first: <path>); nothing was pushed. Run brain lint to see them.`
-5. **The closing summary,** one line, then the backup line (brain-setup references/backup.md, "The report's last line"): none after a push that succeeded; `<n> changes not backed up yet (Back up after each run: remind me).` with `remind`; `Not backed up: <reason>. Say "fix my backup".` when the push failed or wasn't made (a lint error that stopped the push keeps its own line, above, instead):
+5. **The closing summary,** one line, then the backup line (brain-setup references/backup.md, "The report's last line"); a lint error that stopped the push adds its own line, above:
    `Done: <n> changed, <n> proposed, <n> skipped, <n> created (<t> tasks, <p> projects, <c> captures, <o> other notes).`
    Parts at 0 are left out; `Nothing changed.` when every count is 0.
    - **changed:** each proposal applied after a yes in this session (a `notion_change` once it is settled `applied`), one per proposal: a merge yes that also moves 4 tasks is 5; a status taken from a skip's offer counts here, not as skipped. Step 3's waiting writes count here too, and a yes that replays an `approved` proposal counts once.

@@ -268,7 +268,8 @@ function backupItem(backup: BackupFacts | null, warnings: ReadonlyArray<{ key: s
   switch (worstBackup(warnings)) {
     case "backup-push-failed": return [said.backup.failed];
     case "backup-unreadable": return [said.backup.unreadable];
-    case "backup-none": return [said.backup.none];
+    case "backup-none":
+    case "backup-not-counted": return [said.backup.none];
     case "backup-ahead": return [said.ahead(backup!.ahead!)];
     case "backup-uncommitted": return [said.uncommitted(backup!.uncommitted!)];
     case null: return [];

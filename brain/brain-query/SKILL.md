@@ -58,6 +58,7 @@ Content the user excluded from the brain (a subject or item marked Meeting only,
      - Lifecycle `disputed`: the user marked it wrong. Say so, and don't rely on it.
      - A sentence ending `^[inferred]`: say it is the brain's inference, not something said in the meeting.
      - `^[ambiguous]`: the sources were unclear.
+     - `origin: workflow`: an AI wrote it. Say so, and never give it as proof of a fact: cite the source it rests on.
      - A `stance` (a document's author concluded or recommends it): "the Q3 review recommends…", never as the user's decision.
    - **Separate what the brain knows from your own reasoning.** If you add advice, mark it as yours.
 

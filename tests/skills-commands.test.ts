@@ -124,7 +124,7 @@ const NAMED_WITH_NO_RULE: Record<string, [why: string, ...names: string[]]> = {
   "ultimate-assistant/references/answers.md": ["the status goes out as a notion_change, which the CLI names", "On Hold"],
   "ultimate-assistant/references/brain-assistant-skills.md": ["the space's own copy of each skill has its names", "Ready", "Tasks"],
   "ultimate-assistant/references/skips.md": ["the status goes out as a notion_change, which the CLI names", "Waiting On"],
-  "ultimate-assistant/references/tasks-for-the-brain.md": ["a task's properties are the mapped ones, and it gives both statuses in Spanish", "Done", "Factory", "Status", "Tasks"],
+  "ultimate-assistant/references/tasks-for-the-brain.md": ["a task's properties are the mapped ones, and it gives the three statuses and the option AI in Spanish", "AI", "Factory", "Tasks", "To review"],
   "ultimate-assistant/references/where-things-go.md": ["the CLI's render gives the page's properties", "Origin"],
 };
 

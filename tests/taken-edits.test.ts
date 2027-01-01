@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { after, test, type TestContext } from "node:test";
+import { promisify } from "node:util";
 
 import { runCli } from "../src/cli.ts";
 import { parseFrontmatter, serializeFrontmatter } from "../src/lib/frontmatter.ts";
 import { exclusionsMark } from "../src/lib/unfinished-take.ts";
 import { World, removeTemplate } from "./edits-world.ts";
 import { firstListWorld, person } from "./first-list-world.ts";
+import { GITHUB_ADDRESS } from "./github-copy.ts";
 import { race } from "./race.ts";
 
 const PROJECT = "2b3c4d5e-6f7a-4b9c-8d1e-2f3a4b5c6d7e";
@@ -343,6 +346,24 @@ test("a pull from before the switch is no first plan, and conditions that come b
   assert.equal(await session(), null, "the first plan after they hold again asks");
   w.types(MARIA, "Summary", "After");
   assert.equal((await session())!.items.length, 1);
+});
+
+test("with no private copy by choice an edit is asked about, and counts once there is one: the first plan asks, the next takes it in (0197 §4, cli §5.14.24)", async (context) => {
+  const { w, session } = await bench(context);
+  const git = (...args: string[]) => promisify(execFile)("git", args, { cwd: w.dir });
+  await session();
+  await git("remote", "remove", "origin");
+  await w.ok(["log", "setup", "-", "step=backup", "result=declined"]);
+  w.types(PROJECT, "Summary", "Typed with no copy");
+  assert.equal(await session(), null);
+  assert.deepEqual([(await w.ok(["sync", "edits"])).why, await properties(w)], ["NO_BACKUP", ["Summary"]]);
+
+  await git("remote", "add", "origin", GITHUB_ADDRESS);
+  await git("push", "-qu", "origin", "main");
+  await w.ok(["log", "setup", "-", "step=backup", "result=done"]);
+  assert.equal(await session(), null, "the first plan after the copy asks");
+  w.types(MARIA, "Role", "Typed with a copy");
+  assert.deepEqual((await session())!.items.length, 1);
 });
 
 test("what was asked about by any command leaves the queue, and never comes in by itself (cli §5.14.24)", async (context) => {
