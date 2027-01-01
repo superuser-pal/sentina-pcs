@@ -21,7 +21,7 @@ test("0.25.0 hides an undone value once its source is excluded, and reads the re
     await mkdir(join(world.folder, "acme-api"));
     const path = join(world.dir, "brain.json");
     const config = JSON.parse(await readFile(path, "utf8"));
-    const factory = { id: "fac-4h7k2m9q", name: "acme-api", path: join(world.folder, "acme-api"), area: "area-2m7c4h8n", notion: "39d00000-0000-4000-8000-0000000000f1", overview: OVERVIEW };
+    const factory = { id: "fac-4h7k2m9q", name: "acme-api", path: join(world.folder, "acme-api"), area: "area-2m7c4h8n", notion: "39d00000-0000-4000-8000-0000000000f1", published: { Name: "acme-api", "@lines": { Overview: "0123456789ab -ba9876543210" }, "@content": OVERVIEW.sha256 }, overview: OVERVIEW };
     await writeFile(path, JSON.stringify({ ...config, modules: { ...config.modules, factories: true }, factories: [factory] }, null, 2));
     await world.trip!.saves();
     await goneBack(world);

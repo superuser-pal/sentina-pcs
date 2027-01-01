@@ -250,6 +250,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-814 | What a person reads is true before the first candidate (#951, items 6, 33, 34, 52 and 55) | `spec/cli/{database,notion-token,sync-added-text,sync-plan,sync-apply}.md`, `spec/capture-and-review.md` §14.11, `src/commands/{notion,database,sync}.ts`, `src/lib/{added-text,sync-apply,sync-pull,taken-edits}.ts`, `brain/{brain-query,brain-sync}/`, tests | after CC-811; before the first candidate |
 | CC-815 | Migration 0036 says who does each step, and what to do when something is missing | `notion/migrations/{0036-…,README}.md`, `spec/cli/migration.md`, tests | after CC-781; before the migration is applied anywhere |
 | CC-818 | A Factory's progress in Notion, and excluded values stay hidden | [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md), `spec/connected-workflows.md` §8.4, §9.1 and §11, `spec/eligibility.md` §9.5, `spec/cli/{factory,sync-edits}.md`, `src/commands/{factory,factory-overview,workflow}.ts`, `src/lib/{apply,taken-edits,fact-history}.ts`, `brain/brain-tasks/`, tests | after CC-786; before CC-790 and the first candidate |
+| CC-819 | What you type in a Factory's Overview stays | [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md) §6, `spec/connected-workflows.md` §9.1, `spec/cli/factory.md`, `spec/skills-delivery.md` §8.4, `src/commands/{factory,factory-overview,sync-brief}.ts`, `src/lib/factory-overview.ts`, `brain/{brain-tasks,brain-catch-up}/`, tests | after CC-818 and CC-801; before the first candidate |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -831,7 +832,7 @@ They were found by their wording, so the guides are read once more for others.
 
 **From CC-818** (each also in its Spanish page, at the same line):
 - `brain/brain-howto/references/guide.md`: 671 ("adopt this project" takes a plan's lines and issues, and says what happens to the originals) and 1129 ("a project with a plan or issues already"): only tasks already in Notion are adopted. `everyday-guide.md`: 154 ("Bring an existing plan into connected work").
-- New to tell: a connected folder's plan stays in the folder. Its progress is in **Overview**, on the Factory's page, refreshed at the end of each session there and at a catch-up when the plan or the tasks changed. To hear what is left, ask "what's the status of this work" («¿cómo va este trabajo?») in a session in the folder. With no Notion token, on Notion's hosted connection, the Overview isn't updated, and its date says how old it is. Don't type inside Overview: the next update takes it out.
+- New to tell: a connected folder's plan stays in the folder. Its progress is in **Overview**, on the Factory's page, refreshed at the end of each session there and at a catch-up when the plan or the tasks changed. To hear what is left, ask "what's the status of this work" («¿cómo va este trabajo?») in a session in the folder. With no Notion token, on Notion's hosted connection, the Overview isn't updated, and its date says how old it is. What you type inside Overview stays (CC-819). A line of the brain's that you change is yours, and the brain writes its own again only when it has something else to say.
 - The undo of an edit from Notion puts a fact back with where it came from, so excluding that source later hides it too.
 
 **Acceptance:**
@@ -1139,6 +1140,21 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] With no token nothing is written or recorded, and the reply says what each connection can do, in English and Spanish.
 - [ ] A plan's line or an issue is refused in both languages, with where progress is seen and how to ask what is left. A task already in Notion is still adopted.
 - [ ] A fact put back by an undo is hidden when its source is excluded afterwards. One the user had typed still shows.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-819 · What you type in a Factory's Overview stays · `done` (#994)
+**Release:** 0.26.0
+**Changelog:** What you type inside a connected folder's Overview in Notion stays: the brain changes only the lines it wrote. If you delete the Overview, it is written again.
+**Output:** the author's choice of 2027-01-01, spec first. **Plans:** [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md) §6 and `spec/connected-workflows.md` §9.1, "What you type stays". The Overview is written with the steps of a week's row, which know the program's lines by block on one computer and by hash on another. An agent with no token makes the edits that `factory overview --written <sha256> --page <folder>` gives. Closes #951, items 66 (a deleted toggle whose text is unchanged is read and written again, with its recorded date) and 67 (the PR's compatibility line for `--publish` and `--page`).
+**Step back to 0.25.0:** `@lines` and `@content` in a Factory's `published` (skills-delivery.md §8.4). 0.25.0's agent replaces the whole toggle again, so the step names the Factories whose Overview may hold lines a person typed (`overviews`).
+**Live-only:** on the test space with the token, a line typed in the Overview, and one typed under a line of the brain's, stay after the plan changes.
+**Acceptance:**
+- [ ] What a person typed in the Overview stays, nested lines too, on the same computer and on another, and after a cut write; a planted fault is found.
+- [ ] A line of the program's that a person changed or deleted isn't written again until it has something else to say.
+- [ ] An Overview written by 0.25.0 or by hand is replaced only when it is exactly the recorded text; otherwise every line stays and the reply says so once.
+- [ ] A deleted toggle is written again with an unchanged text, and the row keeps the recorded date.
+- [ ] Before a step back, a Factory whose Overview may hold typed lines is named with what to do, in English and Spanish; with none, nothing is said.
+- [ ] With no token, an agent makes the same edits by hand, and the published 0.25.0 reads a Factory with the new fields.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ## 0.26.x — The clean-up
