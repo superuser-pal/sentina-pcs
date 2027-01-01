@@ -135,6 +135,18 @@ for (const from of ["To Do", "Waiting On", "Done"]) for (const changed of [false
   assert.equal(row.status, changed ? "Someday" : "To review");
 });
 
+test("a task you said was done while Notion couldn't be reached is left as done, and nobody is blamed (#951, item 70)", async (context) => {
+  const { desk } = await setup(context);
+  const row = desk.give("Write a brief");
+  await desk.take("Claude Code", row);
+  desk.down = true;
+  await desk.personSaysDone("Codex", row);
+  await desk.finish("Claude Code", row);
+  assert.equal(desk.said.at(-1), 'Claude Code says that the person said "Write a brief" is done, and leaves it');
+  await desk.settle();
+  assert.equal(row.status, "Done");
+});
+
 test("a person who changed it while Notion couldn't be reached at the take still wins", async (context) => {
   const { desk } = await setup(context);
   const row = desk.give("Write a brief");
