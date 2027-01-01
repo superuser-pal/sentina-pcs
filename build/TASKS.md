@@ -876,6 +876,7 @@ They were found by their wording, so the guides are read once more for others.
 **Release:** 0.26.0
 **Changelog:** development only: what the reviews and the rehearsals of 0.26.0 found is fixed.
 **Output:** each finding, with its row, its fix and its test. What isn't fixed has an issue and a release. **It also takes what the people's trials (CC-763) change in CC-777, CC-782 and CC-783,** which may merge before them ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3, the note of 2026-12-30): it is done before the last candidate, and the release waits for the trials. For trial 7, `spec/install.md` §11.6 lists the texts.
+**From CC-790, the author's yes of 2027-01-01, at the release's preparation:** `docs/github-page.md` and `scripts/old-package/README.md` install `sentina-pcs@0.25.0` first, since 0.26.0 refuses an older brain, and then the newest. `tests/guides-readme.test.ts` holds the line.
 **Acceptance:**
 - [ ] Every finding is fixed, or closed with its reason.
 - [ ] Each trial's answer that changes CC-777, CC-782 or CC-783 is in their texts before the last candidate.

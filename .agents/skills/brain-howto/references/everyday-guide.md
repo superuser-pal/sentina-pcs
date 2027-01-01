@@ -16,6 +16,8 @@ The names here are those of a Notion space made in English. If yours was made in
 
 ## Your everyday routine
 
+On Notion's hosted connection, your brain needs your Notion token to read or publish there: **“Set up my Notion token.”**
+
 1. **Capture:** add an idea, document or meeting in Notion.
 2. **Check:** correct meeting minutes and set them **Ready**, as you set captures **Ready** when you want them processed. Meetings have one extra state, **Skipped**, for a meeting you keep but don't want in the brain.
 3. **Process:** tell your agent **“Catch up.”** For each input it shows what came in, one subject at a time: what the brain already has, what is added, its questions, then **“accept?”**. Answer in the chat. Nothing goes in until you answer.
@@ -69,6 +71,8 @@ Ready makes an input available for processing. Processing happens when an agent 
 
 ## Buttons in Notion
 
+On Notion's hosted connection, your brain needs your Notion token to read or publish there: **“Set up my Notion token.”**
+
 | Button | Where | What happens and what to do next |
 |---|---|---|
 | **Quick capture** | Home, an Area's page | Creates an Inbox capture as **Ready**. Add your content, then say **“Catch up.”** Set it to **New** while preparing it if needed. |
@@ -86,7 +90,7 @@ Some buttons depend on their module being enabled. **Only keep** limits the docu
 
 ## What to say each day
 
-**Six phrases work in any AI you already use,** with no paid Notion plan. In your brain's folder, Claude Code or Codex needs only the phrase. In the Claude or ChatGPT app, connected to your Notion, name the page the first time: **“Today: follow the page Today in Skills, in my Notion.”** The six pages are in your **Skills** database.
+**Six phrases work in any AI you already use,** with no paid Notion plan. In your brain's folder, Claude Code or Codex needs only the phrase. In the Claude or ChatGPT app, connected to your Notion, name the page the first time: **“Today: follow the page Today in Skills, in my Notion.”** The six pages are in your **Skills** database. On Notion's hosted connection, your brain needs your Notion token to read or publish there: **“Set up my Notion token.”**
 
 | Say | The page in Skills | What it does |
 |---|---|---|
@@ -119,7 +123,7 @@ The weekly review itself is written by your agent ("weekly review", or every Mon
 
 ## Check meetings, then decide in the chat
 
-**For meetings:** the minutes start with **In one line**, your **Quick follow-ups** and the **Tasks for the brain**, each a heading with a divider under it, then a few bullets per subject, each starting with a bold **Decided:**, **Open:**, **Concern:**, **Waiting on <name>:** or **Idea:**; a collapsed **For the brain** toggle at the end holds the selection lines and the quotes behind each line. Check names, dates, figures, attendees, project and commitments before setting **Ready**. Tick the follow-ups you've done before **Ready**: each one still unticked becomes a Task with no due date; tick or delete one to keep it out. To leave a subject out of the brain, open **For the brain** and change its selection line to **`Selection: Meeting only`**. To leave out one item, write **`Meeting only:`** at the start of its quote line there, never on the summary line, where it blocks the meeting. Minutes written with an earlier prompt are read as before (**`Meeting only:`** goes at the start of the item), and their follow-ups never become Tasks. Check the actual Task's status in Notion after processing. To follow up a question or risk from the meeting as a task, write **`Track: Waiting On —`** at the start of its line.
+**For meetings:** the minutes start with **In one line**, your **Quick follow-ups** and the **Tasks for the brain**, each a heading with a divider under it, then a few bullets per subject, each starting with a bold **Decided:**, **Open:**, **Concern:**, **Waiting on <name>:** or **Idea:**; a collapsed **For the brain** toggle at the end holds the selection lines and the quotes behind each line. Check names, dates, figures, attendees, project and commitments before setting **Ready**. Tick the follow-ups you've done before **Ready**: each one still unticked becomes a Task with no due date; tick or delete one to keep it out. To leave a subject out of the brain, open **For the brain** and change its selection line to **`Selection: Meeting only`**. To leave out one item, write **`Meeting only:`** at the start of its quote line there, never on the summary line, where it blocks the meeting. Minutes written with an earlier prompt are read as before (**`Meeting only:`** goes at the start of the item), and their follow-ups never become Tasks. Check the actual Task's status in Notion after processing. To follow up a question or risk from the meeting as a task, write **`Track: Waiting On —`** at the start of its line. On Notion's hosted connection, your brain needs your Notion token to read or publish there: **“Set up my Notion token.”**
 
 **Deciding** happens in your agent's chat, not in Notion, except the weekly row's ticks (above). When you **Catch up**, each input is shown one subject at a time: a short view of what the brain has, what is added (`+` lines), the questions (each with options and a recommendation), then **“accept?”**. Answer **yes**, **“all except …”**, **no**, **later**, **“enough”** (the rest waits) or **“stop”** (nothing written; the input stays as it is). What you leave for later, and what a scheduled run brought in, waits for **“What needs my decision?”**: at most five questions a round, first, as one question, your edits in Notion that didn't come in by themselves.
 
@@ -130,6 +134,8 @@ The weekly review itself is written by your agent ("weekly review", or every Mon
 **A document you want changed before it goes in** (only one section, a figure corrected): ask your agent, and it writes the changed version to your Inbox (Kind Changed, Brain Status New), listing what it left out or altered. Nothing goes in yet. Check or edit it, then say **“Go”** or set it **Ready**. What goes in cites your version; the original stays linked. Meetings and captures keep their own checks.
 
 ## Occasional operations
+
+On Notion's hosted connection, your brain needs your Notion token to read or publish there: **“Set up my Notion token.”**
 
 | I want to… | Say to your agent… |
 |---|---|
@@ -172,7 +178,7 @@ Your computer runs the schedule while you're logged in; a run missed while it wa
 
 ## Your folders and your Domains
 
-**Factories.** A Factory is a working folder where agents build: a repo you linked, or a folder you connected. Its page in Notion (the **Factories** tab of its Area's page) shows an **Overview** of what is being built and a board of your tasks for it.
+**Factories.** A Factory is a working folder where agents build: a repo you linked, or a folder you connected. Its page in Notion (the **Factories** tab of its Area's page) shows an **Overview** of what is being built and a board of your tasks for it. On Notion's hosted connection, your brain needs your Notion token to read or publish there: **“Set up my Notion token.”**
 1. **Link it:** say **“Link the repo at ~/code/acme-api”** and answer the one message, in two parts: link it, and connect it as a Factory (**“all”**, **“1”** or **“no”**). For a folder that isn't a repo, say **“Connect this work to Notion”** in a session there.
 2. **Write what you want next:** a Task with that **Factory**. For example, *Speed up login*, Factory *acme-api*. Keep them few: the detailed plan stays in the folder. It shows in Today only with a due date.
 3. **Open a session in the folder.** It lists those tasks and asks which one; if you open with a request, it stops only when one of them might be it. It agrees with you how, then builds. It leaves what it finished in **To review**, for you to look at, and offers a task for work that had none.
@@ -181,6 +187,8 @@ Your computer runs the schedule while you're logged in; a run missed while it wa
 **Domains.** With Domains on, each Domain has its own home page: its areas, then its projects, goals, tasks, meetings, factories and documents. What needs you stays on Home. For example, a task in the Area *Clients* of your Domain *Studio* is on Studio's home. Today's tasks and meetings stay on Home, every Domain together. A task needs an Area to be on a Domain's home: **“Catch up”** fills an empty one from its Project, or with no Project from its Factory. Home's **Quick access** callout holds your shortcuts, to Domains or to Areas: type @ and pick the page.
 
 ## When something seems stuck
+
+On Notion's hosted connection, your brain needs your Notion token to read or publish there: **“Set up my Notion token.”**
 
 | What happened | Try this |
 |---|---|

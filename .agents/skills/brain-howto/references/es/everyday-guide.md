@@ -16,6 +16,8 @@ Aquí se usan los nombres de un espacio de Notion en español. Si el tuyo se hiz
 
 ## Tu rutina de cada día
 
+Con la conexión alojada de Notion, a tu cerebro le hace falta tu token de Notion para leer o publicar ahí: **«Configura mi token de Notion».**
+
 1. **Captura:** añade una idea, un documento o una reunión en Notion.
 2. **Revisa:** corrige las notas de tus reuniones y márcalas como **Listo**, igual que marcas como **Listo** una captura cuando quieres que se procese. Las reuniones tienen un estado más, **Omitido**, para las que quieres conservar sin que entren en el cerebro.
 3. **Procesa:** dile a tu agente **«Ponte al día».** De cada entrada te enseña lo que llegó, un tema cada vez: lo que el cerebro ya tiene, lo que se añade, sus preguntas y, al final, **«¿lo aceptas?»**. Responde en el chat. Nada entra hasta que respondas.
@@ -69,6 +71,8 @@ Listo significa que una entrada ya se puede procesar. Se procesa cuando se ejecu
 
 ## Botones en Notion
 
+Con la conexión alojada de Notion, a tu cerebro le hace falta tu token de Notion para leer o publicar ahí: **«Configura mi token de Notion».**
+
 | Botón | Dónde | Qué ocurre y qué hacer después |
 |---|---|---|
 | **Captura rápida** | Inicio, la página de un área | Crea una captura en la bandeja de entrada, ya como **Listo**. Escribe el contenido y di **«Ponte al día».** Si aún la estás preparando, ponla en **Nuevo**. |
@@ -86,7 +90,7 @@ Algunos botones necesitan que su módulo esté activado. **Guardar solo** limita
 
 ## Qué decir cada día
 
-**Seis frases funcionan en cualquier IA que ya uses,** sin plan de pago de Notion. En la carpeta de tu cerebro, a Claude Code o Codex le basta la frase. En la aplicación de Claude o de ChatGPT, conectada a tu Notion, di el nombre de la página la primera vez: **«Hoy: sigue la página Hoy de Skills, en mi Notion».** Las seis páginas están en tu base de datos **Skills**.
+**Seis frases funcionan en cualquier IA que ya uses,** sin plan de pago de Notion. En la carpeta de tu cerebro, a Claude Code o Codex le basta la frase. En la aplicación de Claude o de ChatGPT, conectada a tu Notion, di el nombre de la página la primera vez: **«Hoy: sigue la página Hoy de Skills, en mi Notion».** Las seis páginas están en tu base de datos **Skills**. Con la conexión alojada de Notion, a tu cerebro le hace falta tu token de Notion para leer o publicar ahí: **«Configura mi token de Notion».**
 
 | Di | La página en Skills | Qué hace |
 |---|---|---|
@@ -119,7 +123,7 @@ La revisión semanal la escribe tu agente («revisión semanal», o todos los lu
 
 ## Revisa tus reuniones y decide en el chat
 
-**En las reuniones:** las notas empiezan con **En una línea**, tus **Acciones rápidas** y las **Tareas para el cerebro**, cada una con su título y una línea divisoria debajo; siguen unos cuantos puntos por tema, cada uno con un comienzo en negrita: **Decidido:**, **Abierto:**, **Preocupación:**, **En espera de <nombre>:** o **Idea:**; y al final, un desplegable cerrado, **Para el cerebro**, guarda las líneas de selección y las citas en las que se apoya cada línea. Antes de marcar **Listo**, revisa nombres, fechas, cifras, asistentes, proyecto y compromisos. Marca también las acciones rápidas que ya hiciste antes de poner **Listo**: cada una que siga sin marcar se convierte en una tarea sin fecha límite; márcala o bórrala para que no entre. Para dejar un tema fuera del cerebro, abre **Para el cerebro** y cambia su línea de selección a **`Selección: Solo la reunión`**. Para dejar fuera un solo punto, escribe ahí **`Solo la reunión:`** al principio de su cita, nunca en la línea del resumen, donde bloquea la reunión. Las notas escritas con un prompt anterior se leen como antes (**`Solo la reunión:`** va al principio del punto), y sus acciones rápidas nunca se convierten en tareas. Después de procesarla, mira en Notion el estado de cada tarea. Para dar seguimiento como tarea a una pregunta o un riesgo de la reunión, escribe **`Seguimiento: En espera —`** al principio de su línea.
+**En las reuniones:** las notas empiezan con **En una línea**, tus **Acciones rápidas** y las **Tareas para el cerebro**, cada una con su título y una línea divisoria debajo; siguen unos cuantos puntos por tema, cada uno con un comienzo en negrita: **Decidido:**, **Abierto:**, **Preocupación:**, **En espera de <nombre>:** o **Idea:**; y al final, un desplegable cerrado, **Para el cerebro**, guarda las líneas de selección y las citas en las que se apoya cada línea. Antes de marcar **Listo**, revisa nombres, fechas, cifras, asistentes, proyecto y compromisos. Marca también las acciones rápidas que ya hiciste antes de poner **Listo**: cada una que siga sin marcar se convierte en una tarea sin fecha límite; márcala o bórrala para que no entre. Para dejar un tema fuera del cerebro, abre **Para el cerebro** y cambia su línea de selección a **`Selección: Solo la reunión`**. Para dejar fuera un solo punto, escribe ahí **`Solo la reunión:`** al principio de su cita, nunca en la línea del resumen, donde bloquea la reunión. Las notas escritas con un prompt anterior se leen como antes (**`Solo la reunión:`** va al principio del punto), y sus acciones rápidas nunca se convierten en tareas. Después de procesarla, mira en Notion el estado de cada tarea. Para dar seguimiento como tarea a una pregunta o un riesgo de la reunión, escribe **`Seguimiento: En espera —`** al principio de su línea. Con la conexión alojada de Notion, a tu cerebro le hace falta tu token de Notion para leer o publicar ahí: **«Configura mi token de Notion».**
 
 **Decidir** se hace en el chat de tu agente, no en Notion, salvo las casillas de la fila semanal (arriba). Cuando dices **Ponte al día**, cada entrada se muestra un tema cada vez: un vistazo a lo que tiene el cerebro, lo que se añade (líneas con `+`), las preguntas (cada una con opciones y una recomendación) y, al final, **«¿lo aceptas?»**. Responde **sí**, **«todo menos …»**, **no**, **más tarde**, **«basta»** (el resto espera) o **«para»** (no se escribe nada; la entrada se queda como está). Lo que dejas para más tarde y lo que trajo una ejecución programada espera a **«¿Qué tengo que decidir?»**: como mucho cinco preguntas por ronda, y primero, en una sola pregunta, tus cambios en Notion que no entraron solos.
 
@@ -130,6 +134,8 @@ La revisión semanal la escribe tu agente («revisión semanal», o todos los lu
 **Un documento que quieres cambiar antes de que entre** (quedarte solo con una parte, corregir una cifra): pídeselo a tu agente, que escribe la versión cambiada en tu bandeja de entrada (Tipo Con cambios, Estado del cerebro en Nuevo) con la lista de lo que quitó o modificó. Todavía no entra nada. Revísala o edítala y di **«Adelante»**, o márcala como **Listo**. Lo que entra cita tu versión, y el original queda enlazado. Las reuniones y las capturas tienen sus propias comprobaciones.
 
 ## Lo que harás de vez en cuando
+
+Con la conexión alojada de Notion, a tu cerebro le hace falta tu token de Notion para leer o publicar ahí: **«Configura mi token de Notion».**
 
 | Quiero… | Dile a tu agente… |
 |---|---|
@@ -172,7 +178,7 @@ Tu equipo ejecuta el horario mientras tienes la sesión iniciada; lo que faltó 
 
 ## Tus carpetas y tus dominios
 
-**Fábricas.** Una fábrica es una carpeta de trabajo donde los agentes construyen: un repo que enlazaste o una carpeta que conectaste. Su página en Notion (en la pestaña **Fábricas** de la página de su área) muestra una **Vista general** de lo que se está construyendo y un tablero con tus tareas para ella.
+**Fábricas.** Una fábrica es una carpeta de trabajo donde los agentes construyen: un repo que enlazaste o una carpeta que conectaste. Su página en Notion (en la pestaña **Fábricas** de la página de su área) muestra una **Vista general** de lo que se está construyendo y un tablero con tus tareas para ella. Con la conexión alojada de Notion, a tu cerebro le hace falta tu token de Notion para leer o publicar ahí: **«Configura mi token de Notion».**
 1. **Enlázala:** di **«Enlaza el repo de ~/code/acme-api»** y responde al único mensaje, que tiene dos partes: enlazarlo y conectarlo como fábrica (**«todo»**, **«1»** o **«no»**). Si la carpeta no es un repo, di **«Conecta este trabajo con Notion»** en una sesión abierta en ella.
 2. **Escribe qué quieres que se haga:** una Tarea con esa **Fábrica**. Por ejemplo, *Acelerar el inicio de sesión*, Fábrica *acme-api*. Que sean pocas: el plan detallado se queda en la carpeta. Solo aparece en Hoy si tiene fecha límite.
 3. **Abre una sesión en la carpeta.** Te muestra esas tareas y pregunta cuál; si empiezas con una petición, solo se detiene cuando podría ser una de ellas. Acuerda contigo cómo hacerla y la construye. Deja lo que terminó en **Por revisar**, para que lo mires, y si trabajó en algo que no tenía tarea, te ofrece crearla.
@@ -181,6 +187,8 @@ Tu equipo ejecuta el horario mientras tienes la sesión iniciada; lo que faltó 
 **Dominios.** Con los Dominios activados, cada dominio tiene su propia página de inicio: sus áreas y, después, sus proyectos, objetivos, tareas, reuniones, fábricas y documentos. Lo que te necesita sigue en Inicio. Por ejemplo, una tarea del área *Clientes* de tu dominio *Estudio* está en la página de Estudio. Las tareas y reuniones de hoy siguen en Inicio, con todos los dominios juntos. Para estar en la página de un dominio, una tarea necesita un área: **«Ponte al día»** rellena la que está vacía a partir de su Proyecto o, si no tiene, de su Fábrica. El bloque destacado **Acceso rápido** de Inicio guarda tus accesos directos, a dominios o a áreas: escribe @ y elige la página.
 
 ## Cuando algo parece atascado
+
+Con la conexión alojada de Notion, a tu cerebro le hace falta tu token de Notion para leer o publicar ahí: **«Configura mi token de Notion».**
 
 | Qué pasó | Prueba esto |
 |---|---|

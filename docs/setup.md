@@ -150,6 +150,8 @@ Setup is finished. Your agent then offers three things, one at a time and each o
 
 ### What you have at the end
 
+On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there.
+
 - **Your brain folder,** where your knowledge is kept. Your notes are Markdown files, plain text that any program can open.
 - **Your Notion space,** a copy of the template: every database, view and page. It is where you read your brain, review what it proposes and bring in new things. The brain publishes its notes there and reads back what you capture and review. The template's link and version are in [notion/TEMPLATE.md](../notion/TEMPLATE.md).
 - **Your private copy** on GitHub, if you made one, which your brain keeps up to date by itself.
@@ -173,9 +175,9 @@ Setup uses the usual settings and doesn't stop to ask about them. Say "show my s
 9. **What it remembers, in your other projects.** Off. When it is on and you link a project's folder to your brain, the agents that work there start with what your brain remembers about that project.
 10. **Reading PDF, Word and slides.** On. They become exact text, so your brain quotes them exactly. It can't be turned off.
 11. **Your private copy's connection to GitHub.** It makes the private copy and checks that it stays private, and it sends your setup report if you say yes. If you go on without a private copy, it is used only for what you ask, such as that report.
-12. **The schedule.** Offered after setup, on a Mac and on Windows alike, as one question: every day at 07:30 a catch-up takes in what you've marked ready, and every Monday at 08:00 the weekly review is written, on this computer while it's on and you're logged in. Keep it, or say a change as you would to a person ("the weekly review on Fridays at 17:00"). "Show me the details" shows exactly what each run reads and writes. It is offered only once setup is finished, so nothing runs on its own in a brain you haven't used yet.
+12. **The schedule.** Offered after setup, on a Mac and on Windows alike, as one question: every day at 07:30 a catch-up takes in what you've marked ready, and every Monday at 08:00 the weekly review is written, on this computer while it's on and you're logged in. Keep it, or say a change as you would to a person ("the weekly review on Fridays at 17:00"). "Show me the details" shows exactly what each run reads and writes. Reading what you marked and putting the review's row in Notion needs [your Notion token](#your-notion-token) on Notion's hosted connection: without it, each run works only with what is on this computer. It is offered only once setup is finished, so nothing runs on its own in a brain you haven't used yet.
     - **Use Claude Code for the schedule.** A scheduled run in Codex isn't ready yet. If you work in Codex, Claude Code can still run the schedule, when it is installed and signed in. A schedule you already set up with Codex is left as it is. From 0.22.0, a scheduled run in Codex doesn't start unless the brain has [your Notion token](#your-notion-token) on that computer: without it, it says "didn't start: a scheduled run in Codex reads Notion with your token", and nothing is left half done. Codex sessions you start yourself don't need it.
-    - **What runs.** Your computer's own scheduler (launchd on a Mac, Task Scheduler on Windows) starts `brain run-due` every 15 minutes. When a job is due, that starts Claude Code in your brain folder (`claude -p`) with the model setup pins: a Sonnet model, or another you name. The catch-up only takes in what you've marked ready. The weekly review writes the week's Inbox row and does only the mechanical clean-up on its own, each with an undo; you tick the rest in that row and set it Ready, and the next catch-up applies your ticks ([the weekly row](../notion/views-guide.md#the-weekly-row)), except a changed fact [when someone else can edit your space](#when-someone-else-can-edit-your-notion-space).
+    - **What runs.** Your computer's own scheduler (launchd on a Mac, Task Scheduler on Windows) starts `brain run-due` every 15 minutes. When a job is due, that starts Claude Code in your brain folder (`claude -p`) with the model setup pins: a Sonnet model, or another you name. The catch-up only takes in what you've marked ready. The weekly review writes the week's Inbox row and does only the mechanical clean-up on its own, each with an undo; you tick the rest in that row and set it Ready, and the next catch-up applies your ticks ([the weekly row](../notion/views-guide.md#the-weekly-row)), except a changed fact [when someone else can edit your space](#when-someone-else-can-edit-your-notion-space). On Notion's hosted connection, all this in Notion needs [your Notion token](#your-notion-token). Without it, the catch-up takes in only files from your computer, and the review stays in your brain.
     - **Before your yes,** your agent shows what each job reads, what it may write, what it never does, what it can cost and how to turn it off, with the lines of **My rules** it will follow. Say "what runs on its own?" to see it again.
     - **What your computer needs.** The same on a Mac and on Windows: your computer runs these while you're logged in; a run missed while it was asleep or off runs within about 15 minutes of when you're back.
 
@@ -234,7 +236,7 @@ The window closes by itself after a minute and a half: say that you want it agai
 
 **If it stops.** "That token can't open your brain's top page": do step 2. "That isn't a token the brain can use": copy it again. "Notion couldn't be reached": nothing was saved, so try again in a moment. "Notion stopped accepting the brain's token" or "Your Notion token isn't saved on this computer": say "set up my Notion token" again on that computer.
 
-**To take it away,** run `brain notion token remove` in your brain's folder, on each computer that has it. To end the connection too, delete "My brain" in Notion.
+**To take it away,** run `brain notion token remove` in your brain's folder, on each computer that has it. A table of yours that the brain read when you asked is turned off with it. To end the connection too, delete "My brain" in Notion.
 
 ## When something goes wrong
 
@@ -400,7 +402,7 @@ Say "check my minutes", with the meeting's name. Your agent says what is missing
 
 ### The transcript is gone from the page (`transcript-missing`)
 
-The page has minutes but no transcript. The brain needs both, because the minutes quote the transcript. Put the transcript back on the page above the minutes: restore an earlier version from Notion's version history (••• at the top right), or paste it again. Keep the minutes.
+The page has minutes but no transcript. The brain needs both, because the minutes quote the transcript. Put the transcript back on the page above the minutes: restore an earlier version from Notion's version history (••• at the top right), or paste it again. Keep the minutes. On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there.
 
 Catch-up leaves such a meeting Ready and says so under Needs you, with this fix. Once the transcript is back, run catch-up again.
 
@@ -554,7 +556,7 @@ Ask your agent "report on Maria López" or "everything about Acme" for a report 
 
 ### When someone else can edit your Notion space
 
-Your agent asks you once, when it connects your Notion, whether anyone besides you can make changes there. It matters for two things. Your edits to what your brain publishes come in without a question only when nobody else can edit your space ([your edits in Notion](#your-edits-in-notion)). And a tick in the weekly row doesn't prove who made it, so when others can edit your space, a ticked change to a fact waits for you.
+Your agent asks you once, when it connects your Notion, whether anyone besides you can make changes there. It matters for two things. Your edits to what your brain publishes come in without a question only when nobody else can edit your space ([your edits in Notion](#your-edits-in-notion)). And a tick in the weekly row doesn't prove who made it, so when others can edit your space, a ticked change to a fact waits for you. On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there.
 
 Example: someone ticks "Set Atlas's budget to 95,000" and sets the row Ready. Monday's scheduled run leaves the fact as it is. When you next say "catch up", your agent asks: "C3 was ticked: change Atlas's budget from 80,000 to 95,000?" Say yes and it is changed; say no and it isn't asked again. Everything else you tick works the same as before.
 
@@ -564,7 +566,7 @@ Example: someone ticks "Set Atlas's budget to 95,000" and sets the row Ready. Mo
 
 ### Your edits in Notion
 
-From 0.26.0. Change a value your brain publishes, such as a project's Summary or a fact in Key Facts, and your next catch-up can take it in without asking. Your agent lists what came in, up to five values at once, and says how to put it back: "undo 3".
+From 0.26.0. Change a value your brain publishes, such as a project's Summary or a fact in Key Facts, and your next catch-up can take it in without asking. Your agent lists what came in, up to five values at once, and says how to put it back: "undo 3". On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there.
 
 - **It is on** in a new brain, once your private copy on GitHub works and you have said that only you can edit your space. In a brain from 0.25.0 your agent offers it once.
 - **It still asks first** when more than five values changed, when you deleted or emptied something, when your brain changed the same value too, when you edited the text inside a brief, or when your private copy doesn't work or you have none. A scheduled run leaves your edits for your next session.
@@ -573,7 +575,7 @@ From 0.26.0. Change a value your brain publishes, such as a project's Summary or
 
 ### Your weekly review
 
-Once a week your brain writes one row in your Inbox, on your work and your notes. Say "weekly review", or have it run every Monday ([the settings](#the-settings), item 12). You tick what you agree with and set the row **Ready**. The next catch-up does what you ticked, except a changed fact [when someone else can edit your space](#when-someone-else-can-edit-your-notion-space).
+Once a week your brain writes one row in your Inbox, on your work and your notes. Say "weekly review", or have it run every Monday ([the settings](#the-settings), item 12). You tick what you agree with and set the row **Ready**. The next catch-up does what you ticked, except a changed fact [when someone else can edit your space](#when-someone-else-can-edit-your-notion-space). On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there.
 
 - **The first one** (from 0.25.0) opens with two lines: **One change you know** and **One action for you**. You can do that action at once: say "do A1 of my weekly review". It writes its row even after a quiet week, and then it says that the week was quiet.
 - **After that,** a week with nothing new writes nothing at all: no empty row.
@@ -660,7 +662,7 @@ From 0.21.0. Your agent reads one calendar that you name, and no other.
 
 ### The databases you keep
 
-Your own Notion databases, such as a reading list or a client list, stay yours. The brain can know about them without copying them. When your agent first meets one, it asks once: connect it, keep it known only, or ignore it. To start yourself, say "connect my Reading list database".
+Your own Notion databases, such as a reading list or a client list, stay yours. The brain can know about them without copying them. When your agent first meets one, it asks once: connect it, keep it known only, or ignore it. To start yourself, say "connect my Reading list database". On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there.
 
 - **Connected, with rows you mark:** tick **For the brain** on a row, and the next catch-up takes it in, if this brain has [its Notion token](#your-notion-token) or your agent has the local Notion tools. A scheduled catch-up reads the ticked rows too, and leaves its questions for you. Your agent asks before it adds that checkbox.
 - **Connected, to look things up:** "what stage is Acme in?" reads the database at that moment and keeps nothing.
@@ -685,7 +687,7 @@ The page is yours: change it in Notion as you like. "Check my Notion space" does
 
 ### The text for Claude or ChatGPT
 
-From 0.25.0. You can also use your brain in Notion from the Claude or ChatGPT app, in an ordinary chat or on your phone. You connect the app to Notion and paste one text in its instructions, once. You don't need this: your brain works the same without it.
+From 0.25.0. You can also use your brain in Notion from the Claude or ChatGPT app, in an ordinary chat or on your phone. You connect the app to Notion and paste one text in its instructions, once. You don't need this: your brain works the same without it. On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there.
 
 1. Say "give me the text for ChatGPT", or "give me the text for Claude". Your agent gives you the text, with the link to your own guide in it, and the steps for that app. The guide is the page **Guide for any AI** in your Notion: if you have none, your agent offers to make it.
 2. In the app, connect Notion and paste the text in its instructions. If something is already there, keep it and paste below.
@@ -707,7 +709,7 @@ Claude and ChatGPT read your Notion with your guide: [docs/chatgpt.md](chatgpt.m
 
 ### A note that stays on your computer
 
-From 0.21.0. Say "keep this one on my computer" about a note, such as a salary review, and your agent marks it. It then stays off Notion. Your agent still reads it when you ask in a session. Nobody sets this for you, and your agent never suggests it.
+From 0.21.0. Say "keep this one on my computer" about a note, such as a salary review, and your agent marks it. It then stays off Notion. Your agent still reads it when you ask in a session. Nobody sets this for you, and your agent never suggests it. On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there.
 
 **Three limits,** and your agent says them each time:
 - **It still goes to your backup,** like every note in your brain, and the backup keeps its earlier versions.
@@ -718,7 +720,7 @@ From 0.21.0. Say "keep this one on my computer" about a note, such as a salary r
 
 - **What goes with it:** a meeting and its transcript, the other versions of a document and its attachments. The notes your agent drew from it don't: it asks you once.
 - **Briefs and the weekly review** leave it out. A report that rests on it stays off Notion, and your agent offers one without it.
-- **To share it again:** "share this note again". The next publish sends it like any other.
+- **To share it again:** "share this note again". The next publish sends it like any other, if your brain can publish. On Notion's hosted connection, that needs [your Notion token](#your-notion-token).
 
 ### Your own version of a skill
 
@@ -761,7 +763,7 @@ When a note you had reviewed changes some other way than through the brain, for 
 
 ### A page or a note that was deleted
 
-From 0.22.0. When you delete a page in Notion whose note is still in your brain, or a note goes from your brain while its page is still in Notion, a catch-up within the week asks you once, with your other questions:
+From 0.22.0. On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there. When you delete a page in Notion whose note is still in your brain, or a note goes from your brain while its page is still in Notion, a catch-up within the week asks you once, with your other questions:
 
 > The page of the project "Site relaunch" is gone from Notion, or the brain can no longer reach it (in the trash, deleted, moved, or no longer shared with the brain). Its note is still in the brain.
 > a) archive the note too · b) publish it again: a new page · c) keep the note as it is
@@ -770,11 +772,11 @@ Nothing is deleted, and nothing is made again, without your answer. "Keep it" is
 
 ### A brief that couldn't be written
 
-From 0.22.0. An Area's or a Project's page in Notion has a toggle the brain writes its brief in. When it can't write there, it says why and doesn't try again at every catch-up: only when the brief changes, or when you ask. `brain status` and your agent name the pages and the fix: "The brief on 1 Notion page wasn't written (Site relaunch): …". Most often the page has no toggle named "Area brain brief" or "Project brief": name one so, then say "write the brief again".
+From 0.22.0. An Area's or a Project's page in Notion has a toggle the brain writes its brief in. When it can't write there, it says why and doesn't try again at every catch-up: only when the brief changes, or when you ask. `brain status` and your agent name the pages and the fix: "The brief on 1 Notion page wasn't written (Site relaunch): …". Most often the page has no toggle named "Area brain brief" or "Project brief": name one so, then say "write the brief again". On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there.
 
 ### When the brain isn't sure Notion got a change
 
-From 0.22.0. A change to Notion can be sent and its answer lost, for example when the connection drops. The brain doesn't send it again blind.
+From 0.22.0. A change to Notion can be sent and its answer lost, for example when the connection drops. The brain doesn't send it again blind. On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there.
 
 - **A page's properties, with [your Notion token](#your-notion-token):** the brain notes each change before it sends it. When the answer was lost, the next sync or catch-up reads the page first. What arrived is recorded and not sent twice; what didn't is sent again at the next publish. A field you changed in Notion since is kept and named, never overwritten, and is read as your edit at the next catch-up. A page you deleted isn't made again.
 - **The tasks a catch-up finds,** with or without the token: each is kept on your computer until it is in Notion. With the token the brain makes them in your Tasks database itself; without it, your agent does, and tells the brain how each one ended. When the answer was lost, the brain looks in Tasks for the row by its link back to its note, never by its title alone. When it can't tell, for example because you renamed the task, your next session asks: "Is 'Venue booked?' the task I made from the Acme meeting?". Nothing is made for it until you answer. A scheduled run only names it.
@@ -853,6 +855,8 @@ Five things look alike and do different jobs. Say which one you want:
 
 ### Withdrawing something everywhere it went
 
+On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there.
+
 In this order, in a session in your brain:
 
 1. **Stop what reads it.** Switch off the app it came from (above). The switch is in your brain, so every computer with your brain obeys it.
@@ -875,7 +879,7 @@ This needs your private copy on GitHub: if your brain is on one computer only, s
 | | Your agent's connections to Notion and to your apps, your GitHub sign-in, the name your changes are saved with, the drop folder and its files |
 
 **Before you leave the old computer,** if it still works:
-1. Say "catch up", and let it publish, so every change to Notion is sent and confirmed. When its report says a change or a task couldn't be confirmed in Notion, catch up again later, until it says none.
+1. Say "catch up", and let it publish, so every change to Notion is sent and confirmed (on Notion's hosted connection, that needs [your Notion token](#your-notion-token)). When its report says a change or a task couldn't be confirmed in Notion, catch up again later, until it says none.
 2. Run `brain schedule remove --here` in the brain folder, so only one computer runs the schedule.
 
 **On the new computer:**
@@ -981,7 +985,7 @@ Two parts of your Notion space, from 0.18.0 (decision [0113](../decisions/0113-f
 
 ### Factories
 
-A **Factory** is a working folder where agents build: a repo you linked, or any other folder you connected. Each has one row in Notion.
+A **Factory** is a working folder where agents build: a repo you linked, or any other folder you connected. Each has one row in Notion. On Notion's hosted connection, your brain needs [your Notion token](#your-notion-token) to read or publish there.
 
 - **Turn it on** by linking or connecting. In your brain folder, say "link the repo at ~/code/acme-api". In any other folder, say "connect this work to Notion" in a session there. The first time, the message says that it turns Factories on. Say "turn on factories" to add the repos you linked before. Nothing connects by itself.
 - **What you answer.** Linking shows the file it would write, `brain-kit.json`, and one message in two parts: link it, and connect it as a Factory. Answer "all", "1" or "no". For any other folder there is one question, yes or no.
@@ -1073,7 +1077,7 @@ brain upgrade --brain .
 ```
 
 - **Between the first line and the second there is no `brain` command.** A scheduled run fails then, and a save in your brain is stopped. The second line brings it back.
-- **Every computer that has your brain needs its own three lines.** When another computer already upgraded the brain, leave `@0.25.0` out of the second line, to get the newest version. The last line then changes none of the brain's files.
+- **Every computer that has your brain needs its own three lines.** They are the same lines, with `@0.25.0`, and after them each computer [updates as usual](#updating-later). Leave `@0.25.0` out of the second line only when a message says that this brain's skills need 0.26.0 or later: another computer already took the brain there, so this one needs the newest version.
 
 **The same three lines repair each of these,** which you may see on a computer that hasn't moved yet:
 
@@ -1089,6 +1093,7 @@ brain upgrade --brain .
 ### What each version changed
 
 **Coming to 0.26.0** (from 0.25.0; from an older version, [go to 0.25.0 first](#the-new-name)):
+- **Did you use the Claude Desktop extension of an earlier version?** Say "show my captures" before you update, and settle what it saved: while a capture waits, the upgrade stops and changes nothing ([more](#the-extension-and-packs-from-earlier-versions)).
 - **Your edits in Notion can come in without a question,** with an undo. Your agent offers it once ([more](#your-edits-in-notion)).
 - **Connected folders are Factories now.** Work you connected to a Project or an Area stays as you left it, and can be read. Nothing new is written there until you say, for example, "move acme-api's work to its Factory". The upgrade names each one. A folder's plan stays in the folder, and its Factory's Overview shows the progress.
 - **On Notion's hosted connection, your brain reads and publishes in Notion only with [your Notion token](#your-notion-token).** Say "set up my Notion token" if you have none.
@@ -1130,7 +1135,7 @@ brain upgrade --brain .
 
 1. Say "catch up" on each computer where you use your brain.
 2. With 0.26.0 still installed, say "take my brain back to 0.25.0". Your agent shows what would change in your brain and in your Notion, and asks before each part. What you added since stays. It names what 0.25.0 can't read or would write over, so that you can copy it first.
-3. Run the lines it gives you at the end, which install 0.25.0. On your other computers, install 0.25.0 too.
+3. Run the lines it gives you at the end, in their order. They install 0.25.0, then run `brain upgrade --brain .` and `brain index --brain .`, and `brain link` again in any other folder you linked. Then run the same lines on each of your other computers, and start new sessions.
 
 A Notion field that someone deleted comes back only by hand, and a text you pasted in the Claude or ChatGPT app is yours to take out: 0.25.0 gives its own.
 

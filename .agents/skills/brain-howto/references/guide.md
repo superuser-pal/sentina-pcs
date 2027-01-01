@@ -77,7 +77,7 @@ One page in Notion shows what your brain holds about you (0.25.0). It is called 
 
 ## The Spaces
 
-The menu on the left of every page lists the Spaces, under headings that fold. Each Space has its own tabs.
+The menu on the left of every page lists the Spaces, under headings that fold. Each Space has its own tabs. On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 | Space | Use it to | Tabs |
 |---|---|---|
@@ -106,6 +106,8 @@ Every Space and Archive has a **Home** button at the top left. **A space from be
 ---
 
 ## Domain homes
+
+On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 With the **Domains** module on, each Domain's page is that Domain's home: everything of one part of your work on one page. Say "turn on domains" to your agent. Each part shows when its module is on, in this order:
 
@@ -158,6 +160,8 @@ Say "make me a Space for my courses" to get a page that shows one part of your w
 
 ## The meeting flow
 
+On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
+
 Every meeting moves through **Brain Status**:
 
 1. **Before the meeting (optional):** create it with **New meeting** on Home. It appears in Meetings → Calendar. Say "prep my meeting" to be ready for it.
@@ -186,6 +190,8 @@ The brain only ingests meetings you set **Ready**, and only when you ask or when
 
 ## Choosing what enters the brain
 
+On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
+
 Meeting minutes (notion/minutes-format.md; say "check my minutes" to your agent) are a short summary for you: **In one line**, your **Quick follow-ups** (checkboxes tagged `[q1]`, `[q2]`, …), the **Tasks for the brain**, then one block per subject. Each section is a heading with a divider under it. A subject's lines are bullets: a gist first, then lines that start with a bold **Decided:**, **Open:**, **Concern:**, **Waiting on <name>:** or **Idea:**, each ending with an id like `[s2.i3]`. Minutes from the 0.14.0 prompt (an "In one line:" paragraph, no dividers, prefixes without bold) are read the same. A collapsed toggle **For the brain** at the end holds the Attendees and Projects, each subject's line `[s2] Selection: Use in brain`, and the quotes from the transcript behind each line. Correct a summary line and the brain reads your wording; keep its tag at the end. A voice note ("Voice summary") is written as **subjects**, each with a line `Selection: Use in brain`, and **items**, one line each with an id and a short quote from the transcript. Everything is included unless you mark it:
 
 - **Where the transcript and the minutes go:** the transcript stays on the meeting page, in the meeting-notes block's Transcript when Notion recorded the meeting, or in the page body when you paste it. The minutes go below it. A meeting with minutes but no transcript isn't ingested: the agent leaves it Ready and asks you to put the transcript back above the minutes (Notion's version history, or paste it again).
@@ -205,7 +211,7 @@ Meeting minutes (notion/minutes-format.md; say "check my minutes" to your agent)
 
 ## Deciding in the chat
 
-**Decisions are made in your agent's chat** (Claude Code or Codex), not in Notion (since 0.16.0). The one exception is the weekly row: there you tick its Actions and clean-up items and set it Ready, and a catch-up applies them, though a changed fact may wait for your session ("The weekly review", below). Accepting makes the brain's notes **trusted**: accepted notes appear in your Briefs and in the brain's answers; until then the brain treats them as unconfirmed. The brain never changes what it already knows without your yes.
+**Decisions are made in your agent's chat** (Claude Code or Codex), not in Notion (since 0.16.0). The one exception is the weekly row: there you tick its Actions and clean-up items and set it Ready, and a catch-up applies them, though a changed fact may wait for your session ("The weekly review", below). Accepting makes the brain's notes **trusted**: accepted notes appear in your Briefs and in the brain's answers; until then the brain treats them as unconfirmed. The brain never changes what it already knows without your yes. On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 **When something comes in** (a meeting, a capture, a document), the agent shows it **one subject at a time**, for example a project:
 
@@ -250,6 +256,8 @@ A turned-down change can come back if a later meeting says the same thing again.
 
 ## Correcting what came in
 
+On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
+
 **How do I correct what came from a meeting?** It depends on where the mistake is:
 - **The minutes are wrong** (a misheard name, a wrong date): fix the minutes on the meeting page, then set Brain Status back to **Ready**. The next catch-up reads the meeting again and asks you only about what changed. The same goes for a capture: fix its text and set its Brain Status to **Ready**.
 - **The minutes are right, but the brain read them wrong** (the wrong project, a suggestion taken as a decision): say so when it asks ("that's a suggestion, not a decision", "it belongs to Acme app"), and it redrafts and asks again. If it's already in, tell your agent what's wrong ("that's wrong: …"), or set the note's Lifecycle to **Disputed**.
@@ -272,7 +280,7 @@ A turned-down change can come back if a later meeting says the same thing again.
 
 ## What you can edit, and what the brain owns
 
-Hover over a property name to see its owner. Each description starts with "Owner: you", "Owner: brain" or "Owner: system".
+Hover over a property name to see its owner. Each description starts with "Owner: you", "Owner: brain" or "Owner: system". On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 | Owner | Examples | What happens when you edit it |
 |---|---|---|
@@ -303,7 +311,7 @@ Set **Disputed** on anything wrong. The brain stops relying on it, and you can a
 
 ## The Inbox and its buttons
 
-Every Inbox row moves through **Brain Status**: **New → Ready → Done**.
+Every Inbox row moves through **Brain Status**: **New → Ready → Done**. On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 - **New:** a row you created by hand. The brain leaves it alone.
 - **Ready:** the brain takes it in at the next "catch up". **Quick capture** creates its row as Ready.
 - **Done:** the brain took it in, or skipped it and says why in Summary ("Skipped: same as Acme requirements"). Rows the brain creates for documents, emails and web pages start as Done.
@@ -330,7 +338,7 @@ The brain still reads every input for decisions, questions and people, whether o
 
 ## Changing a document before it goes in
 
-Meetings have "check my minutes" and captures have "tidy that capture". A document (a file, an email, a web page, a pasted text) gets its check this way: ask your agent to change it before it goes in.
+Meetings have "check my minutes" and captures have "tidy that capture". A document (a file, an email, a web page, a pasted text) gets its check this way: ask your agent to change it before it goes in. On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 - **Ask in the chat:** "take in ops-plan.pdf, but keep only the pilot section, and the depot count is 11, not 9". Or click **Keep as document** with **Only keep** filled.
 - **The brain takes nothing in yet.** It keeps the original as a source and writes the changed text to a new Inbox row, **Ops plan (changed)**, Brain Status New. Its **What changed** lists what was left out or altered (`Dropped: Hiring (section 3)`, `Altered: depot count 9 → 11`), and **Changed from** links the original's row.
@@ -344,6 +352,8 @@ Meetings have "check my minutes" and captures have "tidy that capture". A docume
 ---
 
 ## Adding things
+
+On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 | You want to add | Do this |
 |---|---|
@@ -411,7 +421,7 @@ Your agent also sets your own fields when you say so ("move Draft the plan to Fr
 
 ## Review your work
 
-**Ultimate Assistant** looks at the shape of your work (Areas, Domains, Projects and Tasks) and tells you what needs you. Say "review my projects" to your agent, or narrow it: "what's stalled in Clients?". In Claude Code you can also start a session with it directly: `claude --agent ultimate-assistant` in your brain folder.
+**Ultimate Assistant** looks at the shape of your work (Areas, Domains, Projects and Tasks) and tells you what needs you. Say "review my projects" to your agent, or narrow it: "what's stalled in Clients?". In Claude Code you can also start a session with it directly: `claude --agent ultimate-assistant` in your brain folder. On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 It reads your Tasks, Projects and Areas live from Notion, and the brain's meetings and notes, and shows a report first:
 
@@ -501,6 +511,8 @@ Four things to say in your brain's folder (0.25.0). They don't work in a folder 
 
 ## The weekly review
 
+On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
+
 Once a week, one Inbox row on your work and your notes, **Week of 9 Nov 2026** (Kind Weekly), with two parts: **Your week** and **Clean-up**. Say "weekly review" to your agent, or have it run every Monday at 08:00 (below). It reads Tasks, Projects and Areas live from Notion and your brain's notes, and keeps each week's review in your brain under `reports/`, one file per week:
 
 ```text
@@ -574,7 +586,7 @@ If nothing changed that week, it opens with **A quiet first week** instead. You 
 
 ## Run the brain on a schedule
 
-Two jobs can run on their own: a **catch-up** every day (07:30 unless you choose another time) and the **weekly review** every Monday at 08:00. Your agent offers both, in one question, once setup is finished; later, say "schedule my brain" (or "run catch-up every morning", "twice a day", "on weekdays", "review my week every Monday"). Before your yes, your agent shows what each job reads, what it may write, what it never does, what it can cost and how to turn it off, with the lines of **My rules** it will follow. It asks the times and pins the model the jobs run (Sonnet unless you pick another). The times are kept in your brain, so installing them on another computer gives the same schedule.
+Two jobs can run on their own: a **catch-up** every day (07:30 unless you choose another time) and the **weekly review** every Monday at 08:00. Your agent offers both, in one question, once setup is finished; later, say "schedule my brain" (or "run catch-up every morning", "twice a day", "on weekdays", "review my week every Monday"). Before your yes, your agent shows what each job reads, what it may write, what it never does, what it can cost and how to turn it off, with the lines of **My rules** it will follow. It asks the times and pins the model the jobs run (Sonnet unless you pick another). The times are kept in your brain, so installing them on another computer gives the same schedule. On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 **Use Claude Code for the schedule.** A scheduled run in Codex isn't ready yet. If you work in Codex, you can still have Claude Code run the schedule. A schedule you already set up with Codex is left as it is.
 
@@ -618,7 +630,7 @@ From 0.22.0, a scheduled run in Codex doesn't start unless the brain has your No
 
 ## Factories
 
-A **Factory** is a working folder where agents build: a repo you linked, or any other folder you connected. With the **Factories** module on, each one is a row in Notion with its Area, the Projects it serves, the tasks you want done there and an overview of what is being built. The module is off until you link your first repo or connect your first folder, which offers it once. Later, say "turn on factories": each repo already linked gets its row.
+A **Factory** is a working folder where agents build: a repo you linked, or any other folder you connected. With the **Factories** module on, each one is a row in Notion with its Area, the Projects it serves, the tasks you want done there and an overview of what is being built. The module is off until you link your first repo or connect your first folder, which offers it once. Later, say "turn on factories": each repo already linked gets its row. On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 **Link a repo.** Say "link the repo at ~/code/acme-api". Your agent shows the kit, then one message with two parts:
 
@@ -838,7 +850,7 @@ From 0.21.0. Your agent reads one calendar that you name, and no other.
 
 ## The databases you keep
 
-Your own Notion databases (a reading list, a client list) stay yours. The brain can know about them without copying them.
+Your own Notion databases (a reading list, a client list) stay yours. The brain can know about them without copying them. On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 - **When your agent first meets one, it asks once:** "Your Reading list database (under Personal): connect it so its rows you mark come in, keep it known only, or ignore it?" To start yourself, say "connect my Reading list database".
 - **Connected, with rows you mark:** tick **For the brain** on a row, and the next catch-up takes it in like any input, for your yes. A scheduled catch-up reads the ticked rows too and leaves its questions for you. The agent asks before it adds that checkbox to your database.
@@ -855,7 +867,7 @@ If your agent's Notion connection can't make it, it says so and gives you the st
 
 ## Taking something out of your brain
 
-**An email, a file, a message, an event or a database row:** "take the Acme quote email out of my brain", or "take everything from Slack out of my brain". Your agent names what it found and asks once, because it can't be undone. No answer or report uses it again, and the next pull doesn't bring it back. Then it asks, in one question, what to do with the notes built on it.
+**An email, a file, a message, an event or a database row:** "take the Acme quote email out of my brain", or "take everything from Slack out of my brain". Your agent names what it found and asks once, because it can't be undone. No answer or report uses it again, and the next pull doesn't bring it back. Then it asks, in one question, what to do with the notes built on it. On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 **Part of a meeting or a capture:** mark it **Meeting only** in Notion and set the row back to Ready.
 
@@ -911,7 +923,7 @@ If something stops it, don't look for another way and don't ask for a permanent 
 
 ## The text for Claude or ChatGPT
 
-You can also use your brain in Notion from the Claude or ChatGPT app, in an ordinary chat or on your phone (0.25.0). You connect the app to Notion and paste one text in its instructions, once. You don't need this: your brain works the same without it.
+You can also use your brain in Notion from the Claude or ChatGPT app, in an ordinary chat or on your phone (0.25.0). You connect the app to Notion and paste one text in its instructions, once. You don't need this: your brain works the same without it. On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 1. Say "give me the text for ChatGPT", or "give me the text for Claude". Your agent gives you the text, with the link to your own guide in it, and the steps for that app. The guide is the page **Guide for any AI** in your Notion: if you have none, your agent offers to make it.
 2. In the app, connect Notion and paste the text in its instructions. If something is already there, keep it and paste below.
@@ -936,7 +948,7 @@ From 0.26.0, Claude and ChatGPT read your Notion with your guide: see "The text 
 
 ## A note that stays on your computer
 
-From 0.21.0. Say "keep this one on my computer" about a note, such as a salary review, and your agent marks it. It then stays off Notion. Your agent still reads it when you ask in a session. Nobody sets this for you, and your agent never suggests it.
+From 0.21.0. Say "keep this one on my computer" about a note, such as a salary review, and your agent marks it. It then stays off Notion. Your agent still reads it when you ask in a session. Nobody sets this for you, and your agent never suggests it. On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", below).
 
 **Three limits,** and your agent says them each time:
 - **It still goes to your backup,** like every note in your brain, and the backup keeps its earlier versions.
@@ -995,7 +1007,7 @@ A Notion token is a key that lets your brain's own program read and update your 
 
 ## When the brain needs you
 
-Your agent opens a session with what needs you, at most three lines, most urgent first. "Show my brain's warnings" lists the rest. Say **"I know"** and a warning stays quiet until the thing it names changes. A failed backup, a missed run and a sign-in that stopped working can't be silenced that way: fix it, or "skip it" for a missed run.
+Your agent opens a session with what needs you, at most three lines, most urgent first. "Show my brain's warnings" lists the rest. Say **"I know"** and a warning stays quiet until the thing it names changes. A failed backup, a missed run and a sign-in that stopped working can't be silenced that way: fix it, or "skip it" for a missed run. On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", above).
 
 **The first reply of a session** in your brain folder opens with what is waiting for you, in one line, such as `Brain: weekly missed · 3 decisions waiting`. It does so in Claude Code and in Codex, and you don't have to turn it on. With nothing waiting, or before setup is finished, there is no line. When you ask for a catch-up or a weekly review, they say it in their own words. To stop it, say "turn off the status line".
 
@@ -1088,6 +1100,8 @@ What else is left, if you used it: your GitHub sign-in, if you didn't do step 3;
 
 ## What to say to your agent
 
+On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", above).
+
 Run these in Claude Code or Codex, from your brain's folder.
 
 | You want to | Say |
@@ -1173,6 +1187,8 @@ Run these in Claude Code or Codex, from your brain's folder.
 ---
 
 ## When something looks wrong
+
+On Notion's hosted connection, reading or publishing there needs your Notion token ("Your Notion token", above).
 
 | What you see | Why | What to do |
 |---|---|---|

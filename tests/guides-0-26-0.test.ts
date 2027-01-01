@@ -62,3 +62,49 @@ test("no guide says that a folder's plan or issues become Notion tasks, and both
     assert.doesNotMatch(await read(path), /plan can become (?:separate )?tasks|plan acordado puede convertirse|"1, 2"|“1, 2”|«1, 2»/, path);
   }
 });
+
+const PROMISE_EN = /next (?:\*\*)?[“"]?catch[- ]up|next (?:publish|sync)\b|catch-up (?:then )?(?:takes|took|applies|writes|fills|reads|offers|asks)|[Ss]ync with Notion|weekly review (?:writes|is written)|what you(?:'ve| have) marked ready|[“"*]Catch up/i;
+const PROMISE_ES = /pr[óo]xim[oa] (?:«)?(?:ponte al día|sincronización|vez que se publi)|ponte al día (?:lo |la |las |los |te )?(?:procesa|aplica|escribe|lee|rellena|ofrece|toma|pregunta)|sincroniza con Notion|«Ponte al día»|publica (?:tu|el) cerebro|lo que marcaste como Listo/i;
+const TOKEN_CONDITION = /needs (?:\[)?(?:your|a) Notion token|hace falta (?:\[)?tu token de Notion|necesita un token de Notion/;
+const NOT_ABOUT_READING_NOTION: Record<string, RegExp> = {
+  "brain/brain-howto/references/guide.md": /^#+ (?:Setting up your brain|Mail you label in Gmail|Your brain on another computer|Updating, and uninstalling)$/,
+  "brain/brain-howto/references/es/guide.md": /^#+ (?:Configurar tu cerebro|Correo que etiquetas en Gmail|Tu cerebro en otro equipo|Actualizar y desinstalar)$/,
+  "brain/brain-howto/references/everyday-guide.md": /^$/,
+  "brain/brain-howto/references/es/everyday-guide.md": /^#+ Los nombres de las skills/,
+  "docs/setup.md": /^#+ (?:Your brain is in a folder your Mac protects|What a scheduled run may not change|A missed run|Mail you label in Gmail|The Free plan's limit|What each version changed|Going back to an earlier version)/,
+  "docs/es/setup.md": /^#+ (?:Tu cerebro está en una carpeta que tu Mac protege|Qué no puede cambiar una ejecución|Una ejecución que faltó|Correo que etiquetas en Gmail|El límite del plan gratuito|Qué cambió en cada versión|Volver a una versión anterior)/,
+  "docs/chatgpt.md": /^$/,
+  "docs/meetings-from-other-tools.md": /^$/,
+  "notion/pasting-the-minutes-prompt.md": /^$/,
+};
+
+function promisesWithNoCondition(text: string, promise: RegExp, exempt: RegExp): string[] {
+  const parts: Array<{ heading: string; lines: string[] }> = [{ heading: "", lines: [] }];
+  let fenced = false;
+  for (const line of text.split("\n")) {
+    if (/^\s*```/.test(line)) fenced = !fenced;
+    if (!fenced && /^#+ /.test(line)) parts.push({ heading: line, lines: [] });
+    else parts.at(-1)!.lines.push(line);
+  }
+  return parts.filter(({ heading, lines }) => !exempt.test(heading) && !TOKEN_CONDITION.test(lines.join("\n")) && lines.some((line) => promise.test(line))).map(({ heading }) => heading);
+}
+
+test("each part of a guide that says what a catch-up reads in Notion, or what is published, says that it needs the token (0199)", async () => {
+  for (const [path, exempt] of Object.entries(NOT_ABOUT_READING_NOTION)) {
+    assert.deepEqual(promisesWithNoCondition(await read(path), path.includes("/es/") ? PROMISE_ES : PROMISE_EN, exempt), [], path);
+  }
+  assert.deepEqual(promisesWithNoCondition("## Your review\nThen set it Ready. The next catch-up takes it in.", PROMISE_EN, /^$/), ["## Your review"]);
+  assert.deepEqual(promisesWithNoCondition("## Tu revisión\nEl próximo Ponte al día la procesa.", PROMISE_ES, /^$/), ["## Tu revisión"]);
+});
+
+test("the lines on the schedule and on sharing a note again each say it themselves", async () => {
+  for (const [path, lines] of [["docs/setup.md", [/^12\. \*\*The schedule\./, /^    - \*\*What runs\./, /^- \*\*To share it again:/]], ["docs/es/setup.md", [/^12\. \*\*El horario\./, /^    - \*\*Qué se ejecuta\./, /^- \*\*Para compartirla otra vez:/]], ["docs/meetings-from-other-tools.md", [/^Open the meeting, read the minutes/]]] as const) {
+    const all = (await read(path)).split("\n");
+    for (const start of lines) assert.match(all.find((line) => start.test(line)) ?? "", TOKEN_CONDITION, `${path}: ${start}`);
+  }
+});
+
+test("every computer moves with 0.25.0 first, and leaves it out only for a brain that needs 0.26.0 or later", async () => {
+  assert.match(await read("docs/setup.md"), /Leave `@0\.25\.0` out of the second line only when a message says that this brain's skills need 0\.26\.0 or later/);
+  assert.match(await read("docs/es/setup.md"), /Quita `@0\.25\.0` de la segunda línea solo cuando un mensaje dice que las skills de este cerebro necesitan la 0\.26\.0 o una versión posterior/);
+});

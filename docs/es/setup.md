@@ -150,6 +150,8 @@ La configuración está terminada. Entonces tu agente te ofrece tres cosas, de u
 
 ### Qué tienes al final
 
+Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí.
+
 - **La carpeta de tu cerebro,** donde se guarda lo que sabes. Tus notas son archivos Markdown, texto sin formato que cualquier programa puede abrir.
 - **Tu espacio de Notion,** una copia de la plantilla: todas las bases de datos, vistas y páginas. Es donde lees tu cerebro, revisas lo que propone y traes cosas nuevas. El cerebro publica ahí sus notas y lee de vuelta lo que capturas y revisas. El enlace y la versión de la plantilla están en [notion/TEMPLATE.md](../../notion/TEMPLATE.md) (en inglés).
 - **Tu copia privada** en GitHub, si la hiciste, que tu cerebro mantiene al día por sí mismo.
@@ -173,9 +175,9 @@ La configuración usa los ajustes habituales y no se detiene a preguntarte por e
 9. **Lo que recuerda, en tus otros proyectos.** Desactivado. Cuando está activado y enlazas la carpeta de un proyecto con tu cerebro, los agentes que trabajan ahí empiezan con lo que tu cerebro recuerda de ese proyecto.
 10. **Leer PDF, Word y presentaciones.** Activado. Se convierten en texto exacto, para que tu cerebro los cite tal cual. No se puede desactivar.
 11. **La conexión de tu copia privada con GitHub.** Hace la copia privada y comprueba que sigue siendo privada, y envía tu reporte de la configuración si dices que sí. Si sigues sin copia privada, se usa solo para lo que pidas, como ese reporte.
-12. **El horario.** Se te ofrece después de la configuración, igual en un Mac que en Windows, en una sola pregunta: cada día a las 07:30, un Ponte al día procesa lo que marcaste como Listo, y todos los lunes a las 08:00 se escribe la revisión semanal, en este equipo mientras está encendido y tienes la sesión iniciada. Déjalo así, o di un cambio como se lo dirías a una persona («la revisión semanal los viernes a las 17:00»). «Muéstrame los detalles» enseña exactamente qué lee y qué escribe cada ejecución. Se ofrece solo cuando termina la configuración, para que nada se ejecute solo en un cerebro que todavía no usaste.
+12. **El horario.** Se te ofrece después de la configuración, igual en un Mac que en Windows, en una sola pregunta: cada día a las 07:30, un Ponte al día procesa lo que marcaste como Listo, y todos los lunes a las 08:00 se escribe la revisión semanal, en este equipo mientras está encendido y tienes la sesión iniciada. Déjalo así, o di un cambio como se lo dirías a una persona («la revisión semanal los viernes a las 17:00»). «Muéstrame los detalles» enseña exactamente qué lee y qué escribe cada ejecución. Con la conexión alojada de Notion, para leer lo que marcaste y poner ahí la fila de la revisión hace falta [tu token de Notion](#tu-token-de-notion): sin él, cada ejecución trabaja solo con lo que hay en este equipo. Se ofrece solo cuando termina la configuración, para que nada se ejecute solo en un cerebro que todavía no usaste.
     - **Usa Claude Code para el horario.** Una ejecución programada en Codex todavía no está lista. Si trabajas con Codex, Claude Code puede ocuparse del horario, si está instalado y con la sesión iniciada. Un horario que ya tenías con Codex se deja como está. Desde la versión 0.22.0, una ejecución programada en Codex no empieza si el cerebro no tiene [tu token de Notion](#tu-token-de-notion) en ese equipo: sin él, dice «no empezó: en Codex, una ejecución programada lee Notion con tu token», y no deja nada a medias. Las sesiones de Codex que empiezas tú no lo necesitan.
-    - **Qué se ejecuta.** El programador de tareas de tu equipo (launchd en un Mac, el Programador de tareas en Windows) inicia `brain run-due` cada 15 minutos. Cuando toca una tarea, eso inicia Claude Code en la carpeta de tu cerebro (`claude -p`) con el modelo que fija la configuración: un modelo Sonnet, u otro que nombres. Ponte al día solo procesa lo que marcaste como Listo. La revisión semanal escribe la fila de la semana en la bandeja de entrada y hace por su cuenta solo la limpieza mecánica, y cada arreglo se puede deshacer; el resto lo marcas tú en esa fila y la pones en Listo, y el próximo Ponte al día aplica lo que marcaste ([la fila semanal](../../notion/views-guide.md#the-weekly-row), en inglés), salvo un dato que cambia [cuando otra persona puede editar tu espacio](#cuando-otra-persona-puede-editar-tu-espacio-de-notion).
+    - **Qué se ejecuta.** El programador de tareas de tu equipo (launchd en un Mac, el Programador de tareas en Windows) inicia `brain run-due` cada 15 minutos. Cuando toca una tarea, eso inicia Claude Code en la carpeta de tu cerebro (`claude -p`) con el modelo que fija la configuración: un modelo Sonnet, u otro que nombres. Ponte al día solo procesa lo que marcaste como Listo. La revisión semanal escribe la fila de la semana en la bandeja de entrada y hace por su cuenta solo la limpieza mecánica, y cada arreglo se puede deshacer; el resto lo marcas tú en esa fila y la pones en Listo, y el próximo Ponte al día aplica lo que marcaste ([la fila semanal](../../notion/views-guide.md#the-weekly-row), en inglés), salvo un dato que cambia [cuando otra persona puede editar tu espacio](#cuando-otra-persona-puede-editar-tu-espacio-de-notion). Con la conexión alojada de Notion, para todo esto en Notion hace falta [tu token de Notion](#tu-token-de-notion). Sin él, el Ponte al día procesa solo archivos de tu equipo, y la revisión se queda en tu cerebro.
     - **Antes de que digas que sí,** tu agente te enseña qué lee cada tarea, qué puede escribir, qué no hace nunca, qué puede costar y cómo desactivarla, con las líneas de **Mis reglas** que va a seguir. Di «¿qué se ejecuta solo?» para verlo otra vez.
     - **Qué necesita tu equipo.** Es igual en un Mac y en Windows: tu equipo las ejecuta mientras tienes la sesión iniciada; una ejecución que faltó porque estaba en reposo o apagado se hace unos 15 minutos después de que vuelvas, como mucho.
 
@@ -234,7 +236,7 @@ La ventana se cierra sola después de un minuto y medio: di que la quieres otra 
 
 **Si se detiene.** «Ese token no puede abrir la página principal de tu cerebro»: haz el paso 2. «El cerebro no puede usar ese token»: cópialo otra vez. «No se pudo conectar con Notion»: no se guardó nada, así que inténtalo otra vez dentro de un momento. Si Notion ya no acepta el token, o no está guardado en este equipo, di otra vez «configura mi token de Notion» en ese equipo.
 
-**Para quitarlo,** ejecuta `brain notion token remove` en la carpeta de tu cerebro, en cada equipo que lo tenga. Para terminar también la conexión, borra «Mi cerebro» en Notion.
+**Para quitarlo,** ejecuta `brain notion token remove` en la carpeta de tu cerebro, en cada equipo que lo tenga. Con él se desactiva también cualquier tabla tuya que el cerebro leía cuando preguntabas. Para terminar también la conexión, borra «Mi cerebro» en Notion.
 
 ## Cuando algo sale mal
 
@@ -400,7 +402,7 @@ Di «revisa mis notas», con el nombre de la reunión. Tu agente dice qué falta
 
 ### La transcripción ya no está en la página (`transcript-missing`)
 
-La página tiene notas, pero no transcripción. El cerebro necesita las dos, porque las notas citan la transcripción. Vuelve a poner la transcripción en la página, encima de las notas: restaura una versión anterior desde el historial de versiones de Notion (••• arriba a la derecha) o pégala otra vez. Conserva las notas.
+La página tiene notas, pero no transcripción. El cerebro necesita las dos, porque las notas citan la transcripción. Vuelve a poner la transcripción en la página, encima de las notas: restaura una versión anterior desde el historial de versiones de Notion (••• arriba a la derecha) o pégala otra vez. Conserva las notas. Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí.
 
 Ponte al día deja una reunión así en Listo y lo dice en Te necesita, con este arreglo. Cuando la transcripción esté de vuelta, di otra vez «ponte al día».
 
@@ -554,7 +556,7 @@ Pide a tu agente «haz un reporte sobre María López» o «todo sobre Acme» pa
 
 ### Cuando otra persona puede editar tu espacio de Notion
 
-Tu agente te pregunta una vez, cuando conecta tu Notion, si alguien además de ti puede hacer cambios ahí. Importa para dos cosas. Tus cambios en lo que publica tu cerebro entran sin preguntarte solo cuando nadie más puede editar tu espacio ([tus cambios en Notion](#tus-cambios-en-notion)). Y una casilla marcada en la fila semanal no prueba quién la marcó, así que, cuando otras personas pueden editar tu espacio, la marca que cambia un dato te espera.
+Tu agente te pregunta una vez, cuando conecta tu Notion, si alguien además de ti puede hacer cambios ahí. Importa para dos cosas. Tus cambios en lo que publica tu cerebro entran sin preguntarte solo cuando nadie más puede editar tu espacio ([tus cambios en Notion](#tus-cambios-en-notion)). Y una casilla marcada en la fila semanal no prueba quién la marcó, así que, cuando otras personas pueden editar tu espacio, la marca que cambia un dato te espera. Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí.
 
 Ejemplo: alguien marca «Cambiar el presupuesto de Atlas a 95,000» y pone la fila en Listo. La ejecución programada del lunes deja el dato como está. La próxima vez que dices «ponte al día», tu agente pregunta: «C3 está marcado: ¿cambio el presupuesto de Atlas de 80,000 a 95,000?» Di que sí, y cambia; di que no, y no se vuelve a preguntar. Todo lo demás que marques funciona como antes.
 
@@ -564,7 +566,7 @@ Ejemplo: alguien marca «Cambiar el presupuesto de Atlas a 95,000» y pone la fi
 
 ### Tus cambios en Notion
 
-Desde la versión 0.26.0. Cambia un valor que publica tu cerebro, como el Resumen de un proyecto o un dato de Datos clave, y tu próximo Ponte al día puede tomarlo sin preguntarte. Tu agente enumera lo que entró, hasta cinco valores a la vez, y te dice cómo volver a lo de antes: «deshaz 3».
+Desde la versión 0.26.0. Cambia un valor que publica tu cerebro, como el Resumen de un proyecto o un dato de Datos clave, y tu próximo Ponte al día puede tomarlo sin preguntarte. Tu agente enumera lo que entró, hasta cinco valores a la vez, y te dice cómo volver a lo de antes: «deshaz 3». Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí.
 
 - **Está activado** en un cerebro nuevo, cuando tu copia privada en GitHub funciona y dijiste que solo tú puedes editar tu espacio. En un cerebro de la 0.25.0, tu agente lo ofrece una vez.
 - **Te sigue preguntando antes** cuando cambiaron más de cinco valores, cuando borraste o vaciaste algo, cuando tu cerebro también cambió ese valor, cuando editaste el texto de un resumen del cerebro, o cuando tu copia privada no funciona o no tienes una. Una ejecución programada deja tus cambios para tu próxima sesión.
@@ -573,7 +575,7 @@ Desde la versión 0.26.0. Cambia un valor que publica tu cerebro, como el Resume
 
 ### Tu revisión semanal
 
-Una vez por semana, tu cerebro escribe una fila en tu bandeja de entrada, sobre tu trabajo y tus notas. Di «revisión semanal», o haz que se ejecute todos los lunes ([los ajustes](#los-ajustes), punto 12). Marcas aquello con lo que estás de acuerdo y pones la fila en **Listo**. El próximo Ponte al día hace lo que marcaste, salvo un dato que cambia [cuando otra persona puede editar tu espacio](#cuando-otra-persona-puede-editar-tu-espacio-de-notion).
+Una vez por semana, tu cerebro escribe una fila en tu bandeja de entrada, sobre tu trabajo y tus notas. Di «revisión semanal», o haz que se ejecute todos los lunes ([los ajustes](#los-ajustes), punto 12). Marcas aquello con lo que estás de acuerdo y pones la fila en **Listo**. El próximo Ponte al día hace lo que marcaste, salvo un dato que cambia [cuando otra persona puede editar tu espacio](#cuando-otra-persona-puede-editar-tu-espacio-de-notion). Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí.
 
 - **La primera** (desde la versión 0.25.0) empieza con dos líneas: **Un cambio que ya conoces** y **Una acción para ti**. Esa acción la puedes hacer en el momento: di «haz A1 de mi revisión semanal». Escribe su fila incluso después de una semana tranquila, y entonces dice que la semana fue tranquila.
 - **Después de esa,** una semana sin nada nuevo no escribe nada: no hay filas vacías.
@@ -660,7 +662,7 @@ Desde la versión 0.21.0. Tu agente lee el calendario que nombres, y ningún otr
 
 ### Las bases de datos que mantienes tú
 
-Tus propias bases de datos de Notion, como una lista de lecturas o una lista de clientes, siguen siendo tuyas. El cerebro puede saber que existen sin copiarlas. La primera vez que tu agente encuentra una, pregunta una sola vez: conectarla, solo tomar nota de que existe o ignorarla. Para empezar tú, di «conecta mi base de datos Lista de lecturas».
+Tus propias bases de datos de Notion, como una lista de lecturas o una lista de clientes, siguen siendo tuyas. El cerebro puede saber que existen sin copiarlas. La primera vez que tu agente encuentra una, pregunta una sola vez: conectarla, solo tomar nota de que existe o ignorarla. Para empezar tú, di «conecta mi base de datos Lista de lecturas». Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí.
 
 - **Conectada, con filas que marcas:** marca **Para el cerebro** en una fila, y el próximo Ponte al día la procesa, si este cerebro tiene [su token de Notion](#tu-token-de-notion) o tu agente tiene las herramientas locales de Notion. Uno programado también lee las filas marcadas, y te deja sus preguntas. Tu agente pregunta antes de añadir esa casilla.
 - **Conectada, para consultarla:** «¿en qué etapa está Acme?» lee la base de datos en ese momento y no guarda nada.
@@ -685,7 +687,7 @@ La página es tuya: cámbiala en Notion como quieras. «Revisa mi espacio de Not
 
 ### El texto para Claude o ChatGPT
 
-Desde la versión 0.25.0. También puedes usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, en un chat normal o en el teléfono. Conectas la aplicación con Notion y pegas un texto en sus instrucciones, una sola vez. No es necesario: tu cerebro funciona igual sin esto.
+Desde la versión 0.25.0. También puedes usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, en un chat normal o en el teléfono. Conectas la aplicación con Notion y pegas un texto en sus instrucciones, una sola vez. No es necesario: tu cerebro funciona igual sin esto. Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí.
 
 1. Di «dame el texto para ChatGPT» o «dame el texto para Claude». Tu agente te da el texto, con el enlace a tu propia guía, y los pasos para esa aplicación. La guía es la página **Guía para cualquier IA** de tu Notion: si no la tienes, tu agente te ofrece crearla.
 2. En la aplicación, conecta Notion y pega el texto en sus instrucciones. Si ya hay algo escrito, déjalo y pega debajo.
@@ -707,7 +709,7 @@ Claude y ChatGPT leen tu Notion con tu guía. Los pasos están en [docs/chatgpt.
 
 ### Una nota que se queda en tu equipo
 
-Desde la versión 0.21.0. Di «deja esta nota en mi equipo» de una nota, como una revisión de sueldos, y tu agente la marca. A partir de ahí se queda fuera de Notion. Tu agente sí la lee cuando preguntas en una sesión. Nadie lo activa por ti, y tu agente nunca lo sugiere.
+Desde la versión 0.21.0. Di «deja esta nota en mi equipo» de una nota, como una revisión de sueldos, y tu agente la marca. A partir de ahí se queda fuera de Notion. Tu agente sí la lee cuando preguntas en una sesión. Nadie lo activa por ti, y tu agente nunca lo sugiere. Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí.
 
 **Tres límites,** y tu agente te los dice cada vez:
 - **Sigue yendo a tu copia de seguridad,** como todas las notas de tu cerebro, y la copia conserva sus versiones anteriores.
@@ -718,7 +720,7 @@ Desde la versión 0.21.0. Di «deja esta nota en mi equipo» de una nota, como u
 
 - **Lo que va con ella:** una reunión y su transcripción, las otras versiones de un documento y sus archivos adjuntos. Las notas que tu agente sacó de ella no van: te lo pregunta una vez.
 - **Los resúmenes y la revisión semanal** la dejan fuera. Un reporte que se apoya en ella no sale a Notion, y tu agente te ofrece uno sin ella.
-- **Para compartirla otra vez:** «vuelve a compartir esta nota». La próxima vez que se publique, sale como cualquier otra.
+- **Para compartirla otra vez:** «vuelve a compartir esta nota». La próxima vez que se publique, sale como cualquier otra, si tu cerebro puede publicar. Con la conexión alojada de Notion, para eso hace falta [tu token de Notion](#tu-token-de-notion).
 
 ### Tu propia versión de una skill
 
@@ -761,7 +763,7 @@ Cuando una nota que habías revisado cambia por otro camino que no es el cerebro
 
 ### Una página o una nota que se borró
 
-Desde la versión 0.22.0. Cuando borras en Notion una página cuya nota sigue en tu cerebro, o una nota desaparece de tu cerebro mientras su página sigue en Notion, un Ponte al día de esa semana te lo pregunta una vez, con tus otras preguntas:
+Desde la versión 0.22.0. Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí. Cuando borras en Notion una página cuya nota sigue en tu cerebro, o una nota desaparece de tu cerebro mientras su página sigue en Notion, un Ponte al día de esa semana te lo pregunta una vez, con tus otras preguntas:
 
 > La página del proyecto «Relanzamiento del sitio» ya no está en Notion, o el cerebro ya no puede llegar a ella (en la papelera, borrada, movida o sin compartir con el cerebro). Su nota sigue en el cerebro.
 > a) archivar también la nota · b) publicarla otra vez: una página nueva · c) dejar la nota como está
@@ -770,11 +772,11 @@ No se borra nada, ni se crea nada otra vez, sin tu respuesta. Si eliges dejarla,
 
 ### Un resumen que no se pudo escribir
 
-Desde la versión 0.22.0. La página de un área o de un proyecto en Notion tiene un desplegable en el que el cerebro escribe su resumen. Cuando no puede escribir ahí, dice por qué y no lo intenta otra vez en cada Ponte al día: solo cuando cambia el resumen, o cuando lo pides. `brain status` y tu agente nombran las páginas y el arreglo: «No se escribió el resumen del cerebro en 1 página de Notion (Relanzamiento del sitio): …». Lo más frecuente es que la página no tenga ningún desplegable con el nombre «Resumen del área» o «Resumen del proyecto»: ponle ese nombre a uno, y después di «escribe el resumen otra vez».
+Desde la versión 0.22.0. La página de un área o de un proyecto en Notion tiene un desplegable en el que el cerebro escribe su resumen. Cuando no puede escribir ahí, dice por qué y no lo intenta otra vez en cada Ponte al día: solo cuando cambia el resumen, o cuando lo pides. `brain status` y tu agente nombran las páginas y el arreglo: «No se escribió el resumen del cerebro en 1 página de Notion (Relanzamiento del sitio): …». Lo más frecuente es que la página no tenga ningún desplegable con el nombre «Resumen del área» o «Resumen del proyecto»: ponle ese nombre a uno, y después di «escribe el resumen otra vez». Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí.
 
 ### Cuando el cerebro no sabe si un cambio llegó a Notion
 
-Desde la versión 0.22.0. Un cambio en Notion se puede enviar y su respuesta se puede perder, por ejemplo cuando se corta la conexión. El cerebro no lo envía otra vez a ciegas.
+Desde la versión 0.22.0. Un cambio en Notion se puede enviar y su respuesta se puede perder, por ejemplo cuando se corta la conexión. El cerebro no lo envía otra vez a ciegas. Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí.
 
 - **Las propiedades de una página, con [tu token de Notion](#tu-token-de-notion):** el cerebro anota cada cambio antes de enviarlo. Cuando se perdió la respuesta, la próxima sincronización o el próximo Ponte al día lee antes la página. Lo que llegó se registra y no se envía dos veces; lo que no llegó se envía otra vez la próxima vez que se publica. Una propiedad que cambiaste en Notion desde entonces se conserva y se nombra, nunca se sobrescribe, y el próximo Ponte al día la lee como un cambio tuyo. Una página que borraste no se crea otra vez.
 - **Las tareas que encuentra un Ponte al día,** con el token o sin él: cada una se guarda en tu equipo hasta que está en Notion. Con el token, el propio cerebro las crea en tu base de datos Tareas; sin él, lo hace tu agente, y le dice al cerebro cómo terminó cada una. Cuando se perdió la respuesta, el cerebro busca la fila en Tareas por su enlace a la nota, nunca solo por su título. Cuando no puede saberlo, por ejemplo porque le cambiaste el nombre a la tarea, tu próxima sesión pregunta: «¿Es “¿Lugar reservado?” la tarea que creé a partir de la reunión de Acme?». No se crea nada para ella hasta que respondas. Una ejecución programada solo la nombra.
@@ -812,7 +814,7 @@ Sin copia de seguridad: <motivo>. Di «arregla mi copia de seguridad».
 | `la última vez que comprobé tu copia, no funcionaba` | falló la última comprobación de tu copia |
 | `todavía no ha llegado nada a tu copia en GitHub` | la copia existe, y está vacía |
 | `no pude leer el historial de tu cerebro, así que no puedo saberlo` | Git no pudo leer la carpeta de tu cerebro |
-| `el permiso fue rechazado; lo que guardé sigue en este equipo` | tú o la aplicación dijisteis que no al envío |
+| `el permiso fue rechazado; lo que guardé sigue en este equipo` | no se dio permiso para enviarlo |
 | `no se pudo enviar la copia` | cualquier otra cosa |
 
 `brain status`, y tu agente cuando empieza una sesión, también dicen cuándo tu trabajo no ha llegado a la copia de seguridad:
@@ -853,6 +855,8 @@ Hay cinco cosas que se parecen y hacen trabajos distintos. Di cuál quieres:
 
 ### Retirar algo de todos los sitios a los que llegó
 
+Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí.
+
 En este orden, en una sesión en tu cerebro:
 
 1. **Detén lo que lo lee.** Desactiva la aplicación de la que vino (arriba). Eso queda en tu cerebro, así que lo respetan todos los equipos que lo tienen.
@@ -875,7 +879,7 @@ Para esto hace falta tu copia privada en GitHub: si tu cerebro está en un solo 
 | | Las conexiones de tu agente con Notion y con tus aplicaciones, tu sesión de GitHub, el nombre con el que se guardan tus cambios, y la carpeta para tus archivos con lo que tiene |
 
 **Antes de dejar el equipo anterior,** si todavía funciona:
-1. Di «ponte al día» y deja que publique, para que todos los cambios en Notion se envíen y se confirmen. Cuando su reporte dice que no se pudo confirmar en Notion un cambio o una tarea, di otra vez «ponte al día» más tarde, hasta que diga que no queda ninguno.
+1. Di «ponte al día» y deja que publique, para que todos los cambios en Notion se envíen y se confirmen (con la conexión alojada de Notion, para eso hace falta [tu token de Notion](#tu-token-de-notion)). Cuando su reporte dice que no se pudo confirmar en Notion un cambio o una tarea, di otra vez «ponte al día» más tarde, hasta que diga que no queda ninguno.
 2. Ejecuta `brain schedule remove --here` en la carpeta del cerebro, para que el horario se ejecute en un solo equipo.
 
 **En el equipo nuevo:**
@@ -981,7 +985,7 @@ Dos partes de tu espacio de Notion, desde la versión 0.18.0 (decisión [0113](.
 
 ### Fábricas
 
-Una **fábrica** es una carpeta de trabajo donde los agentes construyen: un repo que enlazaste o cualquier otra carpeta que conectaste. Cada una tiene una fila en Notion.
+Una **fábrica** es una carpeta de trabajo donde los agentes construyen: un repo que enlazaste o cualquier otra carpeta que conectaste. Cada una tiene una fila en Notion. Con la conexión alojada de Notion, a tu cerebro le hace falta [tu token de Notion](#tu-token-de-notion) para leer o publicar ahí.
 
 - **Actívalas** al enlazar o conectar. En la carpeta de tu cerebro, di «enlaza el repo de ~/code/acme-api». En cualquier otra carpeta, di «conecta este trabajo con Notion» en una sesión ahí. La primera vez, el mensaje dice que activa Fábricas. Di «activa las fábricas» para añadir los repos que enlazaste antes. Nada se conecta por sí solo.
 - **Qué respondes.** Al enlazar ves el archivo que escribiría, `brain-kit.json`, y un solo mensaje con dos partes: enlazarlo y conectarlo como fábrica. Responde «todo», «1» o «no». Para cualquier otra carpeta hay una sola pregunta, sí o no.
@@ -1073,7 +1077,7 @@ brain upgrade --brain .
 ```
 
 - **Entre la primera línea y la segunda no hay comando `brain`.** En ese rato, una ejecución programada falla y un guardado en tu cerebro se detiene. La segunda línea lo trae de vuelta.
-- **Cada equipo que tiene tu cerebro necesita sus propias tres líneas.** Cuando otro equipo ya actualizó el cerebro, quita `@0.25.0` de la segunda línea, para tener la versión más nueva. La última línea no cambia entonces ninguno de los archivos del cerebro.
+- **Cada equipo que tiene tu cerebro necesita sus propias tres líneas.** Son las mismas líneas, con `@0.25.0`, y después cada equipo [se actualiza como siempre](#actualizar-más-adelante). Quita `@0.25.0` de la segunda línea solo cuando un mensaje dice que las skills de este cerebro necesitan la 0.26.0 o una versión posterior: otro equipo ya llevó el cerebro hasta ahí, así que este necesita la versión más nueva.
 
 **Las mismas tres líneas arreglan cada una de estas cosas,** que puedes ver en un equipo que todavía no ha cambiado:
 
@@ -1089,6 +1093,7 @@ brain upgrade --brain .
 ### Qué cambió en cada versión
 
 **Al llegar a la 0.26.0** (desde la 0.25.0; desde una versión más antigua, [pasa primero a la 0.25.0](#el-nombre-nuevo)):
+- **¿Usabas la extensión de Claude Desktop, de versiones anteriores?** Di «muestra mis capturas» antes de actualizar, y decide qué hacer con lo que guardó: mientras una captura espere, la actualización se detiene y no cambia nada ([más](#la-extensión-y-los-paquetes-de-versiones-anteriores)).
 - **Tus cambios en Notion pueden entrar sin preguntarte,** y se pueden deshacer. Tu agente lo ofrece una vez ([más](#tus-cambios-en-notion)).
 - **Las carpetas conectadas son ahora fábricas.** El trabajo que conectaste a un proyecto o un área se queda como lo dejaste, y se puede leer. No se escribe nada nuevo ahí hasta que digas, por ejemplo, «mueve el trabajo de acme-api a su fábrica». La actualización nombra cada uno. El plan de una carpeta se queda en la carpeta, y la Vista general de su fábrica muestra el avance.
 - **Con la conexión alojada de Notion, tu cerebro lee y publica en Notion solo con [tu token de Notion](#tu-token-de-notion).** Di «configura mi token de Notion» si no tienes ninguno.
@@ -1130,7 +1135,7 @@ brain upgrade --brain .
 
 1. Di «ponte al día» en cada equipo donde uses tu cerebro.
 2. Con la 0.26.0 todavía instalada, di «lleva mi cerebro de vuelta a la 0.25.0». Tu agente te enseña lo que cambiaría en tu cerebro y en tu Notion, y pregunta antes de cada parte. Lo que añadiste desde entonces se queda. Nombra lo que la 0.25.0 no puede leer o escribiría encima, para que lo copies antes.
-3. Ejecuta las líneas que te da al final, que instalan la 0.25.0. En tus otros equipos, instala también la 0.25.0.
+3. Ejecuta las líneas que te da al final, en su orden. Instalan la 0.25.0 y después ejecutan `brain upgrade --brain .` y `brain index --brain .`, y otra vez `brain link` en cualquier otra carpeta que enlazaste. Después ejecuta las mismas líneas en cada uno de tus otros equipos, y empieza sesiones nuevas.
 
 Un campo de Notion que alguien borró solo vuelve a mano, y un texto que pegaste en la aplicación de Claude o de ChatGPT lo tienes que quitar tú: la 0.25.0 da el suyo.
 
