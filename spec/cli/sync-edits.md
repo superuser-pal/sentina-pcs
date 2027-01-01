@@ -2,7 +2,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 
 #### 5.14.24 `brain sync edits`: your edits in Notion count, listed with an undo
 
-*(0.26.0, decision [0191](../../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §1, §2 and §5 to §7. The question and what holds while it waits are CC-808's; the switch, the take-in, the queue and the undo CC-768's. CC-810 adds the question to a brain from 0.25.0 and what a new brain starts with: until then the switch is on only where the user asked for it.)*
+*(0.26.0, decision [0191](../../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §1, §2 and §5 to §7. The question and what holds while it waits are CC-808's; the switch, the take-in, the queue and the undo CC-768's. Who has it on is CC-810's: what a new brain starts with, and the question to one from 0.25.0.)*
 
 ```text
 brain sync edits [--all]
@@ -23,7 +23,7 @@ In a session, what the user changed in Notion comes in and is shown in the same 
 
 ##### The switch
 
-`settings.notion_edits` in `brain.json` is the user's answer, not a state: `true` takes the edits in, `false` always asks, and absent means that they haven't answered.
+`settings.notion_edits` in `brain.json` is the user's answer, not a state: `true` takes the edits in, `false` always asks, and absent means that they haven't answered. A new brain starts with `true` ("Who has it on", below).
 
 **The switch is on** only while the value is `true` **and** both conditions hold. They are read again at every plan and every apply, so nothing has to be turned on or off when one changes:
 - **Only the user edits the space:** `notion.shared` is `false`. `true`, or never answered, is no (0181 §9).
@@ -40,6 +40,24 @@ In a session, what the user changed in Notion comes in and is shown in the same 
 - **What that plan couldn't compare,** or its apply didn't write, is in `unread`: a property it names in `conflicts` or `ignored`, or a correction of a row that was skipped. Its edit is asked about when a later plan reads it, and the property leaves the list then.
 - **When a condition stops holding,** the next apply takes `edits_from` out, so the first plan after it holds again asks about everything too.
 - **Lifecycle** has no question (below), so it comes in, listed, from the first one on.
+
+##### Who has it on
+
+- **A new brain:** `brain init` writes `true`. No edit comes in until both conditions hold, and then the first plan asks, as after `sync edits on`: there is no `edits_from`, so nothing is fresh (above). Nobody is asked anything more.
+- **A brain from 0.25.0:** no upgrade writes the key, so every edit is asked about until the user answers the offer, or asks for it with the words of `turned` below. That holds for the author's own brain too (0191 §7).
+
+**The offer** is made once: at the end of an attended catch-up that asked about edits in Notion. `data.offer` of `sync edits` has its words, or `null`. It is a text only while the key is absent, there is a working backup and `notion.shared` isn't `true`, and never in a scheduled run. It doesn't depend on whether an edit still waits, since the skill reads it after the answers. The output for a person leaves it out.
+
+| The answer | What is kept | Then |
+|---|---|---|
+| yes; where nobody had said who can edit, "yes, only I edit it" or a plain yes | `sync edits on`, with `--only-me` where nobody had said | `turned.ON`, and the first plan asks |
+| no | `sync edits off` | final: never offered again. The user can turn it on by asking for it |
+| others edit it too | `notion.shared: true`, and no answer about edits | no offer while that holds |
+| neither, or none | nothing | the next such catch-up offers it |
+
+**What waited stays a question:** the yes takes in nothing that was asked about, or changed before it ("The first plan asks").
+
+**"Only I can edit it" is no yes to this.** Where the key isn't `true`, those words change `notion.shared` alone. So neither a no nor a missing answer becomes a yes by them.
 
 ##### Which edits come in
 
@@ -89,7 +107,7 @@ The items with `takes` run before the rest of step 3 (§5.14.3), as one operatio
 
 `sync edits` with nothing after it reads the pending `notion_correction` proposals and gives the question about them, in words. It doesn't read Notion, and writes one thing: what it asks about leaves `queued` (above).
 
-`data`: `{ "on", "why", "list", "text", "items": [ { "letter", "proposal", "target", "property", "both", "emptied" } ], "deleted": { "text", "items" } }`. `deleted` has the key facts deleted in Notion, a question of their own ([capture-and-review.md](../capture-and-review.md) §7.5); `items` all the others. Each has its own letters, in the order of `proposal list --waiting`. `text` is `""` when that question has none. At most 10 lines of each are shown, then "and N more"; `--all` shows them all. `items` has every line, also those not shown.
+`data`: `{ "on", "why", "list", "text", "items": [ { "letter", "proposal", "target", "property", "both", "emptied" } ], "deleted": { "text", "items" }, "offer" }`. `offer` is under "Who has it on". `deleted` has the key facts deleted in Notion, a question of their own ([capture-and-review.md](../capture-and-review.md) §7.5); `items` all the others. Each has its own letters, in the order of `proposal list --waiting`. `text` is `""` when that question has none. At most 10 lines of each are shown, then "and N more"; `--all` shows them all. `items` has every line, also those not shown.
 
 - **`list` is the id of what waits:** 16 hex digits of the SHA-256 of each waiting proposal's id, `before` and `after`, the deleted ones included; `""` when nothing waits. `brain apply` takes it beside `decisions` ([apply.md](apply.md) §5.7). When what waits has another id by then, nothing of that input is applied, and the reply is `{ "other_list": true, "list", "text" }`, exit 1. So a yes never reaches a value that changed after it was shown.
 - **`both`** says that the brain changed the value too: B isn't S. Its line shows the two.
@@ -163,6 +181,8 @@ The program writes these texts, in `settings.language`, in `src/text/`. A value 
 | No backup | `2 values changed in your Notion. Your brain has no working backup, so I ask first:` | «Cambiaron 2 valores en tu Notion. Tu cerebro no tiene una copia de seguridad que funcione, así que primero te pregunto:» |
 | The last line of these four, for one value | `Take it in? With "no", your Notion goes back to what your brain has.` | «¿Lo tomo? Con «no», tu Notion vuelve a lo que tiene tu cerebro.» |
 | The same, for several | `Take them all in, all except some, or none? With "none", your Notion goes back to what your brain has.` | «¿Los tomo todos, todos menos alguno o ninguno? Con «ninguno», tu Notion vuelve a lo que tiene tu cerebro.» |
+| The offer to a brain from 0.25.0 | `Until now I've asked you before taking in what you change in Notion. I can take it in right away and show you each change, with a way to put it back. I'll still ask when more than 5 values change at once, or when something is deleted. I can't tell your changes from those of an AI you connected. Shall I do it? (yes / no)` | «Hasta ahora te pregunto antes de tomar lo que cambias en Notion. Puedo tomarlo enseguida y mostrarte cada cambio, con la forma de volver a lo de antes. Te seguiré preguntando si cambian más de 5 valores a la vez o si se borra algo. No puedo distinguir tus cambios de los de una IA que conectaste. ¿Lo hago así? (sí / no)» |
+| Its end, in place of the last question, when nobody said who can edit | `This is only for a Notion that nobody else edits. Shall I do it? (yes, only I edit it / no / others edit it too)` | «Esto es solo para un Notion que nadie más edita. ¿Lo hago así? (sí, solo yo lo edito / no / otras personas también lo editan)» |
 | After `on` | `Done. The next time I read your Notion I still ask about what I find. After that, what you change there comes in, and I show you each change. To go back to being asked, say "ask me before you take in my changes".` | «Listo. La próxima vez que lea tu Notion todavía te pregunto por lo que encuentre. Después, lo que cambies ahí entra, y te muestro cada cambio. Para que vuelva a preguntarte, di «pregúntame antes de tomar mis cambios».» |
 | After `off` | `All right, I'll ask first. If you change your mind, say "take in my changes without asking".` | «De acuerdo, primero te pregunto. Si cambias de idea, di «toma mis cambios sin preguntar».» |
 | `on` before any read (`PULL_FIRST`) | `First I have to read your Notion once, so that nothing you changed until now comes in without asking. Say "sync with Notion".` | «Primero tengo que leer tu Notion una vez, para que nada de lo que cambiaste hasta ahora entre sin preguntar. Di «sincroniza con Notion».» |

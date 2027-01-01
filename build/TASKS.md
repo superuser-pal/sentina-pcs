@@ -441,7 +441,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Text added to a document already taken in is asked about once, at the next catch-up. A no isn't asked again; a later addition is asked about anew; three documents make one question. Nothing enters before the yes, and a run with nobody there keeps the question.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-810 · Your edits in Notion count from the start in a new brain, and a brain from 0.25.0 is asked once · `todo`
+### CC-810 · Your edits in Notion count from the start in a new brain, and a brain from 0.25.0 is asked once · `in progress`
 **Release:** 0.26.0
 **Changelog:** A new brain takes in what you change in Notion as soon as it has a backup and only you edit your space. A brain from an earlier version asks you once.
 **Split from CC-768 on 2026-12-31:** the switch, the take-in and the undo are there; this row decides who has it on.
@@ -452,6 +452,8 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A new brain starts as `brain sync edits on` leaves one: its first plan asks (`spec/cli/sync-edits.md`, "The first plan asks").
 - [ ] The author's brain is off until the last step of its upgrade.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+**Live-only:** `r-edits-offered` in Claude Code: a real agent asks what waited, makes the offer once at the end of a catch-up, and keeps the yes. By hand, on the author's own brain: after its upgrade `brain sync edits` still says `NOT_ANSWERED`, and it is turned on in the upgrade's last step, by asking for it.
 
 ### CC-811 · A date with a time comes in, and a link you took out of a brief stays out · `todo`
 **Release:** 0.26.0
@@ -764,6 +766,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - `docs/chatgpt.md` 11, and `README.md` 15 ("you see it in Notion"), which has its Spanish in `docs/es/README.md`.
 
 They were found by their wording, so the guides are read once more for others.
+
+**From CC-810: your edits in Notion count from the start in a new brain.** Each line also in its Spanish page:
+- `brain/brain-howto/references/guide.md`: 227 and 233 (an edit is always asked about), 235 (a new brain needn't say the words, and one from 0.25.0 is offered it once), 537 ("only I can edit it" also lets your edits in, in a brain that has this on) and 1196. `everyday-guide.md`: 44, 46 and 121.
+- `docs/setup.md` 565 ("It matters for one thing"): it also decides whether your edits come in without a question. `docs/chatgpt.md` 14 (an AI's change to a brief or a key fact is always asked about).
 
 **From CC-784: GitHub is optional.** Each line also in its Spanish page:
 - `README.md` 70 (a GitHub account among what you need), 137 and 146 (the private copy as a step everyone takes), and 160 (`gh` among what npm needs).
