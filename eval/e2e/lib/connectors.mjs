@@ -391,7 +391,7 @@ export function connectorServers({ fixture, callsFile, brain, notion }) {
   const has = JSON.parse(readFileSync(fixture, "utf8"));
   const staged = has.lifecycle ? { [has.lifecycle.server]: { command: process.execPath, args: [LIFECYCLE, has.lifecycle.app], env: { ...(has.lifecycle.app === "notion" ? notion : {}), ...env } } } : {};
   return {
-    notion: server("notion", notion), ...(has.gmail ? { [GMAIL_SERVER]: server("gmail") } : {}),
+    notion: has.local === false ? null : server("notion", notion), ...(has.gmail ? { [GMAIL_SERVER]: server("gmail") } : {}),
     ...(has.drive ? { [DRIVE_SERVER]: server("drive") } : {}), ...(has.slack ? { [SLACK_SERVER]: server("slack") } : {}),
     ...(has.calendar ? { [CALENDAR_SERVER]: server("calendar") } : {}), ...(has.teams ? { [TEAMS_SERVER]: server("teams") } : {}),
     ...(has.web ? { [WEB_SERVER]: server("web") } : {}), ...(has.hosted ? { [HOSTED_SERVER]: server("hosted") } : {}),

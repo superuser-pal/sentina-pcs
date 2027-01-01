@@ -152,6 +152,12 @@ export async function withoutReviewSections(dir: string): Promise<void> {
   await writeFile(path, `${JSON.stringify(config, null, 2)}\n`);
 }
 
+export async function givePage(dir: string, path: string, page: string): Promise<void> {
+  const file = join(dir, path);
+  const text = await readFile(file, "utf8");
+  await writeFile(file, /^notion: /m.test(text) ? text.replace(/^notion: .*$/m, `notion: ${page}`) : text.replace(/^(id: .*)$/m, `$1\nnotion: ${page}`));
+}
+
 export async function approveNote(dir: string, path: string): Promise<void> {
   const file = join(dir, path);
   await writeFile(file, (await readFile(file, "utf8")).replace(/^lifecycle: draft$/m, "lifecycle: reviewed"));

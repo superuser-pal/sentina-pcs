@@ -5,8 +5,8 @@ import { notionTokenTexts, secureStoreTexts } from "../text/access.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { RUNS_DIR } from "./run-log.ts";
-import { platformOf } from "./schedule.ts";
-import { pasteGuide, secretItem, systemStore, type Presence, type SecretKind, type SecureStore, type StoreItem } from "./secure-store.ts";
+import { platformOf, scheduleSetting } from "./schedule.ts";
+import { oneLook, pasteGuide, secretItem, systemStore, TOKEN_NAME, tokenItem, type Presence, type SecretKind, type SecureStore, type StoreItem } from "./secure-store.ts";
 
 export const NOTION_TOKEN_NAME = "notion-token";
 export const NOTION_API = "https://api.notion.com/v1";
@@ -68,6 +68,12 @@ export function storeFor(env: NodeJS.ProcessEnv, store?: SecureStore): SecureSto
   return store ?? systemStore(platformOf(env), env);
 }
 
+export function storeOfBothTokens(root: string, config: Record<string, unknown>, env: NodeJS.ProcessEnv, store?: SecureStore): SecureStore {
+  const setting = scheduleSetting(config);
+  const signIn = isRecord(setting) && setting.token === TOKEN_NAME;
+  return oneLook(storeFor(env, store), [...(signIn ? [tokenItem(root)] : []), ...(tokenNamed(config) ? [notionTokenItem(root)] : [])]);
+}
+
 export async function readRefusal(root: string): Promise<RefusalRecord | null> {
   try {
     const value: unknown = JSON.parse(await readFile(join(root, REFUSAL_PATH), "utf8"));
@@ -88,7 +94,8 @@ export async function notionAccess(root: string, config: Record<string, unknown>
   if (!secure.available) return agent("no-store");
   if (await readRefusal(root) !== null) return agent("refused");
   const item = notionTokenItem(root);
-  if (await secure.presence(item) !== "saved") return agent("missing");
+  const presence = await secure.presence(item);
+  if (presence !== "saved") return agent(presence === "missing" ? "missing" : "unreadable");
   let token: string | null;
   try {
     token = await secure.read(item);

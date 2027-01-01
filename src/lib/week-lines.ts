@@ -1,6 +1,6 @@
 import { inLanguage, LANGUAGES } from "../text/language.ts";
 import { weeklyTexts } from "../text/weekly.ts";
-import { flatBlocks, flatLines, itemOf, keyOf, linesOf, matched, nameOf, printOf, richOf, savedLine, textOf, type Block, type Inside, type Line, type RichText, type SectionPlan } from "./brief-lines.ts";
+import { flatBlocks, flatLines, itemOf, keyOf, linesOf, matched, nameOf, printOf, richOf, savedLine, saysOf, textOf, type Block, type Inside, type Line, type RichText, type SectionPlan } from "./brief-lines.ts";
 import { isRecord } from "./input.ts";
 
 export const ROW = "row";
@@ -48,7 +48,7 @@ export function weekLines(markdown: string): Line[] {
   return out;
 }
 
-export const wordsOf = (lines: readonly Line[]): string => flatLines(lines).map(({ key }) => printOf(key)).join(" ");
+export const wordsOf = (lines: readonly Line[]): string => flatLines(lines).map((line) => saysOf(line)).join(" ");
 
 function cutRich(rich: readonly RichText[], from: number, to = Infinity): RichText[] {
   let at = 0;
@@ -102,6 +102,8 @@ export function inPageOrder(target: readonly Line[], blocks: readonly Block[], o
       if (child.type === "toggle") return block.children.some((each) => each.type === "toggle" && !yours(each)) ? [child] : [];
       return [note !== undefined && isNote(child.key) ? there(note, child) : child];
     });
+    const toggle = block.children.findIndex((child) => child.type === "toggle" && !yours(child));
+    if (note !== undefined && block.children.indexOf(note) < toggle) children.sort((a, b) => Number(b.yours === "there") - Number(a.yours === "there"));
     return insideOf(block, yours(block) ? { ...there(block, entry), children } : { ...entry, children });
   };
   const insideOf = (block: Block, line: Line): Line[] => {
@@ -222,7 +224,7 @@ export function withEarlier(layout: Layout, earlier: readonly FromEarlier[], blo
     if (note !== null && !here.has(note.name!)) {
       const slot = target?.children.findIndex((child) => child.yours === undefined && BLANK_NOTES.includes(child.key)) ?? -1;
       if (slot < 0) rest.push(note);
-      else target!.children[slot] = asNote(note);
+      else target!.children[slot] = { ...asNote(note), children: target!.children[slot]!.children };
     }
     rest.push(...missing(typed));
     if (rest.length > 0) out.push(...(at >= 0 ? [] : [lead]), ...rest);

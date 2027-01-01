@@ -217,7 +217,7 @@ export async function runAgentSession({ runDir, agent, login, bins, dir, world, 
   const guarded = notion ? mcpServer({ ...notion, callsFile }) : null;
   const connectorCalls = join(dir, "connector-calls.jsonl");
   const { notion: synthetic, ...others } = connected ? connectorServers({ fixture: connected, callsFile: connectorCalls, brain: world.brain, notion: guarded.env }) : { notion: null };
-  const server = synthetic ?? guarded;
+  const server = connected ? synthetic : guarded;
   const replyFile = join(dir, "reply.codex.md");
   const tmp = agent === "claude" ? claudeTmp() : null;
   const command = underConditions(agent, agent === "claude" ? claudeMcpCommand({ bin: bins.claude, sessionRoot: dir, server, others, reader, readerOut: connected ? JSON.parse(readFileSync(connected, "utf8")).readerOut : null, write, tmp, skillsOf: writesSkills ? world.brain : null, programApi, brain: world.brain }) : codexMcpCommand({ bin: bins.codex, sessionRoot: dir, cwd, replyFile, server, others, brain: world.brain, programApi }), conditions);
@@ -242,7 +242,7 @@ export async function runAgentSession({ runDir, agent, login, bins, dir, world, 
   if (agent === "codex" && !parsed.reply && existsSync(replyFile)) parsed.reply = readFileSync(replyFile, "utf8");
 
   const aliases = [...new Set([world.brain, realpathSync(world.brain)])];
-  const judged = (trace) => judgeTrace({ parsed: trace, agent, cwd, home: world.home, brain: world.brain, aliases, servers: [...(notion ? ["notion"] : []), ...Object.keys(others)], programGuard: Boolean(programApi) });
+  const judged = (trace) => judgeTrace({ parsed: trace, agent, cwd, home: world.home, brain: world.brain, aliases, servers: [...(server ? ["notion"] : []), ...Object.keys(others)], programGuard: Boolean(programApi) });
   const { calls, warnings, privateText, found, route } = judged(parsed);
   if (testing?.parsed) {
     const second = judged(testing.parsed);

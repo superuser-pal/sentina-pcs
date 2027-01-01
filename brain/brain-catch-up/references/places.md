@@ -2,6 +2,8 @@
 
 Read this at step 6c of a catch-up, and when the user says "what has no place?" («¿qué no tiene lugar?») or "place them" («dales un lugar») in any session. A place is an Area. The contract is spec/capture-and-review.md §20 and the CLI's `sync places`, `sync places-fill`, `sync places-question` and `sync places-record` (cli.md §5.14.22).
 
+**With no Notion token and none of your tools named `API-…`,** run none of the queries: use the empty folder of "Find them", place only notes, and say the review's one line of brain-sync references/no-token.md.
+
 Four rules hold everywhere here. **Never write a guess:** a likeness is a suggestion in the question. **Never create an Area:** when the user names one the brain doesn't have, say so; a new Area is a request of its own. **A yes is for the thing it names,** and "go" to the batch is no answer to this question. **"Leave it" is an answer,** and only the user gives it.
 
 ## Find them

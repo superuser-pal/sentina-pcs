@@ -10,7 +10,7 @@ The ledger lists what a run was given and records what became of each input. `br
 
 | The ingest | Run |
 |---|---|
-| Meetings or the Inbox in Notion | brain-sync's Pull first, its apply included. With a token, `brain sync pull --output <snapshot.json> --ready` also reads the Ready meetings and Inbox rows. Without one, follow the brain-sync skill's references/by-hand.md, "Pull", and before its `sync snapshot` also save two queries in the pull's folder as that section saves a reply, each read to its last page, empty ones included: `meetings.ready.<n>.json` (Brain Status Ready, or Reviewed) and `inbox.ready.<n>.json` (Brain Status Ready). They come on top of the pull's own Inbox queries, never in their place: with `inbox.ready` alone, the Inbox wasn't read (`SNAPSHOT_INCOMPLETE`). Then `brain inputs list --only notion --snapshot <snapshot.json>` |
+| Meetings or the Inbox in Notion | brain-sync's Pull first, its apply included. With a token, `brain sync pull --output <snapshot.json> --ready` also reads the Ready meetings and Inbox rows. With no token and none of your tools named `API-…`, nothing in Notion can be read: list nothing, and say the line of brain-sync's references/no-token.md; a file the user names still goes in. With no token and `API-…` tools, follow the brain-sync skill's references/by-hand.md, "Pull", and before its `sync snapshot` also save two queries in the pull's folder as that section saves a reply, each read to its last page, empty ones included: `meetings.ready.<n>.json` (Brain Status Ready, or Reviewed) and `inbox.ready.<n>.json` (Brain Status Ready). They come on top of the pull's own Inbox queries, never in their place: with `inbox.ready` alone, the Inbox wasn't read (`SNAPSHOT_INCOMPLETE`). Then `brain inputs list --only notion --snapshot <snapshot.json>` |
 | The drop folder | `brain inputs list --only drop-folder` |
 | One file the user names, a capture from Claude Desktop included | `brain inputs list --file '<path>'`, by "A path in a command" below |
 | A linked repo | `brain inputs list --only repo:<name>` |
@@ -24,7 +24,7 @@ The ledger lists what a run was given and records what became of each input. `br
 
 `brain` reads `~/` itself, so a quoted path may start with it.
 
-When Notion was tried and didn't answer, pass `--notion-failed login` or `unreachable` in place of `--snapshot`. List before anything is published. An ingest on its own never passes `--unattended`, also when the user said to ask nothing.
+When Notion was tried and didn't answer, pass `--notion-failed login` or `unreachable` in place of `--snapshot` (`no-token` is only for a catch-up on the hosted connection: brain-sync's references/no-token.md). List before anything is published. An ingest on its own never passes `--unattended`, also when the user said to ask nothing.
 
 **The user asked for only some of what the place holds** (one meeting, the Inbox without the meetings): take those in, then close the rest with `LEFT_BY_USER` (section 2). They stay Ready (a file stays in the queue). The report doesn't call them skipped or list them under Needs you: at most one short line says how many still wait ("3 more are Ready").
 

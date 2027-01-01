@@ -4,6 +4,8 @@ Read this when a New meeting has a transcript and no minutes, when the drop fold
 
 **In a Spanish space** (`notion.language` is `es`), the names here are the English ones: every query and write takes the space's own, from `names` in `brain sync properties` (for Tasks, the mapped ones).
 
+**With no Notion token and none of your tools named `API-…`** (brain-sync references/no-token.md), no page of Meetings is read or written, so no minutes are written and no row is made: say that file's one line. In a session a meeting file, or a transcript the user pastes, can still come in: list the file as "meeting: taken in as a document", and only when the user leaves it selected list it by its path ([ledger.md](ledger.md), "One file the user names") and take it in as [sources.md](sources.md) does any document. In a scheduled run it stays in the queue.
+
 Writing the minutes takes nothing in. Nothing on the page is read for the brain until the user sets the meeting **Ready** (decision 0012); then the ingest reads it as any other meeting (selection.md).
 
 ## 1. Find the pages (read-only)

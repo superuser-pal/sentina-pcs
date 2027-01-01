@@ -263,7 +263,7 @@ export const runDueTexts = texts({
   outside: (paths: string) => ` It changed files it may not: ${paths}.`,
   unchecked: " What it changed couldn't be checked.",
   ran: ({ job, slot, again, outcome, reason, newer, saved, checked }: RanWords) => `Ran the ${job} for ${slot}${again ? " once more" : ""}: ${outcome}${reason === undefined ? "" : ` (${reason})`}.${newer}${saved}${checked}`,
-  codex_needs_token: "A scheduled run in Codex reads Notion with your token. Without it, schedule with Claude Code, or say catch up yourself.",
+  codex_needs_token: "A scheduled run in Codex starts only with a Notion token, and none works on this computer. One in Claude Code starts without it, but may not read your Notion.",
   folder_left: (path: string) => `The run's folder couldn't be removed: ${path}\n`,
 }, {
   done: {
@@ -278,7 +278,7 @@ export const runDueTexts = texts({
   outside: (paths) => ` Cambió archivos que no debía: ${paths}.`,
   unchecked: " No se pudo comprobar qué cambió.",
   ran: ({ job, slot, again, outcome, reason, newer, saved, checked }) => `${again ? "Segundo intento" : "Ejecución"} de ${trabajo(job)} para ${slot}: ${named(RESULTADOS, outcome)}${reason === undefined ? "" : ` (${reason})`}.${newer}${saved}${checked}`,
-  codex_needs_token: `En Codex, una ejecución programada lee Notion con tu token. Sin él, programa con Claude Code o di tú «${PHRASES.catch_up.es}».`,
+  codex_needs_token: "En Codex, una ejecución programada solo empieza con un token de Notion, y en tu equipo no hay ninguno que funcione. En Claude Code empieza sin él, pero puede que no lea tu Notion.",
   folder_left: (path) => `No se pudo quitar la carpeta de la ejecución: ${path}\n`,
 });
 
@@ -286,6 +286,7 @@ export const runChangesTexts = texts({
   none: "No scheduled run is recorded on this computer yet.",
   jobs: { "catch-up": "catch-up", "weekly-review": "weekly review" },
   run: (job: string, when: string, id: string, outcome: string, reason: string) => `The ${job} for ${when} (${id}): ${outcome}${reason}.`,
+  no_token: "Notion wasn't read and no note was published there: this brain has no Notion token.",
   git_unreadable: "Git couldn't be read, so what the run committed isn't known.",
   notes: "Notes changed",
   pages: "Notion pages written",
@@ -311,6 +312,7 @@ export const runChangesTexts = texts({
   none: "Aún no hay ninguna ejecución programada registrada en tu equipo.",
   jobs: { "catch-up": "Ponte al día", "weekly-review": "la revisión semanal" },
   run: (job, when, id, outcome, reason) => `Ejecución de ${job} para ${when} (${id}): ${named(RESULTADOS, outcome)}${reason}.`,
+  no_token: "No se leyó Notion ni se publicó ninguna nota allí: este cerebro no tiene un token de Notion.",
   git_unreadable: "No se pudo leer Git, así que no se sabe qué guardó la ejecución en el historial.",
   notes: "Notas cambiadas",
   pages: "Páginas de Notion escritas",

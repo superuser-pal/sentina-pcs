@@ -3,7 +3,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 ### 5.34 `brain weekly` (0075, 0093, [weekly-review.md](../weekly-review.md))
 
 ```text
-brain weekly snapshot [--repos <file|->] [--now <ts>]
+brain weekly snapshot [--repos <file|->] [--notion-failed <no-token|login>] [--now <ts>]
 brain weekly plan --snapshot <file|-> [--now <ts>]
 brain weekly evidence
 brain weekly select --input <file|->
@@ -33,7 +33,8 @@ The deterministic half of the weekly review. The skill `brain-weekly-review` rea
 **`weekly snapshot`** (0.24.0, CC-716) makes that file, so no agent types a Notion row. It reads Notion in one of two ways, by the same code and with the same result:
 - **With the brain's Notion token in use** (§5.57) it reads by itself, one call at a time, as `sync pull` does.
 - **In a scheduled weekly run of Claude Code** whose hook saves the replies (`UB_RUN_JOB` `weekly-review`, `UB_RUN_ID`, `UB_RUN_FOLDER` and `UB_RUN_REPLIES` set by `run-due`) it reads **the replies this run saved** (schedule.md §5.21.9). While one is missing it writes no snapshot and answers `data` `{ "calls": [ { "tool", "input" } ], "saved": <replies it could use> }`, exit 0: every call that can be made now, together. The agent makes them as they are, side by side, and runs the command again. It is done when `calls` is `[]`.
-- **With neither** it stops with `NOTION_TOKEN_NOT_IN_USE` (exit 3) and writes nothing: the agent reads and writes the snapshot by hand (assistant.md §2.1).
+- **With neither** it stops with `NOTION_TOKEN_NOT_IN_USE` (exit 3) and writes nothing: with the local connection's tools the agent reads Notion and writes the snapshot by hand (assistant.md §2.1).
+- **On the hosted connection** (0.26.0, CC-805, §5.57.7) nobody can read it. `--notion-failed` writes the snapshot of the brain only (`"notion": "unreachable"`, no row of any database, the linked repos as always) and calls nothing. `no-token`, only in a brain with no token set up (`USAGE` otherwise), adds `"why": "no-token"` to the snapshot, and `failure` is `null`: it isn't a failure. `login`, for a token that is there and can't be used, gives the `failure` `Notion login` with `database` `null`.
 
 **What it reads:** every row of Tasks (module on), Projects and Areas; the Inbox rows that are New or of Kind Weekly; the meetings still New dated up to today; Goals (Planning on); the databases you registered and those inside the brain's own space (weekly-review.md §17.4); and the `To check:` text of an open task that is due this week and that an open question note follows. It asks for the needed properties only, 100 rows a page, oldest row first, and follows Notion's 10,000 limit as `sync pull` does (sync-pull.md). The rows go into the snapshot as assistant.md §2.1 defines them, Example rows and trashed rows left out. A weekly row's `week` is the one of the report note its Brain ID names. `plan` then leaves out what the user excluded, as before: the command decides nothing about it.
 

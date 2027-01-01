@@ -38,7 +38,7 @@ Skip it when `settings.schedule` is set or a `schedule` line is there (`declined
 
 Follow brain-catch-up's [schedule reference](../../brain-catch-up/references/schedule.md), sections 1 to 4, for both jobs at once: its one question, the install, at most one step in a terminal, then the test run and the checklist.
 
-- **In Codex or ChatGPT's app,** say first: "A scheduled run in Codex isn't ready yet: use Claude Code for the schedule." When `notion_token.path` is `agent`, add once: "A scheduled run in Codex reads Notion with your token. Without it, schedule with Claude Code, or say catch up yourself." With Claude Code installed, offer the schedule with it. Without it, offer nothing more: "Until then, say "catch up" whenever you want." Install one with Codex only if they still ask.
+- **In Codex or ChatGPT's app,** say first: "A scheduled run in Codex isn't ready yet: use Claude Code for the schedule." When `notion_token.path` is `agent`, add once: "A scheduled run in Codex starts only with a Notion token, and none works on this computer. One in Claude Code starts without it, but may not read your Notion." With Claude Code installed, offer the schedule with it. Without it, offer nothing more: "Until then, say "catch up" whenever you want." Install one with Codex only if they still ask.
 - **Done** (one job or both): log `step=schedule result=done`, commit.
 - **No to both:** `brain config set settings.schedule '"off"'`, log `step=schedule result=declined`, commit, and say "Fine. Say "catch up" whenever you want, or "schedule my brain" if you change your mind." Go to offer 3.
 - **No answer:** write nothing.
