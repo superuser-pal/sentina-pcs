@@ -463,7 +463,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A publication never erases or changes that time while the day is the same. If the brain changes the day, the reply says that the time went, or the time is kept on the new day: the simpler of the two that loses nothing silently.
 - [ ] A link removed, or pointed at another page, before the update is asked about at that page's first write, once.
 - [ ] `tests/edits-world.test.ts` also plays the text of a document's page (from CC-768, now that CC-809 is there): every line a person typed on it is still there, was replaced by that person, or was named to them. A planted fault that loses a line is caught.
-- [ ] What came in, or was undone, and is told by a later command (`TAKEN_IN_FINISHED`, or the same command again) holds nothing that was excluded in between, in English and Spanish. What the person typed in Notion stays as typed.
+- [ ] What came in, or was undone, and is told by a later command (`TAKEN_IN_FINISHED`, or the same command again) holds nothing that was excluded in between, in English and Spanish. What the person typed in Notion stays as typed. Not in this task: a fact that was undone first and whose source is excluded after, which is the owner's question in #951, item 53.
 - [ ] In a brain that excluded something unrelated, a changed Name, Summary or Why shows its old value in the list and in the undo. One whose note rests on something excluded still hides it.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
