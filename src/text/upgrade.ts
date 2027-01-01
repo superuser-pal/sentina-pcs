@@ -31,9 +31,7 @@ export const upgradeTexts = texts({
   structure_markers: "AGENTS.md's structure markers are missing, out of order or duplicated; the structure block was left as it is.",
   no_rules_block: `AGENTS.md has no single block of ${PRODUCT} rules; left unchanged.`,
   style_markers: "AGENTS.md's style markers are missing, out of order or duplicated; left unchanged.",
-  documents_on: (migration: string) => `Reports now live in Documents, so the Documents module is on. Apply Notion migration 0019 before the next publish: ${migration}`,
   config_unparseable: "brain.json is not valid JSON; left unchanged.",
-  concept_links: (path: string, links: readonly string[]) => `${path}: ${links.join(", ")} ${links.length === 1 ? "points" : "point"} at a concept note that no longer exists, and no learned Document has its file name. Fix ${links.length === 1 ? "it" : "them"} by hand.`,
   lock_replaced: (lock: string, reason: string) => `${lock} was invalid (${reason}) and was replaced.`,
   downgrade: (name: string, pinned: string, shipped: string, install: string) => `This brain pins ${name} ${pinned}; this CLI ships the older ${shipped}. Install the version that pinned them: ${install}, or roll back as docs/releasing.md says.`,
   stopped: (reason: string) => `Upgrade stopped before writing anything: ${reason}`,
@@ -61,11 +59,7 @@ export const upgradeTexts = texts({
   structure_markers: "En AGENTS.md, las marcas del bloque de estructura faltan, están desordenadas o se repiten; ese bloque se dejó como estaba.",
   no_rules_block: `AGENTS.md no tiene un único bloque de reglas de ${PRODUCT}; se dejó sin cambios.`,
   style_markers: "En AGENTS.md, las marcas del bloque de estilo faltan, están desordenadas o se repiten; el archivo se dejó sin cambios.",
-  documents_on: (migration) => `Los reportes ahora están en Documentos, así que el módulo Documentos está activado. Aplica la actualización de Notion 0019 antes de volver a publicar: ${migration}`,
   config_unparseable: "brain.json no es JSON válido; se dejó sin cambios.",
-  concept_links: (path, links) => (links.length === 1
-    ? `${path}: ${links[0]} apunta a una nota de concepto que ya no existe, y ningún documento aprendido tiene ese nombre de archivo. Corrige el enlace a mano.`
-    : `${path}: ${links.join(", ")} apuntan a notas de concepto que ya no existen, y ningún documento aprendido tiene esos nombres de archivo. Corrige los enlaces a mano.`),
   lock_replaced: (lock, reason) => `${lock} no era válido (${LOCK_REASONS(reason)}) y se reemplazó.`,
   downgrade: (name, pinned, shipped, install) => `Este cerebro usa ${name} ${pinned}, y la versión instalada trae una anterior, ${shipped}. Instala la versión con la que se fijaron: ${install}, o vuelve atrás como explica docs/releasing.md.`,
   stopped: (reason) => `La actualización se detuvo antes de escribir nada: ${reason}`,

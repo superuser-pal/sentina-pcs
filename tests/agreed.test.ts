@@ -421,7 +421,7 @@ test("an unreadable state: lint names it, and every command that would write a k
   }
 });
 
-test("upgrade with an unreadable state leaves it alone with a warning, and refuses before converting a concept", async (context) => {
+test("upgrade with an unreadable state leaves it alone with a warning", async (context) => {
   const root = await reviewedWorld(context);
   const savedPath = process.env.PATH;
   context.after(() => { process.env.PATH = savedPath; });
@@ -434,22 +434,6 @@ test("upgrade with an unreadable state leaves it alone with a warning, and refus
   assert.ok(left.json.warnings.some((warning: any) => warning.code === "AGREED_UNREADABLE"));
   assert.equal(await readText(root, AGREED_PATH), "<<<<<<<\n");
 
-  await mkdir(join(root, "knowledge/concepts"), { recursive: true });
-  await writeFile(join(root, "knowledge/concepts/tiers.md"), "---\nid: con-3k7m2q9t\ntype: concept\ntitle: Tiers\nsummary: Three.\nlifecycle: reviewed\ncreated: 2026-01-01\nupdated: 2026-01-01\n---\nThree tiers.\n");
-  commitAll(root, "a concept");
-  const before = await tree(root);
-  const dry = await run(root, ["upgrade", "--dry-run"]);
-  assert.deepEqual([dry.code, dry.json.data.would_refuse], [1, "AGREED_UNREADABLE"]);
-  const refused = await run(root, ["upgrade"]);
-  assert.equal(refused.json.error.code, "AGREED_UNREADABLE");
-  assert.deepEqual(await tree(root), before);
-
-  await agreeAllNotes(root);
-  commitAll(root, "readable");
-  const converted = await run(root, ["upgrade"]);
-  assert.equal(converted.code, 0, converted.stdout);
-  assert.ok(existsSync(join(root, "knowledge/references/tiers.md")));
-  assert.deepEqual(await findings(root), [], "what the upgrade converts is agreed");
 });
 
 test("the weekly row names a change once: the line, the state, a quiet rerun, and nothing the week after", async (context) => {

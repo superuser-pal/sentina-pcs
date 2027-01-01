@@ -316,14 +316,12 @@ The program counts, on this computer, how often it delivered each memory, so tha
 | `brain recall --search`: the memories in `results` | a **search** |
 | `brain query --candidates`: the memories among `candidates` | a **search** |
 | `brain query --read`: the memories returned `ok` | a **search**: the agent asked for that memory |
-| the local server's `search_brain`: the memories among the page's `notes` (cli.md) | a **search** |
-| the local server's `read_note`: the memory it returned | a **search** |
 
-- **Once per memory per call**, however often the call names it. A search and then a read of the same memory are two calls, and so are two parts of one long memory.
+- **Once per memory per call**, however often the call names it. A search and then a read of the same memory are two calls.
 - **A search's results are counted as returned.** In a linked repo the context boost (§6.1) puts that project's and Area's memories among the results even when no word of the search matches them, so their number of searches also says how often that repo searched.
-- **Only what was delivered.** Not counted: a memory that is withheld, that the local server leaves out because it stays on this computer (`reach: local`, eligibility.md §18; a session that recalls it here is counted), out of the caller's reach, left out for the budget or the limit, stopped by the local server's private-content scan (cli.md), or returned as an id with no content (an awaiting-cleanup form with no title, text, summary or snippet). A replaced memory that a historical read returned is counted, since it was delivered.
+- **Only what was delivered.** Not counted: a memory that is withheld, out of the caller's reach, left out for the budget or the limit, or returned as an id with no content (an awaiting-cleanup form with no title, text, summary or snippet). A replaced memory that a historical read returned is counted, since it was delivered.
 - **The caller makes no difference:** the brain's own folder, a linked repo, a Factory, any other folder and a scheduled run count alike, and nothing says which it was.
-- **Not counted:** `brain recall --list` and, from 0.23.0, `brain memory review` (you are looking at what the brain holds; a review that counted would reset the very inactivity it shows), `brain reflect`, `brain pack` and `brain status` (neither delivers a memory to a session), and "My rules", which every session in the brain reads whole.
+- **Not counted:** `brain recall --list` and, from 0.23.0, `brain memory review` (you are looking at what the brain holds; a review that counted would reset the very inactivity it shows), `brain reflect` and `brain status` (neither delivers a memory to a session), and "My rules", which every session in the brain reads whole.
 
 ### 9.2 The file
 

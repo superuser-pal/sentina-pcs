@@ -309,11 +309,6 @@ From 0.26.0 the local server and its extension are retired (0194 §3).
 
 | Surface | With a local note |
 |---|---|
-| `search_brain`, and `capture`'s near notes | It is left out before any term is counted: no result, count, `could_mean` or snippet. A shared note that points to it is searched and shown with "a note" in its place (§18.6), so its title finds nothing |
-| `list_current_work`, `get_current_state` | Not listed, counted or named, as the Area, goal, person, decision or question of another note |
-| `read_note`, `get_current_state` with its id | `NOTE_WITHHELD`, `reason` `not_eligible`, with the id asked for and nothing else; `historical` changes nothing |
-| `read_note` of a shared note | What points to a local note reads "a note" (§18.6), and a fact whose value is a local person is left out. A local note's id is left out of `supersedes` and `superseded_by`, here and in `search_brain`: it would say that a hidden note exists. The brain still counts the relation, so an old note isn't ranked as current, and its `lifecycle` and `assessment` still say where it stands |
-| `brain pack` | Out of both forms, and not in the count of what was left out |
 | `sync render` | §18.4 |
 | `brain views`, `brain area` | Schema §16: no line, count or name, unless the project or area is local itself |
 | `brain weekly` | No change, finding, cluster, correction, clean-up item, carried item or count names one; `weekly record` refuses a line that links to one and a proposal about one. A correction that touches one isn't checked by the weekly review |
@@ -371,6 +366,6 @@ With nothing found it says "I found no page in Notion that shows it", never that
 | This chat | always: what was typed or read in it went to the company behind the agent |
 
 - **It says what it can't find,** every time: another page, or a task made from the note, may name the subject in its own words (§18.6).
-- **It asks one question, with what can be done.** For a note in the brain: keep it off Notion, the local server and the packs, with the backup as it is (§18.7), or leave it as it is. For something not in the brain yet: leave it out, or take it in with the mark, and the backup gets it.
+- **It asks one question, with what can be done.** For a note in the brain: keep it off Notion, with the backup as it is (§18.7), or leave it as it is. For something not in the brain yet: leave it out, or take it in with the mark, and the backup gets it.
 - **Outside the brain, it promises nothing.** The brain makes no copy of a file outside its folder and the drop folder. Another service may: iCloud or OneDrive can copy that folder too, and the agent says so.
 - **It offers no removal it can't make.** The agent never rewrites the backup's history, never deletes a Notion page (§18.4) and can't reach an uploaded pack. It says which copies the person can delete by hand: the note's own page and the pack. Turning the backup off is not offered: it would leave the whole brain with no copy.

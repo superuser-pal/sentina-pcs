@@ -54,7 +54,6 @@ export interface AttentionInput {
   changedHook: ChangedHook | null;
   repos: ReadonlyArray<{ name: string; path: string; found: boolean }>;
   tasksStatusNote: string | null;
-  captures: readonly string[] | null;
   dropFolder?: Pick<DropFolderFacts, "real" | "protected"> | null;
   orphanedTasks?: readonly Orphan[] | null;
   briefs?: readonly BriefNotWritten[];
@@ -211,8 +210,6 @@ export function currentWarnings(input: AttentionInput): Array<{ key: string; mes
   if (input.skills.competing.length > 0) add("skills-competing", said.skills_competing(input.skills.competing.length), [String(input.skills.competing.length)]);
   if (input.backlog) add("backlog", said.backlog);
   if (input.tasksStatusNote !== null) add("tasks-status", input.tasksStatusNote);
-  const waiting = input.captures?.length ?? 0;
-  if (waiting > 0) add("captures-waiting", said.captures(waiting), [...input.captures!]);
   const orphans = input.orphanedTasks ?? [];
   if (orphans.length > 0) {
     const titles = orphans.slice(0, 3).map((orphan) => said.quoted(orphan.title ?? said.no_title)).join(", ") + (orphans.length > 3 ? said.and_more(orphans.length - 3) : "");

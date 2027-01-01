@@ -110,7 +110,6 @@ export async function collectAttention(context: AttentionContext): Promise<Colle
     changedHook: await changedSecretScanHook(root),
     repos,
     tasksStatusNote: context.tasksStatusNote ?? null,
-    captures: dropFolder === null ? [] : dropFolder.captures,
     dropFolder,
     orphanedTasks: modulesOf(config).tasks ? await orphanedTasks(root, async (id) => noteIds.has(id), now) : [],
     modules: modulesOf(config) as unknown as Record<string, boolean>,

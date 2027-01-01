@@ -44,7 +44,6 @@ const PROPOSAL_STATUSES = ["pending", "approved", "edited", "rejected", "applied
 
 const sendsUnreadable = (): Warning => ({ code: "SENDS_UNREADABLE", message: statusTexts().sends_unreadable });
 const logUnreadable = (path: string): Warning => ({ code: "LOG_UNREADABLE", message: statusTexts().log_unreadable(path), path });
-const capturesUnreadable = (): Warning => ({ code: "CAPTURES_UNREADABLE", message: statusTexts().captures_unreadable });
 
 export const statusCommand: Command = {
   name: "status",
@@ -147,7 +146,6 @@ export const statusCommand: Command = {
       drop_folder: dropFolder === null ? null : { path: dropFolder.path, protected: dropFolder.protected, read: dropFolder.read },
       branch,
       key_layer: await keyLayerSummary(brain!, now),
-      captures: { waiting: input.captures?.length ?? null },
       kept_tasks: { orphaned: input.orphanedTasks ?? null },
       briefs_not_written: (input.briefs ?? []).map(({ id, type, title, reason, notion_code }) => ({ id, type, title, reason, notion_code })),
       old_text_in_notion: input.oldTextInNotion ?? [],
@@ -161,7 +159,7 @@ export const statusCommand: Command = {
     const shown = attention.warnings.slice(0, 3).map((item) => item.message);
     const more = attention.warnings.length > 3 ? [said.more(attention.warnings.length - 3)] : [];
     const first = [setup, ...shown, ...more].filter((line) => line !== null).map((line) => `${line}\n`).join("");
-    return { data, warnings: [...(warning === null ? [] : [{ code: warning.code, message: warning.message }]), ...(input.captures === null ? [capturesUnreadable()] : []), ...(input.orphanedTasks === null ? [sendsUnreadable()] : []), ...log.unreadable.map(logUnreadable)], human: said.summary(first, String(data.owner), notes.length, reportFreshness.map((entry) => said.report(String(notes.find((note) => note.id === entry.id)?.attributes.title ?? entry.id), entry.id, entry.message)).join(""), taskNote) };
+    return { data, warnings: [...(warning === null ? [] : [{ code: warning.code, message: warning.message }]), ...(input.orphanedTasks === null ? [sendsUnreadable()] : []), ...log.unreadable.map(logUnreadable)], human: said.summary(first, String(data.owner), notes.length, reportFreshness.map((entry) => said.report(String(notes.find((note) => note.id === entry.id)?.attributes.title ?? entry.id), entry.id, entry.message)).join(""), taskNote) };
   },
 };
 

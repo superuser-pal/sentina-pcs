@@ -280,7 +280,6 @@ Failure:
 | `MIGRATION_RECORD_INVALID` | 5 | `migration`: the record of a Notion migration is there and can't be read; nothing is written over it (§5.53; 0.21.0) |
 | `INTERNAL` | 10 | unexpected failure |
 
-**`CAPTURES_UNREADABLE` is a warning, not an error** (0.21.0): `status`, when the folder of the captures from Claude Desktop is there and can't be read. `captures.waiting` is then `null`, never 0 ([status](cli/status.md)).
 
 **`LOG_UNREADABLE` is also a warning** (0.25.0), from `status`: a month file of the log can't be read (`path`), so no setup step recorded up to then counts as done ([status](cli/status.md)). `log find` still stops on it.
 

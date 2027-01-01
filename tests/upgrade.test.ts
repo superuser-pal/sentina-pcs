@@ -297,52 +297,14 @@ test("upgrade cleans settings and warns for invalid settings", async (context) =
   await assert.rejects(readFile(join(target, ".claude/settings.json")));
 });
 
-test("upgrade renames references to documents and writes a modules block with every module on (0048, 0049)", async (context) => {
+test("upgrade warns and leaves an unreadable brain.json alone", async (context) => {
   const { root, target } = await freshBrain(context);
-  const configPath = join(target, "brain.json");
-  const config = JSON.parse(await readFile(configPath, "utf8"));
-  delete config.modules;
-  config.notion.databases = { projects: "projects-id", references: "refs-id", inbox: "inbox-id" };
-  await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`);
-  const run = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
-  assert.equal(run.code, 0, run.stdout);
-  const upgraded = JSON.parse(await readFile(configPath, "utf8"));
-  assert.deepEqual(upgraded.notion.databases, { projects: "projects-id", documents: "refs-id", inbox: "inbox-id" });
-  assert.deepEqual(Object.keys(upgraded), ["schema_version", "owner", "budgets", "settings", "modules", "notion"]);
-  assert.deepEqual(upgraded.modules, { domains: false, orgs: true, documents: true, reports: true, tasks: true, planning: true }, "no Knowledge module since 0.16.0 (0099)");
-
-  upgraded.modules.reports = false;
-  await writeFile(configPath, `${JSON.stringify(upgraded, null, 2)}\n`);
-  const again = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
-  assert.equal(again.json.data.files.some((file: { path: string }) => file.path === "brain.json"), false);
-  assert.equal(JSON.parse(await readFile(configPath, "utf8")).modules.reports, false);
-});
-
-test("upgrade keeps a configured Inbox id, replaces an empty one, and warns for broken brain.json", async (context) => {
-  const { root, target } = await freshBrain(context);
-  const configPath = join(target, "brain.json");
-  const config = JSON.parse(await readFile(configPath, "utf8"));
-  config.notion.databases = { projects: "projects-id", capture_inbox: "capture-id", inbox: "inbox-id" };
-  await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`);
-  const retained = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
-  assert.equal(retained.code, 0, retained.stdout);
-  let upgraded = JSON.parse(await readFile(configPath, "utf8"));
-  assert.deepEqual(Object.keys(upgraded.notion.databases), ["projects", "inbox"]);
-  assert.equal(upgraded.notion.databases.inbox, "inbox-id");
-
-  upgraded.notion.databases.capture_inbox = "capture-id";
-  upgraded.notion.databases.inbox = "";
-  await writeFile(configPath, `${JSON.stringify(upgraded, null, 2)}\n`);
-  const replaced = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
-  assert.equal(replaced.code, 0, replaced.stdout);
-  upgraded = JSON.parse(await readFile(configPath, "utf8"));
-  assert.equal(upgraded.notion.databases.inbox, "capture-id");
-
-  await writeFile(configPath, "{not json\n");
-  const broken = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
-  assert.equal(broken.code, 0, broken.stdout);
-  assert.ok(broken.json.warnings.some((warning: { code: string }) => warning.code === "BRAIN_JSON_UNPARSEABLE"));
-  assert.ok(broken.json.data.files.some((file: { path: string; action: string }) => file.path === "brain.json" && file.action === "skipped"));
+  const config = join(target, "brain.json");
+  await writeFile(config, "{not json\n");
+  const result = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
+  assert.equal(result.code, 0, result.stdout);
+  assert.ok(result.json.warnings.some((warning: { code: string }) => warning.code === "BRAIN_JSON_UNPARSEABLE"));
+  assert.equal(await readFile(config, "utf8"), "{not json\n");
 });
 
 test("upgrade warns PUSH_SKIPPED when no upstream exists", async (context) => {

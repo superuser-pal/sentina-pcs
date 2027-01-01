@@ -105,31 +105,13 @@ test("the check at a scheduled run's start returns too: the folder's state is sa
   const held = heldBack(world, world.drop);
   const { json } = await cli(world, ["status"], { ...held, UB_RUN_JOB: "catch-up" });
   assert.deepEqual(json.data.drop_folder, { path: world.drop, protected: null, read: "no-answer" });
-  assert.deepEqual([json.data.captures, json.data.setup.checks.drop_folder], [{ waiting: null }, true]);
-  assert.ok(json.warnings.some((warning: Json) => warning.code === "CAPTURES_UNREADABLE"));
+  assert.equal(json.data.setup.checks.drop_folder, true);
+  assert.equal(json.data.captures, undefined);
   await assertAllGone(world);
   const attended = (await cli(world, ["status"])).json.data;
-  assert.deepEqual([attended.drop_folder.read, attended.captures], ["not-tried", { waiting: 1 }], "a session reads only the captures, as before");
+  assert.equal(attended.drop_folder.read, "not-tried");
+  assert.equal(attended.captures, undefined);
   assert.equal((await cli(world, ["status"], { UB_RUN_JOB: "catch-up" })).json.data.drop_folder.read, "yes");
-});
-
-test("a session is told why the captures' folder couldn't be read, and the drop folder is never called missing for it (CC-726)", { skip: WINDOWS || process.getuid?.() === 0 }, async (context) => {
-  const world = await newWorld(context);
-  const captures = join(world.drop, "claude-desktop");
-  await mkdir(captures);
-  await chmod(captures, 0o000);
-  const told = async (env: NodeJS.ProcessEnv = {}) => {
-    const { json } = await cli(world, ["status"], env);
-    return [json.data.drop_folder.read, json.data.captures.waiting, json.warnings.some((warning: Json) => warning.code === "CAPTURES_UNREADABLE")];
-  };
-  assert.deepEqual(await told(), ["not-allowed", null, true]);
-  assert.deepEqual(await told({ UB_RUN_JOB: "catch-up" }), ["yes", null, true], "a scheduled run read the folder itself");
-  await chmod(captures, 0o755);
-  await rm(captures, { recursive: true });
-  await writeFile(captures, "a file in its place\n");
-  assert.deepEqual(await told(), ["unreadable", null, true]);
-  await rm(captures);
-  assert.deepEqual(await told(), ["not-tried", 0, false]);
 });
 
 test("a big file whose reading takes longer than the wait is listed, because it is still being read (CC-726)", async (context) => {

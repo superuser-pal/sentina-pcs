@@ -61,7 +61,6 @@ const TODAYS_FINGERPRINTS: Readonly<Record<string, string>> = {
   "skills-competing": "08e3f466ed2f75ffb89ad2cd64eb80e9272dac3da1b99b5a5d0f670211f045cd",
   "backlog": "5258b79fe1c47a37863db21c463dde81d79db4d5d7871224323f3fb8f9da8117",
   "tasks-status": "ef58caae838ce20c5f05cd80ca391c1de7b06f59d975e22ab511e49de62c675f",
-  "captures-waiting": "d55f8c2bec8ef54e9b9cd14d6dc814c21cabbf1576c4d3e2727f2838589ca309",
   "tasks-orphaned": "c33b9e5aecb7bfd67710141d0a9190325a0bce744c961dc764c8ab731f0f910a",
   "brief-not-written:write-refused": "6cdcc2e2ade37300e52efce7ae10325c6cdffe4eed1cff51fe8e1fe82ae16df4",
 };
@@ -91,7 +90,6 @@ function everyWarning(): AttentionInput {
     changedHook: { path: ".git/hooks/pre-commit", digest: "d1" },
     repos: [{ name: "acme-api", path: "/gone/acme-api", found: false }],
     tasksStatusNote: statusTexts.all.en.tasks_status("Won't Do", "2026-12-01T12:00:00Z"),
-    captures: ["one.md", "two.md"],
     orphanedTasks: [{ key: "k1", note: "per-3h8w2n6c", title: null, kept: null }],
     briefs: [{ id: "prj-5v8k2m7c", type: "project", title: "Acme website", reason: "WRITE_REFUSED", notion_code: null }],
     modules: {},
