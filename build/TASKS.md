@@ -956,7 +956,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] When the package's check and its clean-up both fail, both errors are shown, the first one whole, and the check fails.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-812 · The last sentences that are untrue without a Notion token · `in progress`
+### CC-812 · The last sentences that are untrue without a Notion token · `done` (#979)
 **Release:** 0.26.0
 **Changelog:** If setup stops while it puts your map in Notion, it goes on from there, with or without a Notion token: nothing is made twice, and what you changed in Notion meanwhile stays. Without a token, your agent no longer promises that a later catch-up or publish will do what needs one.
 **Output:** (1) `sync render --first` goes on with a map that wasn't shown yet: it gives the missing pages and, for a page already recorded, only the relations that lack pages, each written only while the page holds what was recorded. (2) Six untrue sentences found in CC-805's report, and those of the same class in the other skills, corrected in English and Spanish with the lines of brain-sync's `references/no-token.md`. (3) What the guides must change, listed in CC-790.
