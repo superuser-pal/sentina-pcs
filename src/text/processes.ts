@@ -2,6 +2,7 @@ import { dayMonthYear } from "./dates.ts";
 import { texts } from "./language.ts";
 
 type Why = "not_opened" | "no_answer" | "trash" | "not_whole" | "no_reading";
+type Mark = "added" | "taken_out" | "was" | "now" | "moved_away" | "moved_here";
 type Kind = "image" | "file" | "page" | "database" | "link";
 
 const counts = (kinds: readonly Kind[], names: Readonly<Record<Kind, readonly [string, string]>>): string =>
@@ -14,8 +15,9 @@ export const processTexts = texts({
   beside: (what: string) => `What these hold isn't part of it, since I read only this text: ${what}.\n`,
   ask: (title: string, text: string, beside: string) => `"${title}" isn't approved yet. It says:\n\n${text}\n\n${beside}Do you approve it? A task that names it then starts with no plan to agree, until its text changes. (yes / no)`,
   follows: (title: string, at: string) => `I follow "${title}", as you approved it on ${dayMonthYear(at.slice(0, 10))}.`,
-  changed: (title: string, at: string, changes: readonly string[]) => `"${title}" changed since you approved it on ${dayMonthYear(at.slice(0, 10))}. I follow nothing of the change until you approve it.\n${changes.map((change) => `  ${change}\n`).join("")}Do you approve it as it is now? (yes / no)`,
-  change: { added: (line: string) => `added: ${line}`, taken_out: (line: string) => `taken out: ${line}`, moved: (line: string) => `moved: ${line}` },
+  changed: (title: string, at: string, marked: string, beside: string) => `"${title}" changed since you approved it on ${dayMonthYear(at.slice(0, 10))}. I follow nothing of the change until you approve it. This is its text now, with what changed marked at the left:\n\n${marked}\n\n${beside}Do you approve it as it is now? (yes / no)`,
+  mark: { added: "added", taken_out: "taken out", was: "was", now: "now", moved_away: "moved away", moved_here: "moved here" } satisfies Record<Mark, string>,
+  part: { title: "Name:", description: "Description:", text: "Text:" },
   not_read: (title: string, why: string) => `I can't go by "${title}": ${why}. So we agree the plan for this task.`,
   why: {
     not_opened: "Notion doesn't let me open the page", no_answer: "Notion didn't answer", trash: "its page is in the trash",
@@ -34,8 +36,9 @@ export const processTexts = texts({
   beside: (what) => `Lo que hay dentro de esto no forma parte, porque solo leo este texto: ${what}.\n`,
   ask: (title, text, beside) => `Todavía no has aprobado «${title}». Dice:\n\n${text}\n\n${beside}¿Lo apruebas? Una tarea que lo nombre empezará sin acordar un plan, hasta que cambie su texto. (sí / no)`,
   follows: (title, at) => `Sigo «${title}», como lo aprobaste el ${dayMonthYear(at.slice(0, 10))}.`,
-  changed: (title, at, changes) => `«${title}» cambió desde que lo aprobaste el ${dayMonthYear(at.slice(0, 10))}. No sigo nada del cambio hasta que lo apruebes.\n${changes.map((change) => `  ${change}\n`).join("")}¿Lo apruebas como está ahora? (sí / no)`,
-  change: { added: (line) => `añadido: ${line}`, taken_out: (line) => `quitado: ${line}`, moved: (line) => `movido: ${line}` },
+  changed: (title, at, marked, beside) => `«${title}» cambió desde que lo aprobaste el ${dayMonthYear(at.slice(0, 10))}. No sigo nada del cambio hasta que lo apruebes. Este es su texto ahora, con lo que cambió marcado a la izquierda:\n\n${marked}\n\n${beside}¿Lo apruebas como está ahora? (sí / no)`,
+  mark: { added: "añadido", taken_out: "quitado", was: "antes", now: "ahora", moved_away: "ya no aquí", moved_here: "movido aquí" },
+  part: { title: "Nombre:", description: "Descripción:", text: "Texto:" },
   not_read: (title, why) => `No puedo guiarme por «${title}»: ${why}. Así que acordamos el plan de esta tarea.`,
   why: {
     not_opened: "Notion no me deja abrir la página", no_answer: "Notion no respondió", trash: "su página está en la papelera",

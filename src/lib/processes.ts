@@ -8,7 +8,7 @@ import { isRecord } from "./input.ts";
 import { appendLog } from "./log.ts";
 import { plainId } from "./notion-file.ts";
 import { ok, type NotionAnswer, type Reader } from "./notion-read.ts";
-import { changesBetween, NotWhole, pageOf, printOf, processText, saysNothing, shownText, type Beside, type Change, type ProcessPage, type ProcessText } from "./process-text.ts";
+import { changesOf, markedRows, markedText, NotWhole, pageOf, printOf, processText, saysNothing, shownText, type Beside, type Change, type ProcessPage, type ProcessText } from "./process-text.ts";
 import { withRecordsLock } from "./records-lock.ts";
 import { formatTimestamp, normalizeTimestamp } from "./time.ts";
 import { staysEnglish } from "../text/language.ts";
@@ -74,13 +74,13 @@ export function stateOf(root: string, page: string, reading: Reading): ProcessRe
   const { text } = reading;
   const read = { ...base, beside: text.beside, seen: printOf(text) };
   const kinds = text.beside.map(({ kind }) => kind);
-  const beside = say.beside(say.counted(kinds));
+  const beside = kinds.length === 0 ? "" : say.beside(say.counted(kinds));
   if (saysNothing(text)) return { ...read, state: "new", text: "", says: say.empty(title) };
-  if (copy === null) return { ...read, state: "new", text: shownText(text), says: say.ask(title, shownText(text), kinds.length === 0 ? "" : beside) };
+  if (copy === null) return { ...read, state: "new", text: shownText(text), says: say.ask(title, shownText(text), beside) };
   const approved = textOf(copy);
   if (printOf(approved) === read.seen) return { ...read, state: "approved", follow: shownText(approved), says: say.follows(title, copy.approved.at) };
-  const changes = changesBetween(approved, text);
-  return { ...read, state: "changed", changes, says: say.changed(title, copy.approved.at, changes.map(({ kind, line }) => say.change[kind](line))) };
+  const marked = markedRows(approved, text);
+  return { ...read, state: "changed", changes: changesOf(marked), says: say.changed(title, copy.approved.at, markedText(marked), beside) };
 }
 
 export async function approve(root: string, page: string, reading: Reading, seen: string, statement: string, now: Date): Promise<Approved> {

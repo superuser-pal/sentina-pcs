@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { changesBetween, NotWhole, pageOf, printOf, processText, shownText } from "../src/lib/process-text.ts";
+import { changesOf, markedRows, markedText, NotWhole, pageOf, printOf, processText, shownText, type ProcessText } from "../src/lib/process-text.ts";
 
 const of = (markdown: string, more: { title?: string; description?: string } = {}) => processText({ title: "Monthly report", description: "", ...more, markdown });
+const changesBetween = (a: ProcessText, b: ProcessText) => changesOf(markedRows(a, b));
+const asked = (before: string, after: string): string => markedText(markedRows(of(before), of(after)));
 const same = (a: string, b: string): boolean => printOf(of(a)) === printOf(of(b));
 const BASE = "Take last month's figures.\n- Use the template\n- Leave it in To review";
 
@@ -16,7 +18,7 @@ const LAYOUT: Array<[what: string, before: string, after: string]> = [
   ["a mark over a part of a link", "See [the new form](https://x.example/a)", "See [the **new** form](https://x.example/a)"],
   ["a coloured block", "Use the template", "Use the template {color=\"blue_bg\"}"],
   ["a heading, its size and its toggle", "# Steps\nUse it", "### Steps {toggle=\"true\"}\nUse it"],
-  ["a paragraph, a bullet, a step, a quote, an open box", "One\nTwo\nThree\nFour", "- One\n1. Two\n> Three\n- [ ] Four"],
+  ["a paragraph, a bullet, a step, an open box", "One\nTwo\nThree", "- One\n1. Two\n- [ ] Three"],
   ["steps numbered by Notion, or all 1.", "1. One\n2. Two\n3. Three", "1. One\n1. Two\n1. Three"],
   ["empty lines and dividers", "One\nTwo", "One\n\n<empty-block/>\n---\n\nTwo"],
   ["a callout's box, and columns", "One\nTwo", "<callout color=\"gray_bg\">\n\tOne\n</callout>\n<columns>\n\t<column>\n\t\tTwo\n\t</column>\n</columns>"],
@@ -65,6 +67,15 @@ const WORDS: Array<[what: string, before: string, after: string]> = [
   ["a file added", "Use it", "Use it\n<file src=\"https://x.example/a.docx\">Form</file>"],
   ["a formula", "$`a+b`$", "$`a-b`$"],
   ["a character that turns the text", "Send it", "Send\u202e it"],
+  ["a plus at the start", "5", "+ 5"],
+  ["a greater-than at the start", "5 euros", "> 5 euros"],
+  ["a minus before a number", "5 euros", "- 5 euros"],
+  ["a query of somebody else's bucket", "[F](https://a.s3.amazonaws.com/f?to=a)", "[F](https://a.s3.amazonaws.com/f?to=b)"],
+  ["the block a Notion link opens", `[R](https://www.notion.so/${PAGE_A}#${PAGE_A})`, `[R](https://www.notion.so/${PAGE_A}#${PAGE_B})`],
+  ["a block added to a Notion link", `[R](https://www.notion.so/${PAGE_A})`, `[R](https://www.notion.so/${PAGE_A}#${PAGE_B})`],
+  ["the view a Notion link opens", `[R](https://www.notion.so/${PAGE_A}?v=${PAGE_A})`, `[R](https://www.notion.so/${PAGE_A}?v=${PAGE_B})`],
+  ["a crossed-out mention", `<mention-page url="https://www.notion.so/${PAGE_A}">T</mention-page>`, `~~<mention-page url="https://www.notion.so/${PAGE_A}">T</mention-page>~~`],
+  ["a file's caption", "<file src=\"https://x.example/a\">Send</file>", "<file src=\"https://x.example/a\">Don't send</file>"],
   ["curly quotes, when in doubt", "Say \"yes\"", "Say “yes”"],
 ];
 
@@ -107,14 +118,89 @@ test("the name and the Description are part of it, and a literal sign in Descrip
 
 test("what is shown is what is compared: addresses, hidden characters and what isn't read", () => {
   const read = of(`Use [the form](https://x.example/a) and <mention-page url="https://www.notion.so/${PAGE_A}">Rules</mention-page>.\n![Chart](${S3}?X-Amz-Date=1)\nSend\u202e it, 👩‍💻\n\t- [x] ~~Old~~`);
-  assert.equal(shownText(read), `Use [the form](https://x.example/a) and [Rules](${PAGE_A}).\n[image: Chart](${S3})\nSend[U+202E] it, 👩‍💻\n  - [x] ~~Old~~`);
+  assert.equal(shownText(read), `Use [the form](https://x.example/a) and @[Rules](${PAGE_A}).\n@[image: Chart](${S3})\nSend[U+202E] it, 👩‍💻\n  - [x] ~~Old~~`);
   assert.deepEqual(read.beside.map(({ kind, name }) => [kind, name]), [["page", "Rules"], ["link", "the form"], ["image", "Chart"]]);
-  for (const broken of ["<unknown url=\"https://www.notion.so/x\" alt=\"button\"/>", "```\nnever closed", "<table>\n<tr>\n<td>A</td>"]) assert.throws(() => of(broken), NotWhole, broken);
+  for (const broken of ["<unknown url=\"https://www.notion.so/x\" alt=\"button\"/>", "```\nnever closed", "<table>\n<tr>\n<td>A</td>", "<details><summary>Never</summary>send</details>", "<callout>Never send</callout>", "Do <b>never</b> send", "Do <b>send", "send</b>", "<file src=\"https://x.example/a\">See [it](https://x.example/b)</file>"]) assert.throws(() => of(broken), NotWhole, broken);
 });
 
-test("what changed is given line by line: added, taken out, moved", () => {
-  const now = "- Use the template\nTake last month's figures.\n- Leave it in To review\n- and send it to the client";
-  assert.deepEqual(changesBetween(of(BASE), of(now)).map(({ kind, line }) => `${kind}: ${line}`).sort(), ["added: - and send it to the client", "moved: - Use the template"].sort());
-  assert.deepEqual(changesBetween(of(BASE), of(BASE.replace("- Use the template\n", ""))), [{ kind: "taken_out", line: "- Use the template" }]);
-  assert.deepEqual(changesBetween(of(BASE), of(BASE)), []);
+test("a mention in Description counts when it is crossed out, and a page of another name doesn't", () => {
+  const mention = (struck: boolean, name = "Rules") => printOf(processText(pageOf({ properties: { Description: { type: "rich_text", rich_text: [{ type: "mention", plain_text: name, annotations: { strikethrough: struck }, mention: { page: { id: PAGE_A } } }] } } }, "")));
+  assert.notEqual(mention(true), mention(false));
+  assert.equal(mention(false), mention(false, "Rules 2027"));
+});
+
+const RULES = "Always do this:\n\t- tell the team\nNever do this:\n\t- send it to the client";
+
+test("the question shows the whole new text, and each change where it is", () => {
+  const line = (mark: string, text: string): string => `${mark.padEnd(12)}${text}`;
+  assert.equal(asked(RULES, "Always do this:\n\t- tell the team\n\t- send it to the client\nNever do this:"), [
+    line("", "Always do this:"), line("", "  - tell the team"), line("moved away", "Never do this:"), line("moved away", "  - send it to the client"), line("moved here", "  - send it to the client"), line("moved here", "Never do this:"),
+  ].join("\n"));
+  const [always, never] = ["Always do this:\n\t- tell the team\n\t- call them\nNever do this:\n\t- send it to the client", `${RULES}\n\t- call them`].map((after) => asked(RULES, after));
+  assert.notEqual(always, never);
+  assert.equal(never, [line("", "Always do this:"), line("", "  - tell the team"), line("", "Never do this:"), line("", "  - send it to the client"), line("added", "  - call them")].join("\n"));
+  assert.equal(asked("One\nTwo 3\nFour", "One\nTwo 30"), [line("", "One"), line("taken out", "Two 3"), line("taken out", "Four"), line("added", "Two 30")].join("\n"));
+  assert.equal(asked("One\nTwo 3\nFour", "One\nTwo 30\nFour"), [line("", "One"), line("was", "Two 3"), line("now", "Two 30"), line("", "Four")].join("\n"));
+  assert.equal(asked("One", "One\n```\na\nb\n```"), [line("", "One"), ...["```", "a", "b", "```"].map((code) => line("added", code))].join("\n"));
+});
+
+test("a line that stays under another heading is marked as moved", () => {
+  const [before, after] = ["## Always\ntell\n## Never\nsend\npay", "## Always\ntell\nsend\n## Never\npay"];
+  assert.match(asked(before, after), /moved here {2}send/);
+  assert.doesNotMatch(asked(before, after), /moved here {2}pay/);
+  assert.equal(asked("## Steps\nsend", "## Steps 2027\nsend"), "was         ## Steps\nnow         ## Steps 2027\n            send", "a heading that is reworded moves nothing");
+});
+
+test("a word moved between the name, the Description and the text reads differently", () => {
+  const before = of("Two", { description: "One" });
+  const shown = [of("One\nTwo", { description: "" }), of("", { description: "One\nTwo" }), of("Two", { description: "One", title: "Other" })].map((now) => markedText(markedRows(before, now)));
+  assert.equal(new Set(shown).size, 3);
+  assert.match(shown[2]!, /^Name:\nwas {9}Monthly report\nnow {9}Other\nDescription:\n {12}One\nText:\n {12}Two$/);
+});
+
+test("two different new texts never give the same question", () => {
+  let state = 7;
+  const roll = (of: number): number => { state = (state * 1_103_515_245 + 12_345) % 2_147_483_648; return Math.floor(state / 65_536) % of; };
+  const LINES = ["Always do this:", "Never do this:", "- tell", "- send", "- [ ] send", "- [x] send", "1. tell", "2. send", "send", "\\- send", "\\1. tell", "1\\. tell", "- \\[ \\] send", "## Always", "## Never", "+ 5", "> 5", "- 5", "5", "```\nsend\n```", "\\`\\`\\`", "| tell | send |", "<table>\n<tr>\n<td>tell</td>\n<td>send</td>\n</tr>\n</table>",
+    "[Ana](user://u1)", "<mention-user url=\"user://u1\">Ana</mention-user>", "<mention-user url=\"user://u2\">Ana</mention-user>", "Ana", `<mention-page url="https://www.notion.so/${PAGE_A}">R</mention-page>`, `[R](https://www.notion.so/${PAGE_A})`, `[R](https://www.notion.so/${PAGE_A}#${PAGE_B})`, `@[R](https://www.notion.so/${PAGE_A})`, "![a](https://x.example/a)", "[image: a](https://x.example/a)", "<mention-date start=\"2027-03-03\"/>", "2027-03-03", "added       tell", "            tell", "was"];
+  const nested = (line: string, depth: number): string => line.split("\n").map((each) => `${"\t".repeat(depth)}${each}`).join("\n");
+  const random = (): string[] => Array.from({ length: 2 + roll(5) }, () => nested(LINES[roll(LINES.length)]!, roll(3)));
+  const edit = (lines: readonly string[]): string[] => {
+    const out = [...lines];
+    for (let times = 1 + roll(3); times > 0; times -= 1) {
+      const [at, to] = [roll(out.length + 1), roll(out.length + 1)];
+      const kind = roll(4);
+      if (kind === 0) out.splice(at, 0, nested(LINES[roll(LINES.length)]!, roll(3)));
+      else if (kind === 1) out.splice(at, 1);
+      else if (kind === 2) out.splice(to, 0, ...out.splice(at, 1));
+      else if (out[at] !== undefined) out[at] = nested(out[at]!, 1);
+    }
+    return out;
+  };
+  let different = 0;
+  for (let round = 0; round < 400; round += 1) {
+    const text = random();
+    const approved = of(text.join("\n"), { description: roll(2) === 0 ? "" : "send" });
+    const seen = new Map<string, string>();
+    for (let times = 0; times < 40; times += 1) {
+      const after = edit(text).join("\n");
+      const now = of(after, { description: ["", "send", "tell"][roll(3)]! });
+      if (printOf(now) === printOf(approved)) continue;
+      const question = markedText(markedRows(approved, now));
+      const before = seen.get(question);
+      assert.ok(before === undefined || before === printOf(now), `${text.join("\n")}\n=>\n${after}\n=>\n${question}`);
+      assert.notEqual(changesBetween(approved, now).length, 0);
+      if (before === undefined) different += 1;
+      seen.set(question, printOf(now));
+    }
+    const at = roll(text.length + 1);
+    const each = new Map<string, string>();
+    for (const line of LINES) {
+      const now = of([...text.slice(0, at), line, ...text.slice(at)].join("\n"));
+      const question = markedText(markedRows(approved, now));
+      assert.ok([undefined, printOf(now)].includes(each.get(question)), `${line} at ${at}\n=>\n${question}`);
+      each.set(question, printOf(now));
+    }
+  }
+  assert.ok(different > 5_000, String(different));
 });

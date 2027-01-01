@@ -42,16 +42,11 @@ const indentOf = (row: string): number => /^\s*/.exec(row)![0].replaceAll("\t", 
 const isWord = (character: string | undefined): boolean => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 const isSpace = (character: string | undefined): boolean => character === undefined || /\s/.test(character);
 
-const addressOf = (url: string): string => linkOf(url.replace(/^<|>$/g, ""));
-
-function linkSaid(words: string, url: string): string | null {
-  const address = addressOf(url);
-  return ownAddress(words, address) ? null : address;
-}
-
 interface Marks { bold: boolean; italic: boolean; struck: boolean; link: string }
 
-export function inlineOf(source: string, by: WrittenBy): string {
+export function inlineOf(source: string, by: WrittenBy, addressed: (url: string) => string = linkOf): string {
+  const addressOf = (url: string): string => addressed(url.replace(/^<|>$/g, ""));
+  const linkSaid = (words: string, url: string): string | null => { const address = addressOf(url); return ownAddress(words, address) ? null : address; };
   let out = "";
   let shown = "";
   const put = (text: string, { bold, italic, struck, link }: Marks, kind = ""): void => {

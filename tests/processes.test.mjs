@@ -82,7 +82,10 @@ test("a process is asked about once, followed as approved, and asked about again
   const other = replies([...LINES.slice(0, 2), "- Leave it in To review and send it to the client"]);
   const changed = await it.read(other);
   assert.deepEqual([changed.state, changed.follow, changed.text, changed.approved_at], ["changed", null, null, NOW]);
-  assert.match(changed.says, /changed since you approved it on 3 Mar 2027\. I follow nothing of the change until you approve it\.\n {2}taken out: - Leave it in To review\n {2}added: - Leave it in To review and send it to the client\n|added: - Leave it in To review and send it to the client\n {2}taken out/);
+  assert.match(changed.says, /I follow nothing of the change until you approve it\. This is its text now, with what changed marked at the left:\n\n {12}Take last month's figures\.\n {12}- Use the template\nwas {9}- Leave it in To review\nnow {9}- Leave it in To review and send it to the client\n\nDo you approve it as it is now\?/);
+  assert.deepEqual(changed.changes.map(({ kind }) => kind), ["was", "now"]);
+  const linked = await it.read(replies([...LINES, `Do what <mention-page url="https://www.notion.so/${BARE}">Rules</mention-page> says`]));
+  assert.match(linked.says, /added {7}Do what @\[Rules\][^]*What these hold isn't part of it, since I read only this text: 1 page\.\nDo you approve it/);
   assert.deepEqual(JSON.parse(readFileSync(it.copy, "utf8")), kept, "a change in Notion changes no approval");
   assert.equal((await it.read()).state, "approved", "back to the approved words needs no new yes");
 
@@ -253,7 +256,7 @@ test("in a Spanish brain the question, the change and the refusal are in Spanish
   assert.match(chart.says, /solo leo este texto: 1 imagen\./);
   await it.approved();
   assert.equal((await it.read()).says, "Sigo «Monthly report», como lo aprobaste el 3 mar 2027.");
-  assert.match((await it.read(replies(LINES.slice(0, 2)))).says, /cambió desde que lo aprobaste el 3 mar 2027\. No sigo nada del cambio hasta que lo apruebes\.\n {2}quitado: - Leave it in To review/);
+  assert.match((await it.read(replies(LINES.slice(0, 2)))).says, /cambió desde que lo aprobaste el 3 mar 2027\. No sigo nada del cambio hasta que lo apruebes\.[^]*\n {13}- Use the template\nquitado {6}- Leave it in To review\n/);
   assert.match((await it.read(replies(LINES, { page: { in_trash: true } }))).says, /^No puedo guiarme por «Monthly report»: su página está en la papelera\./);
 });
 

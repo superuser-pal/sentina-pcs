@@ -11,8 +11,11 @@ type Json = Record<string, unknown>;
 export interface ProcessPage { title: string; description: string; markdown: string }
 export type BesideKind = "image" | "file" | "page" | "database" | "link";
 export interface Beside { kind: BesideKind; name: string; address: string }
-export interface Change { kind: "added" | "taken_out" | "moved"; line: string }
-interface Row { part: "title" | "description" | "text"; depth: number; says: string; shown: string }
+export type Mark = "added" | "taken_out" | "was" | "now" | "moved_away" | "moved_here";
+export interface Change { kind: Mark; line: string }
+type Part = "title" | "description" | "text";
+interface Row { part: Part; depth: number; says: string; shown: string; heading: boolean }
+interface Marked { mark: Mark | null; row: Row }
 export interface ProcessText { rows: Row[]; beside: Beside[] }
 
 export class NotWhole extends Error {}
@@ -24,13 +27,17 @@ const CALLOUT = /^<callout(\s[^>]*)?>$/;
 const DIVIDER = /^([-*_])(?:\s*\1){2,}$/;
 const BLOCK_ATTRIBUTES = /(^|[^\\])\{(?:[a-z-]+="[^"]*"\s*)+\}$/;
 const TAG = /(<\/?[a-zA-Z][\w-]*(?:\s(?:"[^"]*"|[^<>"])*)?\/?>)/;
-const SIGN = /^(?:([-*+])\s+(?:\[([ xX])\]\s+)?|(\d+)\.\s+|#{1,6}\s+)/;
+const SIGN = /^(?:(-)\s+(?:\[([ xX])\]\s+)?|(\d+)\.\s+|#{1,6}\s+)/;
+const READS_AS_A_SIGN = /^\\*(?:[-*]\s|#{1,6}\s|\d+\.\s|\||`{3}|\[[ xX]\]\s)/;
 const FILES = new Set(["file", "pdf", "audio", "video", "embed", "image"]);
 const PLACES = new Set(["page", "database"]);
 const NO_SHAPE = /\p{Cf}/gu;
 const JOINS_AN_EMOJI = /(?<=[\p{Extended_Pictographic}\p{Emoji_Modifier}])\u200d(?=\p{Extended_Pictographic})/gu;
 const NOTHING_TO_SEE = /[\u200b\u2060\ufeff\u00ad\ufe0e\ufe0f]/g;
-const SIGNED_BY_NOTION = /(?:^|\.)(?:notionusercontent\.com|file\.notion\.(?:so|com)|notion-static\.com|amazonaws\.com)$/;
+const HOST_OF_NOTION = /(?:^|\.)(?:notionusercontent\.com|file\.notion\.(?:so|com)|notion-static\.com)$|^prod-files-secure\.s3[.a-z0-9-]*\.amazonaws\.com$/;
+const BUCKET_OF_NOTION = /^s3[.a-z0-9-]*\.amazonaws\.com\/(?:secure\.notion-static\.com|prod-files-secure)\//;
+const A_PAGE = /^[0-9a-f]{32}$/;
+const OPENS_IT_ANOTHER_WAY = "pvs";
 const MARKS = /^(b?)((?:i(?!mage))?)(s?)((?:mention|image|hollow|tag|c|m)?)(?:\((.*)\))?$/s;
 const ASCII_SIGNS = /[!-/:-@[-`{-~]/g;
 
@@ -39,9 +46,13 @@ const clean = (text: string): string => text.replace(NOTHING_TO_SEE, "").normali
 const attribute = (tag: string, name: string): string => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1] ?? "";
 
 function addressOf(url: string): string {
-  const parsed = URL.parse(url);
-  if (parsed === null || !SIGNED_BY_NOTION.test(parsed.hostname)) return linkOf(url);
-  return `${parsed.origin}${parsed.pathname}`;
+  const parsed = URL.parse(url, "https://www.notion.so");
+  if (parsed === null) return linkOf(url);
+  if (HOST_OF_NOTION.test(parsed.hostname) || BUCKET_OF_NOTION.test(`${parsed.hostname}${parsed.pathname}`)) return `${parsed.origin}${parsed.pathname}`;
+  const page = linkOf(url);
+  if (!A_PAGE.test(page) || A_PAGE.test(url)) return page;
+  parsed.searchParams.delete(OPENS_IT_ANOTHER_WAY);
+  return `${page}${parsed.search}${parsed.hash}`;
 }
 
 export function visible(text: string): string {
@@ -57,15 +68,15 @@ function tagPiece(tag: string, name: string, beside: Beside[], inside: string): 
   const words = clean(inside).trim();
   if (PLACES.has(name)) {
     beside.push({ kind: name as BesideKind, name: words, address });
-    return { says: `<${name} ${address}>`, shown: `[${words}](${address})` };
+    return { says: `<${name} ${address}>`, shown: `@[${words}](${address})` };
   }
   if (FILES.has(name)) {
     beside.push({ kind: "file", name: words, address });
-    return { says: `<${name} ${address}>${words}`, shown: `[${processTexts().file(name)}: ${words}](${address})` };
+    return { says: `<${name} ${address}>${words}`, shown: `@[${processTexts().file(name)}: ${words}](${address})` };
   }
   const rest = [...tag.matchAll(/\s([a-zA-Z-]+)="([^"]*)"/g)].filter(([, key]) => key !== "color").map(([, key, value]) => `${key}=${value}`).join(" ");
   const date = name === "mention-date" ? [attribute(tag, "start"), attribute(tag, "startTime"), attribute(tag, "end"), attribute(tag, "endTime")].filter((part) => part !== "").join(" ") : "";
-  return { says: `<${name} ${rest}>`, shown: date || words || `<${name} ${rest}>` };
+  return { says: `<${name} ${rest}>`, shown: date !== "" ? `@${date}` : address !== "" ? `@[${words}](${address})` : `<${name} ${rest}>${words}` };
 }
 
 function namesOf(source: string): Map<string, string> {
@@ -87,7 +98,7 @@ const nameOf = (tag: string): string => /^<\/?([a-zA-Z][\w-]*)/.exec(tag)![1]!.t
 
 function saidOf(source: string, beside: Beside[]): Array<{ says: string; shown: string }> {
   const names = namesOf(source);
-  return inlineOf(source, "notion").split("\u0003").map((line) => {
+  return inlineOf(source, "notion", addressOf).split("\u0003").map((line) => {
     const pieces: Piece[] = [];
     const tokens = tokensOf(line);
     for (let at = 0; at < tokens.length; at += 1) {
@@ -95,12 +106,16 @@ function saidOf(source: string, beside: Beside[]): Array<{ says: string; shown: 
       const [, , , s = "", kind = "", link = ""] = MARKS.exec(marks) ?? [];
       const struck = s !== "";
       let [says, shown] = [clean(text), clean(text)];
-      let address = link === "" ? "" : addressOf(link);
+      let address = link;
       if (kind === "tag") {
         const name = nameOf(text);
         if (name === "unknown") throw new NotWhole();
-        if (name === "span" || text.startsWith("</")) continue;
+        if (name === "span") continue;
         const end = text.endsWith("/>") ? -1 : tokens.findIndex((token, index) => index > at && token.text.toLowerCase() === `</${name}>`);
+        const within = end < 0 ? [] : tokens.slice(at + 1, end).filter((token) => !(token.text.startsWith("<") && MARKS.exec(token.marks)?.[4] === "tag" && nameOf(token.text) === "span"));
+        const named = PLACES.has(name) || name.startsWith("mention-");
+        const plain = within.every((token) => ["", "c"].includes(MARKS.exec(token.marks)?.[4] ?? "") && MARKS.exec(token.marks)?.[3] === "" && MARKS.exec(token.marks)?.[5] === undefined);
+        if (text.startsWith("</") || (end < 0 && !text.endsWith("/>")) || (end > 0 && !named && !(FILES.has(name) && plain))) throw new NotWhole();
         const inside = end < 0 ? "" : tokens.slice(at + 1, end).filter((token) => !token.text.startsWith("<")).map((token) => token.text).join("");
         ({ says, shown } = tagPiece(text, name, beside, inside));
         if (end > 0) at = end;
@@ -109,22 +124,23 @@ function saidOf(source: string, beside: Beside[]): Array<{ says: string; shown: 
         address = addressOf(text.slice(cut + 2).trim());
         const name = clean(text.slice(0, cut));
         beside.push({ kind: "image", name, address });
-        pieces.push({ says: `![${name}](${address})`, shown: `[${processTexts().file("image")}: ${name}](${address})`, struck, link: "" });
+        pieces.push({ says: `![${name}](${address})`, shown: `@[${processTexts().file("image")}: ${name}](${address})`, struck, link: "" });
         continue;
       } else if (kind === "mention") {
         const page = text.trim();
         const name = clean(names.get(page) ?? "").replace(/\\(.)/g, "$1");
         const space = text.endsWith(" ") ? " " : "";
         beside.push({ kind: "page", name, address: page });
-        [says, shown] = [staysEnglish(`<mention ${page}>${space}`), `[${name}](${page})${space}`];
+        [says, shown] = [staysEnglish(`<mention ${page}>${space}`), `@[${name}](${page})${space}`];
       } else if (kind === "m") [says, shown] = [`$${says}$`, `$${shown}$`];
       const before = pieces.at(-1);
       if (before !== undefined && before.struck === struck && before.link === address) { before.says += says; before.shown += shown; } else pieces.push({ says, shown, struck, link: address });
     }
     for (const { link, shown } of pieces) if (link !== "") beside.push({ kind: "link", name: shown.trim(), address: link });
-    const written = (key: "says" | "shown"): string => pieces.map((piece) => {
-      const words = piece[key].trimEnd();
-      const after = piece[key].slice(words.length);
+    const written = (key: "says" | "shown"): string => pieces.map((piece, at) => {
+      const before = key === "shown" && (pieces[at + 1]?.link ?? "") !== "" ? piece[key].replace(/@$/, "\\@") : piece[key];
+      const words = before.trimEnd();
+      const after = before.slice(words.length);
       const linked = piece.link === "" ? words : `[${words}](${piece.link})`;
       return `${piece.struck && linked !== "" ? `~~${linked}~~` : linked}${after}`;
     }).join("").replace(/ {2,}/g, " ").trim();
@@ -139,11 +155,11 @@ function rowsOf(source: string, part: Row["part"], beside: Beside[]): Row[] {
   let icon = "";
   let steps: number[] = [];
   const closeTo = (indent: number): void => { open = open.filter((outer) => outer < indent); };
-  const add = (indent: number, says: string, shown: string): void => {
+  const add = (indent: number, says: string, shown: string, heading = false): void => {
     closeTo(indent);
     const mark = icon === "" ? "" : `${icon} `;
     icon = "";
-    rows.push({ part, depth: open.length, says: `${mark}${says}`, shown: `${mark}${shown}` });
+    rows.push({ part, depth: open.length, says: `${mark}${says}`, shown: `${mark}${shown}`, heading });
     open.push(indent);
   };
   for (let at = 0; at < lines.length; at += 1) {
@@ -173,7 +189,7 @@ function rowsOf(source: string, part: Row["part"], beside: Beside[]): Row[] {
         if (cell !== undefined) {
           const said = saidOf(cell, beside);
           const joined = (key: "says" | "shown", between: string): string => said.map((each) => each[key].replaceAll("|", "\\|")).join(between);
-          cells.push({ says: joined("says", "\n"), shown: joined("shown", " / ") });
+          cells.push({ says: joined("says", "\n"), shown: joined("shown", "<br>") });
         } else if (inside === "</tr>") {
           while (cells.at(-1)?.says === "") cells.pop();
           if (cells.length > 0) add(indent, `|${cells.map(({ says }) => says).join("|")}|`, `| ${cells.map(({ shown }) => shown).join(" | ")} |`);
@@ -188,7 +204,6 @@ function rowsOf(source: string, part: Row["part"], beside: Beside[]): Row[] {
     if (trimmed === "</callout>") { if (icon !== "") { const alone = icon; icon = ""; add(indent, alone, alone); } closeTo(indent); continue; }
     if (ONLY_LAYOUT.test(trimmed) || DIVIDER.test(trimmed)) { closeTo(indent); continue; }
     let rest = (/^<summary(?:\s[^>]*)?>(.*)<\/summary>$/.exec(trimmed)?.[1] ?? trimmed).replace(BLOCK_ATTRIBUTES, "$1").trimEnd();
-    while (/^>(?:\s|$)/.test(rest)) rest = rest.slice(1).trimStart();
     const sign = SIGN.exec(rest);
     const number = sign?.[3] === undefined ? null : Number(sign[3]);
     closeTo(indent);
@@ -199,9 +214,11 @@ function rowsOf(source: string, part: Row["part"], beside: Beside[]): Row[] {
     const ticked = (sign?.[2] ?? " ").toLowerCase() === "x";
     if (sign !== null && (number === null || next)) rest = rest.slice(sign[0].length);
     const shownSign = sign === null || (number !== null && !next) ? "" : sign[2] !== undefined ? `- [${ticked ? "x" : " "}] ` : sign[1] !== undefined ? "- " : sign[0];
+    const counts = sign?.[1] !== undefined && sign[2] === undefined && /^\d/.test(rest) ? "- " : "";
+    const literal = (shown: string): string => part === "text" && (number === null || next) && READS_AS_A_SIGN.test(shown) ? `\\${shown}` : shown;
     const [first, ...more] = saidOf(rest, beside);
-    if (first!.says !== "" || ticked) add(indent, `${ticked ? "[x] " : ""}${first!.says}`, `${shownSign}${first!.shown}`);
-    for (const each of more) if (each.says !== "") add(indent, each.says, each.shown);
+    if (first!.says !== "" || ticked) add(indent, `${ticked ? "[x] " : counts}${first!.says}`, `${shownSign}${literal(first!.shown)}`, sign?.[0]!.startsWith("#") === true);
+    for (const each of more) if (each.says !== "") add(indent, each.says, literal(each.shown));
   }
   return rows;
 }
@@ -219,21 +236,60 @@ const saidRows = ({ rows }: ProcessText): Row[] => rows.filter(({ part }) => par
 
 export const printOf = ({ rows }: ProcessText): string => `sha256:${createHash("sha256").update(JSON.stringify(rows.map(keyOf))).digest("hex")}`;
 export const saysNothing = (text: ProcessText): boolean => saidRows(text).length === 0;
-export const shownText = (text: ProcessText): string => saidRows(text).map(lineOf).join("\n");
+export function shownText({ rows }: ProcessText): string {
+  const parts = (["description", "text"] as const).map((part) => [processTexts().part[part], rows.filter((row) => row.part === part).map(lineOf)] as const).filter(([, lines]) => lines.length > 0);
+  return parts.flatMap(([name, lines]) => parts.length === 1 ? lines : [name, ...lines]).join("\n");
+}
 
-export function changesBetween(approved: ProcessText, now: ProcessText): Change[] {
-  const [before, after] = [approved.rows, now.rows];
-  const pairs = keysPaired(after.map(keyOf), before.map(keyOf)) ?? [];
-  const stayed = { before: new Set(pairs.map(([, old]) => old)), after: new Set(pairs.map(([own]) => own)) };
-  const gone = before.filter((_, at) => !stayed.before.has(at));
-  const added = after.filter((_, at) => !stayed.after.has(at));
+function over(rows: readonly Row[], at: number): string | null {
+  const { depth, heading } = rows[at]!;
+  for (let above = at - 1; above >= 0; above -= 1) if (depth > 0 ? rows[above]!.depth < depth : rows[above]!.heading && !heading) return rows[above]!.says;
+  return null;
+}
+
+function stayedOf(before: readonly Row[], after: readonly Row[]): Array<[own: number, old: number]> {
+  const has = (rows: readonly Row[], says: string | null): boolean => says !== null && rows.some((row) => row.says === says);
+  return (keysPaired(after.map(keyOf), before.map(keyOf)) ?? []).filter(([own, old]) => {
+    const [now, was] = [over(after, own), over(before, old)];
+    return now === was || (!has(after, was) && !has(before, now));
+  }).sort(([a], [b]) => a - b);
+}
+
+export function markedRows(approved: ProcessText, now: ProcessText): Marked[] {
+  const gaps = (["title", "description", "text"] as const).flatMap((part) => {
+    const [before, after] = [approved.rows.filter((row) => row.part === part), now.rows.filter((row) => row.part === part)];
+    let [ownAt, oldAt] = [0, 0];
+    return [...stayedOf(before, after), [after.length, before.length] as const].map(([own, old]) => {
+      const gap = { gone: before.slice(oldAt, old), come: after.slice(ownAt, own), stayed: after.slice(own, own + 1) };
+      [ownAt, oldAt] = [own + 1, old + 1];
+      return gap;
+    });
+  });
+  const left = gaps.flatMap(({ gone }) => gone);
   const moved = new Set<Row>();
-  for (const row of added) {
-    const twin = gone.findIndex((old) => old.says === row.says);
-    if (twin >= 0) { gone.splice(twin, 1); moved.add(row); }
+  for (const row of gaps.flatMap(({ come }) => come)) {
+    const twin = left.findIndex((old) => old.says === row.says);
+    if (twin >= 0) { moved.add(row); moved.add(left[twin]!); left.splice(twin, 1); }
   }
-  const said = (kind: Change["kind"], row: Row): Change => ({ kind, line: visible(row.shown) });
-  return [...gone.map((row) => said("taken_out", row)), ...added.map((row) => said(moved.has(row) ? "moved" : "added", row))];
+  return gaps.flatMap(({ gone, come, stayed }) => {
+    const rewritten = gone.length === come.length && ![...gone, ...come].some((row) => moved.has(row));
+    const marked: Marked[] = rewritten ? gone.flatMap((row, at): Marked[] => [{ mark: "was", row }, { mark: "now", row: come[at]! }])
+      : [...gone.map((row): Marked => ({ mark: moved.has(row) ? "moved_away" : "taken_out", row })), ...come.map((row): Marked => ({ mark: moved.has(row) ? "moved_here" : "added", row }))];
+    return [...marked, ...stayed.map((row): Marked => ({ mark: null, row }))];
+  });
+}
+
+export const changesOf = (marked: readonly Marked[]): Change[] => marked.flatMap(({ mark, row }) => mark === null ? [] : [{ kind: mark, line: visible(row.shown) }]);
+
+export function markedText(marked: readonly Marked[]): string {
+  const { mark: names, part: parts } = processTexts();
+  const width = Math.max(...Object.values(names).map((name) => name.length)) + 2;
+  const named = marked.some(({ row }) => row.part === "description");
+  return (["title", "description", "text"] as const).flatMap((part) => {
+    const own = marked.filter(({ row }) => row.part === part);
+    if (own.length === 0 || (part === "title" && own.every(({ mark }) => mark === null))) return [];
+    return [...(named || part === "title" ? [parts[part]] : []), ...own.flatMap(({ mark, row }) => lineOf(row).split("\n").map((line) => `${(mark === null ? "" : names[mark]).padEnd(width)}${line}`))];
+  }).join("\n");
 }
 
 function escaped(text: string): string { return text.replace(ASCII_SIGNS, "\\$&"); }
@@ -241,17 +297,18 @@ function escaped(text: string): string { return text.replace(ASCII_SIGNS, "\\$&"
 function richMarkdown(items: readonly unknown[]): string {
   return items.filter(isRecord).map((item) => {
     const words = typeof item.plain_text === "string" ? item.plain_text : "";
+    const struck = isRecord(item.annotations) && item.annotations.strikethrough === true;
+    const crossed = (said: string): string => struck ? `~~${said}~~` : said;
     const mention = isRecord(item.mention) ? item.mention : null;
     const target = (kind: string): string => isRecord(mention?.[kind]) && typeof (mention![kind] as Json).id === "string" ? (mention![kind] as Json).id as string : "";
-    if (target("page") !== "" || target("database") !== "") return staysEnglish(`<mention-page url="https://www.notion.so/${plainId(target("page") || target("database"))}">${words.replace(/[<>\n]/g, " ")}</mention-page>`);
-    if (target("user") !== "") return staysEnglish(`<mention-user url="user://${target("user")}">${words.replace(/[<>\n]/g, " ")}</mention-user>`);
-    const struck = isRecord(item.annotations) && item.annotations.strikethrough === true;
+    if (target("page") !== "" || target("database") !== "") return crossed(staysEnglish(`<mention-page url="https://www.notion.so/${plainId(target("page") || target("database"))}">${words.replace(/[<>\n]/g, " ")}</mention-page>`));
+    if (target("user") !== "") return crossed(staysEnglish(`<mention-user url="user://${target("user")}">${words.replace(/[<>\n]/g, " ")}</mention-user>`));
     const href = typeof item.href === "string" && item.href !== "" ? item.href : null;
     return words.split("\n").map((line) => {
       if (line.trim() === "") return line;
       const [, before, said, after] = /^(\s*)(.*?)(\s*)$/.exec(line)!;
       const linked = href === null ? escaped(said!) : `[${escaped(said!)}](<${href}>)`;
-      return `${before}${struck ? `~~${linked}~~` : linked}${after}`;
+      return `${before}${crossed(linked)}${after}`;
     }).join("\n");
   }).join("");
 }

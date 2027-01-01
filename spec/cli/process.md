@@ -25,7 +25,7 @@ The program's half of capture-and-review §21, which says what is compared. `<pa
 |---|---|---|---|
 | `new` | never approved, or withdrawn | `null` | the whole text, to show |
 | `approved` | the page says what was approved | the approved copy's text: what the AI does | `null` |
-| `changed` | it says something else | `null` | `null`, so nothing of it is at hand to follow; `changes` has each line `added`, `taken_out` or `moved` |
+| `changed` | it says something else | `null` | `null`: nothing of it is given to follow. `says` has the whole new text with its marks, to show; `changes` has each marked line, `added`, `taken_out`, `was`, `now`, `moved_away` or `moved_here` |
 | `not_read` | it couldn't be read whole; `why` is `not_opened`, `no_answer`, `trash`, `not_whole` or `no_reading` (no token and no `--input`) | `null` | `null` |
 
 - `beside`: what the text names and isn't approved (`image`, `file`, `page`, `database`, `link`), each `{ kind, name, address }`.
