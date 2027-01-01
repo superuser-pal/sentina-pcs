@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 
-import { firstFailure, happened, play, removeTemplate, report, type Hands, type Step, type StepKind } from "./edits-world.ts";
+import { documentSequence, firstFailure, happened, play, removeTemplate, report, type Hands, type Step, type StepKind } from "./edits-world.ts";
 
 const AS_TOLD: Hands = { skill: "as_told" };
 const [BUDGET, SUMMARY, LAUNCH, ROLE, WHY, NAME] = [1, 0, 2, 5, 8, 10];
@@ -92,7 +92,46 @@ const HAPPENS: Readonly<Record<string, readonly string[]>> = {
   "a value whose source was excluded since doesn't come back": ["an undo met an excluded value"],
 };
 
+const [LEARNED, PROMOTED, AT_THE_TOP] = [7, 4, 1];
+const ITS_PROJECT = 4;
+const [TAKE_IT, LEAVE_IT, NO_ANSWER] = [1, 8, 12];
+const [WRITES_IT, TYPED_WHILE_IT_LOOKS] = [2, 4];
+const ON_A_PAGE: Readonly<Record<string, { told: Step[]; happens: readonly string[] }>> = {
+  "a line is taken in as a source, and stays when the brain writes its page again":
+    { told: steps(["line", SUMMARY, LEARNED], ["pull", SUMMARY, TAKE_IT], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT], ["pull", SUMMARY, READ_ALL]), happens: ["a line came in as a source", "a page was left at write"] },
+  "a line goes into the text that is the person's own":
+    { told: steps(["line", SUMMARY, PROMOTED], ["pull", SUMMARY, TAKE_IT]), happens: ["a line came into a document"] },
+  "a refused line stays on the page, and isn't asked about again":
+    { told: steps(["line", SUMMARY, AT_THE_TOP], ["pull", SUMMARY, LEAVE_IT], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT], ["pull", SUMMARY, READ_ALL]), happens: ["a line stayed only in Notion", "a page was left at write"] },
+  "a line nobody answered for, or typed while the agent looks, is on the page after the write":
+    { told: steps(["line", SUMMARY, LEARNED], ["pull", SUMMARY, NO_ANSWER], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, TYPED_WHILE_IT_LOOKS], ["pull", SUMMARY, TAKE_IT]), happens: ["a page was left at write", "a line came in as a source"] },
+  "a scheduled run finds a line, the brain writes the page, and the next session asks":
+    { told: steps(["line", SUMMARY, LEARNED], ["pull", SUMMARY, NOBODY_THERE], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT], ["pull", SUMMARY, TAKE_IT]), happens: ["a page was left at write", "a line came in as a source"] },
+  "a line no run had read, and the brain writes only the page's project: the next session asks":
+    { told: steps(["pull", SUMMARY, READ_ALL], ["line", SUMMARY, PROMOTED], ["brain_text", SUMMARY, ITS_PROJECT], ["publish", SUMMARY, WRITES_IT], ["pull", SUMMARY, TAKE_IT]), happens: ["a line came into a document"] },
+  "a scheduled run finds a line, nothing else happens, and the next session asks":
+    { told: steps(["pull", SUMMARY, READ_ALL], ["line", SUMMARY, LEARNED], ["pull", SUMMARY, NOBODY_THERE], ["pull", SUMMARY, NOBODY_THERE], ["pull", SUMMARY, TAKE_IT]), happens: ["a line came in as a source"] },
+  "a page with a picture keeps its text":
+    { told: steps(["picture", SUMMARY, LEARNED], ["line", SUMMARY, LEARNED], ["pull", SUMMARY, READ], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT]), happens: ["a page was left at stays"] },
+  "a page nobody typed on is replaced":
+    { told: steps(["pull", SUMMARY, READ], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT]), happens: ["a page was left at replace"] },
+};
+
 after(removeTemplate);
+
+for (const [name, { told, happens }] of Object.entries(ON_A_PAGE)) test(`on a document's page: ${name}`, async () => {
+  happened.clear();
+  for (const settles of [false, true]) {
+    const failed = await play(told, AS_TOLD, settles);
+    assert.equal(failed, null, failed === null ? "" : `${failed.message}\n  ${failed.said.join("\n  ")}`);
+    assert.deepEqual(happens.filter((what) => !happened.has(what)), [], JSON.stringify([...happened]));
+  }
+});
+
+test("a person and the brain on a document's page: every line typed is there, was replaced by the person, or was named to them", async () => {
+  const failure = await firstFailure(Array.from({ length: Number(process.env.UB_SEEDS ?? 8) }, (_, index) => index + 1), AS_TOLD, documentSequence);
+  assert.equal(failure, null, failure === null ? "" : report(failure));
+});
 
 for (const [name, told] of Object.entries(STORIES)) test(name, async () => {
   const failed = await play(told, AS_TOLD);
@@ -122,6 +161,11 @@ const FAULTS: ReadonlyArray<readonly [name: string, hands: Hands, told: Step[], 
   ["a render sends a value whose question waits", { skill: "blind", render: (items) => items.map((item) => item.type === "project" ? { ...item, properties: { ...item.properties, Summary: { type: "rich_text", value: "brain 2" } } } : item) }, steps(["type", SUMMARY], ["pull", SUMMARY, READ], ["brain_writes", SUMMARY], ["brain_writes", BUDGET], ["publish", SUMMARY, BY_HAND]), /wrote brain 2 over typed 0/],
   ["a publication records a value it left in Notion as if it had written it", { skill: "as_told", record: (records) => records.map((record) => ({ ...record, published: { ...record.published, Summary: "typed 2" } })) }, steps(["brain_writes", SUMMARY], ["pull", SUMMARY, READ], ["publish", SUMMARY, TYPED_BEFORE_HAND], ["pull", SUMMARY, READ], ["publish", SUMMARY, BY_HAND]), /sends brain 0 for Summary, where a run had read typed 2/],
 ];
+
+test("a planted fault is caught: an agent replaces a document's page without keeping the person's line", async () => {
+  const failed = await play(ON_A_PAGE["a refused line stays on the page, and isn't asked about again"]!.told, { skill: "as_told", replaces: (reply) => ({ ...reply, do: "replace" }) });
+  assert.match(failed?.message ?? "nothing was caught", /"Typed 0\.", which the person typed in Kiln notes, is gone from the page, and nobody was told/);
+});
 
 for (const [name, hands, told, says] of FAULTS) test(`a planted fault is caught: ${name}`, async () => {
   const failed = await play(told, hands);

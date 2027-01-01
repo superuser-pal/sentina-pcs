@@ -453,7 +453,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] The author's brain is off until the last step of its upgrade.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-811 · A date with a time comes in, and a link you took out of a brief stays out · `todo`
+### CC-811 · A date with a time comes in, and a link you took out of a brief stays out · `in progress`
 **Release:** 0.26.0
 **Changelog:** A project whose date has a time of day in Notion comes in like the others. A link you took out of a brief before the update isn't put back without asking.
 **Output:** #951, items 44 and 46. **44:** the brain takes the day and the time stays in Notion; the first list says so for that project before the yes. **46:** at the first write of a page from before 0.26.0, the brain asks about each of its links that the page no longer has, or that points elsewhere.
