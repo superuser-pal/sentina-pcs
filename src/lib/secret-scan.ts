@@ -94,11 +94,11 @@ export async function isGitWorkTree(root: string): Promise<boolean> {
 }
 
 export const stagedAddedLines = (root: string): Promise<AddedLine[]> => addedLines(root, ["diff", "--cached"]);
-export const historyAddedLines = (root: string): Promise<AddedLine[]> => addedLines(root, ["log", "--patch", "-m", "--format="]);
+export const historyAddedLines = (root: string): Promise<AddedLine[]> => addedLines(root, ["log", "--patch", "--root", "--diff-merges=separate", "--format="]);
 
 async function addedLines(root: string, from: readonly string[]): Promise<AddedLine[]> {
   const { stdout } = await exec("git", [
-    "-c", "core.quotePath=false", ...from, "--relative", "-M", "-U0", "--no-color", "--no-ext-diff", "--no-textconv",
+    "--no-replace-objects", "-c", "core.quotePath=false", "-c", "core.attributesFile=", "-c", "core.bigFileThreshold=512m", ...from, "--relative", "-M", "-U0", "--inter-hunk-context=0", "--no-color", "--no-ext-diff", "--no-textconv",
     "--src-prefix=a/", "--dst-prefix=b/",
   ], { cwd: root, maxBuffer: 1024 * 1024 * 1024, encoding: "utf8" });
   return parseAddedLines(stdout);

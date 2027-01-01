@@ -47,6 +47,7 @@ Scans **what is being committed**: the lines that the staged changes add, read f
   If it isn't a key, allow it: brain secrets allow <fingerprint> --reason "<why>"
   ```
 
+- **No Git setting of the person's changes what is read** (0.26.0): both scans give Git their own value for each setting that could leave a commit, a merge or a file out (the first commit, `log.diffMerges`, the person's own attributes file, `core.bigFileThreshold`, replaced commits), or change how it is written (external tools, colours, prefixes, context, renames, quoted paths). A file that the brain's own `.gitattributes` calls binary is a binary file here too, and isn't read.
 - **`--history`** (0.26.0, CC-784) reads the lines that every commit of `HEAD`'s history added, in place of the staged ones, merges included. It is for the first send to a new private copy (setup.md §19.4): a commit made before the hook was there (0.20.0), with `pass-once` or with `--no-verify` was never read. Each finding comes once per file and text, with the line it had; the same allowances count. The message says that taking a key out of the file leaves it in the history, so the way out is to change the key where it was made and then allow it. The history is never rewritten.
 - It reads only; it runs even while a journal waits for `brain recover` and whatever the skills' pin says (the hook must never be stopped by either), and it needs no Git identity. In a brain that isn't a Git work tree → `BRAIN_NOT_GIT`.
 

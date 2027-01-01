@@ -311,3 +311,46 @@ test("the look at the whole history finds a key that no hook read and that is go
   assert.equal((await brain(["secrets", "allow", found.json.error.details[0].fingerprint, "--reason", "changed where it was made", "--brain", target, "--json"], home)).code, 0);
   assert.equal((await scan("--history")).code, 0);
 });
+
+test("no Git setting of the person's hides a commit from the scan, nor changes what it names (cli/secrets.md §5.45.2)", async (context) => {
+  const { home, target } = await newBrain(context);
+  const keyOf = (mark: string) => ["sk", "ant", "api03", mark.repeat(24)].join("-");
+  await git(target, "checkout", "-q", "--orphan", "fresh");
+  await writeFile(join(target, "first ñ.md"), `One.\n${keyOf("Q7xZ")}\n`);
+  await save(target, "the first commit holds a key");
+  await git(target, "checkout", "-q", "-b", "side");
+  await writeFile(join(target, "side.md"), "Side.\n");
+  await save(target, "side");
+  await git(target, "checkout", "-q", "fresh");
+  await writeFile(join(target, "main.md"), "Main.\n");
+  await save(target, "main");
+  await git(target, "merge", "-q", "--no-ff", "--no-commit", "side");
+  await writeFile(join(target, "merged.md"), `Two.\n${keyOf("W8yT")}\n`);
+  await save(target, "the merge itself adds a key");
+  const attributes = join(home, "attributes");
+  await writeFile(attributes, "*.md -diff\n");
+  const settings: ReadonlyArray<readonly [string, string]> = [
+    ["log.showRoot", "false"], ["log.diffMerges", "off"], ["log.diffMerges", "combined"], ["core.attributesFile", attributes], ["core.bigFileThreshold", "1"],
+    ["diff.external", "true"], ["diff.renames", "copies"], ["diff.noprefix", "true"], ["diff.mnemonicPrefix", "true"], ["diff.interHunkContext", "50"], ["diff.context", "9"],
+    ["color.ui", "always"], ["color.diff", "always"], ["core.quotePath", "true"], ["diff.wsErrorHighlight", "all"], ["diff.relative", "false"], ["log.showSignature", "true"], ["log.decorate", "full"], ["format.pretty", "fuller"],
+  ];
+  const found = async (...more: string[]) => {
+    const { json } = await brain(["secrets", "scan", ...more, "--brain", target, "--json"], home);
+    return json.error?.code === "SECRET_FOUND" ? json.error.details.map(({ path, line }: { path: string; line: number }) => `${path}:${line}`).sort() : json;
+  };
+  const history = ["first ñ.md:2", "merged.md:2"];
+  assert.deepEqual(await found("--history"), history);
+  await writeFile(join(target, "staged ñ.md"), `Three.\n${keyOf("R5vK")}\n`);
+  await git(target, "add", "-A");
+  for (const [name, value] of settings) {
+    await git(target, "config", name, value);
+    assert.deepEqual(await found("--history"), history, `${name}=${value}`);
+    assert.deepEqual(await found(), ["staged ñ.md:2"], `staged, ${name}=${value}`);
+    await git(target, "config", "--unset", name);
+  }
+  await git(target, "reset", "-q", "--hard");
+  const first = await git(target, "rev-list", "--max-parents=0", "HEAD");
+  const clean = await git(target, "commit-tree", "-m", "clean", "4b825dc642cb6eb9a060e54bf8d69288fbee4904");
+  await git(target, "replace", first, clean);
+  assert.ok((await found("--history")).includes("first ñ.md:2"), "a commit put in the place of another");
+});
