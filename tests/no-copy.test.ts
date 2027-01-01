@@ -165,6 +165,7 @@ test("each run ends with the line while there is no copy, in both languages, and
   for (const push of ["auto", "remind"] as const) assert.deepEqual(await backUp(made.target, push, new Date(NOW)), { state: "failed", reason: "your brain is only on this computer, as you chose" }, push);
   assert.equal(existsSync(join(made.target, "_runs", "push.json")), false);
 
+  await git(made.target, "config", "core.hooksPath", join(made.home, "no-hooks-so-the-commit-needs-no-installed-brain"));
   const upgraded = async () => {
     await rm(join(made.target, ".agents", "skills", "brain-query", "SKILL.md"));
     await save(made.target, "drift");
