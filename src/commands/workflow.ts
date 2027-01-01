@@ -684,8 +684,9 @@ export const workflowSummaryCommand: Command = {
   },
 };
 
-function adoptable(records: Records, input: ReturnType<typeof checkAdoptionInput>): ReturnType<typeof checkAdoptionInput> {
-  if (ownsItsTasks(records.workflow)) assertNoProblems((input.items as Json[]).flatMap((item, index) => (item.origin.kind === "notion" ? [] : [{ pointer: `/items/${index}/origin/kind`, message: "a Factory's plan stays in its folder" }])));
+function adoptable({ config }: Brain, records: Records, input: ReturnType<typeof checkAdoptionInput>): ReturnType<typeof checkAdoptionInput> {
+  const message = findingsTexts().workflow.plan_stays(sectionName(config, "factories", "Overview"));
+  if (ownsItsTasks(records.workflow)) assertNoProblems((input.items as Json[]).flatMap((item, index) => (item.origin.kind === "notion" ? [] : [{ pointer: `/items/${index}/origin/kind`, message }])));
   return input;
 }
 
@@ -698,7 +699,7 @@ export const workflowAdoptPreviewCommand: Command = {
   maxPositionals: 1,
   async run({ args, brain }) {
     const records = open(brain!, args.positionals[0], ADOPT_PREVIEW);
-    const preview = adoptPreview(records, adoptable(records, checkAdoptionInput(await readJsonInput(args.options.input as string | undefined, "workflow adopt preview"))));
+    const preview = adoptPreview(records, adoptable(brain!, records, checkAdoptionInput(await readJsonInput(args.options.input as string | undefined, "workflow adopt preview"))));
     return { data: preview, human: findingsTexts().workflow.preview((preview.create as Json[]).filter((entry) => entry.selected).length, (preview.update as Json[]).length, (preview.missing as Json[]).length) };
   },
 };
@@ -713,7 +714,7 @@ export const workflowAdoptApplyCommand: Command = {
   async run({ args, brain, now }) {
     const records = open(brain!, args.positionals[0], ADOPT_APPLY);
     const rev = revOf(args, ADOPT_APPLY);
-    const input = adoptable(records, checkAdoptionInput(await readJsonInput(args.options.input as string | undefined, "workflow adopt apply")));
+    const input = adoptable(brain!, records, checkAdoptionInput(await readJsonInput(args.options.input as string | undefined, "workflow adopt apply")));
     assertAdoptionRev(records, rev);
     const result = adoptApply(records, input, now);
     await records.commit(now, ADOPT_APPLY);

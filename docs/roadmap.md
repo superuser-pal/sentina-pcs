@@ -110,7 +110,7 @@ Each capability has one main pillar and any others it clearly serves. **Merged**
 | 5.3 | Ultimate Assistant: finds stalled, misplaced and unfinished work and recommends changes | B4 | X4 | Released |
 | 5.4 | Talk it through: tasks, projects and people put in their place after a yes | B4 | A5 | Released |
 | 5.5 | Connected workflows: a folder's work tracked in Notion | B4 | C1 | Released |
-| 5.6 | An existing project's plans and tasks adopted into a workflow | B4 | C2 | Released |
+| 5.6 | An existing project connected: its Notion tasks adopted, and its plan kept in the folder and shown in the Factory's Overview | B4 | C2 | Released |
 | 5.7 | Factories: one row per repo or folder, with its tasks and overview | B4 | B3 | Released |
 | 5.8 | "Today", "prep my meeting" and "write the minutes", from the agent or a connected Claude or ChatGPT app | B4 | B2 | Released |
 

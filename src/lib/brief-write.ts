@@ -111,7 +111,7 @@ async function insideAsRead(page: AsRead, read: Children, block: string, now: Ra
 }
 
 function callOf(edit: Edit): { path: string; body: Raw } {
-  if (edit.do === "append") return { path: staysEnglish(`/blocks/${edit.block}/children`), body: { children: edit.children, ...(edit.after === null ? {} : { position: { type: "after_block", after_block: { id: edit.after } } }) } };
+  if (edit.do === "append") return { path: staysEnglish(`/blocks/${edit.block}/children`), body: { children: edit.children, ...(edit.first === true ? { position: { type: "start" } } : edit.after === null ? {} : { position: { type: "after_block", after_block: { id: edit.after } } }) } };
   return { path: staysEnglish(`/blocks/${edit.block}`), body: edit.do === "delete" ? { in_trash: true } : { [edit.type]: { rich_text: edit.rich_text } } };
 }
 

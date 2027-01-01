@@ -284,7 +284,7 @@ function databaseIdOf(config: Record<string, unknown>, database: string): string
   return typeof id === "string" && id !== "" ? id : null;
 }
 
-function programAccess(access: NotionAccess, action: "read" | "write", other: "pull" | "tasks" | "render"): Extract<NotionAccess, { path: "program" }> {
+export function programAccess(access: NotionAccess, action: "read" | "write", other: "pull" | "tasks" | "render" | "overview"): Extract<NotionAccess, { path: "program" }> {
   if (access.path === "program") return access;
   const say = spaceTexts();
   const instead = say.instead[other];
