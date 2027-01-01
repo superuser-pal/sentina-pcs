@@ -121,6 +121,10 @@ The word and line limits are the generator's rules: the CLI counts neither words
 
 ## 4. Selection of what enters the brain
 
+**What goes straight in (0.26.0, [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2).** Use the usual selection, eligibility and scope checks first. A new statement the owner gives the brain in the session is kept as `reviewed`; their statement is the confirmation. A genuinely new, exact statement copied from the tool that owns it is kept as `draft` until the owner reviews it. Keep the provenance of each and record only the selected evidence. A paraphrase, an inference, or a forwarded statement in someone else's words is neither. Show other new material in its subject's preview when a person is there; if nobody is there, it stays `draft` in the same queue as today (§7.4).
+
+**When a value already exists.** A new value from a source for the same field or statement is a change, even if copied exactly. Group all such changes found together into one question showing each old and proposed value and its subject. Apply only the changes the owner answered; with nobody there, queue each change. The existing procedure for the owner's own edits in Notion (§7.5) still applies.
+
 **4.1 Item grammar and identities (normative).** The summary generator (the minutes and voice prompts, written in CC-80) writes every subject heading as `[s2] <Subject>` and every item as one line:
 
 ```

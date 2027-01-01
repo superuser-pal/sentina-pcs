@@ -750,12 +750,13 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] After "forget", the reply says both things of item 140, in both agents, and in Spanish.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-787 · Shorter rules, if they do as well · `todo`
+### CC-787 · Shorter rules, if they do as well · `in progress`
 **Release:** 0.26.0
 **Changelog:** Your agent reads shorter rules at the start of each session.
 **Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 and §4: the block written from the eleven rules, with the lines the other rows hand it, the table of 12 skills and the line that replaces `brain-wait-what`. [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s §2 says what is stored as reviewed. **[0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 is built here too,** `spec/capture-and-review.md` §4 first and then `brain/brain-ingest/`, and it stays even if the shorter text doesn't. **Items 132 and 133 of #901** are weighed with it: how the agent sees a note's shape without opening whole notes, and one line for both places on a "maybe". Each is fixed, or closed with its reason. If the short text does worse, today's text stays with those lines and corrections, and the Changelog line says so. **From CC-798:** the block's rule on tasks says "in this session too" ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5); if today's text stays, those words need room under its cap. Rule 6 gets its facts, the changes that wait and the day Notion was last read, from CC-797.
+**Live-only:** Compare both texts using CC-785’s scenarios. Run Codex first and name the cheaper current model used for both texts. Use Sonnet 5.6 for both texts in Claude Code. Repeat only a failing scenario on the larger model.
 **Acceptance:**
-- [ ] CC-785's scenarios run on both texts, in Claude Code and Codex: none that passed before fails after. Both runs use [CC-785's commands](../eval/rules-baseline-0.25/README.md#on-0250-as-published-cc-785), on `claude-opus-5-6`: its own run had `claude-sonnet-5-6`, so today's text runs again too.
+- [ ] CC-785's scenarios run on both texts, in Claude Code and Codex, with the same model for both texts in each agent. None that passed before fails after.
 - [ ] Each sentence that leaves the block is named with where it went, or why it isn't needed.
 - [ ] A tool's copy with something new goes in; one that differs from a stored value is asked about, and three at once are one question. Nobody there: they are queued.
 - [ ] What the user says is stored as reviewed; a tool's copy keeps "not reviewed yet" until confirmed.
