@@ -217,11 +217,17 @@ const NOTE_ID = /^[a-z]{2,4}-[0-9a-hjkmnp-tv-z]{8}$/;
 const goneFrom = (workspace: Workspace, value: unknown): string | undefined => (Array.isArray(value) ? value : [value]).find((one): one is string => typeof one === "string" && NOTE_ID.test(one) && workspace.get(one) === undefined);
 
 type Left = { id: string; text: string };
-type Because = "ASKED" | "SAME_FIELD_ASKED" | "NOT_WRITTEN";
+type Because = "ASKED" | "SAME_FIELD_ASKED" | "NOT_WRITTEN" | "BRAIN_CHANGED";
 interface ThereNow { letter: string; id: string; in_notion: boolean; because: Because | null; text: string }
 
 const holds = (workspace: Workspace, one: One): unknown => brainFieldValue(workspace.get(one.target)!, one.field);
 const same = (a: unknown, b: unknown): boolean => isDeepStrictEqual(a ?? null, b ?? null);
+
+function heldShown(workspace: Workspace, one: One, context: Context): string {
+  const held = holds(workspace, one);
+  const shown = one.proposal === undefined ? shownLifecycle(workspace, workspace.get(one.target)!, String(held), one.came as string, context) : shownEdit(workspace, { ...shownProposal(one.proposal, workspace, context).attributes, before: held ?? null }, context);
+  return shown.quoted.brain;
+}
 
 function chosenOf(workspace: Workspace, entry: TakenEntry, only: readonly string[] | null): { all: ReturnType<typeof valuesOf>; chosen: ReturnType<typeof valuesOf> } {
   const all = valuesOf(workspace, entry);
@@ -296,14 +302,15 @@ export function checkUndone(workspace: Workspace, entry: TakenEntry, { only, now
   const back = new Set(entry.back ?? []);
   const { chosen } = chosenOf(workspace, entry, only);
   const undone = chosen.filter(stands).filter(({ id }) => back.has(id));
-  const there = undone.map((one) => inNotion(workspace, one, context));
+  const still = undone.filter((one) => same(holds(workspace, one), one.was));
+  const there = undone.map((one): ThereNow => (still.includes(one) ? inNotion(workspace, one, context) : { letter: one.letter, id: one.id, in_notion: false, because: "BRAIN_CHANGED", text: notionEditsTexts().changed_again(one.shown.title, one.shown.property, heldShown(workspace, one, context)) }));
   const start = workspace.checkpoint();
   const stuck = chosen.filter(({ id }) => !back.has(id)).flatMap((one): Left[] => {
     const text = cantGoBack(workspace, one, context) ?? (stands(one) && !same(holds(workspace, one), one.was) && !putBack(workspace, one, now) ? notionEditsTexts().stuck_rule(one.shown.title, one.shown.property) : null);
     return text === null ? [] : [{ id: one.id, text }];
   });
   workspace.restore(start);
-  return { n: entry.n, items: there.map(({ text: _text, ...one }) => one), stuck: stuck.map(({ id }) => ({ id })), text: saysUndone(entry, undone, there, stuck) };
+  return { n: entry.n, items: there.map(({ text: _text, ...one }) => one), stuck: stuck.map(({ id }) => ({ id })), text: saysUndone(entry, still, there.filter(({ because }) => because !== "BRAIN_CHANGED"), [...there.filter(({ because }) => because === "BRAIN_CHANGED"), ...stuck]) };
 }
 
 export async function undoEdits(workspace: Workspace, entry: TakenEntry, { only, agreed, now }: { only: readonly string[] | null; agreed: ReadonlySet<string>; now: Date }): Promise<Record<string, unknown>> {
@@ -319,9 +326,7 @@ export async function undoEdits(workspace: Workspace, entry: TakenEntry, { only,
   if (changed.some(({ id }) => !agreed.has(id))) {
     const lines = changed.filter(({ id }) => !agreed.has(id)).map((one) => {
       const { title, property, quoted: { brain: was } } = one.shown;
-      const held = holds(workspace, one);
-      const current = one.proposal === undefined ? shownLifecycle(workspace, workspace.get(one.target)!, String(held), one.came as string, context).quoted.brain : shownEdit(workspace, { ...shownProposal(one.proposal, workspace, context).attributes, before: held ?? null }, context).quoted.brain;
-      return say.changed_since(title, property, current, was);
+      return say.changed_since(title, property, heldShown(workspace, one, context), was);
     });
     return { n: entry.n, asks: true, undone: [], changed: changed.map(named), stuck: [], publish: [], text: `${lines.join("\n")}\n` };
   }

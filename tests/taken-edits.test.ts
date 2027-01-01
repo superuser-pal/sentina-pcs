@@ -427,7 +427,7 @@ for (const [language, line] of [["en", /: .* → Typed as a sentence\. To put it
 });
 
 test("after an undo, the reply says what Notion has: another fact that waits, a newer value, and of several which ones (cli §5.14.24)", async (context) => {
-  const { w, session, attributes, undo } = await bench(context);
+  const { w, session, attributes, edit, undo } = await bench(context);
   await session();
   const { title } = await attributes(PROJECT_PATH);
   const publish = (): Promise<void> => { w.typed.clear(); return w.publish("program", { page: PROJECT, name: BUDGET!, field: "facts.budget", kind: "text" }, null); };
@@ -448,6 +448,13 @@ test("after an undo, the reply says what Notion has: another fact that waits, a 
   await publish();
   assert.match((await undo("2", "--check")).text, /again in your brain\. Your Notion still has "Advisor": you changed it there, and that waits for your answer\. Say "what needs my decision"\. The history/);
   assert.match((await undo("1", "--check", "--only", "a")).text, new RegExp(`^${title} · Budget is .* again in your brain\\. Your Notion still has the other value`));
+  await edit(PROJECT_PATH, (a) => { a.facts.budget = "90000 EUR"; a.timeline.push({ field: "budget", value: "90000 EUR", from: "2026-12-10", learned: "2026-12-10", source: "mtg-5r2k8v3a", assessment: "accepted" }); });
+  const changedAgain = await undo("1", "--check", "--only", "a");
+  assert.equal(changedAgain.items[0].because, "BRAIN_CHANGED");
+  assert.equal(changedAgain.text, `${title} · Budget has changed in your brain since I put it back: it is "90000 EUR" now.\n`);
+  const both = await undo("1", "--check");
+  assert.deepEqual(both.items.map(({ letter, because }: Json) => [letter, because]), [["a", "BRAIN_CHANGED"], ["b", "ASKED"]]);
+  assert.match(both.text, /^.* · Role is .* again in your brain\. .*\n.* · Budget has changed in your brain since/);
   assert.equal((await w.run(["sync", "undo", "1", "--check", "--changed-too", "prp-00000000"])).json.error.code, "USAGE");
 });
 
