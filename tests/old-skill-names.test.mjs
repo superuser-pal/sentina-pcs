@@ -5,7 +5,9 @@ import { join } from "node:path";
 import test from "node:test";
 
 import { RETIRED_SKILLS } from "../src/lib/own-skills.ts";
+import { disableGitAutoMaintenance } from "./git-env.ts";
 
+disableGitAutoMaintenance();
 const ROOT = join(import.meta.dirname, "..");
 const OLD = [...RETIRED_SKILLS.keys()];
 const NAMED = new RegExp(`(?<![\\w-])(?:${[...OLD].sort((a, b) => b.length - a.length).join("|")})(?![\\w-])`, "g");
