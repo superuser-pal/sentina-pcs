@@ -11,6 +11,7 @@ import { promisify } from "node:util";
 import { runCli } from "../src/cli.ts";
 import { takeNewerChanges } from "../src/lib/newer-changes.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
+import { addGithubCopy, moveGithubCopy } from "./github-copy.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { testPackageRoot } from "./helpers.ts";
 
@@ -40,8 +41,7 @@ async function world(context: TestContext, options: { language?: "en" | "es"; se
   await git(dir, "add", ".");
   await git(dir, "commit", "-qm", "setup");
   const remote = join(home, "remote.git");
-  await exec("git", ["init", "-q", "--bare", "--initial-branch=main", remote]);
-  await git(dir, "remote", "add", "origin", remote);
+  await addGithubCopy(dir, remote);
   await git(dir, "push", "-q", "-u", "origin", "main");
   const other = join(home, "other");
   await exec("git", ["clone", "-q", remote, other]);
@@ -235,7 +235,7 @@ test("no connection: nothing is said and nothing changes", async (context) => {
   await saveThere(w);
   const { url, close } = await served(context, () => undefined);
   await close();
-  await git(w.dir, "remote", "set-url", "origin", url);
+  await moveGithubCopy(w.dir, url);
   const before = await stateOf(w.dir);
   const { data, text } = await session(w);
   assert.deepEqual([data.backup, text], [{ state: "no-answer", says: null }, `${WAITS}\n`]);
@@ -246,7 +246,7 @@ test("a backup that takes the connection and never answers is left at the time l
   const w = await world(context);
   let connections = 0;
   const { url } = await served(context, () => { connections += 1; });
-  await git(w.dir, "remote", "set-url", "origin", url);
+  await moveGithubCopy(w.dir, url);
   const before = await stateOf(w.dir);
   const started = performance.now();
   assert.equal(await ask(w, 1_500), "no-answer");
@@ -282,7 +282,7 @@ test("an answer cut halfway leaves the brain whole, and the next session takes t
       if (part.length > 0) socket.write(part, () => { if (sent === 200_000) half(); });
     });
   });
-  await git(w.dir, "remote", "set-url", "origin", url);
+  await moveGithubCopy(w.dir, url);
   const before = await stateOf(w.dir);
   context.mock.timers.enable({ apis: ["setTimeout"] });
   const answer = ask(w, 5_000);
@@ -293,7 +293,7 @@ test("an answer cut halfway leaves the brain whole, and the next session takes t
   assert.deepEqual(await stateOf(w.dir), before);
   await git(w.dir, "fsck", "--no-dangling");
 
-  await git(w.dir, "remote", "set-url", "origin", w.remote);
+  await moveGithubCopy(w.dir, w.remote);
   assert.equal(await ask(w), "taken");
   assert.equal(await git(w.dir, "rev-parse", "HEAD"), newest);
 });
@@ -319,7 +319,7 @@ test("an app that lets no command use the network: the session says that it coul
   const w = await world(context);
   const { url, close } = await served(context, () => undefined);
   await close();
-  await git(w.dir, "remote", "set-url", "origin", url);
+  await moveGithubCopy(w.dir, url);
   const { data, text } = await session(w, { env: { CODEX_SANDBOX_NETWORK_DISABLED: "1" } });
   assert.deepEqual(data.backup, { state: "not-allowed", says: NOT_ALLOWED });
   assert.equal(text, `${NOT_ALLOWED} ${WAITS}\n`);
@@ -368,7 +368,7 @@ test("the backup isn't asked without --session, in a scheduled job, or from a fo
   await cli(w, ["status-line", "on", "--agent", "codex"]);
   let connections = 0;
   const { url } = await served(context, (socket) => { connections += 1; socket.destroy(); });
-  await git(w.dir, "remote", "set-url", "origin", url);
+  await moveGithubCopy(w.dir, url);
   assert.equal("backup" in (await cli(w, ["status-line"])).data, false);
   assert.equal((await session(w, { env: { UB_RUN_JOB: "catch-up" } })).data.backup, null);
 

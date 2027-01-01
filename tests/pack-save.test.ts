@@ -8,6 +8,7 @@ import { test, type TestContext } from "node:test";
 import { DESTINATIONS, type Destination } from "../src/lib/pack.ts";
 import { sha } from "../src/lib/restoration.ts";
 import { faults, refusingCommits } from "./faults.ts";
+import { addGithubCopy } from "./github-copy.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
 
 const NOW = "2026-12-10T10:00:00Z";
@@ -56,8 +57,7 @@ async function gitBrain(context: TestContext): Promise<string> {
 
 async function withBackup(dir: string): Promise<{ remote: string; tip: () => string }> {
   const remote = join(dirname(dir), "remote.git");
-  git(dirname(dir), "init", "-q", "--bare", remote);
-  git(dir, "remote", "add", "origin", remote);
+  await addGithubCopy(dir, remote);
   git(dir, "push", "-q", "-u", "origin", "main");
   return { remote, tip: () => git(remote, "rev-parse", "main") };
 }

@@ -93,9 +93,12 @@ export async function isGitWorkTree(root: string): Promise<boolean> {
   }
 }
 
-export async function stagedAddedLines(root: string): Promise<AddedLine[]> {
+export const stagedAddedLines = (root: string): Promise<AddedLine[]> => addedLines(root, ["diff", "--cached"]);
+export const historyAddedLines = (root: string): Promise<AddedLine[]> => addedLines(root, ["log", "-p", "-m", "--format="]);
+
+async function addedLines(root: string, from: readonly string[]): Promise<AddedLine[]> {
   const { stdout } = await exec("git", [
-    "-c", "core.quotePath=false", "diff", "--cached", "--relative", "-M", "-U0", "--no-color", "--no-ext-diff", "--no-textconv",
+    "-c", "core.quotePath=false", ...from, "--relative", "-M", "-U0", "--no-color", "--no-ext-diff", "--no-textconv",
     "--src-prefix=a/", "--dst-prefix=b/",
   ], { cwd: root, maxBuffer: 1024 * 1024 * 1024, encoding: "utf8" });
   return parseAddedLines(stdout);
@@ -182,13 +185,15 @@ export function scanAddedLines(lines: readonly AddedLine[], allowed: ReadonlySet
   return { files: new Set(lines.map((entry) => entry.path)).size, findings, allowed: passed };
 }
 
-export function secretFoundError(findings: readonly SecretFinding[]): BrainError {
+export const onceEach = (findings: readonly SecretFinding[]): SecretFinding[] => [...new Map(findings.map((finding) => [finding.fingerprint, finding])).values()];
+
+export function secretFoundError(findings: readonly SecretFinding[], history = false): BrainError {
   const told = secretScanTexts();
-  const head = told.found(told.keys(findings.length));
+  const head = (history ? told.foundInHistory : told.found)(told.keys(findings.length));
   const human = [
     head,
     ...findings.map((finding) => `  ${finding.path}:${finding.line}  ${finding.rule}  ${finding.fingerprint}`),
-    told.takeItOut,
+    history ? told.changeIt : told.takeItOut,
     told.allowIt,
   ].join("\n");
   return new BrainError("SECRET_FOUND", head, findings, human);

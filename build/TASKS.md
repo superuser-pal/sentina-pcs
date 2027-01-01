@@ -767,7 +767,7 @@ They were found by their wording, so the guides are read once more for others.
 
 **From CC-784: GitHub is optional.** Each line also in its Spanish page:
 - `README.md` 70 (a GitHub account among what you need), 137 and 146 (the private copy as a step everyone takes), and 160 (`gh` among what npm needs).
-- `docs/setup.md`: 15 (the account), 117 and 123 ("Nothing more goes in before your private copy works"), 168 ("It must be private", with no word on having none), 173 and 176 (left out with no copy; "can't be turned off for now"), 346 (nothing goes in "until there is a copy"), 824 and 826 (the last line also comes while there is no copy), 834 (three new reasons: no copy by choice, a copy anyone can open, a copy that isn't on GitHub), 847 (not shown with no copy by choice), and the third check of "fix my backup" (another host no longer passes on your word).
+- `docs/setup.md`: 15 (the account), 117 and 123 ("Nothing more goes in before your private copy works"), 168 ("It must be private", with no word on having none), 173 and 176 (left out with no copy; "can't be turned off for now"), 346 (nothing goes in "until there is a copy"), 824 and 826 (the last line also comes while there is no copy), 834 (six new reasons, in `spec/setup.md` §15.1), 847 (not shown with no copy by choice; a copy that doesn't count has its own warning, `backup-not-counted`), and the third check of "fix my backup" (another host no longer passes on your word).
 - `brain/brain-howto/references/guide.md`: 39, 44, 1013 and 1166. `everyday-guide.md`: 184.
 - `PRIVACY.md` 11: with no private copy, nothing goes to GitHub.
 

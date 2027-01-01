@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { appendFile, chmod, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -7,7 +8,10 @@ import { delimiter, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
-import { backUp } from "../src/lib/backup.ts";
+import { backUp, backupFacts, copyNow } from "../src/lib/backup.ts";
+import { branchCheck } from "../src/lib/branch.ts";
+import { editsSwitch } from "../src/lib/edits-switch.ts";
+import { backupLine } from "../src/lib/private-copy.ts";
 import { installSecretScanHook } from "../src/lib/secret-scan.ts";
 import { addGithubCopy, GITHUB_ADDRESS } from "./github-copy.ts";
 import { brain, initCopy } from "./helpers.ts";
@@ -108,7 +112,7 @@ for (const token of ["result=done", "result=failed reason=later"]) {
     await save(made.target, "setup: finished");
     const ended = await read(made);
     assert.deepEqual([ended.setup.finished, ended.setup.next, ended.setup.required], [true, null, { done: 6, total: 6 }]);
-    assert.deepEqual(ended.backup.copy, { works: false, why: "by-choice", reason: "your brain is only on this computer, as you chose" });
+    assert.deepEqual(ended.backup.copy, { works: false, send: false, declined: true, why: "by-choice", reason: "your brain is only on this computer, as you chose" });
     assert.deepEqual([ended.backup.worst, ended.attention.warnings.filter(({ key }: { key: string }) => key.startsWith("backup-"))], [null, []], "a choice is no warning");
     assert.deepEqual(ended.attention.off_by_choice.filter(({ key }: { key: string }) => key === "private-copy"), [{ key: "private-copy", message: "A private copy: off by your choice. Your brain is only on this computer." }]);
     assert.equal(existsSync(called), false, "nothing asked for gh");
@@ -134,14 +138,18 @@ test("no copy by choice, one that failed, and one never made are three different
   await step(made, "step=backup", "result=done");
   assert.deepEqual(await why(), elsewhere, "a folder never counts, whatever the line says");
   await git(target, "remote", "set-url", "origin", "git@work-alias:example/brain.git");
+  assert.deepEqual(await why(), elsewhere, "an SSH alias nobody checked: the done was of the folder");
+  await step(made, "step=backup", "result=done");
   assert.deepEqual(await why(), [true, null, null], "an SSH alias that the session asked GitHub about");
+  await git(target, "remote", "set-url", "origin", "git@gitlab.example:example/brain.git");
+  assert.deepEqual(await why(), elsewhere, "the origin moved after the check");
 
   await git(target, "remote", "set-url", "origin", GITHUB_ADDRESS);
   assert.deepEqual(await why(), [true, null, null]);
   await step(made, "step=backup", "result=failed", "reason=remote-public");
   assert.deepEqual(await why(), [false, "public", "anyone can open your copy on GitHub right now"]);
   await step(made, "step=backup", "result=failed", "reason=push-failed");
-  assert.deepEqual(await why(), [false, "failed", null], "the run's own push says why");
+  assert.deepEqual(await why(), [false, "failed", "the last time I checked your copy, it didn't work"]);
 });
 
 test("another host counts only once the session checked it, and a github.com address made before 0.25.0 needs no line (cli/status.md)", async (context) => {
@@ -192,5 +200,114 @@ test("the copy made later holds the whole history, and the line ends (0197 §4)"
   assert.equal(await history(folder), await history(made.target));
   assert.match(await history(folder), /the start$/);
   const { copy, ahead } = (await read(made)).backup;
-  assert.deepEqual([copy, ahead], [{ works: true, why: null, reason: null }, 0]);
+  assert.deepEqual([copy, ahead], [{ works: true, send: true, declined: false, why: null, reason: null }, 0]);
+});
+
+const TELLS = { public: "anyone can open your copy on GitHub right now", other: "only a private copy on GitHub counts, and I can't tell that yours is one", failed: "the last time I checked your copy, it didn't work", none: "no backup is set up", chosen: "your brain is only on this computer, as you chose" };
+const CHECKS = ["none", "done", "remote-public", "remote-failed", "push-failed", "gh-signed-out", "gh-missing"];
+
+function expectedOf(place: string, checks: readonly string[]) {
+  const check = checks.filter((one) => one !== "declined" && one !== "none").at(-1);
+  const declined = checks.filter((one) => one !== "none").at(-1) === "declined";
+  const failed = check !== undefined && check !== "done";
+  if (place === "no origin") return { declined, works: false, send: false, why: declined ? "by-choice" : failed ? "failed" : "not-set-up", reason: declined ? TELLS.chosen : TELLS.none };
+  const isPublic = check === "remote-public";
+  if (isPublic) return { declined, works: false, send: false, why: "public", reason: TELLS.public };
+  if (place !== "GitHub" && !(place === "GitLab" && check === "done")) return { declined, works: false, send: true, why: "not-github", reason: TELLS.other };
+  return { declined, works: !failed, send: true, why: failed ? "failed" : null, reason: failed ? TELLS.failed : null };
+}
+
+test("a no never makes a copy count, in any order of checks and noes, wherever the copy is and with reminders (0197 §4, cli/status.md)", async (context) => {
+  const made = await newBrain(context);
+  const { home, target } = made;
+  await configure(target, (config) => { config.settings = { ...config.settings, notion_edits: true }; config.notion.shared = false; });
+  await save(target, "settings");
+  const folder = join(home, "copy.git");
+  await addGithubCopy(target, folder);
+  await git(target, "push", "-q", "-u", "origin", "main");
+  await git(target, "commit", "-q", "--no-verify", "--allow-empty", "-m", "one that waits");
+  const places = { GitHub: GITHUB_ADDRESS, folder, GitLab: "git@gitlab.example:example/brain.git", "no origin": null };
+  const log = join(target, "log", "2027-01.md");
+  const started = await readFile(log, "utf8").catch(() => "");
+  for (const [place, address] of Object.entries(places)) {
+    if (address === null) await git(target, "config", "--unset", "remote.origin.url");
+    else await git(target, "config", "remote.origin.url", address);
+    const mark = place === "GitLab" ? ` address=${createHash("sha256").update(address!).digest("hex").slice(0, 16)}` : "";
+    for (const check of CHECKS) for (const order of [[check], [check, "declined"], ["declined", check], ["done", check, "declined"], [check, "declined", "done"], [check, "declined", "declined"]]) {
+      const lines = order.filter((one) => one !== "none").map((one, n) => `- 2027-01-10T10:0${n}:00Z setup - "" step=backup result=${one === "done" ? `done${mark}` : one === "declined" ? one : `failed reason=${one}`}\n`);
+      await writeFile(log, `${started}${lines.join("")}`);
+      const name = `${place}: ${order.join(", ")}`;
+      const expected = expectedOf(place, order);
+      const copy = (await copyNow(target))!;
+      assert.deepEqual(copy, expected, name);
+      assert.equal((await editsSwitch({ root: target, config: { settings: { notion_edits: true }, notion: { shared: false } } })).on, expected.works, name);
+      const { ahead } = (await backupFacts(target, (await branchCheck(target)).branch))!;
+      const facts = { working: "main", uncommitted: 0, upstream: null, ahead, push_failed: null, unreadable: [] };
+      const told = expected.reason === null ? null : `Not backed up: ${expected.reason}. Say "fix my backup".`;
+      assert.equal(backupLine(facts, copy, true, "auto"), told, name);
+      assert.equal(backupLine(facts, copy, true, "remind"), told ?? "1 change not backed up yet (Back up after each run: remind me).", name);
+      assert.deepEqual(await backUp(target, "remind", new Date(NOW)), expected.works ? { state: "remind", reason: null } : { state: "failed", reason: expected.reason }, name);
+    }
+  }
+});
+
+test("going on without a copy that is public or gone frees what waited, and the warning, the line and the questions stay (setup.md §19.4)", async (context) => {
+  for (const reason of ["remote-public", "remote-failed"]) {
+    const made = await newBrain(context);
+    await mapInNotion(made);
+    await save(made.target, "the map");
+    await addGithubCopy(made.target, join(made.home, "copy.git"));
+    await git(made.target, "push", "-q", "-u", "origin", "main");
+    await step(made, "step=backup", "result=failed", `reason=${reason}`);
+    assert.deepEqual((await read(made)).setup.loading, { held: true, why: "no-private-copy" });
+    await step(made, "step=backup", "result=declined");
+    const went = await read(made);
+    assert.deepEqual([went.setup.loading, went.setup.next, went.backup.copy.works], [{ held: false, why: null }, "project", false], reason);
+    assert.match(went.backup.line, /^Not backed up: /);
+    await step(made, "step=finished", "result=done");
+    const ended = await read(made);
+    assert.equal(ended.backup.worst, "backup-not-counted", reason);
+    assert.equal(ended.attention.warnings.find(({ key }: { key: string }) => key === "backup-not-counted").message, ended.backup.line);
+  }
+});
+
+test("upgrade gives status's answer for a copy that doesn't count, and sends nothing to one that anyone can open (cli/upgrade.md step 8)", async (context) => {
+  const made = await newBrain(context);
+  const { home, target } = made;
+  await git(target, "config", "core.hooksPath", join(home, "no-hooks-so-the-commit-needs-no-installed-brain"));
+  const folder = join(home, "disk.git");
+  await git(home, "init", "-q", "--bare", "-b", "main", folder);
+  await git(target, "remote", "add", "origin", folder);
+  await git(target, "push", "-q", "-u", "origin", "main");
+  const upgraded = async () => {
+    await rm(join(target, ".agents", "skills", "brain-query", "SKILL.md"));
+    await save(target, "drift");
+    const { json } = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], home);
+    return [json.data.pushed, json.warnings.filter(({ code }: { code: string }) => /PUSH|BACKUP/.test(code)).map(({ code, message }: { code: string; message: string }) => [code, message])];
+  };
+  const line = async () => (await read(made)).backup.line;
+  assert.deepEqual(await upgraded(), [true, [["BACKUP_NOT_COUNTED", await line()]]]);
+  await step(made, "step=backup", "result=failed", "reason=remote-public");
+  const sent = await git(folder, "rev-parse", "main");
+  assert.deepEqual(await upgraded(), [false, [["PUSH_SKIPPED", await line()]]]);
+  assert.equal(await git(folder, "rev-parse", "main"), sent);
+  assert.match(await line(), /anyone can open your copy/);
+});
+
+test("the look at the whole history finds a key that no hook read and that is gone from the file, once, and passes once allowed (cli/secrets.md §5.45.2)", async (context) => {
+  const { home, target } = await newBrain(context);
+  const key = ["sk", "ant", "api03", "Q7xZ".repeat(24)].join("-");
+  const note = join(target, "old.md");
+  await writeFile(note, `One.\n${key}\n`);
+  await save(target, "with a key");
+  await writeFile(note, "One.\n");
+  await save(target, "without it");
+  const scan = (...more: string[]) => brain(["secrets", "scan", ...more, "--brain", target, "--json"], home);
+  assert.equal((await scan()).code, 0, "the staged changes hold none");
+  const found = await scan("--history");
+  assert.deepEqual([found.code, found.json.error.code, found.json.error.details.map(({ path, line }: { path: string; line: number }) => [path, line])], [5, "SECRET_FOUND", [["old.md", 2]]]);
+  assert.match(found.json.error.message, /in your brain's history/);
+  assert.ok(!found.stdout.includes(key));
+  assert.equal((await brain(["secrets", "allow", found.json.error.details[0].fingerprint, "--reason", "changed where it was made", "--brain", target, "--json"], home)).code, 0);
+  assert.equal((await scan("--history")).code, 0);
 });

@@ -144,6 +144,8 @@ Idioma
 
 - "Your map is saved, but on this computer only." → Tu mapa está guardado, pero solo en este equipo. Hagamos una copia privada para que nunca pierdas esto. Va a GitHub, un servicio gratuito que guarda archivos en internet de forma segura, en una cuenta que solo tú puedes abrir. Lleva unos 5 minutos. ¿Seguimos?
 - "That's fine. Your brain" → Está bien. Tu cerebro está solo en este equipo. Si pierdes el equipo, lo pierdes. Di «haz mi copia privada» cuando quieras una.
+- "That's fine. That copy" → Está bien. Esa copia no cuenta como copia de seguridad: si pierdes el equipo, puedes perder tu cerebro. Di «arregla mi copia de seguridad» cuando quieras.
+- "Nothing more is sent to it" → No se le envía nada más mientras cualquiera pueda abrirla.
 - "OneDrive keeps your files" → OneDrive guarda tus archivos, pero no es una copia privada de tu cerebro: no puedo comprobar que lo tenga todo.
 
 ### 2. Sign in to GitHub
@@ -163,6 +165,7 @@ Avísame cuando esté. Yo nunca veo tu contraseña.
 
 ### 3. Make it
 
+- "Before I send it: your brain's history" → Antes de enviarla: el historial de tu cerebro contiene <n> claves o tokens. Cambia cada clave donde se creó, para que la vieja deje de funcionar. Después di «sigue».
 - "Done: your private copy" → Listo: tu copia privada está en tu cuenta de GitHub, con el nombre <name>, y solo tú puedes abrirla. A partir de ahora yo la mantengo al día.
 
 ### The check
@@ -170,7 +173,7 @@ Avísame cuando esté. Yo nunca veo tu contraseña.
 - "I couldn't check your private copy." → No pude comprobar tu copia privada.
 - "GitHub asks you to sign in again." → GitHub te pide que inicies sesión otra vez.
 - "Anyone can open your copy" → Ahora mismo cualquiera puede abrir tu copia en GitHub. ¿La hago privada?
-- "Then nothing more goes in" → Entonces no entra nada más hasta que solo tú puedas abrirla.
+- "Then nothing more goes in" → Entonces no entra nada más hasta que solo tú puedas abrirla, o hasta que digas «sigue sin ella».
 - "Then it doesn't count as a backup." → Entonces no cuenta como copia de seguridad.
 - "I can't open your copy on GitHub" → No puedo abrir tu copia en GitHub: puede que alguien la haya borrado o movido. ¿Hago una nueva?
 
@@ -573,12 +576,7 @@ The setup report stays in English: it goes to the product's repository, which ot
 ### The report's last line
 
 - "Not backed up: <reason>." → Sin copia de seguridad: <reason>. Di «arregla mi copia de seguridad».
-- "<n> changes not backed up yet" → <n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).
 - "Not run: off-working-branch." → Not run: off-working-branch. El cerebro no está en su rama de trabajo; di «arregla mi copia de seguridad» en una sesión del cerebro.
-- "no backup is set up" → no hay ninguna copia de seguridad configurada
-- "your brain is only on this computer, as you chose" → tu cerebro está solo en este equipo, como elegiste
-- "anyone can open your copy on GitHub right now" → ahora mismo cualquiera puede abrir tu copia en GitHub
-- "only a private copy on GitHub counts" → solo cuenta una copia privada en GitHub, y no puedo saber si la tuya lo es
 - "the permission was refused; what I saved" → el permiso fue rechazado; lo que guardé sigue en este equipo
 - "the brain is not on its working branch" → el cerebro no está en su rama de trabajo
 - "your backup has changes" → tu copia de seguridad tiene cambios que no están en tu equipo

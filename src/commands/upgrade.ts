@@ -10,7 +10,6 @@ import type { Command, CommandContext, CommandResult, Warning } from "../lib/com
 import { planConceptConversion } from "../lib/concept-upgrade.ts";
 import { BrainError, type ErrorCode } from "../lib/errors.ts";
 import { installLine } from "../lib/install-line.ts";
-import { noCopyReason } from "../lib/private-copy.ts";
 import { ownNames } from "../lib/own-skills.ts";
 import { rulesBlock } from "../lib/product-files.ts";
 import { KEPT_SETTINGS, keptSettings, keptSettingsText, putSettingsBack } from "../lib/added-settings.ts";
@@ -42,7 +41,7 @@ import { listFiles, pruneEmpty, readOptionalBuffer, writeChanges, type Change } 
 import { needsError, needsLines, uncheckedWarning, upgradeNeeds, yourVersionLines, yourVersions, type Needs } from "../lib/upgrade-needs.ts";
 import { waitForIndex } from "../lib/workflow-store.ts";
 import { RUNS_IGNORE } from "../lib/run-log.ts";
-import { backUp, clearFailedPush, recordFailedPush } from "../lib/backup.ts";
+import { backUp, clearFailedPush, copyNow, recordFailedPush } from "../lib/backup.ts";
 import { hookLine, hookWarnings, installSecretScanHook, scanStoppedMessage } from "../lib/secret-scan.ts";
 import { staysEnglish } from "../text/language.ts";
 import { IDENTITY_COMMANDS } from "./init.ts";
@@ -438,16 +437,19 @@ export const upgradeCommand: Command = {
       }
       commit = (await exec("git", ["rev-parse", "--short", "HEAD"], { cwd: root })).stdout.trim();
       if (commit !== null) {
-        try {
-          await exec("git", ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], { cwd: root });
-        } catch {
-          warnings.push({ code: "PUSH_SKIPPED", message: await noCopy(root) ?? say.no_upstream });
-        }
+        const notCounted = async (): Promise<string | null> => {
+          const reason = (await copyNow(root))?.reason ?? null;
+          return reason === null ? null : attentionTexts().push_failed(reason);
+        };
+        const upstream = await exec("git", ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], { cwd: root }).then(() => true, () => false);
+        if (!upstream || (await copyNow(root))?.send === false) warnings.push({ code: "PUSH_SKIPPED", message: await notCounted() ?? say.no_upstream });
         if (!warnings.some((warning) => warning.code === "PUSH_SKIPPED")) {
           try {
             await exec("git", ["push"], { cwd: root });
             pushed = true;
             await clearFailedPush(root).catch(() => undefined);
+            const message = await notCounted();
+            if (message !== null) warnings.push({ code: "BACKUP_NOT_COUNTED", message });
           } catch (error) {
             warnings.push({ code: "PUSH_FAILED", message: String(error) });
             await recordFailedPush(root, now, error).catch(() => undefined);
@@ -502,11 +504,6 @@ export const upgradeCommand: Command = {
     };
   },
 };
-
-async function noCopy(root: string): Promise<string | null> {
-  const reason = await noCopyReason(root);
-  return reason === null ? null : attentionTexts().push_failed(reason);
-}
 
 async function goBack({ args, brain, now, environment }: CommandContext): Promise<CommandResult> {
   const say = backTexts();

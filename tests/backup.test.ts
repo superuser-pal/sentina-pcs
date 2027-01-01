@@ -72,7 +72,7 @@ async function changeNotes(dir: string) {
 test("a clean, backed-up brain has no backup line", async (context) => {
   const brain = await world(context);
   const { backup, keys, item } = await backupOf(brain);
-  assert.deepEqual(backup, { working: "main", uncommitted: 0, upstream: { name: "origin/main", commit: await git(brain.dir, "rev-parse", "HEAD") }, ahead: 0, push_failed: null, unreadable: [], copy: { works: true, why: null, reason: null }, worst: null });
+  assert.deepEqual(backup, { working: "main", uncommitted: 0, upstream: { name: "origin/main", commit: await git(brain.dir, "rev-parse", "HEAD") }, ahead: 0, push_failed: null, unreadable: [], copy: { works: true, send: true, declined: false, why: null, reason: null }, worst: null, line: null });
   assert.deepEqual([keys, item], [[], []]);
 });
 
@@ -163,7 +163,7 @@ test("all three signals are three lines, the failed push first, and the status l
 test("a brain with no upstream has its own message, once setup is finished, and no count of commits ahead", async (context) => {
   const brain = await world(context, { upstream: false });
   const none = await backupOf(brain);
-  assert.deepEqual(none.backup, { working: "main", uncommitted: 0, upstream: null, ahead: null, push_failed: null, unreadable: [], copy: { works: false, why: "not-set-up", reason: "no backup is set up" }, worst: "backup-none" });
+  assert.deepEqual(none.backup, { working: "main", uncommitted: 0, upstream: null, ahead: null, push_failed: null, unreadable: [], copy: { works: false, send: false, declined: false, why: "not-set-up", reason: "no backup is set up" }, worst: "backup-none", line: 'Not backed up: no backup is set up. Say "fix my backup".' });
   assert.deepEqual([none.messages, none.item], [['Your brain has no backup on this computer: say "fix my backup".'], ["no backup"]]);
   assert.equal((await cli(brain, ["ack", "backup-none"])).code, 0);
   await git(brain.dir, "commit", "-qam", "acknowledged");
@@ -198,7 +198,7 @@ test("an upstream whose commit can't be read, and a repository Git can't open, a
 
   await rm(join(brain.dir, ".git", "HEAD"));
   const closed = await backupOf(brain);
-  assert.deepEqual(closed.backup, { working: null, uncommitted: null, upstream: null, ahead: null, push_failed: null, unreadable: ["branch"], copy: { works: false, why: "unreadable", reason: null }, worst: "backup-unreadable" });
+  assert.deepEqual(closed.backup, { working: null, uncommitted: null, upstream: null, ahead: null, push_failed: null, unreadable: ["branch"], copy: { works: false, send: false, declined: false, why: "unreadable", reason: "I couldn't read your brain's history, so I can't tell" }, worst: "backup-unreadable", line: 'Not backed up: I couldn\'t read your brain\'s history, so I can\'t tell. Say "fix my backup".' });
   assert.deepEqual([closed.keys, closed.messages], [["backup-unreadable"], [UNREADABLE]]);
 });
 

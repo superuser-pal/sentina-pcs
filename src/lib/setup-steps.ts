@@ -3,7 +3,7 @@ import { isRecord } from "./input.ts";
 import type { ParsedLogLine } from "./log.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import { PAGE_READ } from "./page-read.ts";
-import { lastBackupLine } from "./private-copy.ts";
+import { lastCopyCheck } from "./private-copy.ts";
 import { live } from "./structure.ts";
 import { belongsToArea, belongsToProject } from "./views.ts";
 import { ADDRESSES } from "../text/words.ts";
@@ -64,8 +64,6 @@ export function readingsOf(lines: readonly ParsedLogLine[], firstValue: (pairs: 
 
 const isCheck = (item: StepItem): item is keyof SetupChecks => (CHECKS as readonly string[]).includes(item);
 
-export const withoutCopyByChoice = (checks: SetupChecks, lines: readonly ParsedLogLine[]): boolean => !checks.remote && lastBackupLine(lines)?.pairs.result === "declined";
-
 export function stepsOf(checks: SetupChecks, readings: Readings, noCopy: boolean): SetupStep[] {
   return (Object.keys(STEPS) as StepName[]).map((step) => {
     const items: readonly StepItem[] = STEPS[step];
@@ -116,7 +114,7 @@ export function broughtSources(log: readonly ParsedLogLine[], notes: readonly No
 }
 
 export function broughtOf(sources: readonly Note[], sent: ReadonlySet<string>, log: readonly ParsedLogLine[]): Brought[] {
-  const anyoneCanOpenIt = lastBackupLine(log)?.pairs.reason === "remote-public";
+  const anyoneCanOpenIt = lastCopyCheck(log)?.pairs.reason === "remote-public";
   return sources.map((note) => ({ id: note.id, notion_read: notionRead(note, log), in_private_copy: anyoneCanOpenIt ? null : sent.has(note.path) }));
 }
 

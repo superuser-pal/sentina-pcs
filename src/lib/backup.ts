@@ -8,31 +8,18 @@ import { branchCheck, type BranchStatus } from "./branch.ts";
 import { atomicWriteFile, ensureDirectory } from "./fs-safe.ts";
 import { isRecord } from "./input.ts";
 import { isNotePath } from "./notes.ts";
-import { noCopyReason } from "./private-copy.ts";
+import { privateCopy, type PrivateCopy } from "./private-copy.ts";
+import { RECORDED, reasonRecorded, REASONS, saidPushReason } from "./push-reasons.ts";
 import { RUNS_DIR } from "./run-log.ts";
+import { readLog } from "./runs.ts";
 import { formatTimestamp, normalizeTimestamp } from "./time.ts";
 import { readStatus } from "./upgrade-git.ts";
-import { backupTexts } from "../text/status.ts";
 
 const exec = promisify(execFile);
 
 export const PUSH_RECORD_PATH = `${RUNS_DIR}/push.json`;
-export const BACKUP_KEYS = ["backup-push-failed", "backup-unreadable", "backup-none", "backup-ahead", "backup-uncommitted"] as const;
+export const BACKUP_KEYS = ["backup-push-failed", "backup-unreadable", "backup-none", "backup-not-counted", "backup-ahead", "backup-uncommitted"] as const;
 export type BackupKey = (typeof BACKUP_KEYS)[number];
-
-const RECORDED = backupTexts.all.en.reasons;
-type Reason = keyof typeof RECORDED;
-const REASONS: ReadonlyArray<[RegExp, Reason]> = [
-  [/\[rejected\]|non-fast-forward|fetch first/i, "behind"],
-  [/Authentication failed|Permission denied|could not read (Username|Password)|\b(HTTP|error:?) 40[13]\b/i, "sign_in"],
-  [/Could not resolve host|unable to access|timed out|timeout/i, "unreachable"],
-];
-const reasonRecorded = (text: string): Reason | undefined => (Object.keys(RECORDED) as Reason[]).find((reason) => RECORDED[reason] === text);
-
-export function saidPushReason(recorded: string): string {
-  const reason = reasonRecorded(recorded);
-  return reason === undefined ? recorded : backupTexts().reasons[reason];
-}
 
 export type BackupRead = "branch" | "uncommitted" | "upstream" | "ahead";
 
@@ -98,14 +85,19 @@ export async function recordFailedPush(root: string, now: Date, error: unknown):
 
 export interface BackupResult { state: "done" | "remind" | "failed"; reason: string | null }
 
+export async function copyNow(root: string): Promise<PrivateCopy | null> {
+  const { branch } = await branchCheck(root);
+  return privateCopy(root, await backupFacts(root, branch), await readLog(root));
+}
+
 export async function backUp(root: string, push: "auto" | "remind", now: Date): Promise<BackupResult> {
-  const noCopy = await noCopyReason(root);
-  if (noCopy !== null) return { state: "failed", reason: noCopy };
-  if (push === "remind") return { state: "remind", reason: null };
   const failed = (reason: string): BackupResult => ({ state: "failed", reason: saidPushReason(reason) });
+  const before = await copyNow(root);
+  if (before !== null && before.reason !== null && (!before.send || push === "remind")) return failed(before.reason);
+  if (push === "remind") return { state: "remind", reason: null };
   const { branch } = await branchCheck(root);
   if (branch !== null && !branch.on_working) return failed(RECORDED.off_branch);
-  if (await gitOut(root, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]) === null) return failed(RECORDED.unknown);
+  if (await gitOut(root, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]) === null) return failed(before?.reason ?? RECORDED.unknown);
   try {
     await exec("git", ["push"], { cwd: root });
   } catch (error) {
@@ -113,7 +105,8 @@ export async function backUp(root: string, push: "auto" | "remind", now: Date): 
     return failed(await recordFailedPush(root, now, error).catch(() => pushFailureReason(said)));
   }
   await clearFailedPush(root).catch(() => undefined);
-  return { state: "done", reason: null };
+  const after = await copyNow(root);
+  return after === null || after.reason === null ? { state: "done", reason: null } : failed(after.reason);
 }
 
 export async function clearFailedPush(root: string): Promise<void> {

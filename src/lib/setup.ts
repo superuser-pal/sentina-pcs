@@ -10,11 +10,12 @@ import type { ParsedLogLine } from "./log.ts";
 import { readMyRules } from "./my-rules.ts";
 import type { Note } from "./notes.ts";
 import { slugify } from "./paths.ts";
+import { wentOnWithoutCopy } from "./private-copy.ts";
 import { scheduledBrains } from "./schedule.ts";
 import { expandPath, workTreeTop } from "./repos.ts";
 import type { LogRead } from "./runs.ts";
 import { commitsScanned } from "./secret-scan.ts";
-import { broughtOf, broughtSources, loadingOf, mapParts, withoutCopyByChoice, readingsOf, stepsOf, type Brought, type FirstValueReading, type Loading, type MapPart, type SetupChecks, type SetupStep, type StepName } from "./setup-steps.ts";
+import { broughtOf, broughtSources, loadingOf, mapParts, readingsOf, stepsOf, type Brought, type FirstValueReading, type Loading, type MapPart, type SetupChecks, type SetupStep, type StepName } from "./setup-steps.ts";
 import { ADDRESSES } from "../text/words.ts";
 import { setupTexts } from "../text/setup.ts";
 
@@ -101,7 +102,7 @@ export async function setupStatus({ root, config, notes, log, backup, home, env,
     return [step, line.pairs.result === "done" || line.pairs.result === "declined" ? line.timestamp : null];
   })) as SetupStatus["recorded"];
   const readings = readingsOf(lines, (pairs) => firstValueReading(pairs, tasksOff));
-  const noCopy = withoutCopyByChoice(checks, lines);
+  const noCopy = wentOnWithoutCopy(log.afterUnreadable);
   const steps = stepsOf(checks, readings, noCopy);
   const finished = setupFinished(config, log, notes);
   const sources = finished ? [] : broughtSources(log.lines, notes);

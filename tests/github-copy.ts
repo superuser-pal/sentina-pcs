@@ -9,3 +9,9 @@ export async function addGithubCopy(dir: string, folder: string): Promise<void> 
   await exec("git", ["config", `url.${folder}.insteadOf`, GITHUB_ADDRESS], { cwd: dir });
   await exec("git", ["remote", "add", "origin", GITHUB_ADDRESS], { cwd: dir });
 }
+
+export async function moveGithubCopy(dir: string, to: string): Promise<void> {
+  const { stdout } = await exec("git", ["config", "--name-only", "--get-regexp", "^url\\..*\\.insteadof$"], { cwd: dir, encoding: "utf8" });
+  for (const name of stdout.trim().split("\n")) await exec("git", ["config", "--unset", name], { cwd: dir });
+  await exec("git", ["config", `url.${to}.insteadOf`, GITHUB_ADDRESS], { cwd: dir });
+}

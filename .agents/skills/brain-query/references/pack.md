@@ -5,7 +5,7 @@
 It runs in a session only, in the brain or with `--brain <brain path>`. With no app named, ask which one: `claude` and `chatgpt` are the only two.
 
 1. **Make it:** `brain pack <claude|chatgpt> --json`. The CLI chooses what goes in, leaves out what the user excluded, checks the text for private content, commits the pack's files and nothing else, and backs them up as `settings.push` says. Never write, edit, stage, commit or push a pack's file yourself. `files` `[]`: say `Nothing to put in a pack yet.` and stop.
-2. **The backup** is `data.backup`, separate from the pack: the pack is made whatever it says. End the report with its line (brain-setup references/backup.md, "The report's last line"): `state` `failed`, `Not backed up: <reason>. Say "fix my backup".`; `remind`, the `remind` line; `done` or `null`, none.
+2. **The backup** is `data.backup`, separate from the pack: the pack is made whatever it says. End the report with its line (brain-setup references/backup.md, "The report's last line"): `brain status`'s `backup.line`.
 3. **Report,** briefly: each file's path, what was left out, and the steps below for that app.
    - `left_out`: what didn't fit, by form. Name an Area, a project or a person by its `title`, a memory by its `id`, a rule by its number in "My rules".
    - `withheld` above 0: `<n> notes stayed out because you excluded them.` Nothing more: no name, no guess.

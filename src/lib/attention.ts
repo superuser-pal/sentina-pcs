@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { hostname } from "node:os";
 
-import { saidPushReason, type BackupFacts, type BackupKey } from "./backup.ts";
+import type { BackupFacts, BackupKey } from "./backup.ts";
+import { saidPushReason } from "./push-reasons.ts";
 import { briefWarnings, type BriefNotWritten } from "./brief-failure.ts";
 import type { DropFolderFacts } from "./drop-folder.ts";
 import { isRecord } from "./input.ts";
@@ -147,6 +148,7 @@ function backupWarnings({ backup, copy, setupFinished }: AttentionInput): Array<
   if (failed !== null) out.push({ key: "backup-push-failed", message: said.push_failed(saidPushReason(failed.reason)), facts: [] });
   if (unreadable.length > 0) out.push({ key: "backup-unreadable", message: said.backup_unreadable, facts: [] });
   if (working !== null && upstream === null && !unreadable.includes("upstream") && setupFinished && copy?.why !== "by-choice") out.push({ key: "backup-none", message: said.no_backup, facts: [] });
+  if (upstream !== null && failed === null && copy !== undefined && copy !== null && !copy.works && copy.why !== "unreadable" && setupFinished) out.push({ key: "backup-not-counted", message: said.push_failed(copy.reason!), facts: [copy.why!] });
   if (upstream !== null && ahead !== null && ahead > 0) out.push({ key: "backup-ahead", message: said.ahead(ahead), facts: [upstream.commit] });
   if (uncommitted !== null && uncommitted > 0) {
     out.push({ key: "backup-uncommitted", message: said.uncommitted(uncommitted), facts: [] });

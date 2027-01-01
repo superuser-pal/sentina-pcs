@@ -208,11 +208,15 @@ export function signInStep(agent: string | null): string {
 }
 
 export const backupTexts = texts({
+  remind: (ahead: number) => `${ahead} change${ahead === 1 ? "" : "s"} not backed up yet (Back up after each run: remind me).`,
   reasons: {
     no_backup: "no backup is set up",
     by_choice: "your brain is only on this computer, as you chose",
     anyone_opens_it: "anyone can open your copy on GitHub right now",
     not_github: "only a private copy on GitHub counts, and I can't tell that yours is one",
+    check_failed: "the last time I checked your copy, it didn't work",
+    not_sent: "nothing has reached your copy on GitHub yet",
+    unread: "I couldn't read your brain's history, so I can't tell",
     off_branch: "the brain is not on its working branch",
     unknown: "the push failed",
     behind: "your backup has changes this copy doesn't have",
@@ -220,11 +224,15 @@ export const backupTexts = texts({
     unreachable: "GitHub can't be reached; check your connection",
   },
 }, {
+  remind: (ahead) => `${counted(ahead, "cambio", "cambios")} todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).`,
   reasons: {
     no_backup: "no hay ninguna copia de seguridad configurada",
     by_choice: "tu cerebro está solo en este equipo, como elegiste",
     anyone_opens_it: "ahora mismo cualquiera puede abrir tu copia en GitHub",
     not_github: "solo cuenta una copia privada en GitHub, y no puedo saber si la tuya lo es",
+    check_failed: "la última vez que comprobé tu copia, no funcionaba",
+    not_sent: "todavía no ha llegado nada a tu copia en GitHub",
+    unread: "no pude leer el historial de tu cerebro, así que no puedo saberlo",
     off_branch: "el cerebro no está en su rama de trabajo",
     unknown: "no se pudo enviar la copia",
     behind: "tu copia de seguridad tiene cambios que no están en tu equipo",
