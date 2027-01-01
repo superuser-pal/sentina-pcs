@@ -553,6 +553,37 @@ test("what came in is said until it was: by an error too, once, and a scheduled 
   assert.deepEqual((await w.run(["status"])).json.warnings.filter(({ code }: Json) => code === "TAKEN_IN_FINISHED"), []);
 });
 
+for (const [language, goes] of [
+  ["en", "the new day is 15 Jul 2027. Your Notion had 2 Jul 2027, 10:00 (UTC-06:00). Your brain keeps only the day, so the rest goes from your Notion when I write it."],
+  ["es", "el nuevo día es el 15 jul 2027. Tu Notion tenía 2 jul 2027, 10:00 (UTC-06:00). Tu cerebro guarda solo el día, así que lo demás se va de tu Notion cuando lo escriba."],
+] as const) test(`the time of a goal's Deadline stays in Notion while the day is the same, and its going is said, ${language} (cli §5.14.2, §5.14.4, #951 item 44)`, async (context) => {
+  const { w, session, edit } = await bench(context, { language });
+  await session();
+  const goal = w.pages.get(GOAL)!;
+  const path = (await readdir(join(w.dir, "goals"))).map((name) => `goals/${name}`).find((name) => name.endsWith(".md"))!;
+  const attributes = async (): Promise<Json> => parseFrontmatter(await readFile(join(w.dir, path), "utf8")).attributes as Json;
+  const toSend = async (): Promise<{ item: Json | undefined; warnings: Json[] }> => { const run = await w.run(["sync", "render", "--ids", goal.note, "--plan", w.planFile()]); return { item: run.json.data.items[0], warnings: run.json.warnings.filter(({ code }: Json) => code === "TIME_GOES") }; };
+  const inBrain = String((await attributes()).facts.deadline);
+  const day = `${inBrain}-01`.slice(0, 10);
+  w.types(GOAL, "Deadline", { start: `${day}T10:00:00.000-06:00`, end: null });
+  assert.equal(await session(), null, "the same day is no edit");
+  assert.equal((await attributes()).facts.deadline, inBrain);
+  assert.equal(((await w.ok(["sync", "edits"])).items as Json[]).length, 0);
+  assert.deepEqual((await attributes()).notion_published.Deadline, { start: `${day}T10:00:00.000-06:00`, end: null });
+  await edit(path, (a) => { a.summary = "Another summary."; });
+  const same = await toSend();
+  assert.deepEqual(["Summary" in same.item!.properties, "Deadline" in same.item!.properties, same.warnings], [true, false, []]);
+  assert.deepEqual(same.item!.published.Deadline, { start: `${day}T10:00:00.000-06:00`, end: null });
+  w.types(GOAL, "Deadline", { start: "2027-07-02T10:00:00.000-06:00", end: null });
+  assert.match((await session())!.text, /2027-07-02\. /);
+  assert.equal((await attributes()).facts.deadline, "2027-07-02");
+  assert.equal("Deadline" in (await toSend()).item!.properties, false);
+  await edit(path, (a) => { a.facts.deadline = "2027-07-15"; a.timeline.push({ field: "deadline", value: "2027-07-15", from: "2026-12-10", learned: "2026-12-10", source: "mtg-5r2k8v3a", assessment: "accepted" }); });
+  const moved = await toSend();
+  assert.equal(moved.item!.properties.Deadline.value.start, "2027-07-15");
+  assert.ok(moved.warnings[0]!.message.endsWith(`Deadline: ${goes}`), JSON.stringify(moved.warnings));
+});
+
 const exclude = async (dir: string): Promise<void> => {
   await mkdir(join(dir, "_suppressions"), { recursive: true });
   await writeFile(join(dir, "_suppressions", `${EXCLUDED}.json`), JSON.stringify({ input: EXCLUDED, records: [{ version: 2, passages: [{ extract_of: EXCLUDED, transcript_hash: "a".repeat(64), n: 2 }], full_copies: [], status: "active" }] }));

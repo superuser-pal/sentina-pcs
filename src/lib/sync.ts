@@ -49,7 +49,8 @@ import { inSpaceLanguage, optionShown, propertyName, spaceLanguage, taskOption }
 import { PAGE_READ } from "./page-read.ts";
 import { neverCompared, onlyJoined } from "./taken-in.ts";
 import { waitingRows } from "./waiting-rows.ts";
-import { dayMonthYear } from "../text/dates.ts";
+import { asInNotion, dayMonthYear } from "../text/dates.ts";
+import { spaceTexts } from "../text/space.ts";
 import { inLanguage, staysEnglish } from "../text/language.ts";
 import { pageTexts, weeklyTexts } from "../text/weekly.ts";
 import { NOTION_TEXT, readPattern, said, spellings, WEEKLY } from "../text/words.ts";
@@ -464,7 +465,7 @@ function planExisting(workspace: Workspace, asOf: string, row: SnapshotRow, note
     }
     const wasHeld = isHeldLink(published, name);
     if (wasHeld && sameValue(n, b) && !linksUnpublished(workspace, note, brainField)) { publish(name, row.properties[name]); continue; }
-    const brainChanged = !wasHeld && (!sameValue(b, s) || linksUnpublished(workspace, note, brainField));
+    const brainChanged = !wasHeld && (!sameField(name, b, s) || linksUnpublished(workspace, note, brainField));
     if (s === undefined) { if (sameValue(n, b) && !brainChanged) publish(name, row.properties[name]); continue; }
     if (!wasHeld && sameValue(n, s)) { planCorrection(out, pending, { state: "SET_BACK" }); continue; }
     const read = brainValue(workspace, row, name, brainField, out.conflicts);
@@ -474,7 +475,7 @@ function planExisting(workspace: Workspace, asOf: string, row: SnapshotRow, note
     if (name === "Lifecycle" && blank(n)) { out.conflicts.push(conflict(row, "REQUIRED_EMPTY", staysEnglish(`${name} cannot be empty`), name, null, note.attributes.lifecycle)); continue; }
     if (name === "Lifecycle" && !LIFECYCLES.includes(String(value))) { out.ignored.push({ database: row.database, page_id: row.page_id, brain_id: note.id, property: name, reason: "UNKNOWN_OPTION" }); continue; }
     const deletedFact = brainField.startsWith("facts.") && blank(n) && !blank(b);
-    if (brainChanged && sameValue(n, b)) { planCorrection(out, pending, { state: "BRAIN_CHANGED" }); publish(name, row.properties[name]); continue; }
+    if (!wasHeld && sameField(name, n, b)) { planCorrection(out, pending, { state: brainChanged ? "BRAIN_CHANGED" : "SET_BACK" }); publish(name, row.properties[name]); continue; }
     if (brainChanged && name === "Lifecycle") { out.conflicts.push(conflict(row, "BOTH_CHANGED", staysEnglish(`${name} changed in both Notion and brain`), name, value ?? null, readBrainField(note, brainField))); continue; }
     if (name === "Lifecycle") { updates.lifecycle = value; if (Object.hasOwn(joining, name)) publish(name, row.properties[name]); continue; }
     if (!correctable(brainField)) { out.ignored.push({ database: row.database, page_id: row.page_id, brain_id: note.id, property: name, reason: "NOT_CORRECTABLE" }); continue; }
@@ -519,7 +520,7 @@ export function brainChangedToo(workspace: Workspace, note: Note, name: string):
     return Object.hasOwn(brain, key) !== Object.hasOwn(sent, key) || (Object.hasOwn(brain, key) && brain[key] !== sent[key]);
   }
   const field = comparedProperties(DATABASE_FOR_TYPE[note.type] ?? "").find(([property]) => property === name)?.[1];
-  return field !== undefined && (!sameValue(valuesToSend(workspace, note)[name] ?? null, published[name]) || linksUnpublished(workspace, note, field));
+  return field !== undefined && (!sameField(name, valuesToSend(workspace, note)[name] ?? null, published[name]) || linksUnpublished(workspace, note, field));
 }
 
 function planKeyFacts(workspace: Workspace, row: SnapshotRow, note: Note, published: Record<string, unknown> | undefined, updates: Record<string, unknown>, out: SyncPlan, waiting: ReadonlyMap<string, Note>): void {
@@ -725,7 +726,7 @@ function notionFields(database: string, p: Record<string, unknown>, asOf: string
   return fields;
 }
 
-const withoutEmptyParts = (value: unknown): unknown => isRecord(value) ? Object.fromEntries(Object.entries(value).filter(([, part]) => part !== null)) : value;
+const withoutEmptyParts = (value: unknown): unknown => isRecord(value) ? Object.fromEntries(Object.entries(value).filter(([, part]) => part !== null).map(([key, part]) => [key, dayOf(part)])) : value;
 
 const TASK_ROLES = ["title", "document_asked", "project", "area", "status", "factory"];
 
@@ -808,7 +809,16 @@ function correctable(field: string): boolean { return ["title", "summary", "why"
 function optionalReference(field: string): boolean { return ["domain", "goal", "client", "org"].includes(field); }
 const LIFECYCLES = ["draft", "reviewed", "disputed", "archived"];
 function normalizeLifecycle(value: unknown): unknown { return typeof value === "string" ? value.toLowerCase() : value; }
-function dateValue(value: unknown): unknown { return isRecord(value) && typeof value.start === "string" ? value.start.slice(0, 10) : value; }
+const dayOf = (moment: unknown): unknown => typeof moment === "string" ? moment.slice(0, 10) : moment;
+function dateValue(value: unknown): unknown { return isRecord(value) && typeof value.start === "string" ? dayOf(value.start) : value; }
+export interface WithTime { property: string; start: string; end: string | null }
+const DATES_OF_A_ROW = ["Deadline", "Dates"];
+const moreThanADay = (value: unknown): value is { start: string; end: string | null } => isRecord(value) && typeof value.start === "string" && (value.start.length > 10 || typeof value.end === "string");
+const hasTime = (value: unknown): value is { start: string; end: string | null } => moreThanADay(value) && [value.start, value.end ?? ""].some((moment) => moment.length > 10);
+export function datesWithTime(properties: Record<string, unknown>): WithTime[] {
+  return DATES_OF_A_ROW.flatMap((property) => { const value = properties[property]; return hasTime(value) ? [{ property, start: value.start, end: value.end }] : []; });
+}
+const sameField = (name: string, a: unknown, b: unknown): boolean => sameValue(a, b) || (name === "Deadline" && isRecord(a) && isRecord(b) && dateValue(a) === dateValue(b));
 function blank(value: unknown): boolean { return value === undefined || value === null || value === ""; }
 function withoutAsOf(value: unknown): unknown { if (!isRecord(value)) return value ?? {}; const { as_of: _asOf, ...rest } = value; return rest; }
 function isTimestamp(value: unknown): value is string { return normalizeTimestamp(value) !== undefined; }
@@ -1039,6 +1049,7 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     const form = publishable(shared, note);
     const rendered = valuesToSend(workspace, note); const published = isRecord(note.attributes.notion_published) ? note.attributes.notion_published : {};
     for (const name of offRelations(workspace.config, database)) delete rendered[name];
+    if (!sameValue(rendered.Deadline, published.Deadline) && sameField("Deadline", rendered.Deadline, published.Deadline)) rendered.Deadline = published.Deadline;
     const properties: Record<string, unknown> = {}; const pending: Array<Record<string, unknown>> = []; const heldProperties = heldNames([...(holds?.properties.get(note.id) ?? []), ...(correcting.get(note.id) ?? []), ...heldLinks(note)]);
     const isCreate = note.attributes.notion === undefined && capturePage === undefined;
     const moved = isReport(note) && !isCreate && !Object.hasOwn(published, "Origin");
@@ -1047,6 +1058,7 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
       if (!isCreate && Object.hasOwn(rendered, name) && !(capturePage !== undefined && name === "Name") && !sameValue(rendered[name], renamedValue(database, name, published[name]))) heldBack.push({ id: note.id, database, property: name, reason: whyHeld(note, name, correcting, holds) });
       delete rendered[name];
     }
+    if (isRecord(properties.Deadline) && isRecord(rendered.Deadline) && moreThanADay(published.Deadline)) warnings.push({ code: "TIME_GOES", message: spaceTexts().time_goes(String(shownTitle(shared, note)), propertyName(spaceLanguage(workspace.config), database, "Deadline"), dayMonthYear(String(dateValue(rendered.Deadline))), [published.Deadline.start, published.Deadline.end].filter((moment) => moment !== null && moment !== undefined).map(asInNotion).join(" – ")), id: note.id });
     const day = isCreate && note.type === "source" ? ownDay(note) : undefined;
     if (day !== undefined) properties.Date = { type: "date", value: dateOutput(day) };
     const content = renderedContent(form, shared); if (content.hash !== undefined) rendered["@content"] = content.hash;

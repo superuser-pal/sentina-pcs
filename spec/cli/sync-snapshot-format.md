@@ -78,7 +78,7 @@ The skill writes none of these, and no rows file carries them.
 
 **Notion → brain:**
 - `null` values and `null` date ends are dropped: the key is left out of `notion_fields`, and a correction to `null` is only allowed for the optional references in the table below (it removes them).
-- Dates go into brain date fields as their first 10 characters (`YYYY-MM-DD`).
+- Dates go into the brain as their first 10 characters (`YYYY-MM-DD`): a Deadline, a Key Result's Due, and the start and end of a project's Dates in `notion_fields` (0.26.0). **The brain takes the day, and a time of day stays in Notion.** The day is the one in the text Notion gives, in the offset it gives it with.
 - Numbers: a Key Facts value, or any other text becomes a number when the brain's current (or proposed) value for that field is a number and the text is a finite number (`80000` → `80000`); otherwise it stays a string.
 - Relations map page ids to brain ids through the notes' `notion` fields. An unknown page → conflict `UNRESOLVED_RELATION`.
 

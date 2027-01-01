@@ -12,11 +12,12 @@ import { compareCodePoints, type Note } from "./notes.ts";
 import { namedTitle } from "./notion-corrections.ts";
 import { publishableNote, contextFor, requireSuppressions, titleWithheld } from "./suppressions.ts";
 import { propertyName, spaceLanguage } from "./space-names.ts";
-import { createFromRow, type Snapshot, type SnapshotRow } from "./sync.ts";
+import { createFromRow, datesWithTime, type WithTime, type Snapshot, type SnapshotRow } from "./sync.ts";
 import { nextNumber, noneTakenIn, readTakenIn, serializeTakenIn, TAKEN_IN_PATH, withPlanning, type LeftRow, type TakenEntry, type TakenIn } from "./taken-in.ts";
 import { commitOrFinish, LINK_KEYS, type Told } from "./unfinished-take.ts";
 import { idOfPage, LIST_TYPES, waitingRows } from "./waiting-rows.ts";
 import { Workspace } from "./workspace.ts";
+import { dayMonthYear, dayRange } from "../text/dates.ts";
 import { firstListTexts, PAIR_ANSWERS, type PairAnswer } from "../text/first-list.ts";
 import { staysEnglish } from "../text/language.ts";
 
@@ -34,13 +35,13 @@ const VIEWS_OF_ONE_NOTE: ReadonlySet<unknown> = new Set(["brief", "decision_log"
 export type Lack = "why" | "area";
 export type Do = "in" | "same" | "out" | "later";
 export type Kind = "same_name" | "near_name" | "lacks" | "name_too_long";
-export interface ListRow { row: SnapshotRow; page: string; type: string; title: string; tooLong: boolean; lacks: Lack[]; areaNamed: string | null; default: Do }
+export interface ListRow { row: SnapshotRow; page: string; type: string; title: string; tooLong: boolean; lacks: Lack[]; areaNamed: string | null; timed: WithTime[]; default: Do }
 interface SameName { n: number; kind: "same_name"; rows: ListRow[]; note: Note | null; joins: boolean }
 interface NearName { n: number; kind: "near_name"; rows: ListRow[]; note: Note | null }
 interface Lacking { n: number; kind: "lacks"; rows: ListRow[]; note: null }
 interface TooLong { n: number; kind: "name_too_long"; rows: ListRow[]; note: null }
 type Line = SameName | NearName | Lacking | TooLong;
-export interface FirstList { id: string; rows: ListRow[]; lines: Line[]; held: ReadonlySet<string>; takenIn: TakenIn; areaNamed: string | null; turnsPlanningOn: boolean; brainTitle(note: Note): string | null }
+export interface FirstList { id: string; rows: ListRow[]; lines: Line[]; held: ReadonlySet<string>; takenIn: TakenIn; areaNamed: string | null; turnsPlanningOn: boolean; brainTitle(note: Note): string | null; nameInSpace(database: string, property: string): string }
 
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 const pagesOf = (value: unknown): string[] => (Array.isArray(value) ? value.filter((page): page is string => typeof page === "string") : []);
@@ -90,7 +91,7 @@ export function firstList(workspace: Workspace, snapshot: Snapshot): FirstList {
     const type = LIST_TYPES[row.database]!;
     const title = String(row.properties.Name);
     const lacks: Lack[] = [...(type === "goal" && text(row.properties.Why) === "" ? ["why" as const] : []), ...(ASKS_AREA.has(type) && pagesOf(row.properties.Area).length === 0 ? ["area" as const] : [])];
-    return { row, page: row.page_id, type, title, tooLong: [...title].length > LONGEST_NAME, lacks, areaNamed: null, default: "in" };
+    return { row, page: row.page_id, type, title, tooLong: [...title].length > LONGEST_NAME, lacks, areaNamed: null, timed: datesWithTime(row.properties), default: "in" };
   });
   const order = (item: ListRow): number => TYPES.indexOf(item.type);
   rows.sort((a, b) => order(a) - order(b) || compareCodePoints(a.title, b.title) || compareCodePoints(a.page, b.page));
@@ -115,10 +116,10 @@ export function firstList(workspace: Workspace, snapshot: Snapshot): FirstList {
     .map((line, index): Line => ({ ...line, n: index + 1 }));
   const brainTitle = titleOrNull(workspace);
   const known = workspace.notes.filter((note) => note.type === "area").map(brainTitle).find((title) => title !== null);
-  const shape = [rows.map((item) => [item.page, item.type, item.title, item.lacks, item.default]), lines.map((line) => [line.kind, line.rows.map((item) => item.page), line.note?.id ?? null])];
+  const shape = [rows.map((item) => [item.page, item.type, item.title, item.lacks, item.default, ...(item.timed.length === 0 ? [] : [item.timed])]), lines.map((line) => [line.kind, line.rows.map((item) => item.page), line.note?.id ?? null])];
   return {
     id: createHash("sha256").update(JSON.stringify(shape)).digest("hex").slice(0, 16), rows, lines, held, takenIn: readTakenIn(workspace.root) ?? noneTakenIn(),
-    areaNamed: rows.find((item) => item.type === "area" && item.default === "in")?.title ?? known ?? null, turnsPlanningOn: !modulesOf(workspace.config).planning, brainTitle,
+    areaNamed: rows.find((item) => item.type === "area" && item.default === "in")?.title ?? known ?? null, turnsPlanningOn: !modulesOf(workspace.config).planning, brainTitle, nameInSpace: (database, property) => propertyName(spaceLanguage(workspace.config), database, property),
   };
 }
 
@@ -154,7 +155,12 @@ export function shownTitle(title: string, cap = TITLE_CAP): string {
   return line.length > cap ? `${line.slice(0, cap - 1).join("")}…` : line.join("");
 }
 
-export function listText({ rows, lines, brainTitle, areaNamed, turnsPlanningOn }: FirstList, all: boolean): string {
+function daysOf(start: string, end: string | null): string {
+  const [from, to] = [start.slice(0, 10), (end ?? start).slice(0, 10)];
+  return from === to ? dayMonthYear(from) : dayRange(from, to);
+}
+
+export function listText({ rows, lines, brainTitle, areaNamed, turnsPlanningOn, nameInSpace }: FirstList, all: boolean): string {
   if (rows.length === 0) return "";
   const say = firstListTexts();
   const cap = <T>(items: readonly T[]): readonly T[] => (all ? items : items.slice(0, LIST_CAP));
@@ -166,6 +172,11 @@ export function listText({ rows, lines, brainTitle, areaNamed, turnsPlanningOn }
       const items = fresh.filter((item) => item.type === type);
       if (items.length > 0) out.push(say.of_type(say.types[type as keyof typeof say.types], cap(items).map((item) => say.quoted(shownTitle(item.title))).join(", "), items.length - cap(items).length));
     }
+  }
+  const timed = rows.filter((item) => item.default !== "out").flatMap((item) => item.timed.map((date) => ({ item, date })));
+  if (timed.length > 0) {
+    out.push(say.timed(timed.length), ...cap(timed).map(({ item, date: { property, start, end } }) => say.timed_row(quotedTitle(item), say.type[item.type as keyof typeof say.type], nameInSpace(item.row.database, property), daysOf(start, end))));
+    if (timed.length > cap(timed).length) out.push(say.more(timed.length - cap(timed).length));
   }
   const told: Record<Kind, (line: Line) => string> = {
     same_name: (line) => sameNameLine(line as SameName, all),
