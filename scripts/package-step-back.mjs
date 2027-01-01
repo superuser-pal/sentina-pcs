@@ -75,7 +75,7 @@ export async function checkStepBack(installed, folder) {
     await ok(brain, "link", linked(language));
     set(brain, (config) => { config.settings.notion_edits = false; config.notion.template_version = "0036"; });
     const report = read(reportOf(brain));
-    const typed = report.replace(/^notion_published:\n/m, 'notion_published:\n  "@lines":\n    Week: 0123456789ab +ba9876543210\n');
+    const typed = report.replace(/^notion_published:\n/m, 'notion_published:\n  "@lines":\n    Week: 0123456789ab +ba9876543210\n').replace(/^ {2}"@content": .*$/m, '  "@content": "sha256:earlier"');
     assert.notEqual(typed, report, "the made-up week was sent before");
     writeFileSync(reportOf(brain), typed);
     await save(brain);
@@ -100,8 +100,8 @@ export async function checkStepBack(installed, folder) {
     await ok(brain, "link", linked(language));
     await save(brain);
     await opens(brain);
-    const { items } = await ok(brain, "sync", "render", "--changed", "--preview", "--now", A_MONTH_LATER);
-    const whole = items.filter(({ page_id, body }) => typeof page_id === "string" && body !== null && body !== undefined).map(({ id }) => id);
+    const { items, skipped } = await ok(brain, "sync", "render", "--changed", "--preview", "--now", A_MONTH_LATER);
+    const whole = [...items.filter(({ page_id, body }) => typeof page_id === "string" && typeof body === "string"), ...skipped.filter(({ reason }) => reason === "ROW_STATE_REQUIRED")].map(({ id }) => id);
     assert.ok(whole.length > 0, "the made-up week waits to be written");
     assert.deepEqual(whole.filter((id) => !before[language].named.has(id)), [], "each page 0.25.0 writes whole was named before");
     await ok(brain, "log", "ingest", "-", "notes=1", "--now", A_MONTH_LATER);

@@ -482,7 +482,11 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 
 **The step leaves the program** with CC-795, which deletes what 0.26.0 hid: after it there is no way back.
 
-**Its tests** (`tests/step-back.test.ts`) keep the published 0.25.0 `brain.schema.json` byte for byte, and hashes of the rules of its other schemas of stored files. They compare every rule, whatever its keyword, and leave out only descriptions. On synthetic brains they go forward, use the brain, go back, use it and go forward again. The run on the test space, and the whole step with what the open rows add, are CC-801's.
+**Its tests** (`tests/step-back.test.ts`) keep the published 0.25.0 `brain.schema.json` byte for byte, and hashes of the rules of its other schemas of stored files. They compare every rule, whatever its keyword, and leave out only descriptions. On synthetic brains they go forward, use the brain, go back, use it and go forward again. 
+- **With the published 0.25.0** (CC-801), taken from its tag: a test that needs it fails without the tag and never skips, and CI fetches it. `tests/step-back-trip-*.test.ts` go forward, use the brain, go back, use it and go forward again on `tests/edits-world.ts`, in both languages, with a linked folder: no note, text or value changes, 0.25.0 finds no error, and it would send nothing that 0.26.0 wouldn't. `tests/step-back-faults.test.ts` plants a fault in each of three places.
+- **Cut** (`tests/step-back-cut-*.test.ts`): the step, and the upgrade that comes forward again, are killed at writes spread from the first to the last, recovered and run again. The files are then those of a run that wasn't cut.
+- **With the packed files:** `scripts/package-step-back.mjs`, part of `npm run test:package`, takes 0.25.0 from npm. It checks that each page 0.25.0 writes whole was named before.
+- **The run on the test space** isn't a test of the repo: it is CC-801's live part.
 
 ## 9. Transition: today's delivery keeps working
 
