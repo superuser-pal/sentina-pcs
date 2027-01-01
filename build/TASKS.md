@@ -1146,14 +1146,14 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 **Release:** 0.26.0
 **Changelog:** What you type inside a connected folder's Overview in Notion stays: the brain changes only the lines it wrote. If you delete the Overview, it is written again.
 **Output:** the author's choice of 2027-01-01, spec first. **Plans:** [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md) §6 and `spec/connected-workflows.md` §9.1, "What you type stays". The Overview is written with the steps of a week's row, which know the program's lines by block on one computer and by hash on another. An agent with no token makes the edits that `factory overview --written <sha256> --page <folder>` gives. Closes #951, items 66 (a deleted toggle whose text is unchanged is read and written again, with its recorded date) and 67 (the PR's compatibility line for `--publish` and `--page`).
-**Step back to 0.25.0:** `@lines` and `@content` in a Factory's `published` (skills-delivery.md §8.4). 0.25.0's agent replaces the whole toggle again, so the step names the Factories whose Overview has lines a person typed, or may have (`overviews`).
+**Step back to 0.25.0:** `@lines` and `@content` in a Factory's `published` (skills-delivery.md §8.4). 0.25.0's agent replaces the whole toggle again, so the step names the Factories whose Overview may hold lines a person typed (`overviews`).
 **Live-only:** on the test space with the token, a line typed in the Overview, and one typed under a line of the brain's, stay after the plan changes.
 **Acceptance:**
 - [ ] What a person typed in the Overview stays, nested lines too, on the same computer and on another, and after a cut write; a planted fault is found.
 - [ ] A line of the program's that a person changed or deleted isn't written again until it has something else to say.
 - [ ] An Overview written by 0.25.0 or by hand is replaced only when it is exactly the recorded text; otherwise every line stays and the reply says so once.
 - [ ] A deleted toggle is written again with an unchanged text, and the row keeps the recorded date.
-- [ ] Before a step back, a Factory whose Overview has typed lines, or may have, is named with what to do, in English and Spanish; with none, nothing is said.
+- [ ] Before a step back, a Factory whose Overview may hold typed lines is named with what to do, in English and Spanish; with none, nothing is said.
 - [ ] With no token, an agent makes the same edits by hand, and the published 0.25.0 reads a Factory with the new fields.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 

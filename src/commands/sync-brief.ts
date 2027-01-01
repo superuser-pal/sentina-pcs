@@ -189,17 +189,19 @@ export interface Run { settled?: Record<string, unknown>; brain: Brain; workspac
 export type OnRecord = Pick<Run, "record" | "recorded" | "now"> & { brain: Pick<Brain, "root">; brief: Pick<BriefToWrite, "page"> };
 export const sameLines = (lines: Readonly<Record<string, string>>): string => JSON.stringify(Object.entries(lines).sort(([a], [b]) => (a < b ? -1 : 1)));
 
+const stillOpen = (record: Pick<PageRecord, "unsure" | "kept_earlier"> | null): Pick<PageRecord, "unsure" | "kept_earlier"> => ({ ...(record?.unsure === undefined ? {} : { unsure: record.unsure }), ...(record?.kept_earlier === undefined ? {} : { kept_earlier: record.kept_earlier }) });
+
 export async function recordNow(brain: Pick<Brain, "root">, brief: Pick<BriefToWrite, "page">, recorded: Record<string, string>): Promise<Omit<PageRecord, "at">> {
   const kept = await readPageRecord(brain.root, brief.page);
   if (kept !== null && kept.lines === sameLines(recorded)) return kept;
-  return { turn: kept?.turn ?? 0, lines: sameLines(recorded), names: kept?.names ?? {}, sections: {}, answer: null, ...(kept?.unsure === undefined ? {} : { unsure: kept.unsure }) };
+  return { turn: kept?.turn ?? 0, lines: sameLines(recorded), names: kept?.names ?? {}, sections: {}, answer: null, ...stillOpen(kept) };
 }
 
 export const namesIn = (record: Omit<PageRecord, "at">, sections: Sections): PageRecord["names"] => Object.assign({}, record.names, ...Object.values(sections).map((section) => Object.fromEntries(Object.entries(section.names).filter(([id, name]) => record.names[id] !== name))));
 
 export async function handOut({ brain, brief, record, recorded, now }: OnRecord, sections: Sections, answer: AnswerInHand | null): Promise<void> {
   await writePageRecord(brain.root, brief.page, now, {
-    turn: record.turn + 1, lines: sameLines(recorded), names: namesIn(record, sections), sections: { ...record.sections, ...each(sections, (section) => section.record) }, answer, ...(record.unsure === undefined ? {} : { unsure: record.unsure }),
+    turn: record.turn + 1, lines: sameLines(recorded), names: namesIn(record, sections), sections: { ...record.sections, ...each(sections, (section) => section.record) }, answer, ...stillOpen(record),
   });
 }
 

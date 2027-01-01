@@ -45,7 +45,7 @@ export interface Named {
   edits_in: EditsReply[];
   held_links: Array<{ id: string; title: string; notion: string | null; property: string; waits_for: Array<{ id: string; title: string }> }>;
   unsure_pages: Array<{ id: string; title: string }>;
-  overviews: Array<{ id: string; name: string; notion: string; typed: "yes" | "maybe" }>;
+  overviews: Array<{ id: string; name: string; notion: string }>;
 }
 export interface StepBack extends Named {
   from: string;
@@ -139,13 +139,11 @@ async function underOldNames(root: string, earlier: Earlier, current: Lock): Pro
 
 export function namedLines({ weekly_rows: rows, edits_in: edits, held_links: held, unsure_pages: unsure, overviews }: Named): string[] {
   const say = backTexts();
-  const named = (typed: "yes" | "maybe"): string => overviews.filter((one) => one.typed === typed).map(({ name }) => name).join(", ");
   return [
     ...(edits.length === 0 ? [] : [say.edits_in(edits.map(({ text }) => text).join("\n"))]),
     ...(held.length === 0 ? [] : [say.held_links(held.map(({ title, property, waits_for }) => say.held_link(title, property, waits_for.map((one) => one.title).join(", "))).join("\n"))]),
     ...(unsure.length === 0 ? [] : [say.unsure_pages(unsure.map(({ title }) => title).join(", "))]),
-    ...(named("yes") === "" ? [] : [say.overviews(named("yes"))]),
-    ...(named("maybe") === "" ? [] : [say.overviews_maybe(named("maybe"))]),
+    ...(overviews.length === 0 ? [] : [say.overviews(overviews.map(({ name }) => name).join(", "))]),
     ...(rows.length === 0 ? [] : [say.weekly_rows(rows.map(({ title }) => title).join(", "))]),
   ];
 }
@@ -270,7 +268,7 @@ function overviewsWithYours(config: Record<string, unknown>): Named["overviews"]
     if (entry.archived === true || entry.notion === undefined || entry.overview === undefined) return [];
     const lines = overviewLines(entry)[OVERVIEW];
     if (lines !== undefined && !lines.split(" ").some((word) => word.startsWith("+"))) return [];
-    return [{ id: entry.id, name: entry.name, notion: entry.notion, typed: lines === undefined ? "maybe" : "yes" }];
+    return [{ id: entry.id, name: entry.name, notion: entry.notion }];
   });
 }
 

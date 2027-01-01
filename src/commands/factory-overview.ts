@@ -27,7 +27,6 @@ interface Settled { onPage: PageRecord["sections"][string]; lines: string; keptE
 
 class OverviewPage {
   #settled: Settled | null = null;
-  #keptEarlier = false;
   readonly #brain: Brain;
   readonly #now: Date;
   readonly #given: OverviewToWrite;
@@ -54,13 +53,13 @@ class OverviewPage {
       await writePageRecord(root, this.#page, this.#now, { ...record, sections: {} });
       return this.#write([{ do: "append", block: this.#page, after: null, first: true, children: [toggleHeading(name)] }]);
     }
-    const { plan, target } = inSpaceLanguage(config, () => this.#edits(heading, blocks, record));
+    const { plan, target, keptEarlier } = inSpaceLanguage(config, () => this.#edits(heading, blocks, record));
     const edits = inSafeOrder([plan]);
     if (edits.length > 0) {
-      await handOut({ brain: this.#brain, brief: { page: this.#page }, record, recorded: this.#recorded, now: this.#now }, { [SECTION]: plan }, null);
+      await handOut({ brain: this.#brain, brief: { page: this.#page }, record: keptEarlier ? { ...record, kept_earlier: true } : record, recorded: this.#recorded, now: this.#now }, { [SECTION]: plan }, null);
       return this.#write(edits);
     }
-    this.#settled = { ...stillSaid(plan, target, blocks), keptEarlier: this.#keptEarlier, before: record };
+    this.#settled = { ...stillSaid(plan, target, blocks), keptEarlier: keptEarlier && plan.others.length > 0, before: record };
     return { data: { ...this.#head, state: "written" }, human: "" };
   }
 
@@ -69,26 +68,24 @@ class OverviewPage {
     return { data: { ...(data as object), as_of: this.#given.asOf }, human };
   }
 
-  #edits(heading: string, blocks: readonly Block[], record: Omit<PageRecord, "at">): { plan: SectionPlan; target: ReadonlySet<string> } {
-    const known = this.#known(heading, blocks, record);
+  #edits(heading: string, blocks: readonly Block[], record: Omit<PageRecord, "at">): { plan: SectionPlan; target: ReadonlySet<string>; keptEarlier: boolean } {
+    const { known, keptEarlier } = this.#known(heading, blocks, record);
     const own = planSection(heading, blocks, [], known);
     const mine = new Set(own.mine.map(([, print]) => print));
     const theirs = new Set(flatBlocks(blocks).filter(({ id }) => own.others.includes(id)).map(saysOf));
     const target = linesOf(this.#given.markdown);
-    return { plan: planSection(heading, blocks, target.filter((line) => mine.has(saysOf(line)) || !theirs.has(saysOf(line))), known), target: new Set(flatLines(target).map(({ key }) => printOf(key))) };
+    return { plan: planSection(heading, blocks, target.filter((line) => mine.has(saysOf(line)) || !theirs.has(saysOf(line))), known), target: new Set(flatLines(target).map(({ key }) => printOf(key))), keptEarlier: keptEarlier || record.kept_earlier === true };
   }
 
-  #known(heading: string, blocks: readonly Block[], record: Omit<PageRecord, "at">): Known {
+  #known(heading: string, blocks: readonly Block[], record: Omit<PageRecord, "at">): { known: Known; keptEarlier: boolean } {
     const from = (section: PageRecord["sections"][string] | null, lines = ""): Known => knownFrom(lines, { record: section, names: record.names, turn: record.turn, asks: false });
     const known = from(record.sections[SECTION] ?? null, this.#recorded[SECTION]);
     const { mine, others } = planSection(heading, blocks, [], known);
-    if (mine.length > 0) return known;
+    if (mine.length > 0) return { known, keptEarlier: false };
     const { overview } = this.#given.entry;
-    if (record.sections[SECTION] === undefined && this.#recorded[SECTION] === undefined && overview !== undefined && others.length > 0) {
-      if (saysTheOverview(flatBlocks(blocks).flatMap(({ parts }) => parts.map(({ key }) => key)), overview)) return from({ mine: flatBlocks(blocks).map((block) => [block.id, saysOf(block)]), others: [], handed: nothingHanded() });
-      this.#keptEarlier = true;
-    }
-    return from({ mine: [], others, handed: nothingHanded() });
+    const earlier = record.sections[SECTION] === undefined && this.#recorded[SECTION] === undefined && overview !== undefined && others.length > 0;
+    if (earlier && saysTheOverview(flatBlocks(blocks).flatMap(({ parts }) => parts.map(({ key }) => key)), overview)) return { known: from({ mine: flatBlocks(blocks).map((block) => [block.id, saysOf(block)]), others: [], handed: nothingHanded() }), keptEarlier: false };
+    return { known: from({ mine: [], others, handed: nothingHanded() }), keptEarlier: earlier };
   }
 
   async record(made: number | null): Promise<CommandResult> {

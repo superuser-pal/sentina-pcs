@@ -841,7 +841,7 @@ test("a Document whose page was made and never linked gets its page, so 0.25.0 m
   assert.equal(rendered.json.data.items.find((item: { id: string }) => item.id === linked).action, "update", rendered.stdout);
 });
 
-test("a Factory whose Overview has lines you typed, or may have, is named before the step, and one with none isn't", async (context) => {
+test("a Factory whose Overview may hold lines you typed is named before the step, and one with none isn't", async (context) => {
   const w = await brainWithHeldLinks(context);
   const hash = (letter: string): string => `sha256:${letter.repeat(64)}`;
   const factory = (n: number, name: string, more: object) => ({ id: `fac-${n}h7k2m9q`, name, path: join(w.home, name), area: "area-1b2c3d4e", notion: `39d00000-0000-4000-8000-0000000000f${n}`, overview: { as_of: "2027-01-08T09:30:00Z", by: "session", sha256: hash("a"), folder: hash("b"), tasks: hash("c") }, ...more });
@@ -856,14 +856,13 @@ test("a Factory whose Overview has lines you typed, or may have, is named before
     assert.equal(said.code, 0, said.stderr);
     return { text: said.stdout, named: (await w.now("upgrade", "--back", "--dry-run")).json.data.overviews };
   };
-  for (const [language, sure, maybe] of [["en", /You wrote in the Overview of these Factories in Notion: typed\. .*copy your lines/, /may have lines of yours: older, rewritten\./], ["es", /Escribiste en la Vista general de estas fábricas en Notion: typed\. .*copia tus líneas/, /puede haber líneas tuyas: older, rewritten\./]] as const) {
+  for (const [language, said] of [["en", /may have lines of yours: typed, older, rewritten\. .*copy yours/], ["es", /puede haber líneas tuyas: typed, older, rewritten\. .*copia las tuyas/]] as const) {
     const quiet = await dry(none, language);
     assert.deepEqual(quiet.named, []);
     assert.doesNotMatch(quiet.text, /Overview|Vista general/);
     const loud = await dry([...none, ...yours], language);
-    assert.deepEqual(loud.named.map(({ name, typed }: { name: string; typed: string }) => [name, typed]), [["typed", "yes"], ["older", "maybe"], ["rewritten", "maybe"]]);
-    assert.match(loud.text, sure);
-    assert.match(loud.text, maybe);
+    assert.deepEqual(loud.named.map(({ name }: { name: string }) => name), ["typed", "older", "rewritten"]);
+    assert.match(loud.text, said);
   }
 });
 

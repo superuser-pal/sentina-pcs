@@ -265,24 +265,48 @@ test("an Overview the agent or 0.25.0 wrote is replaced when it is whole, and ke
   }
 });
 
+async function byHand(w: Awaited<ReturnType<typeof world>>): Promise<Json> {
+  const render = await w.render();
+  let folder = await w.replies();
+  for (let round = 0, files = 0; round < 20; round++) {
+    const { data } = await w.written(render, "--page", folder);
+    if (data.state === "written") return data;
+    if (data.state === "write") { w.notion.apply(data.edits); folder = await w.replies(); continue; }
+    for (const { block } of data.read) await writeFile(join(folder, `blocks.${block}.${++files}.json`), JSON.stringify({ object: "list", results: w.notion.children(block), has_more: false, next_cursor: null }));
+  }
+  return assert.fail("it never settles");
+}
+
+test("older lines that were left are told once by the run that ends, by hand and after a cut at any write (0203)", async (context) => {
+  for (const cut of ["by hand", 1, 2] as const) {
+    const w = await world(context);
+    const before = await w.render();
+    w.notion.toggle(PAGE, "Overview", [...before.markdown.trim().split("\n"), "Mine."]);
+    await w.written(before);
+    await w.plan(PLANS[1]!);
+    w.later(60);
+    if (cut !== "by hand") {
+      w.web.writesLeft = cut - 1;
+      assert.equal((await w.publish()).json.data.state, "stopped");
+      w.web.writesLeft = Infinity;
+      w.later(1);
+    }
+    const end = async (): Promise<Json> => cut === "by hand" ? byHand(w) : (await w.publish()).json.data;
+    assert.equal((await end()).kept_earlier, true, String(cut));
+    assert.equal(starting(w.notion.text(w.overview()), "As of").length, 2);
+    await w.plan(PLANS[2]!);
+    w.later(60);
+    assert.equal((await end()).kept_earlier, false, "once");
+  }
+});
+
 test("an agent with no token makes the same edits by hand, and what was typed stays (0203)", async (context) => {
   const w = await world(context);
-  const byHand = async (): Promise<Json> => {
-    const render = await w.render();
-    let folder = await w.replies();
-    for (let round = 0, files = 0; round < 20; round++) {
-      const { data } = await w.written(render, "--page", folder);
-      if (data.state === "written") return data;
-      if (data.state === "write") { w.notion.apply(data.edits); folder = await w.replies(); continue; }
-      for (const { block } of data.read) await writeFile(join(folder, `blocks.${block}.${++files}.json`), JSON.stringify({ object: "list", results: w.notion.children(block), has_more: false, next_cursor: null }));
-    }
-    return assert.fail("it never settles");
-  };
-  assert.equal((await byHand()).unchanged, false);
+  assert.equal((await byHand(w)).unchanged, false);
   const typed = w.notion.type(w.overview(), "Ask the printer first.");
   await w.plan(PLANS[1]!);
   w.later(60);
-  await byHand();
+  await byHand(w);
   assert.equal(w.notion.lineOf(typed), "Ask the printer first.");
   assert.deepEqual(starting(w.notion.text(w.overview()), "Next:"), ["Next: Cut the box"]);
   assert.equal(w.web.rows.size, 0);
