@@ -272,5 +272,5 @@ And by who is there and how the brain reaches Notion:
 - **At the end:** everything answered and published, Notion and the brain agree, the plan is empty and `lint` finds nothing.
 - **A render never sends** another value over one that a run had read and nobody answered for.
 - **It must be able to fail:** the test plants faults in the hands that use the program, and each is caught. Faults planted in the program itself, by hand before the review, are caught too: an undo that writes over a later value, an edit taken in and not listed, an edit applied twice.
-- **A Document's text** is a value a person types too, and has no place in this world yet: its cells are lines, not properties, and CC-809 or the row after it adds them to `CELLS`, with their own way to type, hold and publish.
+- **A Document's text** is lines, not properties, so it has its own pages and steps (`tests/document-pages.ts`): the person types a line, the same words as another line or signs alone, changes or deletes one, or adds a picture; the brain writes another text; an answer is cut and given again, or given twice. Every line typed is on the page, was replaced by the person or was named to them, and comes into the brain once, only after a yes.
 - **A failure prints its seed and the shortest sequence that still fails.** `UB_SEEDS=<n>` plays more, by hand.
