@@ -246,9 +246,48 @@ test("a skill or a Factory of yours that names an old skill is listed with the n
   assert.equal(upgraded.code, 0, upgraded.text);
   assert.deepEqual(upgraded.json.data.needs_you, []);
   assert.deepEqual(upgraded.json.data.skills.old_names, [
-    { where: "Site", owner: "factory", path: "AGENTS.md", line: 2, old: "brain-wait-what", new: "none" },
-    ...TREES.map((tree) => ({ where: "my-week", owner: "skill", path: `${tree}/my-week/SKILL.md`, line: 5, old: "ultimate-assistant", new: "brain-tasks" })),
+    { where: "Site", owner: "factory", path: "AGENTS.md", line: 2, old: "brain-wait-what", new: "none", breaks: null },
+    ...TREES.map((tree) => ({ where: "my-week", owner: "skill", path: `${tree}/my-week/SKILL.md`, line: 5, old: "ultimate-assistant", new: "brain-tasks", breaks: null })),
   ].sort((a, b) => Number(a.owner === "factory") - Number(b.owner === "factory")));
+});
+
+test("the upgrade says which old names stop working: a path in a script, and your own weekly review's scheduled run", async (context) => {
+  const w = await world(context);
+  const folder = async (files: Record<string, string>) => {
+    const root = await temp(context, "twelve-paths-");
+    await git(root, ["init", "-q"]);
+    for (const [path, text] of Object.entries(files)) { await mkdir(dirname(join(root, path)), { recursive: true }); await writeFile(join(root, path), text); }
+    await git(root, ["add", "--all"]);
+    return root;
+  };
+  const factory = await folder({ "start.sh": "# brain-workflow\ncat .agents/skills/brain-workflow/SKILL.md\n", "notes.md": "We used brain-workflow.\n", "secret/x.sh": "cat .agents/skills/brain-workflow/SKILL.md\n" });
+  const site = await folder({ "docs/run.ps1": "Get-Content .claude\\skills\\brain-workflow-adopt\\SKILL.md\n", "docs/plan.md": "See brain-workflow.\n", "docs/mine.sh": "cat .agents/skills/brain-research/SKILL.md\n", ".agents/skills/brain-research/SKILL.md": "Theirs.\n", "other.sh": "cat .agents/skills/brain-workflow/SKILL.md\n" });
+  const config = JSON.parse(await readFile(join(w.root, "brain.json"), "utf8"));
+  config.factories = [{ id: "fac-1a2b3c4d", name: "Shop", repo: "shop" }];
+  config.repos = [{ name: "shop", path: factory, area: "area-2m7c4h8n", patterns: [], never_read: ["secret/**"], commit: "" }, { name: "site", path: site, area: "area-2m7c4h8n", patterns: ["docs/**"], commit: "" }];
+  await writeFile(join(w.root, "brain.json"), `${JSON.stringify(config, null, 2)}\n`);
+  await mkdir(join(w.root, "tools"));
+  await writeFile(join(w.root, "tools", "week.sh"), "#!/bin/sh\ncat .claude/skills/ultimate-assistant/SKILL.md\n");
+  await writeFile(join(w.root, "tools", "about.md"), "It was in .claude/skills/ultimate-assistant/SKILL.md\n");
+  for (const tree of TREES) await writeFile(join(w.root, tree, "brain-weekly-review", "SKILL.md"), "---\nname: brain-weekly-review\ndescription: Mine.\n---\nOpen ultimate-assistant.\n");
+  assert.equal((await cli(w, ["skills", "own", "brain-weekly-review"], UPGRADED, {}, w.before)).code, 0);
+  await commit(w);
+
+  const dry = (await cli(w, ["upgrade", "--dry-run", "--human"], UPGRADED)).text;
+  assert.match(dry, /^Your Factory Shop has the path of brain-workflow \(start\.sh:2\)\. This release takes that folder away, so what opens it there fails\. brain-tasks does that now, with other files: change the path\.$/m);
+  assert.match(dry, /^A script in your brain has the path of ultimate-assistant \(tools\/week\.sh:2\)\./m);
+  assert.match(dry, /^Your skill brain-weekly-review names ultimate-assistant \(.+\)\. Its scheduled run finds no skill with that name, so it can't do that part\. That is brain-tasks now: change the name there\.$/m);
+  const upgraded = await cli(w, ["upgrade"], UPGRADED);
+  assert.equal(upgraded.code, 0, upgraded.text);
+  const old = upgraded.json.data.skills.old_names.map(({ where, owner, path, old: name, breaks }: any) => [owner, where, path, name, breaks].join(" "));
+  const skills = old.filter((line: string) => line.startsWith("skill "));
+  assert.ok(skills.length > 0 && skills.every((line: string) => line.endsWith("brain-weekly-review/SKILL.md ultimate-assistant schedule")), skills.join("\n"));
+  assert.deepEqual(old.filter((line: string) => !line.startsWith("skill ")).sort(), [
+    "brain  tools/week.sh ultimate-assistant path",
+    "factory Shop notes.md brain-workflow ",
+    "factory Shop start.sh brain-workflow path",
+    "repo site docs/run.ps1 brain-workflow-adopt path",
+  ]);
 });
 
 test("a linked folder holds the new skills and none of the old, also after a step back to 0.25.0 and the upgrade again", async (context) => {

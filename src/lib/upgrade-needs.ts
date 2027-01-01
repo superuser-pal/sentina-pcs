@@ -8,13 +8,14 @@ import { isReleasedProductFile } from "./product-files.ts";
 import type { Lock } from "./skills-pin.ts";
 import { assertPlainPath, PRODUCT_FILES, WRITE_PATH } from "./skills.ts";
 import { byteOrder, TREES, type Manifest, type SnapshotSkill } from "./skills-snapshot.ts";
+import { JOBS } from "./schedule.ts";
 import { checkSurface, type SurfaceFind } from "./surface.ts";
 import { isNoise, listFiles, readOptionalBuffer, sameButLineEndings } from "./tree-files.ts";
 import { staysEnglish } from "../text/language.ts";
 import { needsTexts } from "../text/upgrade.ts";
 
 export type NeedKind = "edited" | "added_file" | "retired_edited" | "name_taken" | "sub_agent_edited" | "rules_file_edited" | "surface";
-export interface NeedItem extends Partial<Omit<SurfaceFind, "owner" | "kind">> { kind: NeedKind; skill: string | null; paths: string[]; answers: string[]; name_kind?: SurfaceFind["kind"]; not_checked?: string[] }
+export interface NeedItem extends Partial<Omit<SurfaceFind, "owner" | "kind" | "folderGone">> { kind: NeedKind; skill: string | null; paths: string[]; answers: string[]; name_kind?: SurfaceFind["kind"]; not_checked?: string[] }
 const KINDS: readonly NeedKind[] = ["edited", "added_file", "retired_edited", "name_taken", "sub_agent_edited", "rules_file_edited", "surface"];
 
 export interface NeedsInput {
@@ -29,7 +30,9 @@ export interface NeedsInput {
   home?: string;
 }
 
-export interface OldName { where: string; owner: SurfaceFind["owner"]; path: string; line: number; old: string; new: string }
+const IN_A_SCHEDULE: ReadonlySet<string> = new Set<string>(Object.values(JOBS).flatMap(({ skill, uses }) => [skill, ...uses]));
+
+export interface OldName { where: string; owner: SurfaceFind["owner"]; path: string; line: number; old: string; new: string; breaks: "path" | "schedule" | null }
 export interface Needs { items: NeedItem[]; oldNames: OldName[]; owners: ReadonlyMap<NeedItem, SurfaceFind["owner"]>; warnings: Warning[] }
 
 export async function upgradeNeeds(input: NeedsInput): Promise<Needs> {
@@ -56,8 +59,10 @@ export async function upgradeNeeds(input: NeedsInput): Promise<Needs> {
   }
   const { finds, notChecked } = await checkSurface({ root, config: input.config, old: old?.snapshot ?? null, shipped: manifest, recorded: old?.installed_by ?? null, running: input.running, home: input.home });
   const owners = new Map<NeedItem, SurfaceFind["owner"]>();
-  const oldNames: OldName[] = finds.filter(({ kind }) => kind === "skill").map(({ where, owner, path, line, old: name, new: now }) => ({ where, owner, path, line, old: name, new: now }));
-  for (const { owner, kind, ...find } of finds) {
+  const oldNames: OldName[] = finds.filter(({ kind }) => kind === "skill").map(({ where, owner, folderGone, path, line, old: name, new: now }) => ({
+    where, owner, path, line, old: name, new: now, breaks: folderGone ? "path" : owner === "skill" && IN_A_SCHEDULE.has(where) && now !== "none" && !ownNames(root).has(name) ? "schedule" : null,
+  }));
+  for (const { owner, kind, folderGone: _, ...find } of finds) {
     if (kind === "skill") continue;
     const item: NeedItem = { kind: "surface", skill: null, paths: [find.path], answers: [find.do, staysEnglish("brain upgrade --anyway")], ...find, name_kind: kind, not_checked: notChecked };
     items.push(item);
@@ -146,10 +151,10 @@ export function needsLines({ items, owners }: Needs): string[] {
 export function oldNameLines(names: readonly OldName[]): string[] {
   const groups = new Map<string, OldName[]>();
   for (const name of names) {
-    const key = JSON.stringify([name.owner, name.where, name.old]);
+    const key = JSON.stringify([name.owner, name.where, name.old, name.breaks]);
     groups.set(key, [...groups.get(key) ?? [], name]);
   }
-  return [...groups.values()].map((found) => needsTexts().old_name(found[0]!.owner === "factory", found[0]!.where, found[0]!.old, found[0]!.new === "none" ? null : found[0]!.new, found.map(({ path, line }) => `${path}:${line}`).join(", ")));
+  return [...groups.values()].map((found) => needsTexts().old_name(found[0]!.owner, found[0]!.where, found[0]!.old, found[0]!.new === "none" ? null : found[0]!.new, found[0]!.breaks, found.map(({ path, line }) => `${path}:${line}`).join(", ")));
 }
 
 export interface YourVersion { name: string; baseline: string; to: string | null; changed: string[] | null; replaced_by: string | null }
