@@ -45,13 +45,13 @@ test("every database of the design is in the routing table or on §17.2's list o
   assert.ok(!named(routed, "Made up database"));
 });
 
-test("the product block holds at most 2,850 words, and the cap fails at 2,851 (0175)", () => {
-  assert.equal(BLOCK_CAP, 2850);
+test("the product block is as long as its cap, and the cap fails one word over (0196 §4)", () => {
+  assert.equal(BLOCK_CAP, 2591);
   const { block: count } = measure(root);
   assert.equal(count, words(block));
-  assert.ok(count <= BLOCK_CAP, `${count} words`);
-  assert.equal(capProblem(2850), null);
-  assert.match(capProblem(2851), /2851 words, over its cap of 2850/);
+  assert.equal(count, BLOCK_CAP);
+  assert.equal(capProblem(2591), null);
+  assert.match(capProblem(2592), /2592 words, over its cap of 2591/);
 });
 
 test("the absorbed lines are gone, so the block says each thing once (0133 §1)", () => {

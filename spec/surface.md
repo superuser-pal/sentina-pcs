@@ -78,7 +78,7 @@ A skill or a Factory of yours may send the agent to one of them by its name. Wha
 
 The installed `AGENTS.md` rules block carries the fixed rules and defaults of decision [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md). First-write procedures and product-file handling live in `.agents/write-path.md`. The start of a write still loads that entire file. Product upgrades replace the managed block and write path, keeping the owner's rules below the block.
 
-The shorter block ships only after comparison on the same packages apart from their rules text, using one model per agent for both texts. If a previously passing scenario fails on the shorter text, keep the full block with the 0.26.0 corrections. On acceptance the measured size of the shorter block becomes its cap.
+The shorter block ships only after comparison on the same packages apart from their rules text, using one model per agent for both texts. If a scenario that passed on the full text fails on the shorter text, keep the full block with the 0.26.0 corrections. On acceptance the measured size of the shorter block becomes its cap.
 
 ## 2. The changes
 

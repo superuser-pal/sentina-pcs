@@ -5,7 +5,7 @@ description: Ingest meeting minutes, documents, web pages, emails, chats and not
 
 # Ingest into the brain
 
-Turn one input at a time (a reviewed meeting, a document, a pasted text, a capture) into brain knowledge. You do the reading and judgment. The `brain` CLI does every write (spec/cli.md). The user decides what goes in, here in the session (decision 0096): an attended ingest shows what came in **part by part, one part per subject**, and writes nothing until the parts are answered ([references/parts.md](references/parts.md), decision 0098). What the user says yes to goes in as `reviewed`; a change that removes or replaces something the brain holds is asked first. A run without the user writes the same parts as `draft` notes and pending proposals, for the next session to ask.
+Turn one input at a time (a reviewed meeting, a document, a pasted text, a capture) into brain knowledge. You do the reading and judgment. The `brain` CLI does every write (spec/cli.md). The user decides what goes in, here in the session (decision 0096): an attended ingest shows what came in **part by part, one part per subject**, and writes nothing until the parts are answered ([references/parts.md](references/parts.md), decision 0098). What the user says yes to goes in as `reviewed`; a change that removes or replaces something the brain holds is asked first. Read "What goes straight in" there before step 7. A run without the user writes the same parts as `draft` notes and pending proposals, for the next session to ask.
 
 Run every CLI command as `brain <command> --brain <brain> --json` and read the JSON. Exit 1: findings to act on. Exit 2 or 4: stop where the message or this skill says so, else fix it and retry. Exit 3 or 5: stop and report. Exit 10: a bug; report it. If `brain` isn't found, do as the brain's `AGENTS.md` says, then retry. Before writing, read `.agents/write-path.md`.
 
@@ -33,13 +33,6 @@ What `--read` returns is all there is. A note with `status: "withheld"` is not l
 **The writing rule** (spec/eligibility.md §9.6). Write nothing from content the user excluded: no statement from an excluded paragraph of the input you are reading (an item or subject marked Meeting only, a paragraph `extract-plan` leaves out, a paragraph a new version removed), cited or not, paraphrased or not, in a note, a proposal's `title`, `why`, value or text, a summary, a digest, a task or a report line. Every proposed change names the passages it rests on (`passages`, [references/cli-inputs.md](references/cli-inputs.md) §3): the CLI refuses a change without them and skips one that rests on an excluded passage.
 
 **Plain writing** (decision 0081 §7). People read what you write: a note's summary and body, an Inbox digest, a question you ask in a part, a task. Write it as [the writing reference](../brain-query/references/writing.md) says, without its six patterns. A quote, a fact's value and wording the user gave stay exactly as they are.
-
-## What goes straight in (0196 §2)
-
-- **The owner stated it here and asks to keep it.** Keep eligible new notes with `brain note new --user-stated`. Record the owner's words as source as usual and batch these notes separately from tool copies and other material.
-- **An exact new copy from the tool that owns it.** Write the eligible new note as `draft` with its exact source and queue its `review_notes`; show it as filed and awaiting review. Keep it out of the approval list for the rest of the input, using the item-level defer rules in [references/parts.md](references/parts.md). A quoted statement forwarded by another source does not qualify as a copy from its owning tool.
-- **The brain already holds a value.** The copy is a change if it disagrees. Ask once for the group of changed values, each with its subject, the old value and the proposed one. Apply only the answers given, with the usual proposals. Queue all of them while unattended.
-- **Other new material.** Follow the existing preview and per-subject approval, or keep it as draft with its pending review while unattended.
 
 ## Modes
 
@@ -147,7 +140,7 @@ A meeting's Tasks are created once, by its ingest, from the meeting's own items 
 
    Check the batch with `brain proposal new --dry-run`; what each skip means is in that same section. Never reword a change to get past the check.
 
-9. **The parts** *(attended)*. Ask them as [references/parts.md](references/parts.md) says: the grouped question for changed values first, then per subject the short view, new items that need review, other questions and the answer for the part. Hold the answers; write nothing yet. "Stop" ends here with nothing written. Unattended: skip this step (parts.md, "Unattended").
+9. **The parts** *(attended)*. Ask them as [references/parts.md](references/parts.md) says, the changed values first. Hold the answers; write nothing yet. "Stop" ends here with nothing written. Unattended: skip this step (parts.md, "Unattended").
 
 10. **Write.** Only now, after the last part (or "enough"), as parts.md "What is written, and when" says:
     1. the source and the new notes: `brain note new` for real (the source with the batch, or `brain source extract` for a selected input);

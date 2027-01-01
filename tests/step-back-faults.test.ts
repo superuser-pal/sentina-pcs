@@ -24,5 +24,5 @@ test("a planted fault is caught: the step back leaves a note as if nothing of it
 });
 
 test("a planted fault is caught: coming forward again forgets the user's answer on edits in Notion", async () => {
-  assert.match(await goesWrong({ language: "es", breaks: { after: "forward", how: change("brain.json", (text) => text.replace(/,?\s*"notion_edits": true/, "")) } }), /^the settings came back as/);
+  assert.match(await goesWrong({ language: "en", uses: [], breaks: { after: "forward", how: change("brain.json", (text) => text.replace(/,?\s*"notion_edits": true/, "")) } }), /^the settings came back as/);
 });

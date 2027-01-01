@@ -275,7 +275,8 @@ test("a brain from before the write path's file gets it with the block that name
   const after = await w.state();
   assert.equal(after.index, before.index);
   assert.equal(existsSync(join(w.brain, RULES_FILE)), false);
-  assert.ok(["## Write path", "## Product files and findings"].every((heading) => earlier.includes(`\n${heading}\n`)));
+  const rules = await readFile(join(import.meta.dirname, "..", "templates/brain", RULES_FILE), "utf8");
+  for (const heading of ["## Write path", "## Product files and findings"]) assert.deepEqual([agents, rules].map((text) => text.replaceAll("\r\n", "\n").includes(`\n${heading}\n`)), [false, true], heading);
   assert.equal(await w.read("AGENTS.md"), earlier);
 });
 

@@ -18,9 +18,19 @@ What the brain has on the subject, in a few lines: each related note by its titl
 
 Use the metadata from the candidate list to describe the note's kind, title and summary. Open a full note only for an item that needs its actual text, value, relation or evidence. When the metadata is withheld, use the citation label.
 
+## What goes straight in (decision 0196 §2)
+
+| What is new | What you do |
+|---|---|
+| The user says it here and asks to keep it | `brain note new --user-stated`, in a batch of its own: it goes in as `reviewed`. Its source is the user's words, kept as usual |
+| An exact copy from the tool that owns it (a meeting's date from the calendar) | it goes in as `draft`, with its source and its `review_notes`, and is shown as filed, not reviewed yet ("Exact copies awaiting review", below). Not one that another source forwards or reports |
+| A value that differs from one the brain holds, exact copy or not | a change: the one question below. Nobody there: queued |
+| Anything else | shown in its part first. Nobody there: `draft`, with its review pending |
+
 ## One question for changed values
 
 Before the subject previews, group changed values for this input into one numbered question. For each value show the subject, the stored value, the proposed value and its source. Give one recommendation per value and accept an answer by number. An omitted number stays pending. Keep the question's items in their original subject proposals for the later batch; the previews reference their numbers and do not ask them again. Other questions still use the per-subject rounds.
+
 ## One part
 
 ```
