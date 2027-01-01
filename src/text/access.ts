@@ -435,3 +435,9 @@ export const modulesTexts = texts({
   also: (module, state) => ` (${module} también ${activado(state)}: los reportes son documentos)`,
   now: (module, state, also, missing) => `${module}: ${activado(state)}${also}${missing !== "" ? ` (en Notion todavía falta: ${missing})` : ""}\n`,
 });
+
+export const inputFileTexts = texts({
+  repoOutput: (path: string) => `${path} is inside the source repository. Choose an output path outside it. Nothing was written.`,
+}, {
+  repoOutput: (path) => `${path} está dentro del repositorio de origen. Elige una ruta de salida fuera de ese repositorio. No se escribió nada.`,
+});

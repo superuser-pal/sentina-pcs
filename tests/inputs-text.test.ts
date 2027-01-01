@@ -88,6 +88,13 @@ test("the skill's two forms for a Word file: one the user names anywhere, and on
   assert.equal(await refused(idOf("Not for the brain")), "UNKNOWN_ID", "a file the link's patterns leave out");
   assert.equal(await refused(idOf(bytesOf(names[0]!)), "--file", "x"), "USAGE");
   assert.equal((await cli(world, "inputs", "fetch", idOf(bytesOf(names[0]!)), "--output", join(world.dir, "no.docx"))).error.code, "USAGE");
+  const sourceAlias = join(outside, "source-alias");
+  await symlink(repo, sourceAlias, "junction");
+  for (const folder of [repo, sourceAlias]) {
+    const { error } = await cli(world, "inputs", "fetch", idOf(bytesOf(names[0]!)), "--output", join(folder, "no.docx"));
+    assert.equal(error?.code, "OUTSIDE_ROOT", folder);
+  }
+  assert.ok(!(await readdir(repo)).includes("no.docx"));
 
   for (const path of [named, join(outside, "saved-0.docx")]) {
     const { data, error } = await cli(world, "inputs", "text", path, "--output", join(outside, `${basename(path)}.txt`));
