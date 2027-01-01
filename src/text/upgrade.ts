@@ -109,7 +109,11 @@ export const needsTexts = texts({
   retired_product: (skill: string | null) => `    Let it go, as the product's did: brain skills product ${skill}`,
   replaced: (now: string | null) => now === null ? "The product's rules do that now." : `The product does that in ${now} now.`,
   yours_replaced: (name: string, now: string | null): string => `Your ${name} stays. ${now === null ? "The product's rules do that now." : `The product does that in ${now} now.`}`,
-  old_name: (factory: boolean, where: string, old: string, now: string | null, at: string) => `Your ${factory ? "Factory" : "skill"} ${where} names ${old} (${at}). ${now === null ? "No skill does that now, the brain's rules do: take the name out." : `That is ${now} now: change the name there.`}`,
+  old_name: (owner: "skill" | "factory" | "repo" | "brain", where: string, old: string, now: string | null, breaks: "path" | "schedule" | null, at: string) => {
+    const who = { skill: `Your skill ${where}`, factory: `Your Factory ${where}`, repo: `Your linked folder ${where}`, brain: "A file of yours in the brain" }[owner];
+    if (breaks === "path") return `${who} has the path of ${old} (${at}). This release takes that folder away, so what opens it there fails. ${now === null ? "No skill does that now, the brain's rules do: take the path out." : `${now} does that now, with other files: change the path.`}`;
+    return `${who} names ${old} (${at}). ${breaks === "schedule" ? "Its scheduled run finds no skill with that name, so it can't do that part. " : ""}${now === null ? "No skill does that now, the brain's rules do: take the name out." : `That is ${now} now: change the name there.`}`;
+  },
   taken: (skill: string | null, files: string) => `  This release ships a skill named ${skill}, and you have one with that name (${files}).`,
   taken_own: (skill: string | null) => `    Yours stands in for the product's: brain skills own ${skill}`,
   taken_both: "    Keep both, under two names: rename your folder in both trees, and the name in its SKILL.md",
@@ -144,7 +148,11 @@ export const needsTexts = texts({
   retired_product: (skill) => `    Deja que se vaya, como la del producto: brain skills product ${skill}`,
   replaced: (now) => now === null ? "Ahora lo hacen las reglas del producto." : `Ahora el producto lo hace en ${now}.`,
   yours_replaced: (name, now) => `Tu ${name} se queda. ${now === null ? "Ahora lo hacen las reglas del producto." : `Ahora el producto lo hace en ${now}.`}`,
-  old_name: (factory, where, old, now, at) => `Tu ${factory ? "fábrica" : "skill"} ${where} nombra ${old} (${at}). ${now === null ? "Ya no lo hace una skill, sino las reglas del cerebro: quita el nombre." : `Ahora es ${now}: cambia el nombre ahí.`}`,
+  old_name: (owner, where, old, now, breaks, at) => {
+    const who = { skill: `Tu skill ${where}`, factory: `Tu fábrica ${where}`, repo: `Tu carpeta enlazada ${where}`, brain: "Un archivo tuyo del cerebro" }[owner];
+    if (breaks === "path") return `${who} tiene la ruta de ${old} (${at}). Esta versión quita esa carpeta, así que lo que la abra ahí va a fallar. ${now === null ? "Ya no lo hace una skill, sino las reglas del cerebro: quita la ruta." : `Ahora lo hace ${now}, con otros archivos: cambia la ruta.`}`;
+    return `${who} nombra ${old} (${at}). ${breaks === "schedule" ? "Su ejecución programada no encuentra ninguna skill con ese nombre, así que no puede hacer esa parte. " : ""}${now === null ? "Ya no lo hace una skill, sino las reglas del cerebro: quita el nombre." : `Ahora es ${now}: cambia el nombre ahí.`}`;
+  },
   taken: (skill, files) => `  Esta versión trae una skill llamada ${skill}, y tú tienes una con ese nombre (${files}).`,
   taken_own: (skill) => `    La tuya ocupa el lugar de la del producto: brain skills own ${skill}`,
   taken_both: "    Conserva las dos, con dos nombres: cambia el nombre de tu carpeta en las dos carpetas de skills, y el nombre en su SKILL.md",

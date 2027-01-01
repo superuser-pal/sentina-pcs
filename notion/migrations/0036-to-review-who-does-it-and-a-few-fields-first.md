@@ -568,7 +568,7 @@ Three phrases stay, and work in any AI you already use: "Today", "prep my meetin
 
 **Undo:** the agent puts back each earlier text from the record, where the page still holds the one it wrote, and takes the lines out of the filter. A page it made goes to the trash, if you didn't change it since.
 
-**Back to 0.25.0:** undone, so the earlier pages have the text they had and every page of Skills shows in the view again. One you changed since stays yours. With no earlier text in a record, the pages stay as they are.
+**Back to 0.25.0:** undone, so the earlier pages have the text they had and every page of Skills shows in the view again. Of the pages this step made, each with its text untouched goes to the trash; one you changed since stays yours, and the agent names it. With no earlier text in a record, the pages stay as they are.
 
 **Read back** (agent): the check again. The six say `same`, or are named as yours, and every page it called `yours` or `retired` has the text it had.
 

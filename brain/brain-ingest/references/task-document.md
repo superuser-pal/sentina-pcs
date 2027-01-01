@@ -32,7 +32,7 @@ What a task gathers (the research done for it, the answer to the question it tra
 
 After keeping it, ask one question: whether to add what the brain already holds on the subject. Candidates, at most five, each one line that says what the note holds on the subject, with its title:
 1. the tracked question's answer, when it has one (read the question with `brain query --read`: cite the question, or its `answer_note`);
-2. the decisions, Documents and other notes `brain query --candidates "<the task's title>" --limit 5` returns, read with `brain query --read`. **Eligible only:** a note in its awaiting-cleanup form is no candidate (a line couldn't name it), and neither is this Document or its source.
+2. the decisions, Documents and other notes `brain query --candidates '<title of the task>' --limit 5` returns, read with `brain query --read`. **Eligible only:** a note in its awaiting-cleanup form is no candidate (a line couldn't name it), and neither is this Document or its source.
 
 ```
 Keep "Check go-live with hosting" as a document: done (Website refresh).

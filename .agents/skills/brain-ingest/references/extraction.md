@@ -72,7 +72,7 @@ What the brain learned from an input, an idea, a method or a definition, is a **
 - `title`: the idea's name ("Blue-green deploys"); `frontmatter`: `origin: learned`, `summary` (one line: what it is), `sources: [<the input's source or meeting id>]`, and `area`, `projects` or `tags` from what it is about;
 - body: the explanation in your own words, short, every name as stated and every figure with its stated value; `^[inferred]` on what the input implies but doesn't say;
 - it is a draft like any new note: it goes in its part's `review_notes`. It is written whether or not the Documents module is on: with it off, it stays in Git and in `brain query`, unpublished;
-- one per idea: an idea the brain already has a learned Document for (search `brain query --candidates "<the idea>" --types reference`, and read the candidate with `brain query --read`) gets an `add_to_note` (or `update_body`) on it, never a second one;
+- one per idea: an idea the brain already has a learned Document for (search `brain query --candidates '<the idea>' --types reference`, and read the candidate with `brain query --read`) gets an `add_to_note` (or `update_body`) on it, never a second one;
 - never for something the user asked to keep (that is `whole` below, or a checked row), nor for a decision, a question or a fact.
 
 ### Documents: keeping an input as a page (decisions 0045, 0049) *(Documents)*
@@ -96,7 +96,7 @@ The source records what the user asked to keep in `only_keep` (cli-inputs.md §1
 
 #### Promote to document (decision 0099 §9; SKILL.md)
 
-*(Documents)* "Promote the decision on … to a document" is asked here, in the session. Find the decision with `brain query --candidates "<the words>" --types decision` and `brain query --read`, say which one and that its Document will be seeded from it, and on the user's yes write one `promoted` Document as references/extraction.md "Documents" says. Then rebuild, commit (`documents: promote <title>`) and publish ([notion.md](notion.md), "Publish").
+*(Documents)* "Promote the decision on … to a document" is asked here, in the session. Find the decision with `brain query --candidates '<the words>' --types decision` and `brain query --read`, say which one and that its Document will be seeded from it, and on the user's yes write one `promoted` Document as references/extraction.md "Documents" says. Then rebuild, commit (`documents: promote <title>`) and publish ([notion.md](notion.md), "Publish").
 
 ### Re-reads: only what changed (decision 0045)
 
@@ -108,7 +108,7 @@ A corrected input read again (a meeting or an Inbox row set back to Ready, a new
 - a removed or reversed line that a note rests on (a decision the minutes no longer record, a misheard name) → never archive or rewrite that note yourself. Name it under the report's Check, with what to do ("Use Firebase for auth rests on a line the corrected minutes removed: reject it when it is asked, if it still waits, or say 'archive it'").
 - the meeting note's own text (its summary and body) still says what the first version said: when a change touches it, add one `add_to_note` on the meeting ("Corrected minutes: the launch moves to March 2027, not February"), and name under Check any `summary` the change makes stale (a project's, the meeting's): no proposal kind rewrites a summary;
 - an action item only when its line changed (a new owner or date): it becomes a task as in a first ingest. Unchanged ones already are tasks, and the report doesn't list them again;
-- **a line the brain already holds as a question** (a question note raised in this meeting, or citing this input, that says the same thing; open, answered or dropped; find it with `brain query --candidates "<the line>" --types question` and read it with `brain query --read`) is never turned into a task, even when it now reads as the owner's to-do: only the to-do tidy converts it ([todo-tidy.md](todo-tidy.md)). A line the user **rewrote** into a to-do is a changed line: it gets its task once, unless the question it replaces was dropped with a `task` (that task stands); name the old question under Check: "<question> is now your task: say 'drop it'" (the tidy's Drop);
+- **a line the brain already holds as a question** (a question note raised in this meeting, or citing this input, that says the same thing; open, answered or dropped; find it with `brain query --candidates '<the line>' --types question` and read it with `brain query --read`) is never turned into a task, even when it now reads as the owner's to-do: only the to-do tidy converts it ([todo-tidy.md](todo-tidy.md)). A line the user **rewrote** into a to-do is a changed line: it gets its task once, unless the question it replaces was dropped with a `task` (that task stands); name the old question under Check: "<question> is now your task: say 'drop it'" (the tidy's Drop);
 - unchanged lines are not read again: what they gave is already in the brain.
 - **a selected input** (an extract): a paragraph the new version leaves out, or one the user marked Meeting only, is excluded. A correction says what holds now and never repeats the excluded wording, not even as "the earlier minutes said …"; the Check line names the note without quoting it ("Acme sync's text still holds the earlier wording; the correction is added below it"). A change no live paragraph supports is not proposed.
 

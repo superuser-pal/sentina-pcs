@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import type { Command, Warning } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { serializeNewFile } from "../lib/frontmatter.ts";
@@ -126,17 +128,19 @@ export const reportNewCommand: Command = {
 
 export const reportFixCommand: Command = {
   name: "report fix",
-  usage: "brain report fix <vw-id> --text <text> --proposals <prp-id>[,<prp-id>…] [--json]",
+  usage: "brain report fix <vw-id> --text <text> | --text-file <file> --proposals <prp-id>[,<prp-id>…] [--json]",
   summary: "Record a What to fix written on a Report row, with the proposals it became.",
-  options: { text: "string", proposals: "string" },
+  options: { text: "string", "text-file": "string", proposals: "string" },
   maxPositionals: 1,
   needsBrain: true,
   async run({ args, brain, now }) {
     const [id] = args.positionals;
     if (id === undefined) throw new BrainError("USAGE", "Name the report: brain report fix <vw-id> --text <text> --proposals <ids>");
-    const text = args.options.text as string | undefined;
+    const file = args.options["text-file"] as string | undefined;
+    if (file !== undefined && args.options.text !== undefined) throw new BrainError("USAGE", "Give --text or --text-file, not both");
+    const text = file === undefined ? args.options.text as string | undefined : (await readFile(file, "utf8").catch(() => { throw new BrainError("INPUT_UNREADABLE", `Cannot read the file ${file}`); })).replace(/^\uFEFF|\r?\n$/g, "");
     const listed = args.options.proposals as string | undefined;
-    if (text === undefined || text.trim() === "") throw new BrainError("USAGE", "--text is the What to fix you read on the Report row");
+    if (text === undefined || text.trim() === "") throw new BrainError("USAGE", "--text, or --text-file with a file holding it, is the What to fix you read on the Report row");
     if (listed === undefined) throw new BrainError("USAGE", "--proposals lists the proposals the fix became (an empty value when none)");
     const workspace = await Workspace.open(brain!);
     const report = workspace.get(id);

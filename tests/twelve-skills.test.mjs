@@ -91,10 +91,39 @@ test("what an agent reads for one request is no longer than in 0.25.0", () => {
 test("the two known gaps are closed in the skills: the form for a Word file, and the two lines after \"forget\" (#901, items 74 and 140)", () => {
   const sources = read("brain/brain-ingest/references/sources.md");
   assert.ok(sources.includes("brain inputs text '/Users/ana/Documents/Launch plan.docx' --output"));
-  assert.ok(sources.includes("git -C '<path>' show '<to>:<repo_path>' >"));
+  assert.ok(sources.includes("brain inputs fetch <input id> --output"));
   const forget = read("brain/brain-apply/references/forget.md");
   for (const line of ["can still repeat its text", "todavía puede repetir su texto", "archivado cuando quitas la nota"]) assert.ok(forget.includes(line), line);
   assert.match(forget, /file.*stays/);
+});
+
+test("in a linked folder, a task of its work is added and marked done there, and the page's own rule for it is followed", () => {
+  const [brainFolder, elsewhere] = skill("brain-tasks").split("| In any other folder, or about one | Read |");
+  const row = elsewhere.split("\n").find((line) => line.includes("(references/folder-work.md)"));
+  for (const said of ["add a task", "mark it done"]) assert.ok(row.includes(`"${said}"`), said);
+  assert.match(elsewhere, /\| "remind me to…", .+folder-places\.md/);
+  assert.doesNotMatch(elsewhere, /first table/);
+  assert.match(brainFolder, /mark it done/);
+});
+
+const placeholdersIn = (path) => [...read(path).matchAll(/`((?:brain|git|markitdown|gh) [^`]+)`/g)].map(([, command]) => command);
+const MADE_BY_THE_AGENT = /<(?:new |that |the file you made|folder>|another new)/;
+const THEIR_OWN = /^git config|^brain secrets allow|^brain log weekly|^brain source cleanup-propose|^gh issue create|^brain config set|^brain workflow item claim|^brain inputs key "<file>"/;
+
+test("no command of a skill puts someone else's words or a file's name between double quotes, where a shell would run part of them", () => {
+  const files = readdirSync(join(ROOT, "brain"), { recursive: true }).filter((path) => path.endsWith(".md"));
+  const wrong = files.flatMap((path) => placeholdersIn(join("brain", path)).filter((command) => !THEIR_OWN.test(command) && [...command.matchAll(/"[^"]*<[^"]*"/g)].some(([quoted]) => !MADE_BY_THE_AGENT.test(quoted))).map((command) => `${path}: ${command}`));
+  assert.deepEqual(wrong, []);
+  assert.ok(files.every((path) => placeholdersIn(join("brain", path)).every((command) => !/^git .*show .*repo_path/.test(command))));
+});
+
+const SAFE = (text) => text.replace(/[^\p{L}\p{N} .,:?-]/gu, " ");
+
+test("the rule for words in a command is in the block, in a linked folder's two skills and in ledger.md, and what it lets through has no sign a shell reads", () => {
+  for (const path of ["templates/brain/AGENTS.md", "brain/brain-query/SKILL.md", "brain/brain-tasks/references/folder-work.md"]) assert.match(read(path), /in single quotes, (?:with )?only letters, digits, spaces and `\.,:\?-`|single quotes, only letters, digits, spaces and `\.,:\?-`/, path);
+  const ledger = read("brain/brain-ingest/references/ledger.md");
+  assert.match(ledger, /with only their letters, digits, spaces and `\.` `,` `:` `\?` `-`/);
+  for (const sign of ["'", "\"", "`", "$", "\\", "&", "%", "^", "|", "<", ">", ";", "!", "‘", "’", "“", "\n"]) assert.ok(!SAFE(`a${sign}b`).includes(sign), JSON.stringify(sign));
 });
 
 test("only the user deletes a tab or a view in a migration", () => {

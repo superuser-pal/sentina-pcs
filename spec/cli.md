@@ -899,7 +899,7 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.50.9 | `inputs look`: what a folder holds, before anything is read | [inputs.md](cli/inputs.md) |
 | 5.50.10 | `inputs leave`: what you left out isn't proposed again | [inputs.md](cli/inputs.md) |
 | 5.50.11 | `inputs text`: the whole text of a Word, PowerPoint or Excel file | [inputs.md](cli/inputs.md) |
-| 5.50.12 | `inputs fetch`: a file attached in Notion | [inputs.md](cli/inputs.md) |
+| 5.50.12 | `inputs fetch`: a file attached in Notion, or a linked repo's | [inputs.md](cli/inputs.md) |
 | 5.50.13 | A file that fails doesn't use up the run | [inputs.md](cli/inputs.md) |
 | 5.51 | `brain log find` | [log-find.md](cli/log-find.md) |
 | 5.52 | `brain skills` | [skills.md](cli/skills.md) |

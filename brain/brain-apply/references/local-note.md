@@ -28,7 +28,7 @@
 
 ## Mark it
 
-1. **Find the note** with `brain query --candidates "<its name>"`. Two that fit: ask which. During an ingest, mark it before the publish step. Then find where Notion shows it, above.
+1. **Find the note** with `brain query --candidates '<its name>'`. Two that fit: ask which. During an ingest, mark it before the publish step. Then find where Notion shows it, above.
 2. **Write `reach: local`** as a line of its frontmatter, and change nothing else. It is the one line this skill writes in a note by hand: no command does it.
 3. **The note is `reviewed`:** `brain mine <id> --field reach`, so the change counts as the user's.
 4. **It is a source:** its transcript or meeting, its other versions, its attachments and a Document kept whole from it follow it. The notes drawn from it don't: name them and ask once whether they stay off Notion too.
@@ -64,7 +64,7 @@ The brain can't promise that: the backup takes the whole brain and keeps every e
    | The pages in Notion, and their page history | "Where Notion shows it", above. For a meeting or a capture, its own row is the original |
    | The original in its app | a source with `pulled_by` |
    | Notes drawn from it | `git grep -l <its id>`, without the index, the log and the views: by title. Each has copies of its own |
-   | A context pack | `git log --oneline -S "<its title>" -- packs` gives a commit: a pack held it, and only the user knows whether they uploaded it |
+   | A context pack | `git log --oneline -S '<its title>' -- packs` gives a commit: a pack held it, and only the user knows whether they uploaded it |
    | This chat | always |
 
 3. **Say it and ask once,** then stop and wait:

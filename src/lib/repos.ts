@@ -138,7 +138,7 @@ export async function repoChanges(path: string, patterns: readonly string[], fro
 
   const files: RepoFile[] = [];
   for (const [file, status] of changed) {
-    const bytes = await gitBytes(path, ["cat-file", "blob", `${to}:${file}`]);
+    const bytes = await blobAt(path, to, file);
     const touched = last.get(file);
     if (touched === undefined) throw new Error(`git log names no commit for ${file}`);
     files.push({ path: file, status, commit: touched.commit, committed_at: formatTimestamp(new Date(touched.time * 1000)), sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length });
@@ -147,6 +147,8 @@ export async function repoChanges(path: string, patterns: readonly string[], fro
   deleted.sort();
   return { files, deleted };
 }
+
+export const blobAt = (path: string, commit: string, file: string): Promise<Buffer> => gitBytes(path, ["cat-file", "blob", `${commit}:${file}`]);
 
 export async function filesAtHead(path: string): Promise<string[]> {
   try {

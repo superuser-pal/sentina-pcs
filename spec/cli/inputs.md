@@ -15,6 +15,7 @@ brain inputs look --first <file>…
 brain inputs leave <input id>…
 brain inputs text <input id or file> --output <new file>
 brain inputs fetch <page or block id> [--file <file id>] [--from <saved reply>] --output <new file>
+brain inputs fetch <input id> --output <new file>
 ```
 
 The program, not the agent, lists what a run has to take in, and each input is closed against something the program can see, or set aside with a reason. A catch-up, attended or not, and an ingest run on its own use the same ledger: `list` after the pull, `close` after each input, `finish` before the report. No command calls an app, only `fetch` calls Notion (§5.50.12), and none commits. `move` (0.21.0, §5.50.8) reads the ledger and writes only in the drop folder. `look` and `leave` (0.25.0, §5.50.9, §5.50.10) come before a ledger: they help you choose which files go in. `text` and `fetch` (0.25.0, §5.50.11, §5.50.12) get a file ready to be read, and write one new file outside the brain.
@@ -305,7 +306,9 @@ A schedule's `PATH` is short (§5.21), so the program looks itself: a schedule i
 
 Errors: `USAGE`, `OUTSIDE_ROOT`, `UNKNOWN_ID`, `INPUT_INVALID`, `INPUT_UNREADABLE` (no such file, or a folder), `FOLDER_NO_ANSWER` (the drop folder).
 
-#### 5.50.12 `inputs fetch`: a file attached in Notion (0.25.0, CC-743)
+#### 5.50.12 `inputs fetch`: a file attached in Notion (0.25.0, CC-743), or a linked repo's (0.26.0, CC-786)
+
+**With an input id** it saves a linked repo's file: the one in a repo's `repo changes` (§5.16) that has that id, as `inputs list` gives it, with its bytes at the commit the listing calls `to`. The repo chose the file's name, so neither its name nor its path is ever in a command, and no shell writes the file: Windows PowerShell 5.1 turns what `>` saves into UTF-16, which breaks a Word file. `data` = `{ "output", "name", "bytes", "key" }`. `--output` is as in §5.50.11; give it the ending the file has. Nothing is written in the repo, and no Notion is asked. An id no repo lists → `UNKNOWN_ID`; `--file` or `--from` with one → `USAGE`. The rest of this section is for a file attached in Notion.
 
 Downloads one file attached to a Notion page and gives its key. A scheduled run is refused `curl`, and Notion gives a file only as an address that works for about an hour ([file objects](https://developers.notion.com/reference/file-object), read on 2026-12-28). That address is signed: whoever has it can read the file while it lives, so it is treated as a secret. It is a reading command (cli.md §4.1): it writes the one new file, outside the brain.
 
