@@ -31,7 +31,7 @@ test("each user-facing row of 0.22.0 is in the setup guide by the same words", a
 
 test("the setup guide's sections for 0.22.0 say they are 0.22.0's", async () => {
   const setup = await read("docs/setup.md");
-  for (const title of ["## Your Notion token, for the workspace's owner", "### What the last run changed", "### A page or a note that was deleted", "### A brief that couldn't be written", "### When the brain isn't sure Notion got a change"]) {
+  for (const title of ["### What the last run changed", "### A page or a note that was deleted", "### A brief that couldn't be written", "### When the brain isn't sure Notion got a change"]) {
     assert.match(section(setup, title), /^#+ .+\n\nFrom 0\.22\.0\./, title);
   }
   assert.match(section(setup, "## Updating later"), /\*\*Coming to 0\.22\.0:\*\*/);
@@ -46,7 +46,7 @@ test("the line that a scheduled run in Codex isn't ready stays, with the token i
 });
 
 test("the setup guide explains the token window, terminal fallback and hosted access limits (0199)", async () => {
-  const token = section(await read("docs/setup.md"), "## Your Notion token, for the workspace's owner");
+  const token = section(await read("docs/setup.md"), "## Your Notion token");
   for (const words of [
     "You can finish setup without it",
     "password window",
@@ -62,7 +62,7 @@ test("the setup guide explains the token window, terminal fallback and hosted ac
 });
 
 test("what the guide quotes of the token's messages is what the brain says", async () => {
-  const token = section(await read("docs/setup.md"), "## Your Notion token, for the workspace's owner");
+  const token = section(await read("docs/setup.md"), "## Your Notion token");
   const said = (await Promise.all(["src/text/access.ts", "src/text/status.ts"].map(read))).join("\n");
   for (const quoted of ["That token can't open your brain's top page", "That isn't a token the brain can use", "Notion couldn't be reached", "Notion stopped accepting the brain's token", "Your Notion token isn't saved on this computer"]) {
     assert.ok(token.includes(quoted), `guide: ${quoted}`);
@@ -86,5 +86,5 @@ const { noticeVersion, withoutNotice } = await import(new URL("../scripts/readme
 const withoutItsNotice = (text: string): string => withoutNotice(text, noticeVersion(text));
 
 test("the README and the setup guide name no later release's feature as present", async () => {
-  for (const path of ["README.md", "docs/setup.md"]) assert.doesNotMatch(withoutItsNotice(await read(path)), /\b0\.2[6-9]\.\d|\b1\.0\.0\b/, path);
+  for (const path of ["README.md", "docs/setup.md"]) assert.doesNotMatch(withoutItsNotice(await read(path)), /\b0\.2[7-9]\.\d|\b1\.0\.0\b/, path);
 });

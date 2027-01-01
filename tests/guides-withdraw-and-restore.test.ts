@@ -36,7 +36,7 @@ test("the withdrawal guide tells stopping reads, leaving out, keeping local and 
 test("the restore guide names what stays on the old computer, keeps the schedule off until the first catch-up, and reuses the rollback guidance", async () => {
   const setup = await read("docs/setup.md");
   const guide = section(setup, "## Your brain on another computer");
-  for (const words of ["`_runs/`", "password store", "**Before you leave the old computer,**", "brain schedule remove --here", "gh repo clone", "brain upgrade", "brain notion token set", "**If the old computer is gone,**", "**On Linux,**"]) assert.ok(guide.includes(words), words);
+  for (const words of ["`_runs/`", "password store", "**Before you leave the old computer,**", "brain schedule remove --here", "gh repo clone", "brain upgrade", "set up my Notion token", "**If the old computer is gone,**", "**On Linux,**"]) assert.ok(guide.includes(words), words);
   inOrder(guide, ["**Leave the schedule off for now.**", "**Catch up once in a session.**", "Brain ID", "**Then schedule it here:**", "brain schedule install"]);
   assert.ok(guide.includes("[Settings to remove before going back](#settings-to-remove-before-going-back)"), "the rollback steps are linked, not repeated");
   assert.ok(guide.includes("[Going back to an earlier version](#going-back-to-an-earlier-version)"));

@@ -57,6 +57,7 @@ const EXAMPLES: Record<string, string> = {
   "<n> changes not backed up yet (Back up after each run: remind me).": "<n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).",
   'Not run: off-working-branch. The brain is not on its working branch; say "fix my backup" in a session in the brain.': "Not run: off-working-branch. El cerebro no está en su rama de trabajo; di «arregla mi copia de seguridad» en una sesión del cerebro.",
   "Backup fixed: <n> changes backed up.": "Copia de seguridad arreglada: <n> cambios guardados en ella.",
+  "the permission was refused; what I saved stays on this computer": "el permiso fue rechazado; lo que guardé sigue en este equipo",
   "Backup checked: nothing to fix.": "Copia de seguridad revisada: no hay nada que arreglar.",
   ...theProgramSays(),
 };

@@ -14,7 +14,7 @@ You ask about your own work, and the answer says where it comes from:
 >
 > It's in Launch plan.docx: "Final plan to the client by 8 May."
 
-Your brain is a folder on your computer. It knows what you tell it and the files you choose. You talk to it in the Claude app or the ChatGPT app, and you can publish selected material to Notion.
+Your brain is a folder on your computer. It knows what you tell it and the files you choose. You talk to it in the Claude app or the ChatGPT app, and you see in Notion what it publishes there.
 
 <!-- place: demo -->
 
@@ -59,7 +59,7 @@ Then tell me: "I can't undo this for you. To take something out later, you delet
 - **It is an instruction, not a lock.** The app can get one wrong, and once connected it can reach everything you can in that Notion. What you tell it goes to the company that makes it, as in any other chat.
 - **This way is new, and nobody has tried it in the apps yet.** If yours can't do it, go on to the install below: your agent asks about your work there.
 
-**Installing comes later, when you want your brain to keep this.** Leave your Notion as it is and use the same copy of the template. If you add a Notion token during setup, it shows you one list of what it finds there, and what you say yes to goes in. You don't type it again. Until then, what you have is a Notion page like any other: your brain keeps no history of it and can't undo a change.
+**Installing comes later, when you want your brain to keep this.** Leave your Notion as it is and use the same copy of the template. If you give your brain a Notion token during setup, it shows you one list of what it finds there, and what you say yes to goes in. You don't type it again. Until then, what you have is a Notion page like any other: your brain keeps no history of it and can't undo a change.
 
 ## What you need
 
@@ -67,7 +67,7 @@ To install Sentina PCS:
 
 - A Mac with macOS 13.5 or later, or a PC with Windows 10 or later, with 1.2 GB free and an internet connection.
 - The Claude app or the ChatGPT app on that computer, signed in. With Claude you need a paid plan: its free one doesn't include Code. ChatGPT's free and Go plans have Codex, with limits. Sentina PCS is open source.
-- A Notion account ([what the free plan holds](docs/setup.md#the-free-plans-limit)). A GitHub account is optional for a private backup.
+- A Notion account ([what the free plan holds](docs/setup.md#the-free-plans-limit)). A GitHub account too, if you want a private copy of your brain: it is the only backup, and it is your choice.
 
 <!-- place: free-plan-measure -->
 

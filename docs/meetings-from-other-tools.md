@@ -18,7 +18,7 @@ Leave Attendees, Project and Area empty if the tool can't fill them: the brain f
 | [Pasting](#pasting) | Nothing | Paste the transcript on the meeting page, under a **Transcript** heading |
 | [A transcript file](#a-transcript-file) | Nothing | Drop the file in your drop folder's `meetings/` |
 
-Setup doesn't ask where your meetings come from, and there is nothing to choose: use any of these ways, or several, on any day after your map is in Notion. If you record meetings with Notion Notetaker, [the minutes prompt](setup.md#if-you-have-notion-ai) is the one thing to add.
+Setup doesn't ask where your meetings come from, and there is nothing to choose: use any of these ways, or several, on any day after your map is in Notion. Your agent writes the minutes of a transcript, Notion Notetaker's included: see [Where the minutes come from](#where-the-minutes-come-from).
 
 ### Your notetaker's Notion integration
 
@@ -63,7 +63,7 @@ Only the brain creates a meeting's Tasks: once, when it takes in a meeting you s
 
 | What's on the page | What happens |
 |---|---|
-| A transcript, no minutes | **Your agent writes the minutes.** Claude Code or Codex offers it in your next catch-up ("2 meetings have a transcript and no minutes: write them?"); a scheduled catch-up writes them without asking. It uses the same minutes prompt, checks every quote against the transcript first, writes once below the transcript and changes nothing else on the page. To have them written now: "write the minutes for <meeting>". |
+| A transcript, no minutes | **Your agent writes the minutes.** Claude Code or Codex offers it in your next catch-up, if your brain can read your Notion ([your Notion token](setup.md#your-notion-token)) ("2 meetings have a transcript and no minutes: write them?"); a scheduled catch-up writes them without asking. It uses the same minutes prompt, checks every quote against the transcript first, writes once below the transcript and changes nothing else on the page. To have them written now: "write the minutes for <meeting>". |
 | Minutes you made with the prompt in another tool | Taken as they are, with the same choice of what enters the brain ([In another tool](../notion/pasting-the-minutes-prompt.md#in-another-tool)). Keep the transcript on the page: the minutes quote it. |
 | The tool's own summary, not in the format | Taken in whole when you set the meeting Ready, with no choice of what enters the brain. If the transcript is on the page too, your agent can still write minutes in the format, and those are what the brain reads. |
 

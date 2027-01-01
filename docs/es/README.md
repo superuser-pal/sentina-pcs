@@ -14,7 +14,7 @@ Preguntas por tu propio trabajo, y la respuesta te dice de dónde sale:
 >
 > Está en Plan de lanzamiento.docx: «Plan final al cliente, a más tardar el 8 de mayo.»
 
-Tu cerebro es una carpeta en tu equipo. Sabe lo que tú le cuentas y lo que hay en los archivos que eliges. Hablas con él en la aplicación de Claude o en la de ChatGPT, y puedes publicar en Notion lo que elijas.
+Tu cerebro es una carpeta en tu equipo. Sabe lo que tú le cuentas y lo que hay en los archivos que eliges. Hablas con él en la aplicación de Claude o en la de ChatGPT, y ves en Notion lo que publica ahí.
 
 <!-- place: demo -->
 
@@ -59,7 +59,7 @@ Después dime: «Yo no puedo deshacer esto. Si luego quieres quitar algo, lo bor
 - **Es una instrucción, no un candado.** La aplicación puede equivocarse, y una vez conectada llega a todo lo que tú puedes ver y cambiar en ese Notion. Lo que le cuentas llega a la empresa que la hace, como en cualquier otro chat.
 - **Esta forma es nueva, y nadie la ha probado todavía en las aplicaciones.** Si la tuya no puede, pasa a la instalación, más abajo: ahí tu agente te pregunta por tu trabajo.
 
-**Instalar viene después, cuando quieras que tu cerebro guarde esto.** Deja tu Notion como está y usa la misma copia de la plantilla. Si añades un token de Notion durante la configuración, te muestra una sola lista de lo que encuentra ahí, y entra lo que apruebes. No tienes que escribirlo otra vez. Hasta entonces, lo que tienes es una página de Notion como cualquier otra: tu cerebro no guarda su historial ni puede deshacer un cambio.
+**Instalar viene después, cuando quieras que tu cerebro guarde esto.** Deja tu Notion como está y usa la misma copia de la plantilla. Si le das a tu cerebro un token de Notion durante la configuración, te muestra una sola lista de lo que encuentra ahí, y entra lo que apruebes. No tienes que escribirlo otra vez. Hasta entonces, lo que tienes es una página de Notion como cualquier otra: tu cerebro no guarda su historial ni puede deshacer un cambio.
 
 ## Qué necesitas
 
@@ -67,7 +67,7 @@ Para instalar Sentina PCS:
 
 - Un Mac con macOS 13.5 o posterior, o un PC con Windows 10 o posterior, con 1.2 GB libres y conexión a internet.
 - La aplicación de Claude o la de ChatGPT en ese equipo, con tu sesión iniciada. Con Claude necesitas un plan de pago: el gratuito no incluye Code. Los planes gratuito y Go de ChatGPT tienen Codex, con límites. Sentina PCS es de código abierto.
-- Una cuenta de Notion ([qué admite el plan gratuito](setup.md#el-límite-del-plan-gratuito)). La cuenta de GitHub es opcional, para tener una copia privada.
+- Una cuenta de Notion ([qué admite el plan gratuito](setup.md#el-límite-del-plan-gratuito)). También una de GitHub, si quieres una copia privada de tu cerebro: es la única copia de seguridad, y la decides tú.
 
 <!-- place: free-plan-measure -->
 

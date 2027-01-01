@@ -142,7 +142,7 @@ test("the setup page names the old product once, and gives the lines of the move
   const setup = await read(SETUP);
   assert.equal(setup.split(`${PRODUCT} (formerly ${OLD_PRODUCT})`).length, 2);
   const part = section(setup, "### The new name");
-  assert.ok(part.includes(`\n\`\`\`sh\nnpm uninstall -g ${OLD_PACKAGE}\nnpm install -g ${PACKAGE}\nbrain upgrade --brain .\n\`\`\`\n`));
+  assert.ok(part.includes(`\n\`\`\`sh\nnpm uninstall -g ${OLD_PACKAGE}\nnpm install -g ${PACKAGE}@0.25.0\nbrain upgrade --brain .\n\`\`\`\n`));
   for (const seen of ["SKILLS_INCOMPATIBLE", "ETARGET", "EEXIST", "PACKAGE_MOVED"]) assert.match(part, new RegExp(`^\\| \`${seen}\``, "m"));
   assert.ok((await read("scripts/old-package/brain.js")).includes("PACKAGE_MOVED"));
   assert.doesNotMatch(setup, /--force/);

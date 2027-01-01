@@ -8,9 +8,9 @@ Claude Code or Codex runs your brain. You can also use your brain from the Claud
 Every claim here about an app comes from the page it links, read on **2026-12-27**. Nobody has tried these steps in the apps yet.
 
 **What the app can and can't do here:**
-- It answers from **what is in Notion**. It can read what you write there and what the brain has already published. Its answer can lag what the brain has saved locally.
-- It **writes only in Notion**. What you save for your brain lands in your Inbox, and stays there until a catch-up can read it. On the hosted connection the brain needs a Notion token for that read.
-- If the app changes a value in Notion, the brain can't tell the app from you. An eligible edit may come in with an undo if you told the brain only you can edit the space. Changes inside a brief's text and deleted key facts are asked about.
+- It answers from **what is in Notion**. It can read what you write there and what your brain has published. What your brain has only on your computer isn't there.
+- It **writes only in Notion**. What you save for your brain lands in your Inbox, and stays there until a catch-up takes it in. On Notion's hosted connection, your brain needs [a Notion token](setup.md#your-notion-token) for that.
+- If the app changes a value in Notion, the brain can't tell the app from you. It comes into your brain the way your own edits do: with an undo, or after a question ([your edits in Notion](setup.md#your-edits-in-notion)).
 
 ## What you need
 
@@ -56,7 +56,7 @@ Sign in to the workspace that holds your brain.
 
 **It leaves your agents alone.** ChatGPT keeps your personal instructions [in Codex's global `AGENTS.md` too](https://learn.chatgpt.com/docs/personalize). Whether Claude Code reads Claude's isn't documented. So the text tells an agent working in a folder with your brain's rules to follow those.
 
-**A task you add this way is yours,** like one you type in Notion yourself: your brain reads it with your other tasks and never matches it by its name to one it made. If you give a Project and no Area, the next catch-up fills in the Area. So ask for the task or save the note, not both for the same thing: a to-do in a note you save for your brain can become a task as well.
+**A task you add this way is yours,** like one you type in Notion yourself: your brain reads it with your other tasks and never matches it by its name to one it made. If you give a Project and no Area, the next catch-up that reads your Notion fills in the Area. So ask for the task or save the note, not both for the same thing: a to-do in a note you save for your brain can become a task as well.
 
 ## 3. Have the app ask you too
 
