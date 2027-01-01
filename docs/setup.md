@@ -221,6 +221,16 @@ The setup offers a Notion token after you see your map in Notion. You can finish
 
 **Another computer or a token that stopped working.** Ask to set up the token again on the computer that needs it. Keep working locally while the token is unavailable. To remove it from this computer, ask the agent to remove it. To revoke the internal connection too, remove it from your brain's top page in Notion.
 
+**Make the internal connection.** Give it **Read content**, **Update content** and **Insert content**. On your brain’s top page choose **•••** › **Connections** and add it. Copy the integration token shown by Notion.
+
+**Terminal fallback.** If the window doesn't open, use the line your agent gives you, with your brain's actual folder. For example:
+
+```sh
+brain notion token set --brain ~/Brain
+```
+
+**If it stops.** “That token can't open your brain's top page” means the connection needs access to that page. “That isn't a token the brain can use” means to check what you copied. “Notion couldn't be reached” means nothing was saved. For “Notion stopped accepting the brain's token” or “Your Notion token isn't saved on this computer”, ask to set up the token again there. To remove the local token, ask the agent to run `brain notion token remove`.
+
 ## When something goes wrong
 
 Your agent names what failed and how to fix it. Fix it, then write anything in a chat in your brain's folder: your agent looks again and goes on from there. The code in brackets is what your setup report shows. Did the install itself stop? See [If the install stops](#if-the-install-stops).

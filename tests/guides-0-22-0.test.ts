@@ -45,21 +45,20 @@ test("the line that a scheduled run in Codex isn't ready stays, with the token i
   for (const line of lines) assert.match(line, /Notion token/, line);
 });
 
-test("the owner's token steps are the contract's, the same on macOS and Windows, with their cost and today's path for anyone else", async () => {
+test("the setup guide explains the token window, terminal fallback and hosted access limits (0199)", async () => {
   const token = section(await read("docs/setup.md"), "## Your Notion token, for the workspace's owner");
   for (const words of [
-    "the same on a Mac and on Windows",
-    "**internal** integration",
+    "You can finish setup without it",
+    "password window",
+    "On Windows, it tries to open",
     "**Read content**, **Update content** and **Insert content**",
     "**•••** › **Connections**",
-    "**Internal Integration Secret**",
     "brain notion token set --brain ~/Brain",
-    "the Keychain on a Mac, the Credential Manager on Windows",
+    "Keychain on a Mac or Credential Manager on Windows",
     "brain notion token remove",
-    "as it did before 0.22.0",
+    "On Notion's hosted connection the brain can't catch up",
+    "personal access token",
   ]) assert.ok(token.includes(words), words);
-  assert.match(token, /About five minutes, once/);
-  assert.match(token, /A Mac calls it a password and asks for it twice; Windows asks once\./);
 });
 
 test("what the guide quotes of the token's messages is what the brain says", async () => {

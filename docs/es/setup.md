@@ -221,6 +221,16 @@ La configuración te ofrece un token de Notion después de que veas tu mapa en N
 
 **Otro equipo o un token que dejó de funcionar.** Pide que se configure de nuevo en el equipo que lo necesita. Puedes seguir trabajando en el equipo mientras el token no esté disponible. Para quitarlo de este equipo, pídeselo al agente. Para revocar también la conexión interna, quítala de la página principal de tu cerebro en Notion.
 
+**Crea la conexión interna.** Dale **Read content**, **Update content** e **Insert content**. En la página principal de tu cerebro elige **•••** › **Conexiones** y añádela. Copia el token de integración que muestra Notion.
+
+**Opción de terminal.** Si no aparece la ventana, usa la línea que te da el agente, con la carpeta de tu cerebro. Por ejemplo:
+
+```sh
+brain notion token set --brain ~/Brain
+```
+
+**Si se detiene.** «Ese token no puede abrir la página principal de tu cerebro» significa que a la conexión le falta acceso a esa página. «El cerebro no puede usar ese token» indica que compruebes lo que copiaste. «No se pudo conectar con Notion» significa que no se guardó nada. Si Notion ya no acepta el token o falta en este equipo, pide que se configure de nuevo ahí. Para quitar el token local, pide al agente que ejecute `brain notion token remove`.
+
 ## Cuando algo sale mal
 
 Tu agente dice qué falló y cómo arreglarlo. Arréglalo y después escribe lo que sea en un chat en la carpeta de tu cerebro: tu agente lo mira otra vez y sigue desde ahí. El código entre paréntesis es el que muestra tu reporte de la configuración. ¿Se detuvo la propia instalación? Mira [Si la instalación se detiene](#si-la-instalación-se-detiene).
