@@ -80,17 +80,19 @@ test("what an agent reads for one request is no longer than in 0.25.0", () => {
   const total = (...olds) => olds.reduce((sum, old) => sum + BEFORE.skill_words[old], 0);
   const reads = (name, ...references) => words(skill(name)) + references.reduce((sum, one) => sum + words(read(`brain/${name}/references/${one}.md`)), 0);
   const ADDED_PHRASES = 15;
-  for (const [request, now, before] of [
+  const PLACE_FIRST = 385;
+  for (const [request, now, before, added = ADDED_PHRASES] of [
     ["review my projects", reads("brain-tasks", "review"), total("ultimate-assistant")],
     ["connect this folder", reads("brain-tasks", "folder-work"), total("brain-workflow")],
     ["adopt this project", reads("brain-tasks", "adopt", "folder-work"), total("brain-workflow-adopt", "brain-workflow")],
     ["turn on documents", reads("brain-connect-notion", "connect"), total("brain-connect-notion")],
     ["apply the Notion migrations", reads("brain-connect-notion", "migrate"), total("brain-notion-change")],
     ["what did we decide", reads("brain-query"), total("brain-query")],
+    ["where do we stand with Harbor", reads("brain-query", "place"), total("brain-query"), PLACE_FIRST],
     ["grill me", reads("brain-query", "grilling"), total("brain-grilling", "brain-query")],
     ["research this", reads("brain-query", "research"), total("brain-research", "brain-query")],
     ["questions for the printer", reads("brain-query", "questions"), total("brain-to-questionnaire", "brain-query")],
-  ]) assert.ok(now <= before + ADDED_PHRASES, `${request}: ${now} words, ${before} in 0.25.0`);
+  ]) assert.ok(now <= before + added, `${request}: ${now} words, ${before} in 0.25.0`);
 });
 
 test("the two known gaps are closed in the skills: the form for a Word file, and the two lines after \"forget\" (#901, items 74 and 140)", () => {
@@ -141,4 +143,19 @@ test("a step by hand that the user leaves as it is closes as done, with an undo 
   const input = JSON.parse(/`(\{ "step": \{ "n": 4, .+?\} \} \})`/.exec(read("brain/brain-connect-notion/references/migration-record.md"))[1]);
   assert.equal(input.step.state, "done");
   assert.match(input.step.undo.how, /^Nothing to undo/);
+});
+
+test("a place the user names has its steps in brain-query's place.md, which its SKILL.md names before any search (0198 §1, §2 and §5)", () => {
+  const main = body("brain-query");
+  assert.ok(main.indexOf("references/place.md") < main.indexOf("1. **Search.**"));
+  const place = read("brain/brain-query/references/place.md");
+  for (const said of ["brain query --place '<their words for the place>' --json", "stays one line", "once per place", "after the conversation was compacted", "**`matches`:** ask which", "Never make a place", "`place.line`", "when a project is finished", "In a scheduled run, say no line", "never evidence", "in this session too"]) assert.ok(place.includes(said), said);
+  for (const said of ["`unresolved` lists two or more projects", "`waiting` on a note you use", "Notion last read on 21 December: catch up?"]) assert.ok(main.includes(said), said);
+});
+
+test("a title or a rule with an apostrophe can't break the commit message or the command that holds it (#951, items 62 and 63)", () => {
+  const memory = read("brain/brain-query/references/memory.md");
+  assert.match(memory, /'memory: <title>'.*each other sign, an apostrophe too, becomes a space/);
+  assert.match(memory, /'rules: <the first words of the rule>' -- AGENTS\.md`, those words written as §3\.3 says/);
+  assert.match(read("brain/brain-connect-notion/references/databases.md"), /--title '<title>'`, quoted as "A path in a command"/);
 });

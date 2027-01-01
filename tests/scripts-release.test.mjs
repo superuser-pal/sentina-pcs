@@ -55,7 +55,7 @@ test("release says that CI on HEAD was cancelled and how to run it again, withou
   const refused = (conclusion) => run("release.mjs", ["0.4.0", "--dry-run"], { root, env: { PATH: releaseDryRun(root, { ci: `printf 'CI\\tpush\\tmain\\tcompleted\\t${conclusion}\\t4711\\n'` }), UB_CI_POLL_MS: "60000" } });
   const cancelled = refused("cancelled");
   assert.equal(cancelled.status, 1);
-  assert.match(cancelled.stderr, /CI on HEAD was cancelled, .*gh run rerun 4711 --failed/);
+  assert.match(cancelled.stderr, /CI on HEAD was cancelled, .*gh run rerun 4711 --failed.*running already.*wait for it/);
   assert.doesNotMatch(cancelled.stderr, /Waiting for CI|not green on HEAD/);
   const failed = refused("failure");
   assert.match(failed.stderr, /CI is not green on HEAD \(failure\)/);

@@ -14,7 +14,7 @@ Run `brain sync edits` only to ask the user: what it shows waits for their answe
 
 ## Undo
 
-"Undo 3" («deshaz 3»), "undo 3b" («deshaz 3b»), "put the budget back": `brain sync undo 3`, for one line `--only b`. With no number, the last entry of `taken` in `_assistant/taken-in.json` without `undone`. An entry with rows and not edits: [first-list.md](first-list.md), "Undo".
+"Undo 3" («deshaz 3»), "undo 3b" («deshaz 3b»), "put the budget back": `brain sync undo 3`, for one line `--only b`, and for "undo 3a,c" `--only a,c`. With no number, the last entry of `taken` in `_assistant/taken-in.json` without `undone`. An entry with rows and not edits: [first-list.md](first-list.md), "Undo".
 
 1. **`asks`:** nothing was done yet. Say `text`, which names what changed since. Only after their yes, run the same command with `--changed-too <the ids in changed>`.
 2. `brain index`, `brain views`, `brain lint`, and commit: `sync: undo 3`.

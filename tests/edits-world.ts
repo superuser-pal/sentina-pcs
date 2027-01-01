@@ -13,6 +13,7 @@ import { notionValue, parsePublishRender, publishItems, readValue, sameField, ty
 import { marksAfterWriting, marksBeforeWriting } from "../src/lib/wording-candidates.ts";
 import { Workspace } from "../src/lib/workspace.ts";
 import { Documents, DOCUMENTS, writeDocuments, type DocumentStep, type Reading } from "./document-pages.ts";
+import "./no-disk-flush.mjs";
 import { cutAfter } from "./first-list-world.ts";
 import { addGithubCopy } from "./github-copy.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
@@ -221,7 +222,7 @@ export class World {
     this.moves = new MoveDesk(session, folder, this.said, () => { note("a move was cut at Notion"); throw new SessionCut(); }, hands.moves);
     this.trip = hands.trip === undefined ? null : new Trip({
       dir, folder, said: this.said, note, now: () => this.now(), passes: (minutes) => { this.minute += minutes; }, commit: () => this.commit(), file: (value) => this.file(value), broken: (message) => new Broken(message),
-      step: (kind, cell, pick) => this.change({ id: this.at, kind, cell, pick }), stillIn: () => this.entries.map(({ n, values }) => ({ n, values: values.filter(({ back }) => !back).map(({ cell, came }) => ({ property: cell.name, came })) })).filter(({ values }) => values.length > 0),
+      step: (kind, cell, pick) => this.change({ id: this.at, kind, cell, pick }), stillIn: () => this.stillIn(),
       asksAgain: () => { this.plan = null; this.shown = null; if (this.on) for (const typed of this.typed.values()) if (!typed.settled) typed.early = true; },
     }, hands.trip);
     this.documents = new Documents({
@@ -604,6 +605,16 @@ export class World {
     this.nowOn(this.answered && !shared);
     note(shared ? "the space was shared" : "the space stopped being shared");
     this.said.push(shared ? "others can edit the space" : "only the person can edit the space");
+  }
+
+  private async stillIn(): Promise<Array<{ n: number; values: Array<{ property: string; came: unknown }> }>> {
+    const left: Array<{ n: number; values: Array<{ property: string; came: unknown }> }> = [];
+    for (const { n, values } of this.entries) {
+      const still: Came[] = [];
+      for (const value of values) if (!value.back && same(await this.held(value.cell), value.came)) still.push(value); else if (!value.back) note("the brain replaced what had come in");
+      if (still.length > 0) left.push({ n, values: still.map(({ cell, came }) => ({ property: cell.name, came })) });
+    }
+    return left;
   }
 
   private cellOf(page: string, name: string): Cell {
@@ -1016,33 +1027,41 @@ function read(type: string, given: Json): unknown {
   return readValue(type === "title" || type === "rich_text" ? { type, [type]: given[type].map((part: Json) => ({ ...part, plain_text: part.text.content })) } : { type, ...given, has_more: false });
 }
 
-export interface Failure { seed: number; steps: Step[]; message: string; said: string[] }
+interface Broke { message: string; said: string[]; taken: number }
+export interface Failure { seed: number; steps: Step[]; message: string; said: string[]; once: boolean; replayed?: string }
 
-export async function play(steps: readonly Step[], hands: Hands, settles = true): Promise<{ message: string; said: string[] } | null> {
+export async function play(steps: readonly Step[], hands: Hands, settles = true): Promise<Broke | null> {
   const world = await World.make(hands);
+  let taken = 0;
   try {
-    for (const step of steps) await world.take(step);
+    for (const step of steps) { taken += 1; await world.take(step); }
+    taken += 1;
     if (settles) await world.settle();
     return null;
   } catch (error) {
-    if (error instanceof Broken) return { message: error.message, said: world.said };
+    if (error instanceof Broken) return { message: error.message, said: world.said, taken };
     throw error;
   } finally {
     await world.remove();
   }
 }
 
-export async function shortest(steps: readonly Step[], hands: Hands, message: string, settles = true): Promise<Step[]> {
+export async function shortest(seed: number, steps: readonly Step[], first: Broke, again: (steps: readonly Step[], settles: boolean) => Promise<Broke | null>): Promise<Failure> {
   const kind = (text: string): string => text.replace(/\d+/g, "#").split(" ").slice(0, 3).join(" ");
-  let left = [...steps];
+  const settles = first.taken > steps.length;
+  const alike = (failed: Broke | null): Broke | null => failed !== null && kind(failed.message) === kind(first.message) ? failed : null;
+  let left = steps.slice(0, first.taken);
+  const replay = await again(left, settles);
+  let seen = alike(replay);
+  if (seen === null) return { seed, steps: left, message: first.message, said: first.said, once: true, ...(replay === null ? {} : { replayed: replay.message }) };
   for (let size = Math.ceil(left.length / 2); size >= 1; size = size === 1 ? 0 : Math.ceil(size / 2)) {
     for (let from = 0; from < left.length;) {
       const fewer = [...left.slice(0, from), ...left.slice(from + size)];
-      const failed = await play(fewer, hands, settles);
-      if (failed !== null && kind(failed.message) === kind(message)) left = fewer; else from += size;
+      const failed = alike(await again(fewer, settles));
+      if (failed === null) from += size; else [left, seen] = [fewer.slice(0, failed.taken), failed];
     }
   }
-  return left;
+  return { seed, steps: left, message: seen.message, said: seen.said, once: false };
 }
 
 export function tasksOf(seed: number): Step[] {
@@ -1064,12 +1083,9 @@ export async function firstFailure(seeds: Iterable<number>, hands: Hands, of: (s
   for (const seed of seeds) {
     const steps = of(seed);
     const failed = await play(steps, hands);
-    if (failed === null) continue;
-    const few = await shortest(steps, hands, failed.message);
-    const again = (await play(few, hands))!;
-    return { seed, steps: few, ...again };
+    if (failed !== null) return shortest(seed, steps, failed, (some, settles) => play(some, hands, settles));
   }
   return null;
 }
 
-export const report = (failure: Failure): string => `seed ${failure.seed}: ${failure.message}\nThe shortest sequence:\n  ${inWords(failure.steps)}\nWhat happened:\n  ${failure.said.join("\n  ")}`;
+export const report = (failure: Failure): string => `seed ${failure.seed}: ${failure.message}\n${!failure.once ? "The shortest sequence" : failure.replayed === undefined ? "It failed once: played again, the same sequence passed" : `Played again, the same sequence failed in another way: ${failure.replayed}\nThe sequence`}:\n  ${inWords(failure.steps)}\nWhat happened:\n  ${failure.said.join("\n  ")}`;

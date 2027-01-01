@@ -30,7 +30,6 @@ const THEIR_WORDS = "the user's words, recorded with it";
 const THEIR_OWN = "the user, in Notion";
 const FORBIDS = "nobody: it says not to";
 const NOT_A_TASK = "nobody: it isn't about a task's status";
-const CC_790 = "untrue since CC-779, and CC-790 rewrites it";
 
 const WHO_SAID_SO: Record<string, Array<[sentence: string, who: string]>> = {
   "brain/brain-apply/SKILL.md": [["the task is done)", THEIR_OWN], ["Status To Do → Done", ON_THEIR_YES], ["Record the answer and set its task Done?", ON_THEIR_YES], ["The brain sets the task Done this once.", ON_THEIR_YES]],
@@ -39,8 +38,8 @@ const WHO_SAID_SO: Record<string, Array<[sentence: string, who: string]>> = {
   "brain/brain-catch-up/SKILL.md": [["the tasks set to Done or Won't Do since the last look", THEIR_OWN]],
   "brain/brain-connect-notion/references/databases.md": [["Nothing is built for a thing done once", NOT_A_TASK]],
   "brain/brain-connect-notion/references/apps.md": [["Only I mark a task Done: never do it.", FORBIDS]],
-  "brain/brain-howto/references/es/guide.md": [["c) poner el Estado en Completado", ON_THEIR_YES], ["está completado cuando se fusiona", CC_790], ["solo tú la marcas como completada", FORBIDS], ["el agente pregunta si anota la respuesta y pone la tarea en Completado", ON_THEIR_YES], ["cuando la pones en Completado o Descartada", THEIR_OWN], ["Cuando pones una tarea en Completado o Descartada", THEIR_OWN]],
-  "brain/brain-howto/references/guide.md": [["When that task is Done", THEIR_OWN], ["When its task is **Done**", THEIR_OWN], ["A question's task is Done but the question is still open", THEIR_OWN], ["b) mark it Done", ON_THEIR_YES], ["c) set Status to Done", ON_THEIR_YES], ["a project set to Done or Cancelled is closed", THEIR_OWN], ["done when it is merged and its criteria are met", CC_790], ["the agent asks whether to record the answer and set the task Done", ON_THEIR_YES], ["when you set it Done or Won't Do", THEIR_OWN], ["When you set a task to Done or Won't Do", THEIR_OWN], ["then Done when you accept it, or when its PR is merged", CC_790], ["only you mark it Done", FORBIDS]],
+  "brain/brain-howto/references/es/guide.md": [["c) poner el Estado en Completado", ON_THEIR_YES], ["márcala como Completado en Notion o dilo en el chat", THEIR_OWN], ["solo tú la marcas como completada", FORBIDS], ["el agente pregunta si anota la respuesta y pone la tarea en Completado", ON_THEIR_YES], ["cuando la pones en Completado o Descartada", THEIR_OWN], ["Cuando pones una tarea en Completado o Descartada", THEIR_OWN]],
+  "brain/brain-howto/references/guide.md": [["When that task is Done", THEIR_OWN], ["When its task is **Done**", THEIR_OWN], ["A question's task is Done but the question is still open", THEIR_OWN], ["b) mark it Done", ON_THEIR_YES], ["c) set Status to Done", ON_THEIR_YES], ["a project set to Done or Cancelled is closed", THEIR_OWN], ["mark it Done in Notion or say so in the chat", THEIR_OWN], ["Marking it Done is yours", THEIR_OWN], ["the agent asks whether to record the answer and set the task Done", ON_THEIR_YES], ["when you set it Done or Won't Do", THEIR_OWN], ["When you set a task to Done or Won't Do", THEIR_OWN], ["only you mark it Done", FORBIDS]],
   "brain/brain-ingest/references/extraction.md": [["A tracked question also asks to set its task Done", ON_THEIR_YES], ["is set Done only on that yes", ON_THEIR_YES]],
   "brain/brain-ingest/references/sources.md": [["the parent is still ingested and still becomes Done", NOT_A_TASK]],
   "brain/brain-ingest/references/track.md": [["Record the answer and set its task Done?", ON_THEIR_YES], ["The brain sets the task Done once, on that yes.", ON_THEIR_YES]],
@@ -53,7 +52,7 @@ const WHO_SAID_SO: Record<string, Array<[sentence: string, who: string]>> = {
   "brain/brain-tasks/references/tasks-for-the-brain.md": [["Only the user marks it Done", FORBIDS], ["or say so here (\"that's good, mark it done\")", THEIR_WORDS], ["On those words, and only on them", THEIR_WORDS]],
   "brain/brain-sync/references/formats.md": [["with no status mapped, no task is finished", NOT_A_TASK]],
   "brain/brain-query/references/memory.md": [["offer it once when a task is finished", NOT_A_TASK]],
-  "brain/brain-howto/references/everyday-guide.md": [["when its task is **Done**", THEIR_OWN]],
+  "brain/brain-howto/references/everyday-guide.md": [["when its task is **Done**", THEIR_OWN], ["It leaves what it finished in **To review**, for you to look at", FORBIDS]],
   "brain/brain-connect-notion/references/apps-es.md": [["Solo yo marco una tarea como Completado: nunca lo hagas.", FORBIDS]],
   "notion/es/guide-pages.md": [["Deja una tarea terminada en Por revisar", FORBIDS], ["Nunca pongas tu propio trabajo en Completado", FORBIDS], ["marcar su propio trabajo como Completado", FORBIDS]],
   "notion/guide-pages.md": [["It leaves a finished task in To review", FORBIDS], ["Never set your own work to Done", FORBIDS]],

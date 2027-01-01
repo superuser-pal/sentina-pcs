@@ -54,6 +54,17 @@ test("every brain skill's name starts with brain-, so no general skill has it, a
   assert.match(notice, /^\| "Wait, what\?", .+\| `skills\/productivity\/wait-what` \|$/m);
 });
 
+test("the credits and licences are whole here, without the other repository (CC-789)", async () => {
+  const notice = await read("skills-provenance/NOTICE.md");
+  const licence = await read("skills-provenance/LICENSE");
+  const upstream = JSON.parse(await read("skills-provenance/upstream.json"));
+  assert.match(licence, /^MIT License\s+Copyright \(c\) \d{4} Matt Pocock$/m);
+  assert.match(licence, /the paths NOTICE\.md lists as local.+the Sentina PCS contributors, under the same licence/);
+  assert.ok(notice.includes(`](${upstream.repository})`));
+  for (const said of ["under the MIT licence in [LICENSE](LICENSE)", "not affiliated with or endorsed by him", "Everything listed here is local", "`brain/`", "`.agents/skills/`", "`snapshot.config.json`", "skills-provenance/upstream.json", "skills-provenance/import.json", "The last paragraph of `skills-provenance/LICENSE`", "Copyright (c) 2025 Siqi Chen", "https://github.com/blader/humanizer"]) assert.ok(notice.includes(said), said);
+  for (const file of ["LICENSE", "NOTICE.md"]) assert.equal(await read(`.agents/skills/${file}`), await read(`skills-provenance/${file}`), file);
+});
+
 test("the three read notes by brain-query's steps, and saving goes through a path that exists", async () => {
   const procedure = await read("brain/brain-query/SKILL.md");
   for (const [at, name] of ["Search", "Read", "If nothing fits", "Answer"].entries()) assert.match(procedure, new RegExp(`^${at + 1}\\. \\*\\*${name}`, "m"));

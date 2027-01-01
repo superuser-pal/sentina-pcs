@@ -37,6 +37,8 @@ It is derived from [docs/notion-space-design.md](../docs/notion-space-design.md)
 
 ## 1. Home (start of day)
 
+On Notion's hosted connection, the brain needs [your Notion token](../docs/setup.md#your-notion-token) to read or publish what this section says.
+
 **Job:** see in ten seconds what you have to do today and what came in. It is short since 0.26.0 ([0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §4).
 
 **Home is the top page** in the template and in a space built from the prompts (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §2): the page "Sentina PCS", or the name it has, holds this layout, and there is no separate Home page. **In a space you already use,** it is a page of its own, **New Home**, and the Home you have stays as it is: [migration 0036](migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) part H makes it after one yes (docs/notion-space-design.md §5.3). **One layout, with the Domains module on or off.** Every heading, tab and view here is a short label, never a question, but two: **What's in my inbox?** and **What's active?** (docs/notion-space-design.md §4).
@@ -109,6 +111,8 @@ All views use the Tasks database. Using your own Tasks database (0018)? Map the 
 
 ## 3. Meetings (prepare, review minutes, track ingestion)
 
+On Notion's hosted connection, the brain needs [your Notion token](../docs/setup.md#your-notion-token) to read or publish what this section says.
+
 **Job:** prepare upcoming meetings, then move each one from New (raw minutes) → Ready (you checked them) → Done (taken in by the brain). Meetings use the Inbox's names (decision 0109).
 
 Three tabs since 0.26.0 ([0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2). **Calendar** shows the meetings to come too, so Upcoming went. **To check** was Review; the meetings of the tab Ready are its second view, whose name says that they wait for the catch-up. **Done** was Ingested.
@@ -165,7 +169,7 @@ There is no Review page or Review database since 0.16.0 (decision 0096): the wee
 
 ### The weekly row
 
-Claude Code or Codex writes the row, when the weekly review runs on its schedule or you say "weekly review", and does its clean-up. Nothing to build: the row is an Inbox row of Kind Weekly, shown in Home's view What's in my inbox? (view 5b) until it is Done. It adds no property, option, view or database (decision 0110 §1). The brain writes its page body in two parts:
+Claude Code or Codex writes the row, when the weekly review runs on its schedule or you say "weekly review", and does its clean-up. Nothing to build: the row is an Inbox row of Kind Weekly, shown in Home's view What's in my inbox? (view 5b) until it is Done. It adds no property, option, view or database (decision 0110 §1). On Notion's hosted connection, the brain needs [your Notion token](../docs/setup.md#your-notion-token) to write the row and to read your ticks. The brain writes its page body in two parts:
 - **Your week:** In short, Highlights, Done this week, **Actions** (at most 5 to-dos, `A1 · <what the brain will do on your tick>`), Focus first, and **Waiting for you** (how many decisions wait in your agent session).
 - **Clean-up:** **Already cleaned** (what the weekly run did on its own, each a to-do `U1 · … · tick to undo`), then **For you to tick** (at most 10 to-dos, `C1 · <the change> · recommended: …`).
 - Under each Action and each item to tick: a toggle **Show the change**, with the before and after, and an empty line **Your note:**.
@@ -285,6 +289,8 @@ The name comes first everywhere: it is the title. [Migration 0036](migrations/00
 
 ### The Areas page template (0.19.0, the author's layout; CC-433, decision 0121 §7)
 
+On Notion's hosted connection, the brain needs [your Notion token](../docs/setup.md#your-notion-token) to read or publish what this section says.
+
 Open **Areas** → the **New** arrow (▾) → the default template → **Edit**. In the heading, **At a glance** and, *(Domains)*, **Domain** (the layout above). First, a callout holding five columns of equal width, one button in each (0.20.0, below). Then one tabs block (`/tabs`), the tabs in this order, each labelled with its name and holding one linked view with *Show database title* off, filtered by **Area** is **This page** (on Factories, **Area** contains **This page**), with the views the area home's stacked sections had before 0.19.0. Last, a toggle heading 2 **Area brain brief** holding one empty paragraph, outside the tabs.
 
 | Tab | Database | Views (filter, besides Area is This page) | Sort | Show | Module |
@@ -372,7 +378,7 @@ A Domain page made before the template changed keeps its old body: [migration 00
 
 | Part | What it holds |
 |---|---|
-| **Overview** | A toggle heading 2, empty in the template. The brain writes in it at the end of each session there and at a catch-up: what is being built, what comes next, what was done lately, with its date. Don't write in it: it is replaced, and never read back |
+| **Overview** | A toggle heading 2, empty in the template. The brain writes in it at the end of each session there and at a catch-up: what is being built, what comes next, what was done lately, with its date. It changes only its own lines, so what you type there stays, and it isn't taken into the brain |
 | **What should happen next here?** *(Tasks)* | An H3 heading, then a linked view of Tasks named Tasks: Board grouped by Status · **Factory** contains **This page**, and (Last edited time is within *Past month* (relative), **or** Status is not Done and Status is not Won't Do) · sort Due, ascending · cards show Name, Due, Project |
 | **My notes** | A toggle. Yours |
 

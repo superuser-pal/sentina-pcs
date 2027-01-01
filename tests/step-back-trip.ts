@@ -30,7 +30,7 @@ interface Shared {
   file: (value: unknown) => Promise<string>;
   broken: (message: string) => Error;
   step: (kind: TripStep, cell: number, pick: number) => Promise<void>;
-  stillIn: () => Array<{ n: number; values: Array<{ property: string; came: unknown }> }>;
+  stillIn: () => Promise<Array<{ n: number; values: Array<{ property: string; came: unknown }> }>>;
   asksAgain: () => void;
 }
 
@@ -163,7 +163,7 @@ export class Trip {
       await this.shared.commit();
       const dry = await this.newer.run(this.at("upgrade", "--back", "--dry-run"), this.shared.folder);
       const named = dry.code === 0 ? dry.json.data : dry.json.error.details;
-      this.namesWhatCameIn(named.edits_in);
+      await this.namesWhatCameIn(named.edits_in);
       if (dry.code === 0) { const sends = await this.wouldSend(this.newer); return { sends, back: await this.ok(this.newer, "upgrade", "--back") }; }
       const kinds = (named.items as Json[]).map(({ kind }) => kind);
       if (kinds.some((kind) => kind !== "fact_deletion")) throw this.shared.broken(told("brain upgrade --back", dry));
@@ -173,8 +173,8 @@ export class Trip {
     throw this.shared.broken("the same deleted fact stops the way back after it was answered");
   }
 
-  private namesWhatCameIn(given: Json[]): void {
-    const still = this.shared.stillIn();
+  private async namesWhatCameIn(given: Json[]): Promise<void> {
+    const still = await this.shared.stillIn();
     if (JSON.stringify(given.map(({ n }) => n)) !== JSON.stringify(still.map(({ n }) => n))) throw this.shared.broken(`going back names the undos ${given.map(({ n }) => n)}, and what is still in came with ${still.map(({ n }) => n)}`);
     for (const { n, values } of still) {
       const { text } = given.find((one) => one.n === n)!;

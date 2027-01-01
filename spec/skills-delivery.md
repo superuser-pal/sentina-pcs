@@ -152,8 +152,8 @@ The **invalid reason** is one of `not a file`, `unreadable`, `not JSON`, `schema
 
 | | Operational | General |
 |---|---|---|
-| Source | the fork's `brain/` folder (from CC-105, §9.1; in phase A the product's `skills/`) | any other repository; until 0.25.0, also the other skill folders in the fork (§10.5) |
-| Released as | a snapshot (§2), tag `brain-v<version>` | its own repository's releases, outside this contract |
+| Source | the product's `brain/` folder (§9.12); the fork supplied them from CC-105 until CC-642 | any other repository; until 0.25.0, also the other skill folders in the fork (§10.5) |
+| Released as | a snapshot (§2), in the product tag and npm package (§9.16); also a fork asset through 0.25.0 | its own repository's releases, outside this contract |
 | Installed by | `brain init` / `brain upgrade` into the brain; `brain link` (only `targets` with `linked_repo`) into a linked repo or folder | the user, by that repository's instructions, into `~/.claude/skills/` and `~/.agents/skills/` |
 | Pinned | per brain, by `skills.lock.json` | never |
 | Updated by | `brain upgrade` only | the user, any time |
@@ -411,11 +411,11 @@ It has two parts, in this order, both with 0.26.0 installed:
 1. **Notion, by the agent** (brain-connect-notion): the **Back to 0.25.0** line of each step of migration 0036, from the last step to the first, each with the user's yes and recorded (cli.md §5.53), then the outcome `undone` with the steps that stay.
 2. **The brain, by the program:** `brain upgrade --back` (cli.md §5.15.2), one commit. It refuses, and names what is left, while part 1 isn't done.
 
-Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back the projects' folders, the schedule's text and the generated lists. A folder linked with `brain link` alone needs that command again.
+Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back the projects' folders, the schedule's text and the generated lists. A folder linked with `brain link` alone needs that command again. On each other computer with the brain, `git pull --ff-only` in its folder comes first, once the first has finished and its commit is in the private copy: 0.25.0 refuses a brain that is still on 0.26.0 (cli/upgrade.md §5.15).
 
 **It names first what 0.25.0 would do badly** (cli.md §5.15.2), in the dry run, in the refusal and at the end, so the user can settle it while 0.26.0 is there:
 - **It stops for a key fact's deletion** that waits for an answer, or that has a yes not yet applied. 0.25.0 refuses that yes and leaves the fact.
-- **It names each edit of theirs that came in from Notion and is still in,** with its undo (`edits_in`).
+- **It names each edit of theirs that came in from Notion and is still in,** with its undo (`edits_in`). One that the brain has replaced since isn't in any more.
 - **It names each link held for a page the brain doesn't have,** in a field that also links a note with no page (`held_links`): once 0.25.0 makes that page it sends the field whole, without the held link.
 - **It names each Document or report whose page Notion may have made** with no answer (`unsure_pages`), and each weekly review 0.25.0 can write whole (`weekly_rows`).
 - **It names each Factory whose Overview may hold lines the user typed,** so they look and copy theirs out first (`overviews`).
@@ -474,8 +474,9 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 | CC-809 | `@asked_text`, `@text_seen`, `@text_waits` and `@text_kept` in a Document's `notion_published`, all strings with no text, and the log lines `text-added` and `text-left`. Text the user took in is an ordinary body, or a source of `kind: note` | all stay: 0.25.0 keeps the keys and never reads them, so it asks nothing. It replaces a page without looking for the user's lines, as it always did |
 | CC-818 | nothing that 0.25.0 refuses. The record of an Overview (`factories[].overview`) has 0.25.0's own form, also when the program wrote the page (`factory overview --publish`). What it knows of the page's blocks is in `_runs/notion-text/`, on this computer. An undone fact's new timeline entry is a copy of an earlier one, with its `source` and `passage` | all stay. 0.25.0 reads the record, and its agent writes the next Overview over the same toggle. It hides an undone value whose source is excluded, as any other of that source. An Overview cut halfway has no record, so 0.25.0 writes it again |
 | CC-819 | in a Factory's `published`, `@lines` and `@content`: hashes of the lines in the Overview, with a `+` on each one that isn't known as the program's. In the page's record in `_runs/notion-text/`, on this computer, `kept_earlier`: older lines were kept and no reply has said so yet. 0.25.0 doesn't read that folder. 0.25.0 takes any key there, keeps both and sends neither to Notion | both stay. **0.25.0's agent replaces everything inside the toggle,** so what a person typed there goes to Notion's trash at its next Overview, as before 0.26.0. The step names those Factories first (`overviews`). After coming forward, `@content` is no longer the recorded overview's, so the hashes don't count: 0.25.0's text is replaced only when the toggle holds exactly it, and otherwise every line stays |
+| CC-798 | nothing in form: the line that closes "Your structure" and the steps of two skills. `brain query --place` writes nothing | the skills go back with the lock, and 0.25.0's `brain index` writes its own closing line again |
 
-**Still to be built:** CC-787 and CC-798 declare here, in their own PRs, what they add. Nothing is expected beyond rules and skills, which go back with the lock.
+**Still to be built:** CC-787 declares here, in its own PR, what it adds. Nothing is expected beyond rules and skills, which go back with the lock.
 
 **Coming forward again** is `brain upgrade` with 0.26.0: it installs the files, puts the kept settings back and deletes `_back/settings.json`. **Nothing is dropped in silence** (warning `SETTINGS_NOT_PUT_BACK`): a setting that can't go back, since its table is gone or the schema refuses it, stays in the file and is named at each upgrade; one you changed meanwhile keeps your newer value, and is named once. Then migration 0036 again: what stayed counts as done, and the tasks that moved to Doing go back to To review, only those still in Doing.
 
@@ -699,11 +700,11 @@ The changes it carries, from `git log --format='%h %s' 458a94e..<P> -- skills/` 
 | Use | Snapshot inputs and manifest |
 |---|---|
 | Development and ordinary CI | Use `ultimate-brain-skills 0.0.0-local` for newly generated development copies. Its `cli` accepts the checkout's `package.json` version; do not move the declared release range or the npm version just to run tests. Use the recorded fork import repository and commit as the stable development `source`, identifying the import baseline. The current paths and bytes are identified by the generated file list, with each file's hash. The staged or checked-out source and generated copy must agree. Neither the output commit's eventual hash nor the local Git remote is an input. An unchanged copy from a product release can stay committed when it agrees byte for byte with the release build and the current source. |
-| An approved product candidate or stable release | Build from the exact source commit that passed the product's release preflight on `main`. The manifest's `source` names the canonical product repository and that already existing commit. Set the snapshot version chosen for the product release and use the declared `snapshot.config.json` CLI range. The range must accept the requested product version, including a candidate under §2.1. Commit the generated copy with the product release metadata. The product tag identifies this release commit, whose parent supplies the source. |
+| An approved product candidate or stable release | Build from the exact source commit that passed the product's release preflight on `main`. The manifest's `source` names the canonical product repository and that already existing commit. From 0.26.0 derive the snapshot version from the product version (§9.16), and use the declared `snapshot.config.json` CLI range. The range must accept the requested product version, including a candidate under §2.1. Commit the generated copy with the product release metadata. The product tag identifies this release commit, whose parent supplies the source. |
 
 Development copies are for source checkouts and tests. They cannot be released or installed over an existing published pin under §6.3. Test that upgrade path with a release-shaped fixture or a published candidate. At the move, preserve the original config for the import proof, then ensure the chosen range admits 0.23.0 and its candidates before CC-642 merges. A stable product release must ship a stable skills version.
 
-**Release gate.** Validate the generated folder and its compatibility before any external write. Prepare one snapshot for the product tag, the npm package and the public asset (§10.6). Compare the manifest and all extracted files across them and record the shipped version and integrity in the existing `Skills:` changelog line (§11.1). The old online vendoring check and separate fork integration gate (§11, retired) do not run for this path. Product PRs now carry the relevant operational compatibility work. During cutover, review and disposition any outstanding operational entries in the integration issue before retiring the product workflow. General skills and upstream-only work stayed in the public repository until 0.25.0 (§10.5).
+**Release gate.** Validate the generated folder and its compatibility before any external write. Prepare one snapshot for the product tag and npm package (§9.16). Record the shipped version and integrity in the existing `Skills:` changelog line (§11.1). The public asset was also shipped through 0.25.0 (§10.6). The old online vendoring check and separate fork integration gate (§11, retired) do not run for this path. Product PRs now carry the relevant operational compatibility work. During cutover, review and disposition any outstanding operational entries in the integration issue before retiring the product workflow. General skills and upstream-only work stayed in the public repository until 0.25.0 (§10.5).
 
 **Installed brains.** Keep format 1, the name `ultimate-brain-skills`, and the §2.2 integrity calculation. Version, range and source can change between releases even when file integrity is the same. Never change any manifest field of a released version. Continue to install through the current `init`, `link` and `upgrade` paths, preserve personal overrides, and use §8's rollback to restore the previous lock and files with the previous CLI. No additional setup, agent plugin or Notion change follows from this move.
 
@@ -722,9 +723,9 @@ After the import, and in a separate commit, `snapshot.config.json`'s `cli` moves
 
 **The builder.** `scripts/skills-snapshot.mjs`, a Node script with no new dependency, builds §2's folder from a Git input, never the working tree: the index (`--staged`, the default) or a commit (`--commit <ref>`). The files of a skill are the blobs under `brain/<name>/` that `git ls-files -s` (the index) or `git ls-tree -r` (a commit) lists, with §10.2's refusals: a symbolic link, a submodule, a file directly in `brain/`, a folder name that isn't lowercase kebab-case, a folder without `SKILL.md`, a `linked_repo` name with no folder. `snapshot.config.json` and the four `skills-provenance/` files come from the same input. The manifest is §2's, serialised as §2 says:
 
-| Field | Development copy | Release copy (§10.7) |
+| Field | Development copy | Release copy (§9.16) |
 |---|---|---|
-| `version` | `0.0.0-local` | the chosen skills version |
+| `version` | `0.0.0-local` | derived from the product version (§9.16) |
 | `cli` | phase A's rule on `package.json`'s version from the same input: `>=<v> <<major>.<minor + 1>.0` | `snapshot.config.json`'s `cli` |
 | `integrity` | absent (§2.2) | §2.2 |
 | `source` | `import.json` | `https://github.com/<owner>/<name>` from `package.json`'s `repository`, and the commit built |
@@ -756,7 +757,7 @@ Where it runs: `npm test` (its `pretest`) and `npm run build` (so `prepack`) wit
 
 [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3 as amended by [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md). The table maps the 0.25.0 prompts to their destinations. The live comparison of skill selection is deferred to CC-817.
 
-**What a request reads gets no longer.** A merged skill's `SKILL.md` says what all its requests share and names one reference for each, so a review doesn't read how to adopt a plan. For each request, the rules block, `SKILL.md` and the reference it names add up to no more words than in 0.25.0, by more than the phrase that was added here (`tests/twelve-skills.test.mjs`).
+**What a request reads gets no longer.** A merged skill's `SKILL.md` says what all its requests share and names one reference for each, so a review doesn't read how to adopt a plan. For each request, the rules block, `SKILL.md` and the reference it names add up to no more words than in 0.25.0, by more than the phrase that was added here (`tests/twelve-skills.test.mjs`). **One exception:** a request that names a place ("where do we stand with Harbor") reads `references/place.md` too, at most 385 words more. That is a step 0.25.0 didn't have: it opens the place's brief first ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md)).
 
 | 0.25.0's skill | Its text goes to |
 |---|---|
@@ -814,7 +815,15 @@ Two more become true again. `brain-repos` says that a repo's Factory and its con
 
 Nothing else changes: not `brain-tasks`, `brain-connect-notion`, the schedule or the linked folders.
 
+### 9.16 Releases use the product repository alone (CC-789, 0.26.0)
+
+The release builds the managed skills from the product commit that passed preflight. It checks that the committed copy agrees with the source, that the declared CLI range includes the requested version and that the release manifest and files are valid. The snapshot version uses the product version with one added to its major number, so `0.26.0-rc.1` ships `1.26.0-rc.1` and `0.26.0` ships `1.26.0`. That keeps the version above the last shipped fork snapshot, `1.21.0`, and preserves version order for future releases. The manifest identifies the commit of `brain/` in its `source`. The shipped archive keeps the installed snapshot name, format, integrity calculation, original credits and licences. The fork's previous version numbers are historical. The installed CLI reads the bundled copy and its range and integrity as before.
+
+A dry run prints the `Skills:` changelog line for the snapshot it built. A release commits the same bytes with the version and publishes them in npm. The product tag and npm package supply the released snapshot. There is no separate publication or asset to retry, and the product release does not read or write the fork. The archived fork and its already published releases remain available. Upgrading from 0.25.0 and stepping back use the two product packages and the saved record (§8).
+
 ## 10. The fork: sentina-pcs-skills (CC-101)
+
+Historical through 0.25.0. Starting in 0.26.0, §9.16 supersedes the fork release steps below.
 
 **What CC-101 delivers:**
 - The public repository on GitHub, created only after the user says yes (0059; grill 2026-11-03). It holds the upstream repository's full Git history but isn't a GitHub fork: the account's one GitHub fork of upstream is already used by another collection, so the user chose a standalone repository (2026-11-03). `LICENSE` and `NOTICE.md` carry the attribution.
@@ -959,9 +968,9 @@ The public repository holds what each product release publishes, with the tools 
 
 | Job | Credential | Scope |
 |---|---|---|
-| Fork: release, CI checks | the fork's `GITHUB_TOKEN` | its own repository |
+| Fork: release, CI checks | the fork's `GITHUB_TOKEN` | its own repository for its historical tooling |
 | Fork: upstream sync (retired in 0.25.0, §10.5: nothing reads this token) | `UPSTREAM_SYNC_TOKEN`, a fine-grained token or GitHub App installation | the fork only; contents, pull requests, issues and workflows write. Workflows write is needed because the pushed upstream commits may touch `.github/`, even though the merge keeps the fork's version. A PR opened with `GITHUB_TOKEN` would not start the fork's CI, so the impact check would never run on it. |
-| Product: release | the user's `gh` login, through `release.mjs` | the product repo, and the public repository it publishes the skills to (§10.7) |
+| Product: release | the user's `gh` login, through `release.mjs` | the product repo (§9.16); releases through 0.25.0 also used the fork (§10.7) |
 
 Credentials live only in the repositories' Actions secrets or the user's `gh` login. They are never stored in a file, an issue, a snapshot or a log. A lost credential is recovered by reauthorising (a new token in the secret), never by committing one. A missing or rejected credential is a failed check, never a pass.
 

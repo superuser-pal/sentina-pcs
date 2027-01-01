@@ -5,7 +5,7 @@ import { releaseProblems as commentProblems } from "./comments.mjs";
 import { packageHash } from "../eval/e2e/lib/verdict.mjs";
 import { verdictGate } from "./release-verdict.mjs";
 import { READMES, withoutNotice } from "./readme-notice.mjs";
-import { ghIo, prepareSkills, publishSkills, readRecord, recordDir } from "./skills-release.mjs";
+import { prepareSkills } from "./skills-release.mjs";
 import { replaceCopy } from "./skills-snapshot.mjs";
 import { ciWorkflowProblem, ciWorkflowState, command, donePrNumbers, fail, isPrerelease, ROOT, sleep, taskEntries, tryCommand } from "./common.mjs";
 
@@ -13,9 +13,8 @@ const CI_POLL_MS = Number(process.env.UB_CI_POLL_MS ?? 20000);
 const CI_POLLS = Number(process.env.UB_CI_POLLS ?? 30);
 
 const semver = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
-const { version, dryRun, partialReason, results, readings, publishOnly, usage } = parseArguments(process.argv.slice(2));
-if (usage || !semver.test(version ?? "")) fail('Usage: node scripts/release.mjs <version> [--dry-run] [--allow-partial "<reason>"] [--results <file>]… [--reading "<scenario>[/<agent>]=<record>"]… | <version> --publish-skills');
-else if (publishOnly) await finishSkills(version, skillsIo(), "");
+const { version, dryRun, partialReason, results, readings, usage } = parseArguments(process.argv.slice(2));
+if (usage || !semver.test(version ?? "")) fail('Usage: node scripts/release.mjs <version> [--dry-run] [--allow-partial "<reason>"] [--results <file>]… [--reading "<scenario>[/<agent>]=<record>"]…');
 else {
   const failures = [];
   const worktrees = command("git", ["worktree", "list", "--porcelain"]).split("\n\n");
@@ -69,7 +68,7 @@ else {
     if (!result.ok) failures.push(`${program} ${args.join(" ")} failed`);
   }
   const skills = failures.length === 0 && gatesSkills(version)
-    ? await prepareSkills({ root: ROOT, gitDir: gitDir(), productVersion: version, head, io: skillsIo(repo.ok ? repo.stdout : undefined), identity: identity(), timestamp: `${Math.floor(Date.now() / 1000)} +0000` })
+    ? prepareSkills({ root: ROOT, productVersion: version, head })
     : { problems: [] };
   failures.push(...skills.problems);
   if (failures.length > 0) fail(`Release refused: ${failures.join("; ")}`);
@@ -100,50 +99,17 @@ else {
         + `Fix the cause (npm whoami, npm login), then from this checkout run: npm ${publishArgs.join(" ")} && UB_RELEASE=1 git push --follow-tags`);
     }
     else if (!tryCommand("git", ["push", "--follow-tags"], { env: { ...process.env, UB_RELEASE: "1" }, stdio: "inherit" }).ok) {
-      fail(`${version} is published on npm, but the push failed. Fix the cause, then from this checkout run: UB_RELEASE=1 git push --follow-tags${skills.record === undefined ? "" : `, then node scripts/release.mjs ${version} --publish-skills`}`);
+      fail(`${version} is published on npm, but the push failed. Fix the cause, then from this checkout run: UB_RELEASE=1 git push --follow-tags`);
     }
-    else if (skills.record !== undefined) await finishSkills(version, skillsIo(repo.stdout), `${version} is published on npm and pushed. `);
   }
-}
-
-function gitDir() {
-  return resolve(ROOT, command("git", ["rev-parse", "--git-common-dir"]));
-}
-
-function identity() {
-  return { name: command("git", ["config", "user.name"]), email: command("git", ["config", "user.email"]) };
-}
-
-function skillsIo(product) {
-  const name = product ?? tryCommand("gh", ["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]).stdout;
-  const packageName = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).name;
-  return ghIo({ product: name ?? "", packageName, run: tryCommand, remote: process.env.UB_SKILLS_REMOTE });
-}
-
-async function finishSkills(version, io, before) {
-  const retry = `node scripts/release.mjs ${version} --publish-skills`;
-  const dir = recordDir(gitDir(), version);
-  let result;
-  try {
-    readRecord(dir);
-    result = await publishSkills({ dir, io });
-  } catch (error) {
-    fail(`${before}The skills release is incomplete: ${String(error.stderr || error.message).trim().split("\n")[0]}. Fix the cause, then from this checkout run: ${retry}`);
-    return;
-  }
-  const tag = result.record?.tag ?? readRecord(dir).record.tag;
-  if (result.conflict !== undefined) fail(`${before}The skills release stopped: ${result.conflict}. Nothing was replaced; resolve it by hand before running ${retry}`);
-  else if (!result.complete) fail(`${before}The skills release ${tag} is incomplete: ${result.missing.join(", ")} not found. From this checkout run: ${retry}`);
-  else process.stdout.write(`Published ${tag}${result.steps.length === 0 ? " (already complete)" : `: ${result.steps.join(", ")}`}\n`);
 }
 
 function parseArguments(args) {
-  const parsed = { version: undefined, dryRun: false, partialReason: undefined, results: [], readings: [], publishOnly: false, usage: false };
+  const parsed = { version: undefined, dryRun: false, partialReason: undefined, results: [], readings: [], usage: false };
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
     const inline = /^--allow-partial=(.*)$/s.exec(arg);
     if (arg === "--dry-run" && !parsed.dryRun) parsed.dryRun = true;
-    else if (arg === "--publish-skills" && !parsed.publishOnly) parsed.publishOnly = true;
     else if ((arg === "--allow-partial" || inline !== null) && parsed.partialReason === undefined) {
       const reason = inline === null ? args[++index] : inline[1];
       if (reason === undefined || reason.trim() === "" || reason.startsWith("--")) parsed.usage = true;
@@ -157,7 +123,6 @@ function parseArguments(args) {
     else if (!arg.startsWith("--") && parsed.version === undefined) parsed.version = arg;
     else parsed.usage = true;
   }
-  if (parsed.publishOnly && (parsed.dryRun || parsed.partialReason !== undefined || parsed.results.length > 0 || parsed.readings.length > 0)) parsed.usage = true;
   return parsed;
 }
 

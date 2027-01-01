@@ -57,6 +57,7 @@ const EXAMPLES: Record<string, string> = {
   "<n> changes not backed up yet (Back up after each run: remind me).": "<n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).",
   'Not run: off-working-branch. The brain is not on its working branch; say "fix my backup" in a session in the brain.': "Not run: off-working-branch. El cerebro no está en su rama de trabajo; di «arregla mi copia de seguridad» en una sesión del cerebro.",
   "Backup fixed: <n> changes backed up.": "Copia de seguridad arreglada: <n> cambios guardados en ella.",
+  "the permission was refused; what I saved stays on this computer": "el permiso fue rechazado; lo que guardé sigue en este equipo",
   "Backup checked: nothing to fix.": "Copia de seguridad revisada: no hay nada que arreglar.",
   ...theProgramSays(),
 };
@@ -307,7 +308,7 @@ test("a link to the README or the setup guide opens the page in the guide's lang
   for (const [file, other, says] of [["guide.md", /docs\/es\//, /setup guide[^.]{0,20}\(in English/], ["es/guide.md", /#readme|docs\/setup\.md/, /guía de instalación[^.]{0,20}\(en inglés/]] as const) {
     const text = await read(`${GUIDES}/${file}`);
     const linked = [...text.matchAll(/\]\(([^)]*(?:#readme|README\.md|setup\.md)[^)]*)\)/g)].map((match) => match[1]!);
-    assert.equal(linked.length, 5, file);
+    assert.equal(linked.length, 7, file);
     for (const link of linked) assert.doesNotMatch(link, other, `${file}: ${link}`);
     assert.doesNotMatch(text, says, file);
   }

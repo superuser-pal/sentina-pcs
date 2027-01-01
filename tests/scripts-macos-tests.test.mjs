@@ -24,11 +24,11 @@ test("every file that uses launchd, the keychain, the scheduler or real paths is
   assert.deepEqual(MACOS_FILES, [...new Set(MACOS_FILES)].sort());
 });
 
-test("what the package test imports is on the list with it (decision 0179)", () => {
+test("what the package test and the copy of a brain import is on the list with them (decision 0179)", () => {
   const imports = (file) => [...readFileSync(join(source, file), "utf8").matchAll(/^import .* from "(\.[^"]+)";$/gm)].map(([, path]) => join(dirname(file), path));
-  const reached = new Set(["scripts/test-package.mjs"]);
+  const reached = new Set(["scripts/test-package.mjs", "scripts/brain-copy.mjs"]);
   for (const file of reached) for (const next of imports(file)) if (next.startsWith("scripts") || next.startsWith("eval")) reached.add(next);
-  assert.ok(reached.has("scripts/package-setup-path.mjs") && reached.has("eval/e2e/lib/setup-path.mjs"));
+  assert.ok(reached.has("scripts/package-setup-path.mjs") && reached.has("eval/e2e/lib/setup-path.mjs") && reached.has("scripts/brain-copy/door.mjs"));
   assert.deepEqual([...reached].filter((file) => !MACOS_FILES.includes(file)), []);
 });
 

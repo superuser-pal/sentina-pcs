@@ -225,6 +225,19 @@ test("a page of your own, a second page of a name and one in the other language 
   assert.equal(pagesToChange(SKILLS, { constructor: { lines: [], texts: [] } }, [{ name: "toString", description: "", body: "" }], "x").at(-1).status, "yours");
 });
 
+test("capitals in a title don't count: the product's text is the product's, a changed one is yours, and an exact title goes first", () => {
+  const everyText = { Today: { texts: [fingerprint("Goal: earlier.")], lines: [] }, "Voice summary": { texts: [fingerprint(VOICE)], lines: [] } };
+  const skills = SKILLS.filter((skill) => skill.name === "Today");
+  const statuses = (...pages) => pagesToChange(skills, everyText, pages.map(([name, description]) => ({ name, description, body: "" })), "the file").map(({ name, status }) => [name, status]);
+  assert.deepEqual(statuses(["today", TODAY]), [["Today", "same"]]);
+  assert.deepEqual(statuses(["TODAY", "Goal: earlier."]), [["Today", "earlier"]]);
+  assert.deepEqual(statuses(["TODAY", "Goal: mine."]), [["Today", "yours"]]);
+  assert.deepEqual(statuses(["Today", TODAY], ["Voice Summary", VOICE]), [["Today", "same"], ["Voice Summary", "retired"]]);
+  assert.deepEqual(statuses(["Today", TODAY], ["Voice Summary", `${VOICE} Mine.`]), [["Today", "same"], ["Voice Summary", "yours"]]);
+  assert.deepEqual(statuses(["today", "Goal: mine."], ["Today", "Goal: earlier."]), [["Today", "earlier"], ["today", "yours"]]);
+  assert.deepEqual(statuses(["today", "Goal: earlier."], ["TODAY", "Goal: earlier."]), [["Today", "yours"], ["TODAY", "yours"]]);
+});
+
 test("skill-texts.json holds every text of today, so the next version knows them", () => {
   for (const [folder] of SETS) for (const { name, description, body } of productPages(folder)) {
     const known = EVERY_TEXT[name];

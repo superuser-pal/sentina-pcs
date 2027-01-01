@@ -49,7 +49,7 @@ For a database you just made, or one of the user's that you first meet in a sess
 |---|---|
 | Connect | the next section. One that isn't registered is first added with its `--id` |
 | Known only, or no | not registered: `brain database add <name> … --id <id> --offered`. Registered: nothing more, it is known already (`brain database known <name>` for one that was connected) |
-| Ignore | `brain database ignore <name>`. Not registered: add `--app notion --id <id> --title "<title>"` |
+| Ignore | `brain database ignore <name>`. Not registered: add `--app notion --id <id> --title '<title>'`, quoted as "A path in a command" of brain-ingest's [ledger.md](../../brain-ingest/references/ledger.md) says |
 
 Both take its switch away too. Commit `brain.json` and run `brain index`. An entry with `offered` is never offered again, and a run without the user never offers. When the user wants an ignored database after all, run `add` with the same name and id and its Area, purpose and write setting, then connect it. A database the user made elsewhere keeps its place.
 
@@ -73,7 +73,7 @@ Both take its switch away too. Commit `brain.json` and run `brain index`. An ent
 
 ## Correct or remove one
 
-**"Move my Clients database to Personal", "rename it", "the brain may write to it":** after the user's yes, `brain database change clients --area <area id>` (or `--project <id>`, `--title "<title>"`, `--purpose "<text>"`, `--write yes|no`). The mapping, the tag check and the switch stay, and nothing in Notion changes: a new title is the brain's name for it. Commit `brain.json` (`databases: change Clients`), run `brain index`, and commit what it changed. The next pull files its rows under the new Area.
+**"Move my Clients database to Personal", "rename it", "the brain may write to it":** after the user's yes, `brain database change clients --area <area id>` (or `--project <id>`, `--title '<title>'`, `--purpose '<text>'`, `--write yes|no`). The mapping, the tag check and the switch stay, and nothing in Notion changes: a new title is the brain's name for it. Commit `brain.json` (`databases: change Clients`), run `brain index`, and commit what it changed. The next pull files its rows under the new Area.
 
 **"Take my Clients database off the list":** after the yes, `brain database remove clients`. Its switch goes with it. The captures, sources and notes it brought in stay, and nothing in Notion changes. Commit `brain.json` (`databases: remove Clients`), run `brain index`, and commit what it changed. A removed database may be offered again when you next meet it; when the user never wants it offered, use `brain database ignore` instead.
 

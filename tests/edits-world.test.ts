@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 
-import { documentSequence, firstFailure, happened, movesOf, play, processesOf, removeTemplate, report, tasksOf, type Hands, type Step, type StepKind } from "./edits-world.ts";
+import { documentSequence, firstFailure, happened, movesOf, play, processesOf, removeTemplate, report, sequence, shortest, tasksOf, type Hands, type Step, type StepKind } from "./edits-world.ts";
 import { MOVES_AS_TOLD, type MoveHands } from "./move-desk.ts";
 import { PROCESSES_AS_TOLD, type ProcessHands } from "./process-desk.ts";
 import { AS_TOLD as TASKS_AS_TOLD, type TaskHands } from "./task-desk.ts";
@@ -249,9 +249,19 @@ for (const [name, hands, told, says] of FAULTS) test(`a planted fault is caught:
   assert.match(failed?.message ?? "nothing was caught", says);
 });
 
+test("a failure that doesn't come back is reported as it was seen, with no search for a shorter one (#951, item 72)", async () => {
+  const steps = sequence(4);
+  let played = 0;
+  const failure = await shortest(4, steps, { message: "brain sync apply ended with 1", said: ["the person types typed 1 in Role"], taken: 9 }, async () => { played += 1; return null; });
+  assert.deepEqual([failure.once, failure.steps.length, played], [true, 9, 1]);
+  assert.match(report(failure), /^seed 4: brain sync apply ended with 1\nIt failed once: played again, the same sequence passed:\n {2}100:pull[^]*What happened:\n {2}the person types typed 1 in Role$/);
+  const other = await shortest(4, steps, { message: "brain sync apply ended with 1", said: [], taken: 9 }, async () => ({ message: "the row was written over a value", said: [], taken: 3 }));
+  assert.match(report(other), /^seed 4: brain sync apply ended with 1\nPlayed again, the same sequence failed in another way: the row was written over a value\nThe sequence:\n {2}100:pull/);
+});
+
 test("a failure gives its seed and the shortest sequence", async () => {
-  const failure = await firstFailure([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], { skill: "blind" });
-  assert.ok(failure !== null, "ten seeds of an agent that doesn't look, and none caught");
+  const failure = await firstFailure([3, 4, 5, 6], { skill: "blind" });
+  assert.ok(failure !== null, "four seeds of an agent that doesn't look, and none caught");
   assert.ok(failure.steps.length < 8, report(failure));
   assert.match(report(failure), /^seed \d+: .*over.*\nThe shortest sequence:\n {2}\d+:/);
 });

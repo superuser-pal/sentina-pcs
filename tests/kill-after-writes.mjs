@@ -2,6 +2,8 @@ import fs from "node:fs/promises";
 import { writeFileSync } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 
+import "./no-disk-flush.mjs";
+
 const last = Number(process.env.KILL_AFTER_WRITES);
 let writes = 0;
 const everyFile = process.env.KILL_COUNTS === "every-file" ? /[\\/](?:_proposals|_runs)[\\/]/ : null;

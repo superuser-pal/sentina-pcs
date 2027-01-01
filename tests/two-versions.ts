@@ -28,19 +28,21 @@ function emptyFolder(name: string): string {
 }
 
 const KILL_AFTER = new URL("./kill-after-writes.mjs", import.meta.url).href;
+const NO_DISK_FLUSH = new URL("./no-disk-flush.mjs", import.meta.url).href;
 const KILLED_ON_WINDOWS = 1;
 
 function versionIn(folder: string): Version {
   const cli = join(folder, "dist", "cli.ts");
   const programs = join(folder, "programs");
+  const compiled = emptyFolder("compiled-");
   mkdirSync(programs);
   const shell = (path: string): string => path.replaceAll("\\", "/");
   writeFileSync(join(programs, "brain"), `#!/bin/sh\nexec "${shell(process.execPath)}" --experimental-strip-types --no-warnings "${shell(cli)}" "$@"\n`, { mode: 0o755 });
   const path = `${programs}${delimiter}${process.env.PATH ?? ""}`;
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^PATH$/i.test(name)));
   const start = async (args: readonly string[], home: string, options: readonly string[], more: NodeJS.ProcessEnv): Promise<Ended & { stderr: string }> => {
-    const env = { ...inherited, PATH: path, HOME: home, USERPROFILE: home, UB_LAUNCH_AGENTS_DIR: join(home, "launch-agents"), UB_WINDOWS_TASKS_DIR: join(home, "windows-tasks"), ...more };
-    return exec(process.execPath, ["--experimental-strip-types", "--no-warnings", ...options, cli, ...args, "--json"], { cwd: home, env, maxBuffer: 1 << 26 }).then(({ stdout, stderr }) => ({ code: 0, stdout, stderr, cut: false, json: undefined }), (error) => ({
+    const env = { ...inherited, NODE_COMPILE_CACHE: compiled, PATH: path, HOME: home, USERPROFILE: home, UB_LAUNCH_AGENTS_DIR: join(home, "launch-agents"), UB_WINDOWS_TASKS_DIR: join(home, "windows-tasks"), ...more };
+    return exec(process.execPath, ["--experimental-strip-types", "--no-warnings", "--import", NO_DISK_FLUSH, ...options, cli, ...args, "--json"], { cwd: home, env, maxBuffer: 1 << 26 }).then(({ stdout, stderr }) => ({ code: 0, stdout, stderr, cut: false, json: undefined }), (error) => ({
       code: typeof error.code === "number" ? error.code : 1, stdout: String(error.stdout), stderr: String(error.stderr), cut: String(error.stdout) === "" && (error.signal === "SIGKILL" || (process.platform === "win32" && error.code === KILLED_ON_WINDOWS)), json: undefined,
     }));
   };
@@ -80,11 +82,12 @@ export function thisAs0260(): Version {
   const folder = emptyFolder("this-as-0.26.0-");
   for (const part of PARTS) cpSync(join(ROOT, part), join(folder, part === "src" ? "dist" : part), { recursive: true });
   symlinkSync(join(ROOT, "node_modules"), join(folder, "node_modules"), "junction");
+  const version = "0.26.0";
   const write = (path: string, text: string): void => writeFileSync(join(folder, path), text);
-  write("package.json", `${JSON.stringify({ ...JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")), version: "0.26.0" }, null, 2)}\n`);
+  write("package.json", `${JSON.stringify({ ...JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")), version }, null, 2)}\n`);
   const snapshot = join(".agents", "skills", "snapshot.json");
   const manifest = JSON.parse(readFileSync(join(ROOT, snapshot), "utf8")) as Manifest;
-  write(snapshot, serializeManifest({ ...manifest, version: "1.999.0", cli: ">=0.26.0-0 <0.27.0", integrity: computeIntegrity(manifest.skills) }));
+  write(snapshot, serializeManifest({ ...manifest, version: "1.26.0", cli: ">=0.26.0-0 <0.27.0", integrity: computeIntegrity(manifest.skills) }));
   asReleased = versionIn(folder);
   return asReleased;
 }

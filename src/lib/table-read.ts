@@ -135,7 +135,8 @@ function dated(value: unknown): unknown {
 const plain = (value: unknown): unknown => ["string", "number", "boolean"].includes(typeof value) ? value : value === null ? null : NOT_WHOLE;
 const optionName = (value: unknown): unknown => isRecord(value) ? text(value.name) : null;
 
-const linked = (count: number, more: boolean): Json => more ? { linked: count, or_more: true } : { linked: count };
+const counted = (what: "linked" | "values") => (count: number, more: boolean): Json => more ? { [what]: count, or_more: true } : { [what]: count };
+const [linked, listed] = [counted("linked"), counted("values")];
 
 function related({ relation, has_more: more }: Json): Given {
   const count = records(relation).length;
@@ -163,7 +164,7 @@ function rolledUp({ rollup }: Json): Given {
   const cut = items.length >= LINKS_GIVEN;
   const limited = cut || given.function !== "show_original";
   const figures = items.map(figure);
-  if (figures.includes(NOT_WHOLE)) return { value: linked(items.length, cut), whole: !cut, limited };
+  if (figures.includes(NOT_WHOLE)) return { value: listed(items.length, cut), whole: !cut, limited };
   return { value: figures.filter((each) => each !== null), whole: !cut, limited };
 }
 

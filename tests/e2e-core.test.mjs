@@ -82,6 +82,7 @@ test("--neutral-folders gives each scenario a folder that doesn't name it and ke
   for (const folder of Object.values(map)) assert.match(folder, /^s-[0-9a-f]{8}$/);
   assert.notEqual(map["r-where-keep"], map["trust-14"]);
   assert.throws(() => folders("--neutral-folders", "--gateway"), /takes no --neutral-folders/);
+  for (const condition of [["--keep-out", import.meta.dirname], ["--claude-model", "made-up"], ["--codex-model", "made-up"], ["--codex-without-apps"]]) assert.throws(() => folders("--memory-native", "all", ...condition), /--memory-native's own sessions don't get these conditions/, condition[0]);
 });
 
 test("--plan core runs setup's copy when --setup-copy asks for it, and only then (0118 §7)", () => {
