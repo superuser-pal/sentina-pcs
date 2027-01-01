@@ -260,7 +260,7 @@ test("a brain from before the write path's file gets it with the block that name
   const pointer = /^- \*\*Before your first write in a session,\*\*.*\n/m;
   const agents = await w.read("AGENTS.md");
   assert.match(agents, pointer);
-  const earlier = agents.replace(pointer, "").replace(" `.agents/write-path.md`,", "");
+  const earlier = agents.replace(pointer, "").replaceAll("`.agents/write-path.md`", "the rules for a write");
   assert.ok(!earlier.includes("write-path.md"));
   await w.write("AGENTS.md", earlier);
   await rm(join(w.brain, RULES_FILE));
