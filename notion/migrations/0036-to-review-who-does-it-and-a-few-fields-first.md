@@ -233,7 +233,7 @@ Only after A2 to A4. **Already done?** No connected folder's `status_map` has `r
 
 | Tasks has | Then |
 |---|---|
-| **Who does it**, a select with AI and no Brain; no Agent | **Already done?** Yes, when its description doesn't speak of Brain (Cerebro): only 5. It still does (a run was cut before that write): the description of 3, then 5 |
+| **Who does it**, a select with AI and no Brain; no Agent | **Already done?** Yes, when its description doesn't have the old words, "Brain means a task for the brain" («Cerebro marca una tarea para el cerebro»): only 5. It still has them (a run was cut before that write): the description of 3, then 5 |
 | **Agent**, a select with Brain and no AI; no Who does it | 2 to 5 |
 | **Agent**, a select with AI and no Brain; no Who does it (it stopped halfway) | 3 to 5 |
 | **Who does it**, a select with Brain and no AI; no Agent (you renamed the field first) | 2 on that field, the description of 3, then 4 and 5 |

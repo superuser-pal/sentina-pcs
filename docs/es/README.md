@@ -31,7 +31,7 @@ Todo lo que necesitas está en este mensaje, así que no abras ninguna página w
 
 1. Lo primero. Pregúntame si ya hice estas dos cosas y ayúdame con lo que falte:
 - Copiar la plantilla: abro https://sentina.notion.site/Sentina-PCS-591495661e9982e78a1201319fe0e77e, elijo «Duplicar» (o «Duplicate»), arriba a la derecha, y elijo mi propio Notion.
-- Conectar mi Notion contigo. En Claude: Customize y luego Connectors (o Plugins), y comprueba que Notion está activado en este chat, en el +. En ChatGPT: Configuración (o Settings) y luego Complementos (o Plugins).
+- Conectar mi Notion contigo. En Claude: Customize y luego Connectors («conectores», o Plugins), y comprueba que Notion está activado en este chat, en el +. En ChatGPT: Configuración (o Settings) y luego Complementos (o Plugins).
 Si aun así no llegas a él, dime que abra un chat nuevo y pegue esto otra vez. Si desde aquí no puedes añadir nada, dímelo ya y para.
 
 2. Mira sin cambiar nada. Busca en mi Notion la página «Datos del cerebro» (en inglés, «Brain Data») y mira dentro de todas sus bases de datos.

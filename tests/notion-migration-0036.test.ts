@@ -492,7 +492,10 @@ test("the migration isn't closed while new tasks start where Today doesn't show 
   assert.ok(recorded > 0 && recorded < a2.indexOf("Send a data source update on Tasks"));
   assert.match(a2, /\*\*Already done\?\*\*[^\n]*but do 3,[^\n]*then 5: the tasks with no status and the default are looked at all the same/);
   assert.match(a2, /\*\*The default:\*\* that write can move it too[^\n]*gives you the same step by hand as in the list, back to the one A1 read, or to To Do/);
-  assert.match(b1, /It still does \(a run was cut before that write\): the description of 3, then 5/);
+  assert.match(b1, /It still has them \(a run was cut before that write\): the description of 3, then 5/);
+  const old = /doesn't have the old words, "([^"]+)" \(«([^»]+)»\)/.exec(b1)!;
+  assert.ok((await read("notion/migrations/0034-documents-origin-session-and-tasks-for-the-brain.md")).includes(old[1]!), "the words that 0034 wrote");
+  for (const [words, now] of [[old[1]!, /"description": "([^"]+)"/], [old[2]!, /the description `([^`]+)`/]] as const) assert.ok(!now.exec(b1)![1]!.includes(words), "the new description hasn't the old words");
   assert.match(await read("brain/brain-connect-notion/references/migration-record.md"), /recorded \*\*before\*\* that write; after a cut, check it too, and again before `applied`/);
 });
 

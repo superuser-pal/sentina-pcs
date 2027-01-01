@@ -588,7 +588,7 @@ test("a program installed with npm below the home folder runs with its own files
     const modules = join(it.home, prefix, "lib", "node_modules");
     const own = join(modules, "@made-up", "tool");
     holds(join(own, "package.json"), '{"name":"@made-up/tool","type":"module"}');
-    holds(join(own, "bin", "tool.js"), '#!/usr/bin/env node\nimport { readFileSync } from "node:fs";\nimport said from "../src/said.js";\nconst open = process.argv.slice(2).filter((path) => { try { readFileSync(path); return true; } catch { return false; } });\nconsole.log(said, open.length);\n', 0o755);
+    holds(join(own, "bin", "tool.js"), `#!${realpathSync.native(process.execPath)}\nimport { readFileSync } from "node:fs";\nimport said from "../src/said.js";\nconst open = process.argv.slice(2).filter((path) => { try { readFileSync(path); return true; } catch { return false; } });\nconsole.log(said, open.length);\n`, 0o755);
     holds(join(own, "src", "said.js"), 'export { default } from "words";\n');
     for (const [name, text] of Object.entries(dependency)) holds(join(beside ? modules : join(own, "node_modules"), "words", name), text);
     holds(join(modules, "neighbour", "index.js"), "private\n");

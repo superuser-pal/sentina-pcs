@@ -252,6 +252,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-818 | A Factory's progress in Notion, and excluded values stay hidden | [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md), `spec/connected-workflows.md` §8.4, §9.1 and §11, `spec/eligibility.md` §9.5, `spec/cli/{factory,sync-edits}.md`, `src/commands/{factory,factory-overview,workflow}.ts`, `src/lib/{apply,taken-edits,fact-history}.ts`, `brain/brain-tasks/`, tests | after CC-786; before CC-790 and the first candidate |
 | CC-819 | What you type in a Factory's Overview stays | [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md) §6, `spec/connected-workflows.md` §9.1, `spec/cli/factory.md`, `spec/skills-delivery.md` §8.4, `src/commands/{factory,factory-overview,sync-brief}.ts`, `src/lib/factory-overview.ts`, `brain/{brain-tasks,brain-catch-up}/`, tests | after CC-818 and CC-801; before the first candidate |
 | CC-820 | Migration 0036, corrected by its first live run | `notion/migrations/0036-*.md` and its README, `spec/cli/migration.md` §5.53, `spec/capture-and-review.md` §9.4, `spec/setup.md` §6.2.5, `brain/brain-connect-notion/`, tests | after CC-819; before the first candidate |
+| CC-821 | The reviews' small findings, before the first candidate | `scripts/{brain-copy/sandbox,macos-tests,common}.mjs`, `src/lib/{taken-edits,table-read}.ts`, `src/text/table.ts`, `brain/brain-query/`, `spec/skills-delivery.md` §9.15, `spec/cli/{upgrade,database,schedule}.md`, `notion/migrations/0036-*.md`, tests | after CC-820; before the first candidate |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -1179,9 +1180,15 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 
 ### CC-821 · The reviews' small findings, before the first candidate · `in progress`
 **Release:** 0.26.0
-**Changelog:**
-**Output:**
+**Changelog:** Before you go back to 0.25.0, the list of what came in from Notion leaves out an edit your brain has replaced since. A table of yours in Notion says how many values a rollup lists, and no longer calls them linked rows.
+**Output:** #951. Fixed: items 24, 25, 31, 35, 36, 37, 45, 48, 51, 64, 69, 70, 71 and 72, and the sentence of 47. Settled before this task: 18, 27, 50, 55, 62 and 63. What stays open, each with its reason, is in the PR. From #995's review: `place.md` is shorter, and §9.15 says what a request that names a place reads beyond 0.25.0.
+**Question:** item 47, whether `brain status` names the meeting files that wait. Proposed: no new warning; the next catch-up offers them, as now.
 **Acceptance:**
+- [ ] The macOS list holds every file that `scripts/brain-copy.mjs` imports, and a program installed with npm below the home folder runs in the sandbox with its own files only.
+- [ ] The step back names an edit that came in only while the brain still holds it.
+- [ ] A failure of the generated tests is reported as it was seen, also when it doesn't come back, and its search for the shortest sequence doesn't play what came after it.
+- [ ] Two applies at once pass when the second gives up on the lock, and its run again writes nothing twice.
+- [ ] A request that names a place reads at most 385 words more than 0.25.0's `brain-query`, and §9.15 says why.
 
 ## 0.26.x — The clean-up
 

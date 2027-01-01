@@ -72,6 +72,7 @@ export function parseArgs(argv) {
   if (core && a.limit > CORE.limit_minutes) throw new Error(`a release's live test takes at most ${CORE.limit_minutes} minutes (0180): --limit can only be lower`);
   const expected = core ? expectedTime(sessions, a) : null;
   if (expected?.minutes > a.limit) throw new Error(`these sessions need ${expectedText(expected)}, and the limit is ${a.limit}: name fewer`);
+  if (a.memoryNative && a.conditions.keepOut.length > 0) throw new Error("--memory-native's own sessions keep no folder out: run it without --keep-out");
   if (a.neutralFolders && a.gateway) throw new Error("--gateway's answers are found by the scenario's own folder: it takes no --neutral-folders");
   const unknown = a.plan === "short" ? (a.scenarios ?? []).filter((id) => !scenarios().some((s) => s.id === id)) : [];
   if (unknown.length) throw new Error(`no such scenario: ${unknown.join(", ")}`);
