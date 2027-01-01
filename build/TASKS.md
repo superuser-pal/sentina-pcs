@@ -610,7 +610,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A session that stops halfway leaves the task where the next one finds it.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-780 · Processes you approve · `in progress`
+### CC-780 · Processes you approve · `done` (#985)
 **Release:** 0.26.0
 **Changelog:** Write how you want a kind of work done, approve it once, and your AI follows it.
 **Output:** [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §2, spec first: how the text is read, where the approved copy is kept, and what "changed" compares. A task links to its process, whatever trial 4 shows.
