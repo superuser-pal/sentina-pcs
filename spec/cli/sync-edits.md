@@ -39,6 +39,7 @@ In a session, what the user changed in Notion comes in and is shown in the same 
 - `_assistant/taken-in.json` keeps it, so it holds on every computer: `edits_from`, `{ "on": "<when it was turned on>", "asked"?: true, "unread"?: [ "<note id> <property>" ] }`. `on` is written by `sync edits on` whenever the switch wasn't on. `asked` is written by the apply of that first plan, attended or not, once it reached its end. **Without `asked` nothing is fresh,** so a switch written by hand asks first too. The plan that can settle it has `"first": true` in its `edits`.
 - **What that plan couldn't compare,** or its apply didn't write, is in `unread`: a property it names in `conflicts` or `ignored`, or a correction of a row that was skipped. Its edit is asked about when a later plan reads it, and the property leaves the list then.
 - **When a condition stops holding,** the next apply takes `edits_from` out, so the first plan after it holds again asks about everything too.
+- **Lost and back with no apply between:** the command that keeps the change marks it, where the value of the switch is `true`. `brain config set` or `unset` that makes `notion.shared` `false`, and a `setup` line of `step=backup` that makes the copy count, empty `queued` and write `edits_from` anew with `on` now, as `sync edits on` does. One that ends the condition takes `edits_from` out. So what somebody else typed meanwhile is asked about. `_assistant/taken-in.json` is then in the reply's `files`, and is committed with the change. **Not seen:** a change of `brain.json` by hand, and a copy that stopped counting with no such line (a push that failed, an `origin` taken out), when no sync ran until it counted again. Then an edit typed meanwhile comes in, listed with its undo.
 - **Lifecycle** has no question (below), so it comes in, listed, from the first one on.
 
 ##### Who has it on
@@ -57,7 +58,7 @@ In a session, what the user changed in Notion comes in and is shown in the same 
 
 **What waited stays a question:** the yes takes in nothing that was asked about, or changed before it ("The first plan asks").
 
-**"Only I can edit it" is no yes to this.** Where the key isn't `true`, those words change `notion.shared` alone. So neither a no nor a missing answer becomes a yes by them.
+**"Only I can edit it" is no yes to this.** Those words change `notion.shared` alone, with `brain config set`, in every brain. So neither a no nor a missing answer becomes a yes by them, and the answer is kept also before the first read of Notion and with no token. Where the key is `true`, the first plan after it asks ("The first plan asks").
 
 ##### Which edits come in
 

@@ -15,7 +15,7 @@ import { emptyReplies, ignoreRuns } from "./pull-fixture.ts";
 
 type Json = Record<string, any>;
 
-export type StepKind = "type" | "set_back" | "clear" | "add_fact" | "unreadable" | "brain_writes" | "brain_agrees" | "brain_drops" | "pull" | "publish" | "read_list" | "answer" | "type_many" | "switch" | "undo" | "lifecycle" | "exclude";
+export type StepKind = "type" | "set_back" | "clear" | "add_fact" | "unreadable" | "brain_writes" | "brain_agrees" | "brain_drops" | "pull" | "publish" | "read_list" | "answer" | "type_many" | "switch" | "undo" | "lifecycle" | "exclude" | "share";
 export interface Step { id: number; kind: StepKind; cell: number; pick: number }
 export type Answer = "all" | "none" | "some" | "fix" | "part";
 
@@ -68,11 +68,11 @@ const LIFECYCLE: Cell = { page: MARIA, name: "Lifecycle", field: "lifecycle", ki
 const EXCLUDED = "e1000000-0000-4000-8000-000000000001";
 
 const WEIGHTS: ReadonlyArray<readonly [StepKind, number]> = [
-  ["type", 7], ["set_back", 1], ["clear", 4], ["add_fact", 1], ["unreadable", 1], ["brain_writes", 5], ["brain_agrees", 1], ["brain_drops", 1], ["pull", 6], ["publish", 5], ["read_list", 4], ["answer", 5], ["type_many", 2], ["switch", 1], ["undo", 3], ["lifecycle", 2], ["exclude", 1],
+  ["type", 7], ["set_back", 1], ["clear", 4], ["add_fact", 1], ["unreadable", 1], ["brain_writes", 5], ["brain_agrees", 1], ["brain_drops", 1], ["pull", 6], ["publish", 5], ["read_list", 4], ["answer", 5], ["type_many", 2], ["switch", 1], ["undo", 3], ["lifecycle", 2], ["exclude", 1], ["share", 1],
 ];
 
 const USUAL_NEXT: Partial<Record<StepKind, readonly StepKind[]>> = {
-  type: ["pull"], type_many: ["pull"], switch: ["type", "type_many", "clear"], undo: ["publish", "pull", "undo"], lifecycle: ["pull"], clear: ["pull"], add_fact: ["pull"], pull: ["read_list", "read_list", "undo", "undo", "brain_writes", "unreadable"], unreadable: ["pull", "brain_writes", "brain_writes"],
+  type: ["pull"], type_many: ["pull"], switch: ["type", "type_many", "clear"], share: ["type", "share", "pull"], undo: ["publish", "pull", "undo"], lifecycle: ["pull"], clear: ["pull"], add_fact: ["pull"], pull: ["read_list", "read_list", "undo", "undo", "brain_writes", "unreadable"], unreadable: ["pull", "brain_writes", "brain_writes"],
   read_list: ["answer", "brain_writes"], brain_writes: ["answer", "pull", "pull", "publish", "undo"], answer: ["publish"], publish: ["pull"],
 };
 
@@ -165,6 +165,8 @@ export class World {
   private takes = false;
   over = false;
   on = false;
+  private answered = false;
+  private shared = false;
   reply: Json | null = null;
   readonly dir: string;
   readonly folder: string;
@@ -369,6 +371,7 @@ export class World {
       case "publish": await this.publish(step.pick % 2 === 0 ? "hand" : "program", cell, step); return [];
       case "type_many": for (let more = 0; more < 4 + (step.pick % 4); more += 1) { const one = CELLS[(step.cell + more) % CELLS.length]!; this.types(one.page, one.name, this.fresh(one, { ...step, id: step.id * 100 + more, pick: step.pick | 1 }, "typed")); } return [];
       case "switch": await this.turns(!this.on); return [];
+      case "share": await this.shares(!this.shared); return [];
       case "undo": return this.undo(step);
       case "read_list": await this.read(); return [];
       case "answer": return this.answer(step.pick % 11 === 9 ? "part" : (["all", "all", "none", "some", "fix"] as const)[step.pick % 5]!, step);
@@ -379,11 +382,26 @@ export class World {
     const result = await this.run(["sync", "edits", on ? "on" : "off"]);
     const refused = result.json.error?.code === "PULL_FIRST";
     if (result.code !== 0 && !refused) throw new Broken(`the switch was refused: ${result.stdout}`);
-    if (!refused && on && !this.on) for (const typed of this.typed.values()) if (!typed.settled) typed.early = true;
-    if (!refused) this.on = on;
-    if (!refused && result.json.data.on !== on) throw new Broken(`the switch doesn't go ${on ? "on" : "off"}: ${result.stdout}`);
+    if (!refused) this.answered = on;
+    const holds = on && !this.shared;
+    if (!refused) this.nowOn(holds);
+    if (!refused && result.json.data.on !== holds) throw new Broken(`the switch doesn't go ${on ? "on" : "off"}: ${result.stdout}`);
     if (!refused && !on) await this.nowAsked();
     this.said.push(refused ? "the person turns the switch on, and Notion has to be read first" : `the person turns the switch ${on ? "on" : "off"}`);
+  }
+
+  private nowOn(on: boolean): void {
+    if (on && !this.on) for (const typed of this.typed.values()) if (!typed.settled) typed.early = true;
+    this.on = on;
+  }
+
+  private async shares(shared: boolean): Promise<void> {
+    await this.ok(["config", "set", "notion.shared", String(shared)]);
+    if (this.answered) await this.nowAsked();
+    this.shared = shared;
+    this.nowOn(this.answered && !shared);
+    note(shared ? "the space was shared" : "the space stopped being shared");
+    this.said.push(shared ? "others can edit the space" : "only the person can edit the space");
   }
 
   private cellOf(page: string, name: string): Cell {

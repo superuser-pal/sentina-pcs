@@ -113,8 +113,8 @@
         },
         {
           "path": "references/weekly-ticks.md",
-          "sha256": "88c5df436436bf8a5207d9be7f7775762621f9a8470246ddb9f4bbafe5a9e75a",
-          "bytes": 13610
+          "sha256": "554b54b27d3900f18958d4f398d4075c6198c14e6c919cc2934790adc5243278",
+          "bytes": 13634
         }
       ]
     },
@@ -126,8 +126,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "aeb020bc626f13297e23d0f9ef15d63842d2d510d6d5829a5024ccfea9ea58b5",
-          "bytes": 24293
+          "sha256": "81bea8cc660d3ebfc7b98ff7078f07e6dbd09d32abdb0bbe77007549e3ee3f40",
+          "bytes": 24323
         },
         {
           "path": "references/apps-es.md",
@@ -479,8 +479,8 @@
         },
         {
           "path": "references/backup.md",
-          "sha256": "7f8a258e16fa2e129771d466668682d6174efd54b86d81f8f8e8d0fa85efe40f",
-          "bytes": 14192
+          "sha256": "8a9304103e146ce4162a52933b2c21559142b055ad2557a4287fe2abc457fb33",
+          "bytes": 14217
         },
         {
           "path": "references/es.md",
@@ -504,8 +504,8 @@
         },
         {
           "path": "references/notion.md",
-          "sha256": "b949f97358385ad1cde132212fef8ab396f7c1f7b94025b3b583597418de5199",
-          "bytes": 17745
+          "sha256": "4b603d646286bee1db6338e56171a8bf55bd3e680e3784be7b32344d112372ce",
+          "bytes": 17787
         },
         {
           "path": "references/own-skills.md",
@@ -524,8 +524,8 @@
         },
         {
           "path": "references/private-copy.md",
-          "sha256": "702653b81b0fc42b1258735adc82a59ca419d3f68998ecd3a614ae072c42ea27",
-          "bytes": 7861
+          "sha256": "a24910ac5afb5e00843718b77977a194e427c5db200a36b6448fa0dbcb510e36",
+          "bytes": 7934
         },
         {
           "path": "references/project.md",
@@ -612,8 +612,8 @@
         },
         {
           "path": "references/your-edits.md",
-          "sha256": "56bf2d4b71bbdfc0084f440890f1827cc1bfb129abf89df906e3b752dccd1666",
-          "bytes": 5249
+          "sha256": "f23ece69b657fe59958e6251f84e5001be1a9c1ee85ad9766f9e65172ab48314",
+          "bytes": 5323
         }
       ]
     },

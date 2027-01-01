@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 
 import { applyNotionCorrection, putFieldValue } from "./apply.ts";
+import type { Brain } from "./brain.ts";
 import type { EditsSwitch } from "./edits-switch.ts";
 import { BrainError } from "./errors.ts";
 import { atomicWriteFile, ensureDirectory } from "./fs-safe.ts";
@@ -19,7 +20,7 @@ import { contextFor, requireSuppressions, restrictionOf } from "./suppressions.t
 import { brainChangedToo, labelOf, sortPlan, type SyncPlan } from "./sync.ts";
 import { neverCompared, nextNumber, noneTakenIn, readTakenIn, serializeTakenIn, TAKEN_IN_PATH, type TakenEntry, withEdits, type EditsFrom, type TakenIn, type TakenLifecycle } from "./taken-in.ts";
 import { withRecordsLock } from "./records-lock.ts";
-import { formatDate } from "./time.ts";
+import { formatDate, formatTimestamp } from "./time.ts";
 import { commitOrFinish } from "./unfinished-take.ts";
 import type { Workspace } from "./workspace.ts";
 import { firstListTexts } from "../text/first-list.ts";
@@ -160,15 +161,21 @@ export async function writeEntry(workspace: Workspace, { edits, lifecycle }: { e
   return reply;
 }
 
-export async function saveEdits(root: string, change: (before: TakenIn) => { queued: readonly string[]; from: EditsFrom | undefined }): Promise<void> {
-  await withRecordsLock(root, TAKEN_IN_PATH, async () => {
+export async function saveEdits(root: string, change: (before: TakenIn) => { queued: readonly string[]; from: EditsFrom | undefined }): Promise<boolean> {
+  return withRecordsLock(root, TAKEN_IN_PATH, async () => {
     const before = readTakenIn(root);
     const { queued, from } = change(before ?? noneTakenIn());
     const content = withEdits(before, queued, from);
-    if (content === null) return;
+    if (content === null) return false;
     await ensureDirectory(root, "_assistant");
     await atomicWriteFile(root, TAKEN_IN_PATH, content);
+    return true;
   });
+}
+
+export async function firstPlanAsksAgain({ root, config }: Pick<Brain, "root" | "config">, held: boolean, holds: boolean, now: Date): Promise<Array<{ path: string; action: string }>> {
+  if (held === holds || !isRecord(config.settings) || config.settings.notion_edits !== true) return [];
+  return await saveEdits(root, () => ({ queued: [], from: holds ? { on: formatTimestamp(now) } : undefined })) ? [{ path: TAKEN_IN_PATH, action: "updated" }] : [];
 }
 
 export async function wereAsked(root: string, proposals: readonly string[]): Promise<void> {

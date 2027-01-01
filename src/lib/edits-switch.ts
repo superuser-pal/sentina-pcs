@@ -7,7 +7,7 @@ export type WhyItAsks = "OFF" | "NOT_ANSWERED" | "SHARED" | "SHARING_UNKNOWN" | 
 export interface EditsSwitch { on: boolean; why: WhyItAsks | null }
 
 const answerOf = ({ config }: Pick<Brain, "config">): unknown => (isRecord(config.settings) ? config.settings.notion_edits : undefined);
-const sharedOf = ({ config }: Pick<Brain, "config">): unknown => (isRecord(config.notion) ? config.notion.shared : undefined);
+export const sharedOf = ({ config }: Pick<Brain, "config">): unknown => (isRecord(config.notion) ? config.notion.shared : undefined);
 
 export async function editsSwitch(brain: Pick<Brain, "root" | "config">): Promise<EditsSwitch> {
   const asks = (why: WhyItAsks): EditsSwitch => ({ on: false, why });

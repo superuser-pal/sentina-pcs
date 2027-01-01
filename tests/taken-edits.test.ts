@@ -438,6 +438,39 @@ test("a new brain takes edits in only once both conditions hold, and its first p
   assert.deepEqual((await session())!.items.map((item: Json) => item.property), ["Summary"]);
 });
 
+for (const lost of ["a shared space", "an answer taken out", "a copy whose check failed"]) test(`a condition lost and back with no sync between starts with a question: ${lost} (cli §5.14.24)`, async (context) => {
+  const { w, session, scheduled, state } = await bench(context);
+  const copy = (...pairs: string[]) => w.ok(["log", "setup", "-", "step=backup", ...pairs]);
+  const lose = () => lost === "a shared space" ? w.ok(["config", "set", "notion.shared", "true"]) : lost === "an answer taken out" ? w.ok(["config", "unset", "notion.shared"]) : copy("result=failed", "reason=remote-public");
+  const back = () => lost === "a copy whose check failed" ? copy("result=done") : w.ok(["config", "set", "notion.shared", "false"]);
+  const files = [{ path: "_assistant/taken-in.json", action: "updated" }];
+  await session();
+  w.types(MARIA, "Role", "Before");
+  await scheduled();
+  assert.equal((await state()).queued.length, 1);
+  w.minute += 1;
+  assert.deepEqual((await lose()).files, files);
+  assert.deepEqual([(await state()).edits_from, (await state()).queued], [undefined, undefined]);
+  w.types(PROJECT, "Summary", "In the gap");
+  assert.deepEqual((await back()).files, files);
+  assert.deepEqual((await state()).edits_from, { on: w.now() });
+  assert.equal((await back()).files, undefined, "the same answer again marks nothing");
+  assert.equal(await session(), null);
+  assert.deepEqual(await properties(w), ["Role", "Summary"]);
+  w.types(MARIA, "Summary", "After");
+  assert.deepEqual((await session())!.items.map(({ property }: Json) => property), ["Summary"]);
+});
+
+test("only I can edit it is kept before any read of Notion, and in a brain that never answered or said no it marks nothing (cli §5.14.24)", async (context) => {
+  const { w, configure } = await bench(context, { on: false });
+  for (const answer of [undefined, false, true]) {
+    await configure(({ notion, settings }) => { delete notion.shared; if (answer === undefined) delete settings.notion_edits; else settings.notion_edits = answer; });
+    const { files } = await w.ok(["config", "set", "notion.shared", "false"]);
+    const { settings, notion } = JSON.parse(await readFile(join(w.dir, "brain.json"), "utf8"));
+    assert.deepEqual([notion.shared, settings.notion_edits, files !== undefined], [false, answer, answer === true]);
+  }
+});
+
 test("what was asked about by any command leaves the queue, and never comes in by itself (cli §5.14.24)", async (context) => {
   const { w, session, scheduled, state } = await bench(context);
   await session();
