@@ -718,7 +718,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] The run is kept before the first PR that changes a skill's description or the block.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-786 · Twelve skills · `in progress`
+### CC-786 · Twelve skills · `done` (#989)
 **Release:** 0.26.0
 **Changelog:** 12 skills instead of 19. The phrases you use stay the same.
 **Live-only:** the phrases of CC-785 on the twelve skills, in both agents ([how](../eval/skills-0.26/README.md#compare-two-packages)), before the merge if the author says yes to its cost; `r-forget-spanish` and the forget scenario: after "forget", the reply says both things of item 140, in both agents and in Spanish; a Word file named in a session, and one in a linked repo, taken in with the real MarkItDown.
