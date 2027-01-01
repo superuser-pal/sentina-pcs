@@ -191,8 +191,8 @@ export const scheduleTexts = texts({
   },
 });
 
-const VERBS = { created: "creates", updated: "replaces", removed: "removes", moved: "moves" } as const;
-const VERBS_ES = { created: "crea", updated: "reemplaza", removed: "quita", moved: "mueve" } as const;
+const VERBS = { created: "creates", updated: "replaces", removed: "removes" } as const;
+const VERBS_ES = { created: "crea", updated: "reemplaza", removed: "quita" } as const;
 
 export const gitTexts = texts({
   command_failed: (command: string) => `git ${command} failed`,

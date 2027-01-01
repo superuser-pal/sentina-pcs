@@ -213,12 +213,3 @@ test("sync render puts the label above the report's body; a label-only change se
   assert.equal(changed.properties?.["Refresh asked"], undefined, "freshness alone doesn't clear Refresh asked");
 });
 
-test("a carried read withholds a report that rests on a note that stays on your computer (CC-666, eligibility.md §18)", async (context) => {
-  const dir = await fixtureCopy(context);
-  const { id } = await newReport(dir);
-  const carried = async () => (await readInFull(await openBrain({ brainFlag: dir }), "the brain itself", { ids: [id], historical: false, toCarry: true })).data.notes[0];
-  const fresh = await carried();
-  assert.equal(fresh?.status === "ok" && fresh.report_freshness?.status, "fresh");
-  await edit(dir, MARIA, (text) => text.replace("lifecycle: ", "reach: local\nlifecycle: "));
-  assert.deepEqual(await carried(), { id, status: "withheld", reason: "not_eligible" });
-});

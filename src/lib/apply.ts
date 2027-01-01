@@ -92,7 +92,7 @@ const ORPHAN_FIXES = ["archive", "publish_again", "trash"];
 const isOrphanFix = (entry: unknown): boolean => isRecord(entry) && Object.keys(entry).length === 1 && ORPHAN_FIXES.some((key) => entry[key] === true);
 const isTrackedFix = (entry: unknown): boolean => isRecord(entry) && ((typeof entry.answer === "string" && Object.keys(entry).length === 1) || (entry.drop === true && Object.keys(entry).length === 1));
 const PAIR_FIELDS = new Set(["decisions", "questions", "decided_in", "raised_in"]);
-const KNOWLEDGE_TYPES = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "concept", "reference", "memory"]);
+const KNOWLEDGE_TYPES = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "reference", "memory"]);
 const REFERENCE_FIELDS = [
   "domain", "area", "areas", "goal", "client", "org", "projects", "people", "attendees", "deciders", "source", "sources",
   "answer", "project", "generated_from", "facts",

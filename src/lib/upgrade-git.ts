@@ -260,7 +260,6 @@ export async function hasIdentity(root: string): Promise<boolean> {
 export interface Footprint {
   files: Map<string, "created" | "updated" | "removed" | "log">;
   folders: Set<string>;
-  moved: Set<string>;
   log: string | null;
 }
 
@@ -286,7 +285,7 @@ export function compareUncommitted(
     if (file?.action === "log") {
       conflict = { reason: "log", affects: [file.path], resolution: say.log(path) };
     } else if (file !== undefined) {
-      conflict = { reason: "changed", affects: [file.path], resolution: say.changed(footprint.moved.has(file.path) ? "moved" : file.action) };
+      conflict = { reason: "changed", affects: [file.path], resolution: say.changed(file.action) };
     } else {
       const colliding = all.filter((other) => key(other).startsWith(`${own}/`) || (own.startsWith(`${key(other)}/`) && footprint.files.has(other))).sort(compare);
       if (colliding.length > 0) {

@@ -28,11 +28,11 @@ test("query returns deterministic ranked candidates, the superseded decision rig
 test("query scores one note as one BM25 document: title and aliases ×3, summary ×2, other frontmatter and the body ×1; up to three snippets", () => {
   const note: Note = {
     id: "con-00000001",
-    type: "concept",
-    path: "knowledge/concepts/auth.md",
+    type: "reference",
+    path: "knowledge/references/auth.md",
     attributes: {
       id: "con-00000001",
-      type: "concept",
+      type: "reference",
       title: "Auth decision",
       aliases: ["Authentication"],
       summary: "Auth summary",
@@ -43,7 +43,7 @@ test("query scores one note as one BM25 document: title and aliases ×3, summary
     raw: "---\nid: con-00000001\n---\nauth one\nauth two\nauth three\nauth four\n",
   };
   const context: QueryContext = { repo: null, project: null, area: null };
-  const [candidate] = rankCandidates([note], ["auth"], new Set(["concept"]), context, (kept) => kept);
+  const [candidate] = rankCandidates([note], ["auth"], new Set(["reference"]), context, (kept) => kept);
   assert.equal(candidate!.score, Math.round(Math.log(1 + 0.5 / 1.5) * 13 * 2.5 / (13 + 1.5) * 10_000) / 10_000);
   assert.equal(candidate!.score, 0.6448);
   assert.equal(candidate!.snippets.length, 3);

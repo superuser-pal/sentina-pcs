@@ -22,7 +22,7 @@ export interface OpenClaim { claim: string; targets: string[]; old: Value[]; new
 export interface Cursor { checked_on: string | null; done_on_date: string[]; open: OpenClaim[] }
 export interface TitleChange { id: string; old: string[]; date: string }
 
-const KNOWLEDGE = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "concept", "reference", "memory"]);
+const KNOWLEDGE = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "reference", "memory"]);
 const NEVER = new Set(["meeting", "decision", "memory"]);
 const WAITING = new Set(["pending", "approved", "edited"]);
 const RULE_WORDS = 3;

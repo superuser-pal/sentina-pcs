@@ -65,7 +65,7 @@ export const statusCommand: Command = {
       if (note.type === "proposal") {
         const status = note.attributes.status;
         if (typeof status === "string" && status in proposalCounts) proposalCounts[status] += 1;
-      } else if (note.type in noteCounts || note.type === "concept") {
+      } else if (note.type in noteCounts) {
         noteCounts[note.type] = (noteCounts[note.type] ?? 0) + 1;
       }
     }

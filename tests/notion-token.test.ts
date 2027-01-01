@@ -412,7 +412,7 @@ test("when Notion can't be reached the token isn't saved, and nothing is asked w
   assert.equal((await cli(w, ["notion", "token", "set"], { store: memory.store, terminal: false, env: away(w) })).json.error.code, "NOT_A_TERMINAL");
   assert.equal((await cli(w, ["notion", "token", "set"], { store: memoryStore(GOOD, { available: false }).store, terminal: true, env: away(w) })).json.error.code, "SECRET_STORE_UNAVAILABLE");
   const config = JSON.parse(before);
-  config.notion.databases = { capture_inbox: "" };
+  config.notion.databases = { inbox: "" };
   await writeFile(join(w.dir, "brain.json"), `${JSON.stringify(config, null, 2)}\n`);
   const unconnected = await set(w, memory.store);
   assert.equal(unconnected.json.error.code, "USAGE");

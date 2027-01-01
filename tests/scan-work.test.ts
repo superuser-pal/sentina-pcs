@@ -17,7 +17,7 @@ import { AREA, PROJECT, put } from "./answers-world.ts";
 import { excludableDecision, SECRET } from "./exclusion-fixture.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { brain, fixtureCopy, withPassages } from "./helpers.ts";
-import { readInFull, findCandidates } from "../src/lib/answers.ts";
+import { checkedKeyLayer } from "../src/lib/answers.ts";
 import { openBrain } from "../src/lib/brain.ts";
 import { speedNotes } from "./speed-notes.ts";
 
@@ -175,25 +175,22 @@ test("a supersession applies on the very next call", async (context) => {
   assert.deepEqual(await remembered(), ["mem-eeee0002"]);
 });
 
-test("a change of reach applies on the very next call, however the mark is written", async (context) => {
+test("a change of reach applies on the very next read, however the mark is written", async (context) => {
   const dir = await fixtureCopy(context);
   const opened = await openBrain({ brainFlag: dir });
-  const id = "dec-eeee0003";
-  const read = async () => (await readInFull(opened, "the brain itself", { ids: [id], historical: false, toCarry: true })).data.notes[0];
-  const candidates = async () => (await findCandidates(opened, "the brain itself", { question: "axolotl price", types: new Set(["decision"]), limit: 5, toCarry: true })).data.candidates;
+  const leaves = async () => JSON.stringify((await checkedKeyLayer(opened, "2026-12-10", { toCarry: true })).data).includes("axolotl");
   const path = join(dir, "knowledge/decisions/axolotl.md");
   await put(dir, "knowledge/decisions/axolotl.md", { id: "dec-eeee0003", type: "decision", title: "The axolotl price", summary: "The axolotl price is 90k.", lifecycle: "reviewed", assessment: "accepted", date: "2026-12-04", area: AREA, projects: [PROJECT], ...dates }, "## Decision\nThe axolotl price is 90k.\n");
   const shared = await readFile(path, "utf8");
   for (const mark of ["reach: local", "reach: \"local\"", "reach: 'local'", "reach: local # only here", "reach: >-\n  local", "\"reach\": local"]) {
-    assert.match(JSON.stringify(await read()), /90k/, `before ${mark}`);
+    assert.equal(await leaves(), true, `before ${mark}`);
     await writeFile(path, shared.replace("lifecycle:", `${mark}\nlifecycle:`));
-    assert.deepEqual(await read(), { id, status: "withheld", reason: "not_eligible" }, mark);
-    assert.doesNotMatch(JSON.stringify(await candidates()), /90k|eeee0003/, mark);
+    assert.equal(await leaves(), false, mark);
     await writeFile(path, shared);
   }
   const marked = shared.replace("lifecycle:", "reach: local\nlifecycle:");
   await writeFile(path, `\ufeff${marked.replaceAll("\n", "\r\n")}`);
-  assert.deepEqual(await read(), { id, status: "withheld", reason: "not_eligible" }, "Windows line endings and a byte order mark");
+  assert.equal(await leaves(), false, "Windows line endings and a byte order mark");
 });
 
 const waitingChange = (id: string, more: Record<string, unknown> = {}) => ({ id, type: "proposal", title: `Change ${id}`, kind: "update_fact", target: PROJECT, field: "budget", after: "95000 EUR", why: "Raised.", source: "mtg-8c4n2p7w", status: "pending", ...dates, ...more });

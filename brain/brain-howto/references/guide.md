@@ -835,11 +835,11 @@ If your agent's Notion connection can't make it, it says so and gives you the st
 
 ## Taking something out of your brain
 
-**An email, a file, a message, an event or a database row:** "take the Acme quote email out of my brain", or "take everything from Slack out of my brain". Your agent names what it found and asks once, because it can't be undone. No answer, report or new pack uses it again, and the next pull doesn't bring it back. Then it asks, in one question, what to do with the notes built on it.
+**An email, a file, a message, an event or a database row:** "take the Acme quote email out of my brain", or "take everything from Slack out of my brain". Your agent names what it found and asks once, because it can't be undone. No answer or report uses it again, and the next pull doesn't bring it back. Then it asks, in one question, what to do with the notes built on it.
 
 **Part of a meeting or a capture:** mark it **Meeting only** in Notion and set the row back to Ready.
 
-**What stays:** the file in your brain's folder, its Git history and your backup; the original in its app; a pack you already uploaded, until you replace it; and a Notion page's history. To take it out everywhere, follow these in order: stop the app ("stop pulling Slack"), take the item out, answer the question about its notes, refresh the reports that used it, then make your packs again and delete the old files in the app.
+**What stays:** the file in your brain's folder, its Git history and your backup; the original in its app; a context pack you uploaded before 0.26.0, until you delete it in the app; and a Notion page's history. To take it out everywhere, follow these in order: stop the app ("stop pulling Slack"), take the item out, answer the question about its notes, refresh the reports that used it, then delete in the app any context pack you uploaded.
 
 ---
 
@@ -898,12 +898,16 @@ You can also use your brain in Notion from the Claude or ChatGPT app, in an ordi
 - **To save something from there,** say "save this for my brain: …". It goes to your Inbox, and your next "catch up" takes it in.
 - **Not tried yet:** nobody has gone through these steps in the two apps, so a menu may have another name.
 
-
 ---
 
 ## The extension and packs from earlier versions
 
-From 0.26.0, use the Notion guide to connect Claude or ChatGPT. Copies you already uploaded stay in the app. Before upgrading, quit the extension and review any captures left in `claude-desktop/` with 0.25.0.
+From 0.26.0, Claude and ChatGPT read your Notion with your guide: see "The text for Claude or ChatGPT" above.
+
+- **The extension:** before you upgrade, say "show my captures" with 0.25.0 and settle what it saved. Then remove it in Claude Desktop, under Settings → Extensions. While a capture waits in the `claude-desktop/` folder, the upgrade stops and changes nothing.
+- **Context packs:** the brain makes no new ones. A pack you uploaded stays in the app, as it was that day, until you delete it there. The files in your brain's `packs/` folder stay too: delete them if you don't want them.
+
+---
 
 ## A note that stays on your computer
 
@@ -914,7 +918,7 @@ From 0.21.0. Say "keep this one on my computer" about a note, such as a salary r
 - **A page already in Notion stays there until you delete it yourself.** The brain stops updating the note's own page, and never deletes or empties it. A brief, a Decision log or a report that names the note keeps it until the next publish. Your agent names these pages, then publishes or asks you first, as you chose in your settings.
 - **Another note can still name its subject in its own words.** If you keep "Close the Lisbon office" here and the minutes of a meeting say "Lisbon closes in May", the minutes are still shared. Your agent can't find those, nor a task made from the note, nor tell what a Document you write in Notion says, and it tells you so. Keep those here too if you want.
 
-**"This must never leave my computer"** is another request, and your brain can't promise it. Before it writes or backs up anything, your agent says so and names the copies that exist: your backup and its history, the pages in Notion that show it, the notes drawn from it, a pack that held it, and the chat itself, which went to the company behind your agent. Then it asks what you want. You can delete the note's own page and a pack you uploaded yourself; the backup keeps its history. Your brain makes no copy of a file outside its folder and your drop folder, as long as you don't show it to your agent. A service such as iCloud or OneDrive may still copy that file.
+**"This must never leave my computer"** is another request, and your brain can't promise it. Before it writes or backs up anything, your agent says so and names the copies that exist: your backup and its history, the pages in Notion that show it, the notes drawn from it, a context pack that held it, and the chat itself, which went to the company behind your agent. Then it asks what you want. You can delete the note's own page and a pack you uploaded yourself; the backup keeps its history. Your brain makes no copy of a file outside its folder and your drop folder, as long as you don't show it to your agent. A service such as iCloud or OneDrive may still copy that file.
 
 - **What goes with it:** a meeting and its transcript, the other versions of a document and its attachments. The notes your agent drew from it don't: it asks you once.
 - **Briefs and the weekly review** leave it out. A report that rests on it stays off Notion, and your agent offers one without it.
@@ -1099,7 +1103,6 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Make the brain always do something your way | "from now on, keep minutes under one page"; "forget that rule" |
 | See what the brain uses about you | "what do you use about me here?" |
 | Drop memories you no longer need | "review my memories"; "review this memory on 1 March" |
-| Read your Notion from ChatGPT or Claude | "give me the text for ChatGPT", "give me the text for Claude" |
 | Use your brain in Notion from the Claude or ChatGPT app, also on your phone | "give me the text for ChatGPT", "give me the text for Claude" |
 | See your key context | "show my key context" |
 | See what waits for you under the prompt, in Claude Code | "show my brain in the status line" |

@@ -3,6 +3,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 
+import { checkedKeyLayer } from "../src/lib/answers.ts";
 import { openBrain } from "../src/lib/brain.ts";
 import { parseFrontmatter, serializeFrontmatter } from "../src/lib/frontmatter.ts";
 import { passageHash } from "../src/lib/selection.ts";
@@ -148,6 +149,16 @@ test("the mark never makes a withheld note readable", async (context) => {
   await mark(dir, path);
   assert.doesNotMatch(JSON.stringify([before, search, await ok(dir, ["query", "--candidates", "quokka"])]), /quokka budget is/i);
   assert.doesNotMatch(JSON.stringify(await ok(dir, ["query", "--read", "dec-bbbb0001"])), /quokka budget is/i);
+});
+
+test("the key layer that leaves the computer leaves it out, and doesn't count it", async (context) => {
+  const { dir } = await kept(context);
+  await put(dir, "memories/2026/12/narwhal.md", { id: "mem-cccc0007", type: "memory", title: "Narwhal rule", summary: "Say narwhal first.", lifecycle: "reviewed", scope: "general", confidence: "verified", origin: "x", sources: ["agent:claude-code/2026-12-01-session"], ...dates, reach: "local" }, "Rule.\n");
+  const opened = await openBrain({ brainFlag: dir });
+  const { data } = await checkedKeyLayer(opened, "2026-12-10", { toCarry: true });
+  silent(data, "the key layer");
+  assert.equal(data.layer.withheld, 0);
+  assert.match(JSON.stringify((await checkedKeyLayer(opened, "2026-12-10")).data), /narwhal/i, "the brain itself still reads it");
 });
 
 test("sync render creates and updates nothing for a local note, and no other page names it", async (context) => {

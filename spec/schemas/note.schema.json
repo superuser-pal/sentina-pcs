@@ -26,7 +26,6 @@
         "meeting",
         "decision",
         "question",
-        "concept",
         "reference",
         "source",
         "view",
@@ -45,7 +44,7 @@
       "$ref": "#/$defs/date"
     },
     "reach": {
-      "description": "local: the note stays off Notion, the local server and the context packs (spec/eligibility.md §18).",
+      "description": "local: the note stays off Notion (spec/eligibility.md §18).",
       "enum": ["local"]
     }
   },
@@ -148,18 +147,6 @@
       },
       "then": {
         "$ref": "#/$defs/question"
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "type": {
-            "const": "concept"
-          }
-        }
-      },
-      "then": {
-        "$ref": "#/$defs/concept"
       }
     },
     {
@@ -910,14 +897,6 @@
           }
         }
       }
-    },
-    "concept": {
-      "description": "Retired in 0.9.1 (decision 0071): a concept is a reference with origin learned; brain upgrade converts it, and lint reports one left behind (concept-retired).",
-      "allOf": [
-        {
-          "$ref": "#/$defs/knowledge"
-        }
-      ]
     },
     "reference": {
       "description": "A Document (decision 0049; a reference note, decision 0045; spec/schema.md §4 reference): a source's whole text, a part the user asked to keep, what the brain learned (origin learned, decision 0071), a page promoted from a decision, or an artifact a connected workflow published (connected-workflows.md §6.3).",

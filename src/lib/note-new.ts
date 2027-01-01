@@ -53,9 +53,9 @@ export interface StagedNotes {
 
 const ITEM_KEYS = ["type", "id", "title", "file_date", "frontmatter", "body"];
 const ENTITY_TYPES = new Set(["person", "org"]);
-const KNOWLEDGE_TYPES = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "concept", "reference", "memory"]);
+const KNOWLEDGE_TYPES = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "reference", "memory"]);
 export const NO_LIFECYCLE_PROPERTY = new Set(["domain", "area", "goal", "project", "org"]);
-const NEW_NOTE_TYPES = new Set([...KNOWLEDGE_TYPES, "source"].filter((type) => type !== "concept"));
+const NEW_NOTE_TYPES = new Set([...KNOWLEDGE_TYPES, "source"]);
 const FORBIDDEN_KEYS = ["id", "type", "title", "created", "updated", "lifecycle"];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const BLANK_LINE_BEFORE_BODY = 1;
@@ -77,9 +77,7 @@ export function checkNoteInput(value: unknown, pointer: string, withId = true, d
     else if (!Array.isArray(value.distinct_from) || value.distinct_from.length === 0 || value.distinct_from.some((id) => typeof id !== "string")) at("distinct_from", staysEnglish("must be a non-empty list of note ids"));
   }
 
-  if (value.type === "concept") {
-    at("type", staysEnglish("concept is retired since 0.9.1: write a reference with origin: learned (decision 0071)"));
-  } else if (typeof value.type !== "string" || !NEW_NOTE_TYPES.has(value.type)) {
+  if (typeof value.type !== "string" || !NEW_NOTE_TYPES.has(value.type)) {
     at("type", staysEnglish(`must be one of ${[...NEW_NOTE_TYPES].join(", ")} (views and proposals have their own commands)`));
   }
   if (typeof value.title !== "string" || value.title === "") at("title", staysEnglish("must be a non-empty string"));

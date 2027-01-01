@@ -25,13 +25,12 @@ export interface SnapshotInputs {
   rows: ReadyRow[];
 }
 
-const READY: Record<ReadyRow["database"], ReadonlySet<unknown>> = { inbox: new Set(["Ready"]), meetings: new Set(["Ready", "Reviewed"]) };
 export const FILE_LINE = new RegExp(`^${readPattern(WHAT_CHANGED.file)}: (.+)$`);
 
 export const isReadyDatabase = (database: string): database is ReadyRow["database"] => database === "inbox" || database === "meetings";
 
 export const isReady = (database: ReadyRow["database"], properties: Record<string, unknown>): boolean =>
-  READY[database].has(properties["Brain Status"]) && !(database === "inbox" && NOT_CAPTURES.has(String(properties.Kind)));
+  properties["Brain Status"] === "Ready" && !(database === "inbox" && NOT_CAPTURES.has(String(properties.Kind)));
 
 const utc = (value: unknown): string | null => typeof value === "string" && !Number.isNaN(Date.parse(value)) ? formatTimestamp(new Date(value)) : null;
 const filled = (value: unknown): boolean => typeof value === "string" && value.trim() !== "";

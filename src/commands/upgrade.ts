@@ -541,7 +541,7 @@ function footprintOf(root: string, written: readonly Change[], log: string | nul
       if (!existsSync(join(root, folder))) folders.add(folder);
     }
   }
-  return { files, folders, moved: new Set(), log };
+  return { files, folders, log };
 }
 
 function withNote(notes: readonly Note[], path: string, text: string | null): Note[] {

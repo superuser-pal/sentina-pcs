@@ -23,7 +23,7 @@ This skill orders the work; the other skills hold the steps: brain-sync (pull an
 |---|---|---|
 | brain-sync references/no-token.md | step 1.1 | `notion_token.path` is `agent` and none of your Notion tools is named `API-…` ("No Notion token", below) |
 | brain-sync "Pull" (with `notion_token.path` `agent` and `API-…` tools, its references/by-hand.md "Pull" too), "Accepted wording" steps 1–3, references/formats.md | step 1.2 | Notion is configured |
-| brain-ingest steps 2–3, references/selection.md §1–§3 | step 1.3 | a meeting is Ready (Reviewed, its name before 0.16.2, counts as Ready: decision 0109), or a Ready Inbox row has subjects and ids or a For the brain toggle |
+| brain-ingest steps 2–3, references/selection.md §1–§3 | step 1.3 | a meeting is Ready, or a Ready Inbox row has subjects and ids or a For the brain toggle |
 | brain-ingest references/minutes.md | step 1.3b, Run step 1c | a New meeting has text on its page, or the drop folder holds a meeting file (its `meetings/` folder, a `.vtt` or `.srt` file) |
 | brain-ingest references/sources.md, the sections for the kinds waiting | steps 1.4–1.7 | an Inbox row is Ready, a file is in the drop folder, or a linked repo has changes |
 | brain-repos "The rollup (tracked-in-repo)" | step 1.7 | Factories is off and a found repo's kit has `tasks.mode` `tracked-in-repo` |

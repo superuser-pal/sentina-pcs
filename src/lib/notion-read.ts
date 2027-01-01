@@ -168,7 +168,7 @@ export function readQueries(request: Pick<ReadRequest, "config" | "properties" |
   }
   for (const query of taskQueries(config, request.catchUp)) out.push({ ...query, asked: properties.tasks ?? [] });
   if (request.ready || request.catchUp) {
-    if (databaseId(config, "meetings") !== "") out.push({ database: "meetings", query: "ready", asked: null, filter: equalsAny("Brain Status", ["Ready", "Reviewed"]) });
+    if (databaseId(config, "meetings") !== "") out.push({ database: "meetings", query: "ready", asked: null, filter: equalsAny("Brain Status", ["Ready"]) });
     if (databaseId(config, "inbox") !== "") out.push({ database: "inbox", query: "ready", asked: null, filter: equalsAny("Brain Status", ["Ready"]) });
   }
   return out;

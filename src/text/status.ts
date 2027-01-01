@@ -477,7 +477,7 @@ export const freshnessTexts = texts({
   unknown: "Can't tell; refresh to track.",
   types: {
     domain: "domain", area: "area", project: "project", person: "person", org: "org", meeting: "meeting", decision: "decision",
-    question: "question", source: "source", goal: "goal", reference: "reference", concept: "concept",
+    question: "question", source: "source", goal: "goal", reference: "reference",
   },
   groups: { facts: "has changed facts", timeline: "has a changed timeline", version: "has a newer source version or other cited passages" },
   changed_supersession: "has a changed supersession",
@@ -488,7 +488,7 @@ export const freshnessTexts = texts({
   unknown: "No se sabe si está al día; actualiza el reporte para saberlo.",
   types: {
     domain: "dominio", area: "área", project: "proyecto", person: "persona", org: "organización", meeting: "reunión", decision: "decisión",
-    question: "pregunta", source: "fuente", goal: "objetivo", reference: "documento", concept: "concepto",
+    question: "pregunta", source: "fuente", goal: "objetivo", reference: "documento",
   },
   groups: { facts: "tiene cambios en sus datos", timeline: "tiene cambios en su cronología", version: "tiene una versión más nueva u otros pasajes citados" },
   changed_supersession: "tiene cambios en lo que la reemplaza",

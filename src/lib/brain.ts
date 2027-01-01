@@ -63,5 +63,4 @@ function requireSupportedVersion(root: string, config: Record<string, unknown>):
       throw new BrainError("BRAIN_VERSION_UNSUPPORTED", message, { installed_by: installed, first_supported: "0.25.0" });
     }
   }
-
 }

@@ -52,9 +52,4 @@ export function atClock(when: Date | Moment): string {
   return `${at} ${clock(when)}`;
 }
 
-export function monthRead(name: string): number | undefined {
-  const key = wordRead(MONTHS, name);
-  return key === undefined ? undefined : Object.keys(MONTHS).indexOf(key) + 1;
-}
-
 export const DAY_MONTH = `\\d{1,2} ${readPattern(...MONTH_WORDS)}`;

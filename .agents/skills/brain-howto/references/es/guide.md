@@ -835,11 +835,11 @@ Si la conexión de tu agente con Notion no puede crearla, lo dice y te da los pa
 
 ## Sacar algo de tu cerebro
 
-**Un correo, un archivo, un mensaje, un evento o una fila de una base de datos:** «saca de mi cerebro el correo del presupuesto de Acme», o «saca de mi cerebro todo lo de Slack». Tu agente nombra lo que encontró y pregunta una vez, porque no se puede deshacer. Ninguna respuesta, reporte o paquete nuevo lo usa otra vez, y no vuelve la próxima vez que traes cosas. Después pregunta, en una sola pregunta, qué hacer con las notas que se apoyan en ello.
+**Un correo, un archivo, un mensaje, un evento o una fila de una base de datos:** «saca de mi cerebro el correo del presupuesto de Acme», o «saca de mi cerebro todo lo de Slack». Tu agente nombra lo que encontró y pregunta una vez, porque no se puede deshacer. Ninguna respuesta ni reporte lo usa otra vez, y no vuelve la próxima vez que traes cosas. Después pregunta, en una sola pregunta, qué hacer con las notas que se apoyan en ello.
 
 **Una parte de una reunión o de una captura:** márcala como **Solo la reunión** en Notion y vuelve a poner la fila en Listo.
 
-**Lo que se queda:** el archivo en la carpeta de tu cerebro, su historial de Git y tu copia de seguridad; el original en su aplicación; un paquete que ya subiste, hasta que lo reemplaces; y el historial de una página de Notion. Para sacarlo de todas partes, haz esto en orden: deja de traer cosas de la aplicación («deja de traer Slack»), saca el elemento, responde a la pregunta sobre sus notas, actualiza los reportes que lo usaron, y después haz otra vez tus paquetes y borra los archivos anteriores en la aplicación.
+**Lo que se queda:** el archivo en la carpeta de tu cerebro, su historial de Git y tu copia de seguridad; el original en su aplicación; un paquete de contexto que subiste antes de la 0.26.0, hasta que lo borres en la aplicación; y el historial de una página de Notion. Para sacarlo de todas partes, haz esto en orden: deja de traer cosas de la aplicación («deja de traer Slack»), saca el elemento, responde a la pregunta sobre sus notas, actualiza los reportes que lo usaron, y después borra en la aplicación cualquier paquete de contexto que hayas subido.
 
 ---
 
@@ -898,12 +898,16 @@ También puedes usar tu cerebro en Notion desde la aplicación de Claude o de Ch
 - **Para guardar algo desde ahí,** di «guarda esto para mi cerebro: …». Va a tu Bandeja de entrada, y tu próximo «ponte al día» lo procesa.
 - **Sin probar todavía:** nadie ha hecho estos pasos en las dos aplicaciones, así que algún menú puede tener otro nombre.
 
-
 ---
 
 ## La extensión y los paquetes de versiones anteriores
 
-Desde la 0.26.0, usa la guía de Notion para conectar Claude o ChatGPT. Las copias que ya subiste siguen en la aplicación. Antes de actualizar, cierra la extensión y revisa, con la 0.25.0, las capturas que queden en la carpeta `claude-desktop/`.
+Desde la 0.26.0, Claude y ChatGPT leen tu Notion con tu guía: está en «El texto para Claude o ChatGPT», más arriba.
+
+- **La extensión:** antes de actualizar, di «muestra mis capturas» con la 0.25.0 y decide qué hacer con lo que guardó. Después quítala en Claude Desktop, en Ajustes → Extensiones. Mientras una captura espere en la carpeta `claude-desktop/`, la actualización se detiene y no cambia nada.
+- **Los paquetes de contexto:** el cerebro ya no los hace. Un paquete que subiste sigue en la aplicación, como estaba ese día, hasta que lo borres ahí. Los archivos de la carpeta `packs/` de tu cerebro también se quedan: bórralos si no los quieres.
+
+---
 
 ## Una nota que se queda en tu equipo
 
@@ -914,7 +918,7 @@ Desde la versión 0.21.0. Di «deja esta nota en mi equipo» de una nota, como u
 - **Una página que ya está en Notion se queda ahí hasta que la borres tú.** El cerebro deja de actualizar la página propia de la nota, y nunca la borra ni la vacía. Un resumen, un Registro de decisiones o un reporte que nombra la nota la conserva hasta la próxima vez que se publique. Tu agente nombra esas páginas y después publica o te pregunta antes, según lo que elegiste en tus ajustes.
 - **Otra nota puede seguir nombrando el tema con sus propias palabras.** Si dejas aquí «Cerrar la oficina de Lisboa» y las notas de una reunión dicen «Lisboa cierra en mayo», esas notas de reunión se siguen compartiendo. Tu agente no puede encontrarlas, ni una tarea hecha a partir de la nota, ni saber qué dice un Documento que escribes en Notion, y te lo dice. Déjalas aquí también, si quieres.
 
-**«Que esto nunca salga de mi equipo»** es otra petición, y tu cerebro no puede prometer eso. Antes de escribir algo o de hacer la copia de seguridad, tu agente te lo dice y nombra las copias que existen: tu copia de seguridad y su historial, las páginas de Notion que la muestran, las notas que salieron de ella, un paquete que la incluyó y el propio chat, que pasó por la empresa de tu agente. Después te pregunta qué quieres hacer. La página propia de la nota y un paquete que subiste los puedes borrar tú; la copia de seguridad conserva su historial. Tu cerebro no hace ninguna copia de un archivo que está fuera de su carpeta y de la carpeta para tus archivos, siempre que no se lo muestres a tu agente. Un servicio como iCloud u OneDrive sí puede copiar ese archivo.
+**«Que esto nunca salga de mi equipo»** es otra petición, y tu cerebro no puede prometer eso. Antes de escribir algo o de hacer la copia de seguridad, tu agente te lo dice y nombra las copias que existen: tu copia de seguridad y su historial, las páginas de Notion que la muestran, las notas que salieron de ella, un paquete de contexto que la incluyó y el propio chat, que pasó por la empresa de tu agente. Después te pregunta qué quieres hacer. La página propia de la nota y un paquete que subiste los puedes borrar tú; la copia de seguridad conserva su historial. Tu cerebro no hace ninguna copia de un archivo que está fuera de su carpeta y de la carpeta para tus archivos, siempre que no se lo muestres a tu agente. Un servicio como iCloud u OneDrive sí puede copiar ese archivo.
 
 - **Lo que va con ella:** una reunión y su transcripción, las otras versiones de un documento y sus archivos adjuntos. Las notas que tu agente sacó de ella no van: te lo pregunta una vez.
 - **Los resúmenes y la revisión semanal** la dejan fuera. Un reporte que se apoya en ella no sale a Notion, y tu agente te ofrece uno sin ella.
@@ -1099,7 +1103,6 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Que el cerebro haga siempre algo a tu manera | «a partir de ahora, que las notas de reunión no pasen de una página»; «olvida esa regla» |
 | Ver qué usa el cerebro sobre ti | «¿qué usas sobre mí aquí?» |
 | Retirar memorias que ya no necesitas | «revisa mis memorias»; «revisa esta memoria el 1 de marzo» |
-| Consultar tu Notion desde ChatGPT o Claude | «dame el texto para ChatGPT», «dame el texto para Claude» |
 | Usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, también en el teléfono | «dame el texto para ChatGPT», «dame el texto para Claude» |
 | Ver lo esencial | «muestra lo esencial» |
 | Ver debajo del prompt lo que te espera, en Claude Code | «muestra mi cerebro en la línea de estado» |

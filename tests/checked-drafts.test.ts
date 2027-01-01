@@ -39,7 +39,7 @@ async function edit(dir: string, path: string, change: (text: string) => string)
 
 async function draft(dir: string, path: string, id: string, frontmatter: string, body: string): Promise<void> {
   await mkdir(join(dir, path, ".."), { recursive: true });
-  await writeFile(join(dir, path), `---\nid: ${id}\ntype: concept\ntitle: ${id}\nsummary: A synthetic draft.\nlifecycle: draft\n${frontmatter}created: 2026-12-03\nupdated: 2026-12-03\n---\n\n${body}\n`);
+  await writeFile(join(dir, path), `---\nid: ${id}\ntype: reference\norigin: learned\ntitle: ${id}\nsummary: A synthetic draft.\nlifecycle: draft\n${frontmatter}created: 2026-12-03\nupdated: 2026-12-03\n---\n\n${body}\n`);
 }
 
 test("mark-checked records a draft's mark in the weekly state, bound to its file and evidence, and checked reads it (upkeep §2)", async (context) => {
@@ -61,35 +61,35 @@ test("mark-checked records a draft's mark in the weekly state, bound to its file
 
 test("the mark goes when the note changes, when it is reviewed, and when its source has a newer version; the next mark-checked drops it", async (context) => {
   const dir = await fixtureCopy(context);
-  await draft(dir, "knowledge/concepts/auth-move.md", "con-4m8q2x7c", "sources: [src-7w3c9k5m]\n", "Switch auth from Firebase to Supabase.");
-  await mark(dir, ["per-9t2c6m4a", "con-1s6t8e2b", "con-4m8q2x7c"]);
+  await draft(dir, "knowledge/references/auth-move.md", "ref-4m8q2x7c", "sources: [src-7w3c9k5m]\n", "Switch auth from Firebase to Supabase.");
+  await mark(dir, ["per-9t2c6m4a", "con-1s6t8e2b", "ref-4m8q2x7c"]);
   await edit(dir, CARLOS, (text) => text.replace("Owns the auth migration plan", "Owns the auth plan"));
   await approveNote(dir, RLS);
   const source = await readFile(join(dir, "sources/notion/2026-12-03-acme-sync-notion-minutes.md"), "utf8");
   await writeFile(join(dir, "sources/notion/2026-12-04-acme-sync-notion-minutes-v2.md"), source.replace("id: src-7w3c9k5m", "id: src-9q4m2k7x\nreplaces: src-7w3c9k5m"));
   assert.deepEqual(await checked(dir), { checked: [], lost: [
     { id: "con-1s6t8e2b", reason: "NOT_A_DRAFT" },
-    { id: "con-4m8q2x7c", reason: "EVIDENCE_CHANGED" },
     { id: "per-9t2c6m4a", reason: "CHANGED" },
+    { id: "ref-4m8q2x7c", reason: "EVIDENCE_CHANGED" },
   ] });
   const again = await mark(dir, ["per-9t2c6m4a"]);
   assert.deepEqual(again.marked, ["per-9t2c6m4a"]);
-  assert.deepEqual(again.dropped, [{ id: "con-1s6t8e2b", reason: "NOT_A_DRAFT" }, { id: "con-4m8q2x7c", reason: "EVIDENCE_CHANGED" }]);
+  assert.deepEqual(again.dropped, [{ id: "con-1s6t8e2b", reason: "NOT_A_DRAFT" }, { id: "ref-4m8q2x7c", reason: "EVIDENCE_CHANGED" }]);
   const state = JSON.parse(await readFile(join(dir, STATE), "utf8"));
   assert.deepEqual(Object.keys(state.checked), ["per-9t2c6m4a"]);
 });
 
 test("mark-checked refuses an unknown id, a note that isn't a draft, a draft with no evidence and one with a citation finding, and marks the rest", async (context) => {
   const dir = await fixtureCopy(context);
-  await draft(dir, "knowledge/concepts/bare.md", "con-2b6n8v4c", "", "Nothing cites anything here.");
-  await draft(dir, "knowledge/concepts/misquoted.md", "con-7h3k9m2q", "sources: [src-7w3c9k5m]\n", "The sync said “we ship the mobile app next Friday afternoon” to everyone.");
-  const data = await mark(dir, ["dec-zzzzzzzz", "prj-9x4t1b7e", "con-2b6n8v4c", "con-7h3k9m2q", "per-9t2c6m4a"]);
+  await draft(dir, "knowledge/references/bare.md", "ref-2b6n8v4c", "", "Nothing cites anything here.");
+  await draft(dir, "knowledge/references/misquoted.md", "ref-7h3k9m2q", "sources: [src-7w3c9k5m]\n", "The sync said “we ship the mobile app next Friday afternoon” to everyone.");
+  const data = await mark(dir, ["dec-zzzzzzzz", "prj-9x4t1b7e", "ref-2b6n8v4c", "ref-7h3k9m2q", "per-9t2c6m4a"]);
   assert.deepEqual(data.marked, ["per-9t2c6m4a"]);
   assert.deepEqual(data.refused, [
     { id: "dec-zzzzzzzz", reason: "UNKNOWN_ID" },
     { id: "prj-9x4t1b7e", reason: "NOT_A_DRAFT" },
-    { id: "con-2b6n8v4c", reason: "NO_EVIDENCE" },
-    { id: "con-7h3k9m2q", reason: "CITATION_FINDING" },
+    { id: "ref-2b6n8v4c", reason: "NO_EVIDENCE" },
+    { id: "ref-7h3k9m2q", reason: "CITATION_FINDING" },
   ]);
   const repeated = await run(dir, ["weekly", "mark-checked"], { drafts: ["per-9t2c6m4a", "per-9t2c6m4a"] });
   assert.equal(repeated.json.error.code, "INPUT_INVALID");

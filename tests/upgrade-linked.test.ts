@@ -105,6 +105,33 @@ test("a brain with no linked projects reports none, and still ends with the fres
   assert.equal(run.code, 0);
 });
 
+test("a folder that is gone and blocks that are damaged or doubled are unfinished and untouched, a dry run writes in no project, and a second upgrade finds nothing to do", async (context) => {
+  const { dir, home, repo } = await linkedBrain(context, ["gone", "damaged", "doubled", "stale"]);
+  const agents = (name: string) => join(repo(name), "AGENTS.md");
+  await rm(repo("gone"), { recursive: true });
+  const block = blockOf(await text(agents("damaged")))!;
+  await writeFile(agents("damaged"), block.slice(0, block.lastIndexOf("<!--")));
+  await writeFile(agents("doubled"), `${block}\n\n${block}\n`);
+  await writeFile(agents("stale"), (await text(agents("stale"))).replace("--historical", "--old-flag"));
+  const names = ["damaged", "doubled", "stale"];
+  const digests = () => Promise.all(names.map((name) => treeDigest(repo(name))));
+  const before = await digests();
+  const states = (projects: ReadonlyMap<string, { state: string; reason: string | null }>) => [...projects.entries()].map(([name, project]) => [name, project.state, project.reason]);
+  const unfinished = [["gone", "unfinished", "path_missing"], ["damaged", "unfinished", "block_damaged"], ["doubled", "unfinished", "conflicting_copies"]];
+
+  const dry = await upgradeIn(dir, home, "--dry-run");
+  assert.deepEqual(states(dry.projects).slice(0, 3), unfinished);
+  assert.deepEqual(await digests(), before);
+
+  const first = await upgradeIn(dir, home);
+  assert.deepEqual(states(first.projects), [...unfinished, ["stale", "upgraded", null]]);
+  const after = await digests();
+  assert.deepEqual(after.slice(0, 2), before.slice(0, 2));
+  const second = await upgradeIn(dir, home);
+  assert.deepEqual(states(second.projects), [...unfinished, ["stale", "unchanged", null]]);
+  assert.deepEqual(await digests(), after);
+});
+
 test("a project whose write fails is unfinished, with every file it had written restored", { skip: process.platform === "win32" ? "the test makes a folder read-only with chmod, which Windows ignores, so the write it expects to fail succeeds" : false }, async (context) => {
   const { dir, home, repo } = await linkedBrain(context, ["locked"]);
   const agents = join(repo("locked"), "AGENTS.md");

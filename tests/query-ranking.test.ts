@@ -7,13 +7,13 @@ import { queryTerms, rankCandidates, type QueryCandidate, type QueryContext } fr
 import type { Note } from "../src/lib/notes.ts";
 
 const NONE: QueryContext = { repo: null, project: null, area: null };
-const CONCEPT = new Set(["concept"]);
+const REFERENCE = new Set(["reference"]);
 
 function note(id: string, attributes: Record<string, unknown>, body = ""): Note {
-  return { id, type: "concept", path: `knowledge/concepts/${id}.md`, attributes, body, raw: `---\n---\n${body}` };
+  return { id, type: "reference", path: `knowledge/references/${id}.md`, attributes, body, raw: `---\n---\n${body}` };
 }
 
-const rank = (notes: Note[], query: string, context = NONE): QueryCandidate[] => rankCandidates(notes, queryTerms(query), CONCEPT, context, (candidate) => candidate);
+const rank = (notes: Note[], query: string, context = NONE): QueryCandidate[] => rankCandidates(notes, queryTerms(query), REFERENCE, context, (candidate) => candidate);
 const ids = (candidates: QueryCandidate[]): string[] => candidates.map((candidate) => candidate.id);
 const round4 = (value: number): number => Math.round(value * 10_000) / 10_000;
 const weight = (n: number, df: number, f: number, length: number, avgdl: number): number =>
@@ -89,7 +89,7 @@ test("ties break by updated, newest first, then by id", () => {
 
 test("restricted evidence is applied first: a left-out note is no document, so N and df leave it out", () => {
   const notes = [note("con-a", { title: "Auth" }), note("con-b", { title: "Auth" }), note("con-c", { title: "Billing" })];
-  const filtered = rankCandidates(notes, ["auth"], CONCEPT, NONE, (candidate) => (candidate.id === "con-b" ? null : candidate));
+  const filtered = rankCandidates(notes, ["auth"], REFERENCE, NONE, (candidate) => (candidate.id === "con-b" ? null : candidate));
   assert.deepEqual(filtered, rank([notes[0]!, notes[2]!], "auth"));
 });
 

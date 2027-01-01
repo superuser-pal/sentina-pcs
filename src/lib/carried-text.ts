@@ -36,7 +36,7 @@ export function carriedText(root: string, paths: readonly string[], keptOut: rea
   return (text, fromPath) => lines(oneLine(text).replace(new RegExp(`\\s*(?:${PASSAGE_REF.source})`, "g"), ""), fromPath);
 }
 
-export function carriedLines(root: string, paths: readonly string[], keptOut: readonly string[], names: readonly string[] = []): CarriedText {
+function carriedLines(root: string, paths: readonly string[], keptOut: readonly string[], names: readonly string[] = []): CarriedText {
   const splitNames = splitNamesPattern(names);
   const known = new Set([...paths, ...keptOut].map(folded));
   const hidden = new Set(keptOut.map(folded));
