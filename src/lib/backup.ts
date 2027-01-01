@@ -99,13 +99,13 @@ export async function recordFailedPush(root: string, now: Date, error: unknown):
 export interface BackupResult { state: "done" | "remind" | "failed"; reason: string | null }
 
 export async function backUp(root: string, push: "auto" | "remind", now: Date): Promise<BackupResult> {
+  const noCopy = await noCopyReason(root);
+  if (noCopy !== null) return { state: "failed", reason: noCopy };
   if (push === "remind") return { state: "remind", reason: null };
   const failed = (reason: string): BackupResult => ({ state: "failed", reason: saidPushReason(reason) });
   const { branch } = await branchCheck(root);
   if (branch !== null && !branch.on_working) return failed(RECORDED.off_branch);
-  if (await gitOut(root, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]) === null) {
-    return { state: "failed", reason: await noCopyReason(root) ?? saidPushReason(RECORDED.unknown) };
-  }
+  if (await gitOut(root, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]) === null) return failed(RECORDED.unknown);
   try {
     await exec("git", ["push"], { cwd: root });
   } catch (error) {

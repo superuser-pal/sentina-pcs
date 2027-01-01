@@ -9,7 +9,6 @@ import { promisify } from "node:util";
 
 import { backUp } from "../src/lib/backup.ts";
 import { installSecretScanHook } from "../src/lib/secret-scan.ts";
-import { runScheduleTest } from "../src/lib/schedule-test.ts";
 import { addGithubCopy, GITHUB_ADDRESS } from "./github-copy.ts";
 import { brain, initCopy } from "./helpers.ts";
 
@@ -193,8 +192,4 @@ test("the copy made later holds the whole history, and the line ends (0197 §4)"
   assert.match(await history(folder), /the start$/);
   const { copy, ahead } = (await read(made)).backup;
   assert.deepEqual([copy, ahead], [{ works: true, why: null, reason: null }, 0]);
-});
-
-test("a schedule's test with no copy by choice has no backup to reach, and says nothing of it (cli/schedule.md §5.21.12)", () => {
-  assert.equal(typeof runScheduleTest, "function");
 });
