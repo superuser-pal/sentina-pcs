@@ -247,6 +247,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-812 | The last sentences that are untrue without a Notion token | `src/commands/sync.ts`, `src/lib/{sync,notion-write,setup}.ts`, `src/text/table.ts`, `spec/cli/{sync-render,sync-publish,notion-token}.md`, `spec/setup.md`, `brain/{brain-setup,brain-sync,brain-query,brain-apply,brain-ingest}/`, one or two lines in four other skills | after CC-805, CC-767 and CC-782; before CC-786 |
 | CC-813 | Cancelled checks stay cancelled, and the last wave's lessons | `scripts/{rerun-macos,touched,release,common}.mjs`, `.claude/agents/{builder,pr-reviewer}.md`, `docs/releasing.md`, [0200](../decisions/0200-a-run-you-cancel-stays-cancelled-and-a-stack-may-land-through-its-top-pr.md), tests | now |
 | CC-814 | What a person reads is true before the first candidate (#951, items 6, 33, 34, 52 and 55) | `spec/cli/{database,notion-token,sync-added-text,sync-plan,sync-apply}.md`, `spec/capture-and-review.md` §14.11, `src/commands/{notion,database,sync}.ts`, `src/lib/{added-text,sync-apply,sync-pull,taken-edits}.ts`, `brain/{brain-query,brain-sync}/`, tests | after CC-811; before the first candidate |
+| CC-815 | Migration 0036 says who does each step, and what to do when something is missing | `notion/migrations/{0036-…,README}.md`, `spec/cli/migration.md`, tests | after CC-781; before the migration is applied anywhere |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -1094,6 +1095,19 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] With a value withheld: a note changed after the plan makes it `PLAN_STALE`; a run cut at any write and run again leaves one proposal, or one taken edit, for each edit, or leaves it to the next pull (`BASELINE_CHANGED`), never two and never a changed note's value; a plan that holds `before`, as the version before made it, is applied or refused as before.
 - [ ] A source made from text the user added, whose run was cut before its parts were asked, is named by the next `brain sync added` until a note cites it or its taking in is logged.
 - [ ] After a no to "can anyone else edit your Notion", the person reads that changes can come in without asking only when something on that computer reads Notion, and reads that the first read, more than five at once and anything taken away are still asked about, in English and Spanish.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-815 · Migration 0036 says who does each step, and what to do when something is missing · `done` (#988)
+**Release:** 0.26.0
+**Changelog:** The update of your Notion says at each step whether your agent does it or only you can, and what happens when your space doesn't have what the step names.
+**Output:** what a close reading of migration 0036 found before anyone applied it. Each part says who does each step: deleting a tab or a view is always the person's, as the skill already has it. Each says what it does when a tab, a view, a template, a field or a page isn't there, or when one that an earlier migration took away still is. Parts G and H say where the parts are listed that they ask for their own yes. The default of Status is compared with what the API gave before, which may be none. Text only: no part, step, field or option is added. The skill's own words are CC-786's.
+**Acceptance:**
+- [ ] No text of the migration lets an agent delete a tab or a view, and part D lists, step by step, what an agent does and what only the person does.
+- [ ] With no tab For the brain, the person is asked once, and the tab For AI is made or left out. The same rule covers the other tabs, and the ones migration 0033 took away.
+- [ ] Parts A to H each say what they do when what they name isn't there.
+- [ ] The list of parts says that G and H need a yes of their own, and that the migration is whole without them.
+- [ ] Verify accepts the default the API gave before, none included, and the person checks the status a new task gets.
+- [ ] A step by hand that nothing waits for can be closed as left, with no undo, and the migration ends. A step of part D run again adds no view twice, and its undo takes out only what it added.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ## 0.26.x — The clean-up

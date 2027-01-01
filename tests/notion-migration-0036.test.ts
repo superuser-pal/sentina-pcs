@@ -55,7 +55,7 @@ test("the status step sends every option with its id and group, takes the group'
   assert.match(step, /\*\*An option left out of the list is deleted,\*\*/);
   assert.match(step, /The group's name is the one the database gives for Doing's group, never one you type/);
   assert.match(step, /\{ "name": "To review", "color": "yellow", "group": "<Doing's group>" \}/);
-  assert.match(step, /the default is To Do \(the one A1 kept\)/);
+  assert.match(step, /the default is the one A1 kept, and `null` if it was `null`/);
   const byHand = between(step, "**By hand:**", "**What is known:**");
   for (const name of [...names(property("tasks", "status").options!.find((option) => option.key === "to_review")!), "En curso"]) assert.ok(byHand.includes(`**${name}**`), name);
 });
@@ -342,7 +342,7 @@ test("part D makes each view in its new place before the old tab goes, asks once
   const retired = [...new Set(notionManifest().pages.filter((page) => page.retired === undefined && page.key !== "home").flatMap((page) => page.views.filter((view) => view.retired === "0.26.0").map((view) => `${page.key}.${view.key.split(".")[0]}`)))];
   assert.deepEqual([...d1.matchAll(/`(\w+_space\.\w+)`/g)].map(([, tab]) => tab).sort(), retired.sort());
   assert.match(d1, /\*\*A tab that leaves but holds something of yours stays, whole, until you say otherwise;\*\*/);
-  for (const [step, made, gone] of [["D2", "add two linked views", "Then delete the tabs **No date** and **Someday**"], ["D3", "add a linked view", "Then delete the tab **Ready**"]] as const) {
+  for (const [step, made, gone] of [["D2", "add two linked views", "Then **you delete** the tabs **No date** and **Someday**"], ["D3", "add a linked view", "Then **you delete** the tab **Ready**"]] as const) {
     const text = part.slice(part.indexOf(`### ${step} · `));
     assert.ok(text.indexOf(made) >= 0 && text.indexOf(made) < text.indexOf(gone), step);
   }
@@ -365,14 +365,100 @@ test("a tab of ours goes only when all four conditions hold, and stays when a ro
   const part = await partD();
   const [, conditions] = /A leaving tab or view is deleted only when all four hold: ([^\n]+)\n/.exec(part) ?? assert.fail("the four conditions");
   assert.deepEqual(conditions!.split("; "), [
-    "D1's list named it and you said yes to that list", "it holds nothing of yours", "the view that replaces it shows the rows D1 counted",
+    "D1's list named it and you said yes to that list", "it holds nothing of yours", "the rows D1 counted in it are in the view that replaces it, or, where none does, in the places this part names for them",
     "and what is deleted is a linked view, never a database.",
   ]);
   const d3 = between(part, "### D3 · ", "### D4 · ");
-  assert.match(d3, /A calendar you filtered may leave some out: then Upcoming stays, and the agent names them\. Otherwise delete \*\*Upcoming\*\*/);
+  assert.match(d3, /A calendar you filtered may leave some out: then Upcoming stays, and the agent names them\. Otherwise \*\*you delete\*\* \*\*Upcoming\*\*/);
   const d4 = between(part, "### D4 · ", "### D5 · ");
-  assert.match(d4, /\*\*Active\*\* shows every project that \*\*By area\*\* and \*\*Gone quiet\*\* show, those with no area too\. A filter of yours may leave some out: name them, and those tabs stay\. Otherwise delete the two tabs/);
-  assert.match(d4, /It doesn't [^:]*: \*\*Key results\*\* and \*\*Projects by goal\*\* stay, and the agent says so\. A key result with no goal, which only the tab shows, is named: give it a goal first, or keep the tab\. Otherwise delete the two tabs/);
+  assert.match(d4, /\*\*Active\*\* shows every project that \*\*By area\*\* and \*\*Gone quiet\*\* show, those with no area too\. A filter of yours may leave some out: name them, and those tabs stay\. Otherwise \*\*you delete\*\* the two tabs/);
+  assert.match(d4, /It doesn't [^:]*: \*\*Key results\*\* and \*\*Projects by goal\*\* stay, and the agent says so\. A key result with no goal, which only the tab shows, is named: give it a goal first, or keep the tab\. Otherwise \*\*you delete\*\* the two tabs/);
+});
+
+test("only the person deletes a tab or a view: part D says who does each step, and no line gives the agent a deletion", async () => {
+  const part = await partD();
+  const rows = tableRows(between(part, "**Who does it.**", "With no such connection")).map(Object.values);
+  const who = new Map(rows.map(([step, agent, person]) => [step!, { agent: agent!, person: person! }]));
+  assert.deepEqual([...who.keys()].flatMap((steps) => steps.split(", ")).filter((step) => /^D\d$/.test(step)), ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"]);
+  for (const { agent } of who.values()) assert.doesNotMatch(agent, /delet/);
+  const leaving = ["No date", "Someday", "Ready", "Upcoming", "By area", "Gone quiet", "Key results", "Projects by goal"];
+  const deleted = [...who.values()].map(({ person }) => person).join("; ");
+  for (const tab of leaving) assert.ok(deleted.includes(tab), tab);
+  const steps = part.slice(part.indexOf("### D1 · "));
+  for (const line of steps.split("\n").filter((each) => /\bdelete\b/i.test(each))) assert.match(line, /you delete|Never delete|delete a row/i, line);
+  const migration = await read(MIGRATION);
+  assert.match(between(migration, "- **always you,**", "**When something isn't there.**"), /deleting a tab or a view .*the agent never confirms that call/);
+  assert.match(await read("brain/brain-connect-notion/references/menu.md"), /Never confirm a call that would delete content/);
+});
+
+test("each part says what it does when what it names isn't there, and a missing tab is offered once, in D1's list", async () => {
+  const migration = await read(MIGRATION);
+  const parts = tableRows(between(migration, "**When something isn't there.**", "**A step you leave as it is.**")).map((row) => row.Part!);
+  assert.deepEqual(parts.filter((name) => /^[A-H](, [A-H])?$/.test(name)), ["A", "B", "C", "D", "E", "G, H"]);
+  const part = await partD();
+  const missing = between(part, "**When a tab isn't there, or an old one is.**", "**The rule of every step");
+  for (const tab of ["For the brain", "Tasks · **Questions** and **Risks**: Today, Next and Waiting", "Projects · **Factories**: the database Factories in Brain Data", "Knowledge · **Inbox**: Came in, once D5 has made it", "a row that none of them shows is named, and the tab stays"]) assert.ok(missing.includes(tab), tab);
+  const earlier = between(await read("notion/migrations/0033-sort-home-on-the-top-page-the-areas-buttons-and-no-example-rows.md"), "### A4 · ", "\n### ");
+  for (const tab of ["Questions", "Risks", "Factories", "Inbox"]) assert.match(earlier, new RegExp(`\\*\\*${tab}\\*\\*`));
+  assert.match(between(part, "### D1 · ", "### D2 · "), /the tabs that aren't there and could be made/);
+  const d2 = between(part, "### D2 · ", "### D3 · ");
+  assert.match(d2, /\*\*There is no tab For the brain:\*\* with your yes in D1, add \*\*For AI\*\*.*Who does it is AI, and Status is To Do or Doing.*You said no: go on without it/);
+  assert.match(between(migration, "### A4 · ", "### A5 · "), /\*\*A page or a template with no such view\*\* .* is skipped, and named/);
+});
+
+test("an undo of part D puts the old tabs back first, then takes out the views its step added, and only those", async () => {
+  const part = await partD();
+  const added = { D2: ["What has no date?", "What could I do someday?", "For AI"], D3: ["What's waiting for the catch-up?"], D5: ["Came in", "What are my favorites?"] };
+  const undoOf = (step: string) => /\*\*Undo:\*\* ([^\n]+)/.exec(part.slice(part.indexOf(`### ${step} · `)))![1]!;
+  for (const [step, views] of Object.entries(added)) {
+    for (const view of views) assert.ok(undoOf(step).includes(view), `${step}: ${view}`);
+    assert.match(undoOf(step), /only (if|where) this step added it|only that/, step);
+  }
+  for (const step of ["D2", "D3"]) assert.ok(undoOf(step).indexOf("again, where you deleted them") < undoOf(step).indexOf("you take out"), step);
+  assert.match(undoOf("D4"), /This step added nothing, so nothing is taken out/);
+});
+
+test("a step of part D run again adds no view twice", async () => {
+  const part = await partD();
+  assert.match(part, /\*\*Before it adds a tab or a view, the agent looks for it in that place,\*\* by the id in the record, else by its name in either language: one that is there isn't added again/);
+  for (const [step, next] of [["D2", "D3"], ["D3", "D4"], ["D4", "D5"], ["D5", "D6"]]) assert.match(between(part, `### ${step} · `, `### ${next} · `), /Some of it done[^.]*: go on with what isn't/, step);
+  assert.match(between(part, "### D3 · ", "### D4 · "), /It is in To check already: don't add it again/);
+});
+
+test("D7 and D8 name the connection they need, and what you do by hand without it", async () => {
+  const part = await partD();
+  const [d7, d8] = [between(part, "### D7 · ", "### D8 · "), part.slice(part.indexOf("### D8 · "))];
+  assert.match(d7, /With any connection that writes a page's text\..*\*\*With none:\*\* you paste them there/);
+  assert.match(d8, /Only with Notion's hosted connection,\*\* as menu\.md says\. With another one, or none, the agent writes nothing in the menu and gives you this step by hand: open \*\*Spaces\*\*/);
+  assert.match(await read("brain/brain-connect-notion/references/menu.md"), /It needs Notion's \*\*hosted connection\*\*/);
+});
+
+test("a step you leave as it is closes with the input the migration gives, and no step a later one needs can be left", async () => {
+  const migration = await read(MIGRATION);
+  const text = between(migration, "**A step you leave as it is.**", "**Nothing of yours is deleted.**");
+  const input = JSON.parse(/```json\n([\s\S]+?)\n```/.exec(text)![1]!);
+  assert.deepEqual([Object.keys(input.step), input.step.state], [["n", "state", "undo"], "done"]);
+  const [may, mayNot] = text.split("**These can't be left so,**");
+  for (const step of ["D2 to D4", "C1, C2, E2", "D6, H3, H5", "E4"]) assert.ok(may!.includes(step), step);
+  for (const step of ["A2 to A4", "B1", "D2, D3 and D5"]) assert.ok(mayNot!.includes(step), step);
+  assert.match(migration.slice(migration.indexOf("## Verify")), /a step you left as it was, holds when the agent named it/);
+});
+
+test("the list of parts says that G and H need a yes of their own, and the migration is whole without them", async () => {
+  const migration = await read(MIGRATION);
+  const parts = tableRows(between(migration, "| Part | For | Skip it when |", "**The names in your space.**"));
+  for (const letter of ["G", "H"]) assert.match(parts.find((row) => row.Part!.startsWith(`${letter} · `))!.For!, new RegExp(`after a yes of its own\\*\\* in ${letter}1`));
+  assert.match(migration, /A yes to this migration isn't a yes to parts G and H\.\*\*.*after a no to one or both, the migration is whole/);
+});
+
+test("the default of Status is compared with what the API gave before, none included, and the person checks a new task", async () => {
+  const migration = await read(MIGRATION);
+  assert.match(between(migration, "### A1 · ", "### A2 · "), /`default_option` is `null`/);
+  const verify = migration.slice(migration.indexOf("## Verify"));
+  assert.match(verify, /the default the API gives is the one it gave before, `null` included/);
+  assert.match(verify, /\*\(you\)\* A new task in Tasks gets the status A1 kept: the API's default, or your answer where the API gave none/);
+  assert.match(between(migration, "### A1 · ", "### A2 · "), /asks you, before A2 writes: "Open \*\*Tasks\*\* in Brain Data and press \*\*New\*\*\. Which status does the new task get\?.*keeps your answer in this step's record, or "not known"/);
+  assert.doesNotMatch(migration, /the default is To Do/);
 });
 
 test("0035's menu, taken after part D, doesn't bring Sort back: its C3 says so before its own table", async () => {
