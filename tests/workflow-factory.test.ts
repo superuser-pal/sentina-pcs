@@ -312,8 +312,8 @@ test("a task taken again with the status just read is sent Doing; one the user c
   assert.equal((await put({ status: "in_progress", task: { page: mine.page, title: "Renamed", status: "Waiting On", brain_id: id } })).code, 0);
   const item = (await c.show(wf)).items[0];
   assert.deepEqual([item.status, item.notion.status, item.title, item.notion.title], ["in_progress", "Waiting On", "Speed up login", "Speed up login"]);
-  const sent = await c.reconcileOk(wf, [{ ...mine, status: "Waiting On", brain_id: id }]);
-  assert.deepEqual(sent.ops.map(({ kind, payload }: any) => [kind, payload.status]), [["update_task", "Doing"]]);
+  await c.reconcileOk(wf, [{ ...mine, status: "Waiting On", brain_id: id }]);
+  assert.deepEqual((await c.show(wf)).ops.map(({ kind, payload }: any) => [kind, payload.status]), [["update_task", "Doing"]]);
   await c.reconcileOk(wf, [{ ...mine, status: "To Do", brain_id: id }]);
   assert.equal((await c.show(wf)).items[0].status, "todo");
 });

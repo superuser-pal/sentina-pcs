@@ -939,7 +939,7 @@ Tests on synthetic data, in `tests/task-loop.test.ts` and, with a person who typ
 2. A task in Doing with no record is left, and taken over only when the user says so.
 3. One function of the program writes an item's `done`, and never without `accepted` (a test reads the source for any other write). No command sets `done` without `accepted` in the same call, or Done in Notion; no operation sends Done for an item with no `accepted`; the status the user set after a snapshot isn't written over.
 4. A session that stops after any command leaves a task the next one finds, with its agreed how.
-5. Every sentence of a skill or a guide that speaks of setting Done names who said so (`tests/only-you-mark-done.test.ts` holds the list, and sixteen ways to say it that must be seen, in English and Spanish).
+5. Every sentence of a skill or a guide that speaks of setting Done names who said so (`tests/only-you-mark-done.test.ts` holds the list, and the ways to say it that must be seen, in English and Spanish).
 6. A task to do again, in To Do or in To review, is in Doing before the work starts. One taken, done again or finished while Notion couldn't be reached reaches To review when it answers, unless the user changed its status after the take, and nobody is blamed. Of two computers that took one task, the one whose Brain ID Notion holds keeps it.
 7. What an AI made is never a source: `note new` refuses it, and a task done by an AI teaches the brain only as the AI's conclusion.
 
