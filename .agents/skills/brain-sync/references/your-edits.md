@@ -8,7 +8,9 @@ Read by brain-sync and brain-catch-up when an apply's reply has `edits`, and whe
 
 `brain apply` returns `edits` too when a yes came in with the switch on: the same.
 
-**`TAKEN_IN_FINISHED`** in any reply: a take-in that was cut has been finished. Say its text and commit.
+**`TAKEN_IN_FINISHED`** in any reply, an error included: something came in or was undone, and no reply had said it. Say its text, once, and commit.
+
+Run `brain sync edits` only to ask the user: what it shows waits for their answer from then on, and never comes in by itself.
 
 ## Undo
 
@@ -17,15 +19,15 @@ Read by brain-sync and brain-catch-up when an apply's reply has `edits`, and whe
 1. **`asks`:** nothing was done yet. Say `text`, which names what changed since. Only after their yes, run the same command with `--changed-too <the ids in changed>`.
 2. `brain index`, `brain views`, `brain lint`, and commit: `sync: undo 3`.
 3. **Publish the notes in `publish` now,** also with `settings.publish: ask`: asking for the undo was the yes to that write (0191 §6). Pull first when the last pull is over 3 hours old, then `brain sync render --ids <publish> --plan <its plan>`, and SKILL.md "Push" steps 10, 11 and 13. Nothing else is published with it.
-4. **Then say one text:** `text_published` when every page was written, otherwise `text`. When the render or the write left a page out because the user typed something there since, say that too: it stays, and is asked about.
+4. **Then `brain sync undo 3 --check`,** with the same `--only`, and say its `text` as it is, in place of the undo's: it says what Notion has from what was read back. **Never say in your own words that Notion is back.** When the render's `held` or a `kept` names one of these properties with another reason than a question that waits, add that reason.
 
-What is in `stuck` couldn't go back, and the text names it. What was already sent or done with the value stays done, and the text says so: never promise more.
+What is in `stuck` didn't go back, and the text says why. What was already sent or done with the value stays done, and the text says so: never promise more.
 
 ## To be asked, or not
 
 | The user says | Run |
 |---|---|
-| "take in my changes without asking" («toma mis cambios sin preguntar») | `brain sync edits on` |
+| "take in my changes without asking" («toma mis cambios sin preguntar») | `brain sync edits on`; the first sync after it still asks about everything it finds |
 | "ask me before you take in my changes" («pregúntame antes de tomar mis cambios») | `brain sync edits off` |
 | "only I can edit it", "only I can edit it now" («solo yo puedo editarlo») | `brain sync edits on --only-me` |
 

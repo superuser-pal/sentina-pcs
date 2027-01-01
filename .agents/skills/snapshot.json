@@ -557,8 +557,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "509331727c50780859ba909b12a530be152e5f82357a5e58678dac2cb9227713",
-          "bytes": 17988
+          "sha256": "8e216950b93b93da976ab17b59ab7871ed33f0b1cf482ac2b799ec9ac0aff22b",
+          "bytes": 18141
         },
         {
           "path": "references/accepted-wording.md",
@@ -602,8 +602,8 @@
         },
         {
           "path": "references/your-edits.md",
-          "sha256": "6407bf60ddd7007db0b93094d9b0f2ac8316244b5d5961c1caa0ee7a149042b8",
-          "bytes": 3024
+          "sha256": "0e83962e688894126489193f686625df8cbbbd7858780945bfa5624657e618ec",
+          "bytes": 3381
         }
       ]
     },
