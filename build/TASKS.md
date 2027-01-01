@@ -227,6 +227,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-782 | Start from a chat: the text to paste and the README | the start text, `README.md` and its Spanish version, `spec/setup.md`, `docs/chatgpt.md` | after CC-767, CC-774, CC-777 and CC-803; may merge before trials 1 to 3, whose corrections CC-794 takes |
 | CC-783 | Install, save and back up with no command to paste | `spec/install.md`, `spec/setup.md`, `scripts/install/`, `brain/brain-setup/`, tests | now; may merge before trial 7, whose corrections CC-794 takes; beside CC-782 but for `spec/setup.md` |
 | CC-784 | GitHub is optional | `spec/setup.md` §6 and §7, `spec/cli/{status,upgrade}.md`, `src/lib/setup.ts`, `src/lib/upgrade*.ts`, `src/text/`, `brain/brain-setup/references/`, a scenario | after CC-783, CC-768, CC-810, CC-800 and CC-803 |
+| CC-816 | Codex builds the rest of 0.26.0 | [0201](../decisions/0201-codex-builds-the-rest-of-0-26-0.md), agent and release instructions | before any Codex PR merges |
 | CC-785 | Measured before anything changes: which skill each phrase starts, and the tests of the rules | `eval/skills-0.26/`, `eval/rules-baseline-0.25/`, `eval/e2e/lib/scenarios/` | now, on 0.25.0; before any row changes a skill's description |
 | CC-786 | Twelve skills | `brain/`, `spec/skills-delivery.md`, `spec/surface.md`, `src/lib/schedule.ts`, `src/lib/upgrade*.ts`, `snapshot.config.json`, `skills-provenance/`, tests | after CC-785, CC-614, CC-778, CC-781, CC-784, CC-806 and CC-805; finished after trial 4 (CC-763) |
 | CC-787 | Shorter rules, if they do as well | `templates/brain/AGENTS.md`, `templates/brain/.agents/write-path.md`, `spec/{surface,capture-and-review}.md`, `brain/brain-ingest/`, `src/lib/product-files.ts`, tests | last of lane G, after CC-798 |
@@ -247,7 +248,6 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-812 | The last sentences that are untrue without a Notion token | `src/commands/sync.ts`, `src/lib/{sync,notion-write,setup}.ts`, `src/text/table.ts`, `spec/cli/{sync-render,sync-publish,notion-token}.md`, `spec/setup.md`, `brain/{brain-setup,brain-sync,brain-query,brain-apply,brain-ingest}/`, one or two lines in four other skills | after CC-805, CC-767 and CC-782; before CC-786 |
 | CC-813 | Cancelled checks stay cancelled, and the last wave's lessons | `scripts/{rerun-macos,touched,release,common}.mjs`, `.claude/agents/{builder,pr-reviewer}.md`, `docs/releasing.md`, [0200](../decisions/0200-a-run-you-cancel-stays-cancelled-and-a-stack-may-land-through-its-top-pr.md), tests | now |
 | CC-814 | What a person reads is true before the first candidate (#951, items 6, 33, 34, 52 and 55) | `spec/cli/{database,notion-token,sync-added-text,sync-plan,sync-apply}.md`, `spec/capture-and-review.md` §14.11, `src/commands/{notion,database,sync}.ts`, `src/lib/{added-text,sync-apply,sync-pull,taken-edits}.ts`, `brain/{brain-query,brain-sync}/`, tests | after CC-811; before the first candidate |
-| CC-816 | Codex builds the rest of 0.26.0 | [0201](../decisions/0201-codex-builds-the-rest-of-0-26-0.md), agent and release instructions | before any Codex PR merges |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -707,6 +707,15 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 
 **Live-only:** `r-setup-no-copy` in Claude Code: a real agent takes the no, warns once and goes on. By hand, on the accounts of CC-738's people who have no GitHub: setup to its end, and later "make my private copy" with a new GitHub account, on a Mac and on Windows.
 
+### CC-816 · Codex builds the rest of 0.26.0 · `done` (#990)
+**Release:** 0.26.0
+**Changelog:** development only: Codex builds the rest of 0.26.0 with independent PR reviews.
+**Output:** [0201](../decisions/0201-codex-builds-the-rest-of-0-26-0.md) and aligned instructions for agents, PRs and releases. Reuse the current branch and merge checks. This changes contributor workflow only, with no affected PCS requirements or user journeys.
+**Acceptance:**
+- [ ] The proposed decision and active instructions agree on who builds, who ticks boxes and how each branch gets reviewed.
+- [ ] The 0.26.0 release procedure records the combined Claude Code review before the first candidate, with findings in CC-794.
+- [ ] Existing merge-ready tests cover Codex PRs without verdicts and Claude PRs with a current-head verdict.
+
 ### CC-785 · Measured before anything changes · `done` (#945)
 **Release:** 0.26.0
 **Changelog:** development only: which skill each phrase starts, and how today's rules do, are measured before either changes.
@@ -1096,15 +1105,6 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A source made from text the user added, whose run was cut before its parts were asked, is named by the next `brain sync added` until a note cites it or its taking in is logged.
 - [ ] After a no to "can anyone else edit your Notion", the person reads that changes can come in without asking only when something on that computer reads Notion, and reads that the first read, more than five at once and anything taken away are still asked about, in English and Spanish.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
-
-### CC-816 · Codex builds the rest of 0.26.0 · `done` (#990)
-**Release:** 0.26.0
-**Changelog:** development only: Codex builds the rest of 0.26.0 with independent PR reviews.
-**Output:** [0201](../decisions/0201-codex-builds-the-rest-of-0-26-0.md) and aligned instructions for agents, PRs and releases. Reuse the current branch and merge checks. This changes contributor workflow only, with no affected PCS requirements or user journeys.
-**Acceptance:**
-- [ ] The proposed decision and active instructions agree on who builds, who ticks boxes and how each branch gets reviewed.
-- [ ] The 0.26.0 release procedure records the combined Claude Code review before the first candidate, with findings in CC-794.
-- [ ] Existing merge-ready tests cover Codex PRs without verdicts and Claude PRs with a current-head verdict.
 
 ## 0.26.x — The clean-up
 
