@@ -501,6 +501,34 @@ test("an undo leaves the brain as it is when the value before it may repeat some
   assert.equal((await attributes(PROJECT_PATH)).title, title);
 });
 
+for (const [language, hidden, asked, checked] of [
+  ["en", "a value you excluded", "Role has changed since: it is \"a value you excluded\" now.", "Role has changed in your brain since I put it back: it is \"a value you excluded\" now."],
+  ["es", "un valor que excluiste", "Role cambió después: ahora es «un valor que excluiste».", "Role cambió en tu cerebro después de que lo puse de vuelta: ahora es «un valor que excluiste»."],
+] as const) test(`what the brain has now is never said when its source was excluded: the undo and its check, ${language} (cli §5.14.24)`, async (context) => {
+  const { w, session, edit, undo } = await bench(context, { language });
+  await session();
+  w.types(MARIA, "Role", "Lead");
+  await session();
+  const brainHasASecret = (value: string): Promise<void> => edit(MARIA_PATH, (a) => { a.facts.role = value; a.timeline = [...(a.timeline ?? []), { field: "role", value, from: "2026-12-10", learned: "2026-12-10", source: `notion:${EXCLUDED}`, assessment: "accepted" }]; });
+  const excluded = async (status: string): Promise<void> => {
+    await mkdir(join(w.dir, "_suppressions"), { recursive: true });
+    await writeFile(join(w.dir, "_suppressions", `${EXCLUDED}.json`), JSON.stringify({ input: EXCLUDED, records: [{ version: 2, passages: [{ extract_of: EXCLUDED, transcript_hash: "a".repeat(64), n: 2 }], full_copies: [], status }] }));
+  };
+  await brainHasASecret("Secret one");
+  assert.match((await undo("1")).text, /Secret one/, "nothing is hidden before the exclusion");
+  await excluded("active");
+  const question = await w.run(["sync", "undo", "1"]);
+  assert.equal(question.json.data.asks, true);
+  assert.ok(question.json.data.text.includes(asked), question.stdout);
+  await undo("1", "--changed-too", question.json.data.changed[0].id);
+  await brainHasASecret("Secret two");
+  const check = await w.run(["sync", "undo", "1", "--check"]);
+  assert.equal(check.json.data.items[0].because, "BRAIN_CHANGED");
+  assert.ok(check.json.data.text.includes(checked), check.stdout);
+  for (const { stdout } of [question, check, await w.run(["sync", "edits", "--all"])]) assert.doesNotMatch(stdout, /Secret/);
+  assert.ok(question.stdout.includes(hidden));
+});
+
 test("what came in is said until it was: by an error too, once, and a scheduled run keeps it for a session (cli §5.14.23)", async (context) => {
   const { w, session } = await bench(context);
   await session();
