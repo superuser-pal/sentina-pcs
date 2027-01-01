@@ -188,7 +188,7 @@ export class World {
   private constructor(dir: string, folder: string, hands: Hands) { this.dir = dir; this.folder = folder; this.hands = hands;
     this.documents = new Documents({
       dir, said: this.said, note, now: () => this.now(), passes: (minutes) => { this.minute += minutes; }, ok: (args) => this.ok(args), inAJob: (args) => this.inAJob(args), file: (value) => this.file(value),
-      broken: (message) => new Broken(message), page: (id) => this.pages.get(id)!, replaces: hands.replaces,
+      cut: (args, writes) => this.cutRun(args, writes), run: (args) => this.run(args), broken: (message) => new Broken(message), page: (id) => this.pages.get(id)!, replaces: hands.replaces,
     });
   }
 

@@ -21,6 +21,8 @@ interface Shared {
   passes: (minutes: number) => void;
   ok: (args: readonly string[]) => Promise<Json>;
   inAJob: (args: readonly string[]) => Promise<Json>;
+  cut: (args: readonly string[], writes: number) => { cut: boolean; stdout: string };
+  run: (args: readonly string[]) => Promise<{ json: Json; stdout: string }>;
   file: (value: unknown) => Promise<string>;
   said: string[];
   note: (what: string) => void;
@@ -30,7 +32,7 @@ interface Shared {
 }
 
 interface Typed { text: string; over: boolean; asked: boolean; answered: boolean; taken: boolean }
-interface Document { id: string; page: string; path: string; title: string; mine: boolean; shown: string; typed: Typed[]; told: string[]; body: string; blurred: boolean; picture: boolean }
+interface Document { id: string; page: string; path: string; title: string; mine: boolean; shown: string; typed: Typed[]; told: string[]; body: string; sent: Set<string>; blurred: boolean; picture: boolean }
 
 const exec = promisify(execFile);
 const BODY = "The kiln is shared.\n\n- Book it\n- Fire it\n\nThe end.\n";
@@ -53,10 +55,12 @@ const asNotionGives = (text: string): string => text.trim().replace(/\n{2,}/g, "
 const rowsOf = (text: string): string[] => text.split("\n");
 const bodyOf = (note: Parameters<typeof gitBodyOf>[0]): string => gitBodyOf(note).replace(/^\n+/, "");
 const words = (row: string): string => row.trim().replace(/^- /, "");
+const countOf = (rows: readonly string[], text: string): number => rows.filter((row) => words(row) === text).length;
+const OFTEN = 64;
 
 export class Documents {
   active = false;
-  readonly all: Document[] = DOCUMENTS.map((one) => ({ ...one, shown: asNotionGives(BODY), typed: [], told: [], body: BODY, blurred: false, picture: false }));
+  readonly all: Document[] = DOCUMENTS.map((one) => ({ ...one, shown: asNotionGives(BODY), typed: [], told: [], body: BODY, sent: new Set(rowsOf(BODY).map(words)), blurred: false, picture: false }));
   private readonly shared: Shared;
 
   constructor(shared: Shared) { this.shared = shared; }
@@ -75,7 +79,7 @@ export class Documents {
     const document = this.of(pick);
     const rows = rowsOf(document.shown);
     const at = (pick >> 2) % (rows.length + 1);
-    const line = `Typed ${id}.`;
+    const line = this.lineOf(document, id, Math.floor(pick / OFTEN));
     if (kind === "line") {
       const row = (rows[at - 1] ?? "").startsWith("- ") ? `- ${line}` : line;
       this.type(document, [...rows.slice(0, at), row, ...rows.slice(at)], { text: line, over: false });
@@ -103,6 +107,12 @@ export class Documents {
     }
   }
 
+  private lineOf(document: Document, id: number, kind: number): string {
+    if (kind % 4 === 1) return `→ ${"!".repeat(id + 1)} ?`;
+    const again = kind % 4 === 2 ? document.typed : kind % 4 === 3 ? ["Book it", "The end."].map((text) => ({ text })) : [];
+    return again[id % again.length]?.text ?? `Typed ${id}.`;
+  }
+
   private type(document: Document, rows: readonly string[], { text, over }: { text: string; over: boolean }): void {
     this.show(document, rows);
     document.typed.push({ text, over, asked: false, answered: false, taken: false });
@@ -112,6 +122,7 @@ export class Documents {
   private async brainHas(document: Document, body: string): Promise<void> {
     await this.change(document, () => {}, body);
     document.body = body;
+    for (const row of rowsOf(body)) document.sent.add(words(row));
   }
 
   private async change(document: Document, attributes: (held: Json) => void, body?: string): Promise<void> {
@@ -161,10 +172,10 @@ export class Documents {
     for (const { note, lines } of shown.items as Json[]) {
       const document = this.all.find((one) => one.id === note)!;
       for (const line of lines as string[]) {
-        const typed = document.typed.find(({ text }) => text === words(line));
-        if (typed === undefined) throw this.shared.broken(`the question offers "${line}", which the person never typed in ${document.title}`);
-        if (typed.answered) throw this.shared.broken(`"${line}" was answered for, and it is asked about again`);
-        typed.asked = true;
+        const same = document.typed.filter(({ text }) => text === words(line));
+        if (same.length === 0) throw this.shared.broken(`the question offers "${line}", which the person never typed in ${document.title}`);
+        if (same.some(({ answered }) => answered)) throw this.shared.broken(`"${line}" was answered for, and it is asked about again`);
+        for (const typed of same) typed.asked = true;
       }
     }
     if (shown.text !== "") this.shared.said.push(`the person is shown: ${shown.text.replaceAll("\n", " ")}`);
@@ -175,19 +186,43 @@ export class Documents {
     if (shown === null || shown.items.length === 0 || pick % 4 === 3) return;
     const take = (shown.items as Json[]).filter((_, index) => pick % 4 === 0 || (pick % 4 === 1 && index === 0)).map(({ letter }) => letter);
     const leave = (shown.items as Json[]).map(({ letter }) => letter).filter((letter) => !take.includes(letter));
-    const reply = await this.shared.ok(["sync", "added", "--input", input, "--answers", await this.shared.file({ list: shown.list, take, leave })]);
+    const before = await this.rowsInSources();
+    const command = ["sync", "added", "--input", input, "--answers", await this.shared.file({ list: shown.list, take, leave })];
+    const often = Math.floor(pick / (OFTEN / 2));
+    const writes = 1 + (often % 5);
+    const first = often % 3 === 1 ? this.shared.cut(command, writes) : null;
+    const wasCut = first?.cut === true;
+    if (wasCut) {
+      this.shared.note("an answer was cut");
+      this.shared.said.push(`the answer is cut after ${writes} writes, and given again`);
+    }
+    const { json: { data: reply, ok }, stdout } = first?.cut === false ? { json: JSON.parse(first.stdout), stdout: first.stdout } : await this.shared.run(command);
+    if (ok !== true || (reply.other_list === true && !wasCut)) throw this.shared.broken(`the answer to the list shown was refused: ${stdout}`);
+    const open = new Set((reply.other_list === true ? (await this.shared.ok(["sync", "added", "--input", input])).items as Json[] : []).map(({ note }) => note));
+    const items = (shown.items as Json[]).filter(({ note }) => !open.has(note));
     this.shared.said.push(`the person answers: ${reply.text.replaceAll("\n", " ")}`);
+    if (often % 3 !== 0) {
+      const second = (await this.shared.run(command)).json.data;
+      if (second.other_list !== true) throw this.shared.broken(`an answer given a second time is taken again: ${JSON.stringify(second)}`);
+      this.shared.note("an answer was given twice");
+    }
     const workspace = await this.open();
-    for (const { letter, note, as, lines } of shown.items as Json[]) {
+    const after = await this.rowsInSources();
+    const came = (items).filter(({ letter, as }) => as === "input" && take.includes(letter)).flatMap(({ lines }) => lines as string[]);
+    for (const line of new Set((items).flatMap(({ lines }) => lines as string[]).map(words))) {
+      const [had, has, due] = [countOf(before, line), countOf(after, line), countOf(came, line)];
+      if (has !== had + due) throw this.shared.broken(`"${line}" is ${has - had} times more in the brain's sources, and ${due} came in`);
+    }
+    for (const { letter, note, as, lines } of items) {
       const document = this.all.find((one) => one.id === note)!;
-      for (const line of lines as string[]) Object.assign(document.typed.find(({ text }) => text === words(line))!, { answered: true, taken: take.includes(letter) });
+      for (const typed of document.typed) if ((lines as string[]).some((line) => words(line) === typed.text)) Object.assign(typed, { answered: true, taken: take.includes(letter) });
       if (!take.includes(letter)) { this.shared.note("a line stayed only in Notion"); continue; }
       this.shared.note(as === "body" ? "a line came into a document" : "a line came in as a source");
-      const body = bodyOf(workspace.get(note)!);
-      const held = as === "body" ? body : gitBodyOf(workspace.get((reply.taken as Json[]).find((one) => one.note === note)!.source)!);
-      for (const line of lines as string[]) if (!held.includes(words(line))) throw this.shared.broken(`the yes to "${line}" took in ${JSON.stringify(held)}`);
       if (as !== "body") continue;
-      for (const row of rowsOf(document.body)) if (!rowsOf(body).includes(row)) throw this.shared.broken(`taking a line in dropped "${row}" from the brain's ${document.title}`);
+      const body = bodyOf(workspace.get(note)!);
+      const [old, now] = [rowsOf(document.body), rowsOf(body)];
+      for (const row of old) if (countOf(now, words(row)) < countOf(old, words(row))) throw this.shared.broken(`taking a line in dropped "${row}" from the brain's ${document.title}`);
+      for (const line of (lines as string[]).map(words)) if (countOf(now, line) !== countOf(old, line) + countOf(lines as string[], line)) throw this.shared.broken(`the yes to "${line}" took in ${JSON.stringify(body)}`);
       document.body = body;
     }
     await this.commit();
@@ -227,18 +262,21 @@ export class Documents {
       const rows = rowsOf(document.shown).map(words);
       for (const { text } of document.typed) if (!rows.includes(text) && !document.told.some((said) => said.includes(text))) throw this.shared.broken(`"${text}", which the person typed in ${document.title}, is gone from the page, and nobody was told: ${JSON.stringify(document.shown)}`);
     }
-    const sources = await readdir(join(this.shared.dir, "sources"), { recursive: true }).catch(() => []);
-    for (const name of sources) {
-      if (!name.endsWith(".md")) continue;
-      const text = await readFile(join(this.shared.dir, "sources", name), "utf8");
-      for (const { typed } of this.all) for (const one of typed) if (!one.taken && text.includes(one.text)) throw this.shared.broken(`"${one.text}" is in the brain, and nobody said yes to it`);
-    }
+    const rows = new Set((await this.rowsInSources()).map(words));
+    const taken = new Set(this.all.flatMap(({ typed }) => typed).filter((one) => one.taken).map(({ text }) => text));
+    for (const { typed } of this.all) for (const { text } of typed) if (!taken.has(text) && rows.has(text)) throw this.shared.broken(`"${text}" is in the brain, and nobody said yes to it`);
+  }
+
+  private async rowsInSources(): Promise<string[]> {
+    const folder = join(this.shared.dir, "sources");
+    const names = (await readdir(folder, { recursive: true }).catch(() => [])).filter((name) => name.endsWith(".md"));
+    return (await Promise.all(names.map((name) => readFile(join(folder, name), "utf8")))).flatMap(rowsOf);
   }
 
   everyLineWasToldOf(): void {
     for (const document of this.all) {
       if (!this.active || document.blurred) continue;
-      for (const { text, asked } of document.typed) if (!asked && !document.told.some((said) => said.includes(text))) throw this.shared.broken(`"${text}" is in ${document.title}, and nobody was asked about it or told`);
+      for (const { text, asked } of document.typed) if (!asked && !document.typed.some((one) => one.text === text && one.answered) && !document.told.some((said) => said.includes(text))) throw this.shared.broken(`"${text}" is in ${document.title}, and nobody was asked about it or told`);
     }
   }
 }

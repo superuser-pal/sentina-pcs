@@ -117,9 +117,22 @@ const ON_A_PAGE: Readonly<Record<string, { told: Step[]; happens: readonly strin
     { told: steps(["pull", SUMMARY, READ], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT]), happens: ["a page was left at replace"] },
 };
 
+const [SIGNS_ONLY, TYPED_BEFORE, THE_BRAINS] = [1, 2, 3].map((kind) => LEARNED + kind * 64) as [number, number, number];
+const [TAKE_IT_CUT, TAKE_IT_TWICE] = [TAKE_IT + 128, TAKE_IT + 256];
+const THE_SAME_WORDS: typeof ON_A_PAGE = {
+  "a line of signs alone is asked about, and comes in once when the answer is cut and given again":
+    { told: steps(["line", SUMMARY, SIGNS_ONLY], ["pull", SUMMARY, TAKE_IT_CUT], ["brain_text", SUMMARY, LEARNED], ["publish", SUMMARY, WRITES_IT], ["pull", SUMMARY, READ_ALL]), happens: ["an answer was cut", "a line came in as a source", "a page was left at write"] },
+  "a copy of the brain's own line is asked about, and comes in once when the answer is given twice":
+    { told: steps(["line", SUMMARY, THE_BRAINS], ["pull", SUMMARY, TAKE_IT_TWICE]), happens: ["an answer was given twice", "a line came in as a source"] },
+  "the same line typed twice is two lines of one question":
+    { told: steps(["line", SUMMARY, LEARNED], ["line", SUMMARY, TYPED_BEFORE], ["pull", SUMMARY, TAKE_IT]), happens: ["a line came in as a source"] },
+  "a copy of the brain's line goes into the person's own text once, when the answer is cut and given again":
+    { told: steps(["line", SUMMARY, THE_BRAINS - LEARNED + PROMOTED], ["pull", SUMMARY, TAKE_IT_CUT]), happens: ["an answer was cut", "a line came into a document"] },
+};
+
 after(removeTemplate);
 
-for (const [name, { told, happens }] of Object.entries(ON_A_PAGE)) test(`on a document's page: ${name}`, async () => {
+for (const [name, { told, happens }] of Object.entries({ ...ON_A_PAGE, ...THE_SAME_WORDS })) test(`on a document's page: ${name}`, async () => {
   happened.clear();
   for (const settles of [false, true]) {
     const failed = await play(told, AS_TOLD, settles);
