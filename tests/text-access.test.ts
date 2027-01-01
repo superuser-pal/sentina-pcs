@@ -15,7 +15,7 @@ import { SetupTokenOutput } from "../src/lib/setup-token-output.ts";
 import * as access from "../src/text/access.ts";
 import { inLanguage, LANGUAGES, type Language } from "../src/text/language.ts";
 import { runCli } from "../src/cli.ts";
-import { brain, brainOnPath, fixtureCopy, initCopy } from "./helpers.ts";
+import { brain, brainOnPath, fixtureCopy, initCopy, recordVersion } from "./helpers.ts";
 import { FAKE } from "./secret-fixtures.ts";
 
 const ENGLISH_GONE = ["${The Notion space matches the design.|${}}\n"];
@@ -92,6 +92,7 @@ test("each Spanish text keeps what English carries: every value given, every com
 
 test("the Spanish hook differs from the English one in its eight sentences only, and each keeps the shell's quoting", async (context) => {
   const dir = await spanishCopy(context);
+  await recordVersion(dir);
   await inGit(dir);
   const path = process.env.PATH;
   context.after(() => { process.env.PATH = path; });

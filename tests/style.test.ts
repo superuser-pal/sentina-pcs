@@ -7,7 +7,7 @@ import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
 import { buildManifest, serializeManifest } from "../src/lib/skills-snapshot.ts";
-import { brain, fixtureCopy, initCopy } from "./helpers.ts";
+import { brain, fixtureCopy, initCopy, recordVersion } from "./helpers.ts";
 import { FORK_META, initBrain, productRoot, run, SNAPSHOTS, snapshotCopy, temp } from "./skills-fixtures.ts";
 
 const exec = promisify(execFile);
@@ -353,6 +353,7 @@ test("upgrade leaves an AGENTS.md with damaged style markers alone, and reads an
 
 test("upgrade writes the style paragraph in a registered linked project, as brain link would", async (context) => {
   const dir = await fixtureCopy(context);
+  await recordVersion(dir);
   const home = join(dir, "..", "home");
   await mkdir(home);
   const repo = join(dir, "..", "projects", "styled");

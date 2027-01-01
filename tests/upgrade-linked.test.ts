@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 
-import { brain, fixtureCopy, testPackageRoot } from "./helpers.ts";
+import { brain, fixtureCopy, recordVersion, testPackageRoot } from "./helpers.ts";
 import { run } from "./skills-fixtures.ts";
 import { skillsDiffer } from "../src/lib/upgrade-projects.ts";
 import { blockOf, changedPaths, treeDigest } from "./linked-block-fixture.ts";
@@ -26,6 +26,7 @@ const AT = "2026-12-03T10:22:00Z";
 
 async function linkedBrain(context: import("node:test").TestContext, names: string[], register = names): Promise<{ dir: string; home: string; repo: (name: string) => string }> {
   const dir = await fixtureCopy(context);
+  await recordVersion(dir);
   const home = join(dir, "..", "home");
   await mkdir(home);
   const repo = (name: string) => join(dir, "..", "projects", name);
@@ -95,6 +96,7 @@ test("an upgraded project keeps its .brain repo name and placement, and a CLAUDE
 
 test("a brain with no linked projects reports none, and still ends with the fresh-sessions line", async (context) => {
   const dir = await fixtureCopy(context);
+  await recordVersion(dir);
   const { run } = await upgradeIn(dir, join(dir, ".."));
   assert.deepEqual(run.json.data.projects, []);
   assert.equal(run.json.data.asks.length, 1);

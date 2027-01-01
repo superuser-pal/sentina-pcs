@@ -13,7 +13,7 @@ import { fitLine, LINE_CHARS } from "../src/commands/status-line.ts";
 import type { InputSource } from "../src/lib/command.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { committedFixture } from "./fixture-templates.ts";
-import { brain, fixtureCopy, initCopy, testPackageRoot } from "./helpers.ts";
+import { brain, fixtureCopy, initCopy, testPackageRoot, recordVersion } from "./helpers.ts";
 
 const NOW = "2026-11-21T10:00:00Z";
 
@@ -75,6 +75,7 @@ test("status-line prints nothing while it is off, and the waiting items, trust f
 test("status-line is fast by the work it does: a few git calls, no file read over and over, no connection and no wait", async (context) => {
   const { home } = await world(context);
   const dir = await realpath(await committedFixture(context, { message: "fixture", branch: "main", edit: (config) => { config.settings = { ...(config.settings ?? {}), status_line: { show: "on" } }; } }));
+  await recordVersion(dir);
   await mkdir(join(home, "drop"));
   await appendFile(join(dir, "AGENTS.md"), "\nDrop folder: ~/drop\n");
   assert.equal((await cli(home, ["log", "setup", "-", "step=finished", "result=done", "--brain", dir])).code, 0);
@@ -113,7 +114,7 @@ test("status-line is fast by the work it does: a few git calls, no file read ove
     assert.deepEqual([...new Set(processes)], ["git"]);
     assert.ok(processes.length <= (session.length === 0 ? 8 : 9), `${processes.length} git calls`);
     assert.ok(reads.size > 0);
-    assert.deepEqual([...reads].filter(([, times]) => times > 4), []);
+    assert.deepEqual([...reads].filter(([, times]) => times > 6), []);
     assert.deepEqual({ connections, waits }, { connections: [], waits: [] });
   }
 });

@@ -379,7 +379,7 @@ test("a missing state is named in a brain with its version record, and no other 
   const lock = JSON.parse(await readFile(lockPath, "utf8"));
   const installedBy = async (version: string) => writeFile(lockPath, `${JSON.stringify({ ...lock, installed_by: version }, null, 2)}\n`);
   await rm(lockPath);
-  assert.deepEqual((await findings(root)).filter((issue) => issue.rule === "agreed-state"), []);
+  assert.deepEqual((await findings(root)).filter((issue: { rule: string }) => issue.rule === "agreed-state"), []);
   for (const version of ["0.25.0", "0.26.0"]) {
     await installedBy(version);
     const [issue, ...more] = await findings(root);
