@@ -1196,7 +1196,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] Two applies at once pass when the second gives up on the lock, and its run again writes nothing twice.
 - [ ] A request that names a place reads at most 385 words more than 0.25.0's `brain-query`, and §9.15 says why.
 
-### CC-822 · The findings due before the first candidate · `in progress`
+### CC-822 · The findings due before the first candidate · `done` (#1001)
 **Release:** 0.26.0
 **Changelog:** Nothing new goes into an archived Area by itself: your agent asks you for another one first.
 **Output:** #951. Item 21, as the coordinator settled it: an archived Area is no place for something new (`spec/capture-and-review.md` §20.1, `spec/cli/note-new.md`, `sync-tasks.md`, `sync-render.md`). Item 73: `brain status` and `brain config get` say how to get from a database's id to its rows (`spec/cli/status.md`, `config.md`). No field is stored. The other items marked for before the first candidate were closed by earlier rows; the PR names each with its proof, and what is left with its reason.
