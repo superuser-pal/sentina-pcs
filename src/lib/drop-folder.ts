@@ -3,12 +3,14 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { answerWait, NoAnswer, runBounded } from "./bounded.ts";
-import { CAPTURE_FILE, CAPTURES_FOLDER } from "./captures.ts";
 import { BrainError } from "./errors.ts";
 import { rawPlatform } from "./schedule.ts";
 import { dropFolder } from "./setup.ts";
 import { upgradeTexts } from "../text/upgrade.ts";
 import { staysEnglish } from "../text/language.ts";
+
+const CAPTURES_FOLDER = "claude-desktop";
+const CAPTURE_FILE = /^capture-.+\.md$/;
 
 export type Unread = "no-answer" | "not-allowed" | "missing" | "unreadable";
 export type ProtectedPlace = "documents" | "desktop" | "downloads" | "icloud" | "cloud-storage" | "other-disk";

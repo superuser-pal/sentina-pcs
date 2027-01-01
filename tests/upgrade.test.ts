@@ -8,6 +8,7 @@ import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
 import { OLD_PRODUCT, PRODUCT } from "../src/lib/product-name.ts";
+import { computeIntegrity } from "../src/lib/skills-snapshot.ts";
 import { brain, brainOnPath, initCopy, testPackageRoot } from "./helpers.ts";
 import { changedPaths, treeDigest } from "./linked-block-fixture.ts";
 
@@ -36,7 +37,8 @@ async function package026(root: string): Promise<string> {
   const packageJson = join(pkg, "package.json");
   await writeFile(packageJson, JSON.stringify({ ...JSON.parse(await readFile(packageJson, "utf8")), version: "0.26.0" }));
   const snapshot = join(pkg, ".agents", "skills", "snapshot.json");
-  await writeFile(snapshot, JSON.stringify({ ...JSON.parse(await readFile(snapshot, "utf8")), version: "9.0.0", cli: ">=0.26.0-0 <0.27.0" }));
+  const manifest = JSON.parse(await readFile(snapshot, "utf8"));
+  await writeFile(snapshot, JSON.stringify({ ...manifest, version: "9.0.0", integrity: computeIntegrity(manifest.skills), cli: ">=0.26.0-0 <0.27.0" }));
   return pkg;
 }
 

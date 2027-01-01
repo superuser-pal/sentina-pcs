@@ -14,7 +14,7 @@ const PLAN = `# Plan\n\n## 9.9.0\n\n| Task | Work |\n|---|---|\n| CC-901 | One |
 
 const BRANCHES = [
   { id: "CC-901", branch: "claude/CC-901-one", scenario: "r-parallel-one", skill: "brain-apply", command: "memory export", after: "mineCommand" },
-  { id: "CC-902", branch: "claude/CC-902-two", scenario: "r-parallel-two", skill: "brain-query", command: "pack send", after: "packCommand" },
+  { id: "CC-902", branch: "claude/CC-902-two", scenario: "r-parallel-two", skill: "brain-query", command: "person send", after: "linkCommand" },
 ];
 
 function repository(t) {

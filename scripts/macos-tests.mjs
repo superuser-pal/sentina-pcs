@@ -71,7 +71,6 @@ export const MACOS_FILES = [
   "src/lib/brain-marker.ts",
   "src/lib/brain-path.ts",
   "src/lib/branch.ts",
-  "src/lib/captures.ts",
   "src/lib/command.ts",
   "src/lib/drop-folder.ts",
   "src/lib/factory-overview.ts",

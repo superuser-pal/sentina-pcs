@@ -357,8 +357,9 @@ test("the Ready queries of the Inbox and Meetings become the snapshot's inputs, 
     ready(id(5), DB.inbox, {}, { in_trash: true }),
   ]), "inbox.ready.1.json");
   const meetings = await save(tmp, reply([
-    ready(id(6), DB.meetings, { "Brain Status": status("Reviewed"), Date: { type: "date", date: { start: "2026-12-09T10:00:00Z", end: null } } }),
+    ready(id(6), DB.meetings, { Date: { type: "date", date: { start: "2026-12-09T10:00:00Z", end: null } } }),
     ready(id(7), DB.meetings, { "Brain Status": status("Done") }),
+    ready(id(8), DB.meetings, { "Brain Status": status("Reviewed") }),
   ]), "meetings.ready.1.json");
   const made = await snapshot(dir, [inbox, meetings]);
   assert.equal(made.run.code, 0, made.run.stdout);

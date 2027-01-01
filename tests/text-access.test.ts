@@ -24,8 +24,8 @@ const exec = promisify(execFile);
 const ROOT = join(import.meta.dirname, "..");
 const NOW = "2026-12-24T10:00:00Z";
 const FILES = [
-  ...["secret-scan", "secure-store", "notion-access", "notion-token", "switches", "captures", "setup-token-output"].map((name) => `src/lib/${name}.ts`),
-  ...["notion", "secrets", "pull", "database", "modules"].map((name) => `src/commands/${name}.ts`),
+  ...["secret-scan", "secure-store", "notion-access", "notion-token", "switches", "setup-token-output"].map((name) => `src/lib/${name}.ts`),
+  ...["notion", "secrets", "switch", "pull", "database", "modules"].map((name) => `src/commands/${name}.ts`),
 ];
 
 type Json = Record<string, any>;
@@ -69,7 +69,7 @@ const said = async (dir: string, args: string[], now = NOW) => {
 test("the files of this area hold no text of their own, and no Spanish", async () => {
   const { hardcoded, usesCatalog } = await import(pathToFileURL(join(ROOT, "scripts/language-check.mjs")).href) as { hardcoded: (root: string) => Promise<Array<{ path: string }>>; usesCatalog: (source: string) => boolean };
   assert.deepEqual((await hardcoded(ROOT)).filter(({ path }) => FILES.includes(path)), []);
-  for (const path of [...FILES, ...["secrets", "notion-token", "pull", "database", "modules"].map((name) => `spec/cli/${name}.md`)]) {
+  for (const path of [...FILES, ...["secrets", "notion-token", "switch", "pull", "database", "modules"].map((name) => `spec/cli/${name}.md`)]) {
     const text = await readFile(join(ROOT, path), "utf8");
     if (path.endsWith(".ts")) assert.ok(usesCatalog(text), path);
     assert.doesNotMatch(text.replaceAll("Maria López", ""), /[áéíóúñ¿¡«»]/i, path);
