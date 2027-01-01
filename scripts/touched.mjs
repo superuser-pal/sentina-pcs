@@ -11,7 +11,8 @@ import { readerOf, touchedTests } from "./test-reach.mjs";
 const USAGE = `Usage: npm run touched [-- [<base>] [--all] [--list] [--why] [--concurrency <n>]]
   Runs the test files nearest to the changes since <base>, committed or not: those that
   read, import or run a changed file themselves. The joined full suite runs the rest.
-  <base>   a branch or commit, such as the head last pushed; without it, main
+  <base>   a branch or commit; without it, the head this branch last pushed,
+           or main before its first push
   --all    run every test file that the changes can affect, however far
   --list   print the test files and run nothing
   --why    print also why each one was picked
@@ -21,22 +22,37 @@ const INSTALLED = /^(?:ultimate-)?brain(?:\.(?:cmd|ps1|exe|bat))?$/i;
 const paths = (text) => text.split("\0").filter(Boolean);
 const git = (...args) => command("git", args);
 
-function mergeBase(given) {
-  const found = (given === undefined ? ["main", "origin/main"] : [given])
+function pushedHead() {
+  const branch = tryCommand("git", ["symbolic-ref", "--quiet", "--short", "HEAD"]);
+  if (!branch.ok || branch.stdout === "main") return undefined;
+  const name = `origin/${branch.stdout}`;
+  return tryCommand("git", ["rev-parse", "--verify", "--quiet", `refs/remotes/${name}`]).ok ? name : undefined;
+}
+
+function chosenBase(given) {
+  if (given !== undefined) return { names: [given], base: `${given}, as given` };
+  const pushed = pushedHead();
+  if (pushed !== undefined) return { names: [pushed], base: `the head this branch last pushed (${pushed}); for all of the branch: npm run touched -- main` };
+  return { names: ["main", "origin/main"], base: "main" };
+}
+
+function mergeBase(names) {
+  const found = names
     .map((name) => tryCommand("git", ["merge-base", "HEAD", name])).filter(({ ok }) => ok)
     .map(({ stdout }) => ({ commit: stdout, distance: Number(git("rev-list", "--count", `${stdout}..HEAD`)) }));
-  if (found.length === 0) throw new Error(`no commit in common with ${given ?? "main"}`);
+  if (found.length === 0) throw new Error(`no commit in common with ${names[0]}`);
   return found.sort((a, b) => a.distance - b.distance)[0].commit;
 }
 
-export function changesSince(base) {
-  const commit = mergeBase(base);
+export function changesSince(given) {
+  const { names, base } = chosenBase(given);
+  const commit = mergeBase(names);
   const changed = [...new Set([
     ...paths(git("diff", "--name-only", "--no-renames", "-z", commit)),
     ...paths(git("ls-files", "--others", "--exclude-standard", "-z")),
   ])].sort();
   const files = [...new Set(paths(git("ls-files", "--cached", "--others", "--exclude-standard", "-z")))].filter((file) => existsSync(resolve(ROOT, file)));
-  return { commit, changed, files };
+  return { commit, base, changed, files };
 }
 
 function standIn(folder, name, bin, platform) {
@@ -86,11 +102,11 @@ function runTests(tests, concurrency) {
 
 const count = (number, one, many = `${one}s`) => `${number} ${number === 1 ? one : many}`;
 
-export function report({ commit, changed, tests, picked, near, every, unread }, { all = false, list = false, why = false } = {}) {
+export function report({ commit, base, changed, tests, picked, near, every, unread }, { all = false, list = false, why = false } = {}) {
   const chosen = all ? picked : near;
   const further = picked.size - chosen.size;
   const uncertain = [...picked.values()].filter((reasons) => reasons.every(({ file }) => file === undefined)).length;
-  const lines = [`Picked ${chosen.size} of ${count(tests.length, "test file")}, ${all ? "all that can be affected by" : "the nearest to"} ${count(changed.length, "changed file")} since ${commit.slice(0, 8)}.`];
+  const lines = [`Picked ${chosen.size} of ${count(tests.length, "test file")}, ${all ? "all that can be affected by" : "the nearest to"} ${count(changed.length, "changed file")} since ${commit.slice(0, 8)}.`, `Base: ${base}.`];
   if (further > 0) lines.push(`NOT RUN HERE: ${further} more could be affected, through other modules. The joined full suite runs them; --all runs them now.`);
   if (every.length > 0) lines.push(`${every.join(", ")} can change what any test does.`);
   if (uncertain > 0 && (all || why)) lines.push(`${uncertain} of ${all ? "them" : "those that could be affected"} ${uncertain === 1 ? "is" : "are"} counted at every change: which files they read can't be told from their code.`);
@@ -110,9 +126,9 @@ function main(args) {
   if (values.help) return void process.stdout.write(`${USAGE}\n`);
   if (positionals.length > 1) throw new Error(USAGE);
   testArguments([], values.concurrency);
-  const { commit, changed, files } = changesSince(positionals[0]);
+  const { commit, base, changed, files } = changesSince(positionals[0]);
   const found = touchedTests({ files, changed, read: readerOf(ROOT) });
-  process.stdout.write(report({ commit, changed, ...found }, values));
+  process.stdout.write(report({ commit, base, changed, ...found }, values));
   const chosen = values.all ? found.picked : found.near;
   if (values.list || chosen.size === 0) return undefined;
   process.exitCode = runTests([...chosen.keys()].sort(), values.concurrency);

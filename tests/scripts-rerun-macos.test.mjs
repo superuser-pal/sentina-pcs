@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { parse } from "yaml";
 
-import { rerunRefusal } from "../scripts/rerun-macos.mjs";
+import { handRefusal, rerunRefusal } from "../scripts/rerun-macos.mjs";
 import { fakeCommands, run as runScript, source, temporaryRoot, test } from "./scripts-helpers.mjs";
 
 const macos = { id: 7, name: "test-macos", status: "completed", conclusion: "cancelled", steps: [] };
@@ -50,7 +50,27 @@ test("test-macos has three attempts in all (decision 0179)", () => {
   for (const attempt of [3, 4]) assert.match(refusal({ run: { ...run, run_attempt: attempt } }), /attempt . of 3/);
 });
 
-test("the script asks GitHub once to rerun the run's cancelled jobs, and never when it can't read the run (decisions 0179, 0184)", (t) => {
+const BY_HAND = ["The run was canceled by @octocat.", "The run was canceled forcefully by @octocat."];
+const RUNNER_LOST = "The job was not acquired by Runner of type hosted even after multiple attempts";
+const REPLACED = "Canceling since a higher priority waiting request for ci-978 exists";
+
+test("a run that someone cancelled by hand stays cancelled, in both of GitHub's wordings (decision 0200)", () => {
+  for (const message of BY_HAND) {
+    assert.match(handRefusal([message, "The operation was canceled."]), /cancelled it by hand/);
+    assert.match(handRefusal([REPLACED, message]), /cancelled it by hand/, "one job's reason is enough");
+  }
+});
+
+test("a lost runner is no cancel by hand (decision 0200)", () => {
+  assert.equal(handRefusal([RUNNER_LOST, "The operation was canceled."]), undefined);
+  assert.equal(handRefusal([]), undefined, "GitHub gave no reason");
+});
+
+test("a run that a newer one replaced is no cancel by hand (decision 0200)", () => {
+  assert.equal(handRefusal([REPLACED, "The operation was canceled."]), undefined);
+});
+
+test("the script asks GitHub once to rerun the run's cancelled jobs, and never when it can't read the run (decisions 0179, 0184, 0200)", (t) => {
   const root = temporaryRoot();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const asked = join(root, "asked");
@@ -59,6 +79,7 @@ test("the script asks GitHub once to rerun the run's cancelled jobs, and never w
     "repos/owner/repo/actions/runs/5/jobs?per_page=100": JSON.stringify([{ jobs: [passed] }, { jobs: [macos] }]),
     "repos/owner/repo/actions/workflows/ci.yml/runs?head_sha=abc&per_page=100": JSON.stringify([{ workflow_runs: [{ id: 5, status: "completed" }] }]),
     "repos/owner/repo/commits/abc/check-runs?check_name=test-macos&per_page=100": JSON.stringify([{ check_runs: [macos] }]),
+    "repos/owner/repo/check-runs/7/annotations?per_page=100": JSON.stringify([[{ message: RUNNER_LOST }]]),
     "repos/owner/repo/commits/abc/pulls": JSON.stringify([[{ state: "open", head: { sha: "abc" } }]]),
   };
   const rerun = (change = {}) => {
@@ -71,6 +92,12 @@ test("the script asks GitHub once to rerun the run's cancelled jobs, and never w
   const done = rerun();
   assert.equal(done.status, 0, done.stderr);
   assert.equal(done.asked, "repos/owner/repo/actions/runs/5/rerun-failed-jobs\n");
+  for (const message of BY_HAND) {
+    const byHand = rerun({ "repos/owner/repo/check-runs/7/annotations?per_page=100": JSON.stringify([[{ message }]]) });
+    assert.deepEqual([byHand.status, byHand.asked], [0, ""]);
+    assert.match(byHand.stdout, /^Not rerun: someone cancelled it by hand/);
+  }
+  assert.notEqual(rerun({ "repos/owner/repo/check-runs/7/annotations?per_page=100": JSON.stringify([[{ message: REPLACED }]]) }).asked, "");
   const newer = rerun({ "repos/owner/repo/commits/abc/pulls": JSON.stringify([[{ state: "open", head: { sha: "def" } }]]) });
   assert.deepEqual([newer.status, newer.asked], [0, ""]);
   const push = { "repos/owner/repo/actions/runs/5": JSON.stringify({ ...run, event: "push" }) };
