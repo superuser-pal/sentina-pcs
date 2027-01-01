@@ -130,7 +130,7 @@ export class TaskDesk {
     if (claimed.code !== 0) throw this.brain.broken(`the claim ended with ${claimed.stdout}`);
     const quiet = [before.claim?.at, before.progress.at(-1)?.at].every((at) => at === undefined || Date.parse(this.brain.now()) - Date.parse(at) > 2 * 3_600_000);
     const others = this.workers(row).filter((one) => one !== agent);
-    if (before.claim !== null && others.length > 0 && !takeOver && !quiet) throw this.brain.broken(`${agent} and ${others[0]} both have "${row.title}"`);
+    if (before.claim !== null && before.claim.by !== this.label(agent) && others.length > 0 && !takeOver && !quiet) throw this.brain.broken(`${agent} and ${others[0]} both have "${row.title}"`);
     this.thinksItHas.set(row.page, new Set([...others, agent]));
     this.said.push(`${agent} takes "${row.title}"`);
     if (this.down) this.tookUnsent.set(row.page, read.status);
