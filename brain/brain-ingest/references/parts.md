@@ -16,6 +16,8 @@ Items with the same subject are one part. Parts come in the order their subjects
 
 What the brain has on the subject, in a few lines: each related note by its title with one line (its summary, else its first sentence). The notes are those `brain query --candidates '<title or name of the subject>' --limit 5` returns, and each existing note an item of the part changes or links to, read with `brain query --read` (only these when the subject note is in its awaiting-cleanup form, whose title can't be searched). A note in its awaiting-cleanup form is named by its `cite` and nothing else; an archived or withheld note is left out. Quote no passage here: a conflict's question quotes both passages. A subject with no related note reads `Nothing yet.`
 
+Use the metadata from the candidate list to describe the note's kind, title and summary. Open a full note only for an item that needs its actual text, value, relation or evidence. When the metadata is withheld, use the citation label.
+
 ## One part
 
 ```

@@ -1,5 +1,5 @@
 {
-  "block": 2836,
+  "block": 2141,
   "operations": [
     {
       "operation": "set up the brain, or go on with it (\"set up my brain\"), and its settings",
@@ -19,12 +19,12 @@
     {
       "operation": "ingest one input: reviewed minutes, a document, a web page, a pasted email or note, the Inbox, the drop folder, a linked repo",
       "skill": "brain-ingest",
-      "words": 4583
+      "words": 4698
     },
     {
       "operation": "turn open questions that are really to-dos into tasks, or drop them (once, after a yes for each)",
       "skill": "brain-ingest",
-      "words": 4583
+      "words": 4698
     },
     {
       "operation": "decide what the brain is waiting for (proposals, questions), in the session, and apply the answers",
@@ -39,12 +39,12 @@
     {
       "operation": "answer a question from the brain, write a report on a subject",
       "skill": "brain-query",
-      "words": 3364
+      "words": 3363
     },
     {
       "operation": "test a plan (\"grill me on…\"), write questions for someone (\"what do I need to ask…\"), \"research this\"",
       "skill": "brain-query",
-      "words": 3364
+      "words": 3363
     },
     {
       "operation": "link a repo with its kit, show, change or unlink a link, check its health, show its tasks, start a new repo",

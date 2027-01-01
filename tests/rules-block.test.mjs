@@ -24,21 +24,21 @@ const CORRECTED = [
   { place: "the product's files", before: "the commit hook refuses it", now: ["(the product's skills, written in its repository, installed only by `brain upgrade`)", "the commit hook refuses most such edits."], inFile: true },
   { place: "a smaller decision", before: "a dated line in the project", now: ["Anything smaller stays a line in its meeting; without one, propose a dated project line. Propose a changed fact too."] },
   { place: "\"remember that I…\"", before: "| a memory |", now: ['| "remember that I…" | a memory ("My rules" for how the brain works), shown and asked first |'] },
-  { place: "a scheduled run", before: "applies only decisions you already gave in a session", now: ["copies in your Notion status and dates, and applies only what you decided, in a session or by a plain tick on a weekly row set Ready, and the clean-up you left on.", "A tick with a note, or on a fact in a space not known to be yours alone, waits."] },
+  { place: "a scheduled run", before: "applies only decisions you already gave in a session", now: ["apply only their recorded approvals and the allowed clean-up;", "a tick with a note or an uncertain editor waits."] },
 ];
 
 for (const { place, before, now, inFile = false } of CORRECTED) {
   test(`${place} reads as 0189 §2 says, in every copy that holds it`, () => {
     for (const [name, text] of [["the block", block], [FILE, file]]) {
       assert.equal(count(text, before), 0, `${name} still says "${before}"`);
-      for (const words of now) assert.equal(count(text, words), name === "the block" || inFile ? 1 : 0, `${name}: ${words}`);
+      for (const words of now) assert.equal(count(text, words), (name === "the block") !== inFile ? 1 : 0, `${name}: ${words}`);
     }
   });
 }
 
 test("the block, its file, the spec and the one skill that says it give the same backup line, and no other skill words it (0086 §4, spec/setup.md §15.1)", () => {
   const home = "brain/brain-setup/references/backup.md";
-  for (const text of [block, file, read(home), read("spec/setup.md")]) for (const words of ['`Not backed up: <reason>. Say "fix my backup".`', "`backup.line`", "`backup.copy.send`"]) assert.ok(text.includes(words), words);
+  for (const text of [file, read(home), read("spec/setup.md")]) for (const words of ['`Not backed up: <reason>. Say "fix my backup".`', "`backup.line`", "`backup.copy.send`"]) assert.ok(text.includes(words), words);
   const own = /changes not backed up yet|none after a push|Not backed up: <|`remind` line|backup\.copy\.reason/;
   const pointer = /brain-setup(?:'s)? \(?references\/backup\.md, "The report's last line"/;
   const texts = readdirSync(resolve(root, "brain"), { recursive: true }).map((name) => `brain/${name.replaceAll("\\", "/")}`).filter((name) => name.endsWith(".md") && name !== home && !/\/es(?:\.md|\/)|brain-howto\//.test(name));
@@ -83,8 +83,8 @@ test("the rules block and attended catch-up alone ask the backup (0189 §4, 0198
 
 test("the backup line the agent says points to its Spanish words, and the program has its own (0189 §2)", () => {
   const words = /Spanish wording: `\.agents\/skills\/(brain-setup\/references\/es\.md)`\./;
-  for (const text of [block, file]) assert.match(text.split("\n").find((line) => line.startsWith("- **After the last commit,**")), words);
-  const spanish = read(`brain/${words.exec(block)[1]}`);
+  assert.match(file.split("\n").find((line) => line.startsWith("- **After the last commit,**")), words);
+  const spanish = read(`brain/${words.exec(file)[1]}`);
   assert.ok(spanish.includes("Sin copia de seguridad: <reason>. Di «arregla mi copia de seguridad»."));
   assert.equal(backupTexts.all.es.remind(3), "3 cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).");
 });

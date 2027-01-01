@@ -237,8 +237,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d32e0247cd2e480f159631321c4778f151ba474fc68d81e4a38f8dc6eae328c8",
-          "bytes": 28925
+          "sha256": "7c4585ee69761761b70bb59eaf511b8739b6daf22e8b03a332c60421b62a9f91",
+          "bytes": 29552
         },
         {
           "path": "references/checked.md",
@@ -262,8 +262,8 @@
         },
         {
           "path": "references/extraction.md",
-          "sha256": "9a7ddeec8421d0d95a015bad12ac47da81ad4abc93171a2b98d9261ac36ee989",
-          "bytes": 32914
+          "sha256": "b420b71c52c991c9e0090e88cf8493e86bfbb30efe762d26dfb25b3e5f9e770c",
+          "bytes": 32903
         },
         {
           "path": "references/ledger.md",
@@ -282,8 +282,8 @@
         },
         {
           "path": "references/parts.md",
-          "sha256": "045733a92255656f712a784e75c99611c6bc8ba51681780cef69d0c326ca31d4",
-          "bytes": 10316
+          "sha256": "e1e723f666b0ad079325902fe49431ceba99fbbb79087217661ce5fcaf78d1c4",
+          "bytes": 10552
         },
         {
           "path": "references/pull.md",
@@ -317,7 +317,7 @@
         },
         {
           "path": "references/todo-tidy.md",
-          "sha256": "aac41b8aed077aa776b5d0c6ff99371a95d1661ff38b6b9789187a091baa4376",
+          "sha256": "3294282805d71d9193581af40c487a5c05fd5c9b31c46b83ed48f8b07df90e3e",
           "bytes": 7007
         },
         {
@@ -336,8 +336,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7629d25a11b58183188e45b337373d95ace8f87bc74d692919cb836bf0e17363",
-          "bytes": 20578
+          "sha256": "86dbe8edf26e8228bbe610dd2474dedf3c1565fe2accbfd245a03381b2aaef6c",
+          "bytes": 20539
         },
         {
           "path": "references/grilling.md",
@@ -366,8 +366,8 @@
         },
         {
           "path": "references/research.md",
-          "sha256": "c9c1bde03feaaf80b27b72564cac42f9c4e3245078f3ae0683bf93beabd967ea",
-          "bytes": 2131
+          "sha256": "3c32c8f751ec2a8851fb1dc00c96f78baad40a05b9aaa192a649d493ba69cae6",
+          "bytes": 2130
         },
         {
           "path": "references/use.md",
@@ -662,8 +662,8 @@
         },
         {
           "path": "references/ramble.md",
-          "sha256": "b40a1269230dee14d7a91eb5e3d485b3fdc96e0820a264ceb9049f0820f5ff57",
-          "bytes": 13818
+          "sha256": "7b44fb92bfc37f2a2c63884c8537e033b6c6daf7089752c50e3783e960b52df7",
+          "bytes": 14085
         },
         {
           "path": "references/review.md",

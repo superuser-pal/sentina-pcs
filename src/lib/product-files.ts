@@ -19,6 +19,7 @@ export const RELEASED_PRODUCT_FILES: Readonly<Record<ProductFile, readonly strin
     "7201961ff057cb7e926954a5a6929133cc54688bbc41e4861e3133f6833d824b",
     "b2a94006d8186bcb7c76d1b34f4cc26f0d979d7e084e4d748707440e17696cb6",
     "76250c17c732bc8278756d465a6921e75f6bd8d9f37d5da06aa269ff9b89e69d",
+    "8a447067e2d34c9909a0b2ca8821048c65c3ccf4fc4c2f5da1a6a4c89d72c3f2",
   ],
 };
 
