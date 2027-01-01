@@ -1158,7 +1158,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] With no token, an agent makes the same edits by hand, and the published 0.25.0 reads a Factory with the new fields.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-820 · Migration 0036, corrected by its first live run · `in progress`
+### CC-820 · Migration 0036, corrected by its first live run · `done` (#998)
 **Release:** 0.26.0
 **Changelog:** After the Notion migration, a new task still starts as To Do. What you have to do by hand comes as one list, with the needed steps first and each step once.
 **Output:** the first live run of 0036, on the test space on 2027-01-01, in English. Changed: `notion/migrations/0036-*.md` (A1, A2, B1, part D's rule, E3, H2, H3, H5, L1, L2, the one list of steps by hand), the README's notes, `spec/cli/migration.md` §5.53, `spec/capture-and-review.md` §9.4 (T8), `spec/setup.md` §6.2.5 and brain-connect-notion. Closes #951, items 58, 59 and 68. Items 60 and 61 stay open: the run had neither case.
