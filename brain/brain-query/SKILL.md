@@ -80,7 +80,7 @@ Only with the user present:
 
 When the repo's block (above) has the recall paragraph, load `brain recall --pack --json` at the start of work and read it silently. When the user says "remember this", or "wrap up" at the end, run the closing review: record where unfinished work stopped, show at most five lessons with their reach, and save only those the user approves. A rule about how the brain works goes to "My rules" instead. Follow [references/memory.md](references/memory.md) for every step, "forget that rule", "what do you use about me here?" and **"review my memories"**.
 
-**"Make my context pack for ChatGPT"** (or Claude), «haz mi paquete de contexto»: make no file. Say that the app can now read their Notion with the guide, and offer the text to paste in it, "give me the text for ChatGPT" (brain-connect-notion). The steps are in the [chat app guide](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/chatgpt.md), in English and in Spanish. **"Show my key context"**, «muestra lo esencial»: [references/key-layer.md](references/key-layer.md).
+**"Make my context pack for ChatGPT"** (or Claude), «haz mi paquete de contexto»: make no file. Say the app can read their Notion [with the guide](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/chatgpt.md), and offer "give me the text for ChatGPT" (brain-connect-notion). **"Show my key context"**, «muestra lo esencial»: [references/key-layer.md](references/key-layer.md).
 
 ## Report mode (decision 0043)
 

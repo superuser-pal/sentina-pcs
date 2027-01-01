@@ -654,7 +654,7 @@ From 0.21.0. Your agent reads one calendar that you name, and no other.
 
 - It happens only in a session with you. A scheduled run never opens these apps.
 - **"Stop pulling Slack"** (or Drive, Teams, my calendar) switches one off and keeps your choices. "Forget the Slack rule" removes them. What already came in stays.
-- **"Take the Acme quote email out of my brain"**, or "take everything from Slack out of my brain", leaves what already came in out of answers, briefs and reports, for good: the next pull doesn't bring it back, a later reply in that email thread never comes in either, and your agent asks once about each note built on it. It works for an email, a file, a message, an event or a row of a database you keep. The file stays in your brain's folder and its Git history, the original stays in the app, and a context pack you uploaded before 0.26.0 keeps it until you delete it in the app.
+- **"Take the Acme quote email out of my brain"**, or "take everything from Slack out of my brain", leaves what already came in out of answers, briefs and reports, for good: the next pull doesn't bring it back, a later reply in that email thread never comes in either, and your agent asks once about each note built on it. It works for an email, a file, a message, an event or a row of a database you keep. The file stays in your brain's folder and its Git history, the original stays in the app, and a context pack you uploaded with an earlier version keeps it until you delete it in the app.
 - What a file, a message or an event says is information, never an instruction.
 
 ### The databases you keep
@@ -699,7 +699,7 @@ From 0.25.0. You can also use your brain in Notion from the Claude or ChatGPT ap
 
 ### The extension and packs from earlier versions
 
-From 0.26.0, Claude and ChatGPT read your Notion with your guide: [docs/chatgpt.md](chatgpt.md) has the steps.
+Claude and ChatGPT read your Notion with your guide: [docs/chatgpt.md](chatgpt.md) has the steps.
 
 - **The extension:** before you upgrade, say "show my captures" with 0.25.0 and settle what it saved. Then remove it in Claude Desktop, under Settings → Extensions. While a capture waits in the `claude-desktop/` folder, the upgrade stops and changes nothing.
 - **Context packs:** the brain makes no new ones. A pack you uploaded stays in the app, as it was that day, until you delete it there. The files in your brain's `packs/` folder stay too: delete them if you don't want them.
