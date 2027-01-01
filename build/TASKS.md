@@ -1097,7 +1097,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] After a no to "can anyone else edit your Notion", the person reads that changes can come in without asking only when something on that computer reads Notion, and reads that the first read, more than five at once and anything taken away are still asked about, in English and Spanish.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-816 · Codex builds the rest of 0.26.0 · `in progress`
+### CC-816 · Codex builds the rest of 0.26.0 · `done` (#990)
 **Release:** 0.26.0
 **Changelog:** development only: Codex builds the rest of 0.26.0 with independent PR reviews.
 **Output:** [0201](../decisions/0201-codex-builds-the-rest-of-0-26-0.md) and aligned instructions for agents, PRs and releases. Reuse the current branch and merge checks. This changes contributor workflow only, with no affected PCS requirements or user journeys.
