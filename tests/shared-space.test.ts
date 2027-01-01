@@ -383,7 +383,8 @@ test("going back before 0.24.0: the commands of skills-delivery.md §8.1 leave a
   const step = (await readFile(join(ROOT, "spec/skills-delivery.md"), "utf8")).split("\n").find((line) => line.startsWith("1. **Going back before 0.24.0:**"))!;
   const commands = [...step.matchAll(/`brain (config unset [a-z.]+)`/g)].map(([, found]) => found!);
   assert.ok(commands.includes("config unset notion.shared"), step);
-  for (const each of commands) assert.equal((await command(root, each.split(" "))).code, 0, each);
+  const firstTheStepOf84TakesOut = "config unset settings.notion_edits";
+  for (const each of [firstTheStepOf84TakesOut, ...commands]) assert.equal((await command(root, each.split(" "))).code, 0, each);
   assert.ok(valid(await config()), JSON.stringify(valid.errors));
 });
 
