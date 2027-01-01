@@ -16,7 +16,13 @@ Git's history doesn't hold what changes in Notion. So each step of a migration i
 2. **Write in Notion,** and read it back.
 3. **Record how it went:** `{ "step": { "n": 2, "state": "done" } }`, or `failed` when it changed nothing. Commit.
 
-A step the user does is recorded when you give it, and `done` when its check passes. **One they leave as it is,** where the migration says that nothing waits for it, is `done` too, with its own undo text in the same input: `{ "step": { "n": 4, "state": "done", "undo": { "by": "you", "how": "Nothing to undo: you left the tab No date as it was" } } }`. Write nothing in Notion for it; an undo records it `undone`, also without a write. **After the last step:** `{ "outcome": "applied" }`, then the template version ([migrate.md](migrate.md), step 5). Every step must be `done`.
+A step the user does is recorded when you give it, and `done` when its check passes. **One they leave as it is,** where the migration says that nothing waits for it, is `done` too, with its own undo text in the same input: `{ "step": { "n": 4, "state": "done", "undo": { "by": "you", "how": "Nothing to undo: you left the tab No date as it was" } } }`. Write nothing in Notion for it. They may do it later without telling you, so an undo, and the way back to 0.25.0, first read in Notion whether each step left so is done: done, run the migration's own line for it from what is there; not done, record it `undone`, also without a write. **A step the migration calls needed can't be left:** it is `done` only when you have read in Notion that it holds, and their word alone isn't that. One that a write of yours may cause is recorded **before** that write; after a cut, check it too, and again before `applied`.
+
+**One list of steps by hand.** Each is in the record once, `who` `you`: before you add one, read the record (`brain migration show <NNNN>`), and add none that is there in other words. Give a needed one as soon as it can be done. Give the whole list once, when your own steps are done, from the steps still `planned` and never from memory: the needed first, then the others marked **optional**. Each starts with a link to its page and the name of the space, then the clicks the migration gives, what they see, and one sentence on why it is them. A session that ends earlier gives only the needed ones, and says how many optional ones wait.
+
+**A write that failed** and changed nothing, when its matter is now a step by hand: record the failed one `done`, with `"undo": { "by": "you", "how": "Nothing to undo: Notion refused this write and nothing changed; step 8 does it by hand" }`. One that no step took over stays `failed`: try it again, or ask.
+
+**After the last step:** `{ "outcome": "applied" }`, then the template version ([migrate.md](migrate.md), step 5). Every step must be `done`; while that command is refused, don't touch the template version.
 
 ## One that stopped halfway
 

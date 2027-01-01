@@ -37,7 +37,7 @@ export function conditionsIn(argv) {
   return { keepOut: foldersOf(opt("--keep-out") ?? ""), withoutApps: argv.includes("--codex-without-apps"), models: { claude: opt("--claude-model"), codex: opt("--codex-model") } };
 }
 
-const anyOf = ({ keepOut, withoutApps, models }) => Boolean(keepOut.length || withoutApps || models.claude || models.codex);
+export const anyOf = ({ keepOut, withoutApps, models }) => Boolean(keepOut.length || withoutApps || models.claude || models.codex);
 
 export function conditionsRecorded({ keepOut, withoutApps, models }) {
   return { closed_folders: keepOut.length, codex_apps: withoutApps ? "off" : "the login's own", models_asked: { claude: models.claude ?? "the login's default", codex: models.codex ?? "the login's default" } };

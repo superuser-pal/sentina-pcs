@@ -14,7 +14,7 @@ You ask about your own work, and the answer says where it comes from:
 >
 > It's in Launch plan.docx: "Final plan to the client by 8 May."
 
-Your brain is a folder on your computer. It knows what you tell it and the files you choose. You talk to it in the Claude app or the ChatGPT app, and you see it in Notion.
+Your brain is a folder on your computer. It knows what you tell it and the files you choose. You talk to it in the Claude app or the ChatGPT app, and you see in Notion what it publishes there.
 
 <!-- place: demo -->
 
@@ -59,7 +59,7 @@ Then tell me: "I can't undo this for you. To take something out later, you delet
 - **It is an instruction, not a lock.** The app can get one wrong, and once connected it can reach everything you can in that Notion. What you tell it goes to the company that makes it, as in any other chat.
 - **This way is new, and nobody has tried it in the apps yet.** If yours can't do it, go on to the install below: your agent asks about your work there.
 
-**Installing comes later, when you want your brain to keep this.** Leave your Notion as it is and use the same copy of the template. During setup you give your brain a key to your Notion. Then it shows you one list of what it finds there, and what you say yes to goes in. You don't type it again. Until then, what you have is a Notion page like any other: your brain keeps no history of it and can't undo a change.
+**Installing comes later, when you want your brain to keep this.** Leave your Notion as it is and use the same copy of the template. If you give your brain a key to your Notion during setup, a Notion token, it shows you one list of what it finds there, and what you say yes to goes in. You don't type it again. Until then, what you have is a Notion page like any other: your brain keeps no history of it and can't undo a change.
 
 ## What you need
 
@@ -67,7 +67,7 @@ To install Sentina PCS:
 
 - A Mac with macOS 13.5 or later, or a PC with Windows 10 or later, with 1.2 GB free and an internet connection.
 - The Claude app or the ChatGPT app on that computer, signed in. With Claude you need a paid plan: its free one doesn't include Code. ChatGPT's free and Go plans have Codex, with limits. Sentina PCS is open source.
-- A Notion account and a GitHub account. Both have a free plan ([what Notion's holds](docs/setup.md#the-free-plans-limit)). If you don't have them yet, make them when your agent asks for them.
+- A Notion account ([what the free plan holds](docs/setup.md#the-free-plans-limit)). A GitHub account too, if you want a private copy of your brain: it is the only backup, and it is your choice.
 
 <!-- place: free-plan-measure -->
 
@@ -134,7 +134,7 @@ If something stops it, don't look for another way and don't ask for a permanent 
 
 When you see "Your brain is ready on this computer.", open a new chat in that same folder and say hello, in English or in Spanish. If it tells you to close the app and open it again first, do that.
 
-From there your agent takes you one step at a time: a short map of your work, which you then see in Notion; a private copy on GitHub; the project that matters this week; and an answer you really use. You can stop after any step and come back another day. [The six steps](docs/setup.md#the-six-steps).
+From there your agent takes you one step at a time: a short map of your work, which you then see in Notion; an optional private copy on GitHub; the project that matters this week; and an answer you really use. You can stop after any step and come back another day. [The six steps](docs/setup.md#the-six-steps).
 
 <!-- place: first-answer -->
 
@@ -143,7 +143,7 @@ From there your agent takes you one step at a time: a short map of your work, wh
 - **Your brain stays in its folder on your computer,** in plain text files that any program can open. Sentina PCS has no server and collects nothing.
 - **What your agent reads goes to the company that makes it,** Anthropic for Claude or OpenAI for ChatGPT, under your own account.
 - **Notion gets what you agree to publish:** summaries, and some documents whole.
-- **Your private copy goes to your own GitHub account.** It holds your whole brain, and your agent checks that only you can open it.
+- **If you choose a private backup on GitHub, it goes to your own account.** It holds your whole brain, and your agent checks that only you can open it.
 
 What goes where, in full: [PRIVACY.md](PRIVACY.md). Read it before you bring in a client's material.
 
@@ -157,7 +157,7 @@ When something goes wrong, say "report this problem" to your agent. It shows you
 
 **What the text above does.** It downloads one script and runs it: [macos.sh](scripts/install/macos.sh) or [windows.ps1](scripts/install/windows.ps1), with the versions and hashes of [pins.tsv](scripts/install/pins.tsv) put in. [Its contract](spec/install.md).
 
-**With npm,** which is also the way on Linux. You need Node 22.6 or later, Git with your name and email set, [GitHub's `gh`](https://cli.github.com), [MarkItDown](docs/setup.md#markitdown-is-missing-markitdown-missing), and Claude Code or Codex:
+**With npm,** which is also the way on Linux. You need Node 22.6 or later, Git with your name and email set, [MarkItDown](docs/setup.md#markitdown-is-missing-markitdown-missing), and Claude Code or Codex:
 
 ```sh
 npm install -g sentina-pcs

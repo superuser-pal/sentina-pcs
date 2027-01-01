@@ -14,7 +14,7 @@ Preguntas por tu propio trabajo, y la respuesta te dice de dónde sale:
 >
 > Está en Plan de lanzamiento.docx: «Plan final al cliente, a más tardar el 8 de mayo.»
 
-Tu cerebro es una carpeta en tu equipo. Sabe lo que tú le cuentas y lo que hay en los archivos que eliges. Hablas con él en la aplicación de Claude o en la de ChatGPT, y lo ves en Notion.
+Tu cerebro es una carpeta en tu equipo. Sabe lo que tú le cuentas y lo que hay en los archivos que eliges. Hablas con él en la aplicación de Claude o en la de ChatGPT, y ves en Notion lo que publica ahí.
 
 <!-- place: demo -->
 
@@ -31,7 +31,7 @@ Todo lo que necesitas está en este mensaje, así que no abras ninguna página w
 
 1. Lo primero. Pregúntame si ya hice estas dos cosas y ayúdame con lo que falte:
 - Copiar la plantilla: abro https://sentina.notion.site/Sentina-PCS-591495661e9982e78a1201319fe0e77e, elijo «Duplicar» (o «Duplicate»), arriba a la derecha, y elijo mi propio Notion.
-- Conectar mi Notion contigo. En Claude: Customize y luego Connectors (o Plugins), y comprueba que Notion está activado en este chat, en el +. En ChatGPT: Configuración (o Settings) y luego Complementos (o Plugins).
+- Conectar mi Notion contigo. En Claude: Customize y luego Connectors («conectores», o Plugins), y comprueba que Notion está activado en este chat, en el +. En ChatGPT: Configuración (o Settings) y luego Complementos (o Plugins).
 Si aun así no llegas a él, dime que abra un chat nuevo y pegue esto otra vez. Si desde aquí no puedes añadir nada, dímelo ya y para.
 
 2. Mira sin cambiar nada. Busca en mi Notion la página «Datos del cerebro» (en inglés, «Brain Data») y mira dentro de todas sus bases de datos.
@@ -59,7 +59,7 @@ Después dime: «Yo no puedo deshacer esto. Si luego quieres quitar algo, lo bor
 - **Es una instrucción, no un candado.** La aplicación puede equivocarse, y una vez conectada llega a todo lo que tú puedes ver y cambiar en ese Notion. Lo que le cuentas llega a la empresa que la hace, como en cualquier otro chat.
 - **Esta forma es nueva, y nadie la ha probado todavía en las aplicaciones.** Si la tuya no puede, pasa a la instalación, más abajo: ahí tu agente te pregunta por tu trabajo.
 
-**Instalar viene después, cuando quieras que tu cerebro guarde esto.** Deja tu Notion como está y usa la misma copia de la plantilla. Durante la configuración le das a tu cerebro una llave de tu Notion. Entonces te muestra una sola lista de lo que encuentra ahí, y entra lo que apruebes. No tienes que escribirlo otra vez. Hasta entonces, lo que tienes es una página de Notion como cualquier otra: tu cerebro no guarda su historial ni puede deshacer un cambio.
+**Instalar viene después, cuando quieras que tu cerebro guarde esto.** Deja tu Notion como está y usa la misma copia de la plantilla. Si durante la configuración le das a tu cerebro una llave de tu Notion, un token, te muestra una sola lista de lo que encuentra ahí, y entra lo que apruebes. No tienes que escribirlo otra vez. Hasta entonces, lo que tienes es una página de Notion como cualquier otra: tu cerebro no guarda su historial ni puede deshacer un cambio.
 
 ## Qué necesitas
 
@@ -67,7 +67,7 @@ Para instalar Sentina PCS:
 
 - Un Mac con macOS 13.5 o posterior, o un PC con Windows 10 o posterior, con 1.2 GB libres y conexión a internet.
 - La aplicación de Claude o la de ChatGPT en ese equipo, con tu sesión iniciada. Con Claude necesitas un plan de pago: el gratuito no incluye Code. Los planes gratuito y Go de ChatGPT tienen Codex, con límites. Sentina PCS es de código abierto.
-- Una cuenta de Notion y otra de GitHub. Las dos tienen un plan gratuito ([qué admite el de Notion](setup.md#el-límite-del-plan-gratuito)). Si todavía no las tienes, créalas cuando tu agente te las pida.
+- Una cuenta de Notion ([qué admite el plan gratuito](setup.md#el-límite-del-plan-gratuito)). También una de GitHub, si quieres una copia privada de tu cerebro: es la única copia de seguridad, y la decides tú.
 
 <!-- place: free-plan-measure -->
 
@@ -132,7 +132,7 @@ Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime l
 
 Cuando veas «Tu cerebro está listo en este equipo.», abre un chat nuevo en esa misma carpeta y di hola, en español o en inglés. Si antes te pide que cierres la aplicación y vuelvas a abrirla, hazlo.
 
-A partir de ahí, tu agente te lleva paso a paso: un mapa corto de tu trabajo, que después ves en Notion; una copia privada en GitHub; el proyecto que importa esta semana; y una respuesta que usas de verdad. Puedes parar después de cualquier paso y volver otro día. [Los seis pasos](setup.md#los-seis-pasos).
+A partir de ahí, tu agente te lleva paso a paso: un mapa corto de tu trabajo, que después ves en Notion; una copia privada opcional en GitHub; el proyecto que importa esta semana; y una respuesta que usas de verdad. Puedes parar después de cualquier paso y volver otro día. [Los seis pasos](setup.md#los-seis-pasos).
 
 <!-- place: first-answer -->
 
@@ -141,7 +141,7 @@ A partir de ahí, tu agente te lleva paso a paso: un mapa corto de tu trabajo, q
 - **Tu cerebro se queda en su carpeta, en tu equipo,** en archivos de texto que cualquier programa puede abrir. Sentina PCS no tiene servidor ni recoge nada.
 - **Lo que lee tu agente llega a la empresa que lo hace,** Anthropic si usas Claude u OpenAI si usas ChatGPT, con tu propia cuenta.
 - **Notion recibe lo que aceptas publicar:** resúmenes, y algunos documentos enteros.
-- **Tu copia privada va a tu propia cuenta de GitHub.** Contiene todo tu cerebro, y tu agente comprueba que solo tú puedes abrirla.
+- **Si eliges tener una copia privada en GitHub, se guarda en tu propia cuenta.** Contiene todo tu cerebro, y tu agente comprueba que solo tú puedes abrirla.
 
 Qué va a cada sitio, con todo detalle: [PRIVACY.md](../../PRIVACY.md), en inglés. Léelo antes de traer material de un cliente.
 
@@ -155,7 +155,7 @@ Cuando algo salga mal, dile a tu agente «reporta este problema». Te muestra un
 
 **Qué hace el texto de arriba.** Descarga un solo script y lo ejecuta: [macos.sh](../../scripts/install/macos.sh) o [windows.ps1](../../scripts/install/windows.ps1), con las versiones y los hashes de [pins.tsv](../../scripts/install/pins.tsv) ya puestos. [Su contrato](../../spec/install.md), en inglés.
 
-**Con npm,** que es también la forma de instalarlo en Linux. Necesitas Node 22.6 o posterior, Git con tu nombre y tu correo puestos, [`gh`, la herramienta de GitHub](https://cli.github.com), [MarkItDown](setup.md#falta-markitdown-markitdown-missing), y Claude Code o Codex:
+**Con npm,** que es también la forma de instalarlo en Linux. Necesitas Node 22.6 o posterior, Git con tu nombre y tu correo puestos, [MarkItDown](setup.md#falta-markitdown-markitdown-missing), y Claude Code o Codex:
 
 ```sh
 npm install -g sentina-pcs

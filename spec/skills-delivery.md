@@ -411,11 +411,11 @@ It has two parts, in this order, both with 0.26.0 installed:
 1. **Notion, by the agent** (brain-connect-notion): the **Back to 0.25.0** line of each step of migration 0036, from the last step to the first, each with the user's yes and recorded (cli.md §5.53), then the outcome `undone` with the steps that stay.
 2. **The brain, by the program:** `brain upgrade --back` (cli.md §5.15.2), one commit. It refuses, and names what is left, while part 1 isn't done.
 
-Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back the projects' folders, the schedule's text and the generated lists. A folder linked with `brain link` alone needs that command again.
+Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back the projects' folders, the schedule's text and the generated lists. A folder linked with `brain link` alone needs that command again. On each other computer with the brain, `git pull --ff-only` in its folder comes first, once the first has finished and its commit is in the private copy: 0.25.0 refuses a brain that is still on 0.26.0 (cli/upgrade.md §5.15).
 
 **It names first what 0.25.0 would do badly** (cli.md §5.15.2), in the dry run, in the refusal and at the end, so the user can settle it while 0.26.0 is there:
 - **It stops for a key fact's deletion** that waits for an answer, or that has a yes not yet applied. 0.25.0 refuses that yes and leaves the fact.
-- **It names each edit of theirs that came in from Notion and is still in,** with its undo (`edits_in`).
+- **It names each edit of theirs that came in from Notion and is still in,** with its undo (`edits_in`). One that the brain has replaced since isn't in any more.
 - **It names each link held for a page the brain doesn't have,** in a field that also links a note with no page (`held_links`): once 0.25.0 makes that page it sends the field whole, without the held link.
 - **It names each Document or report whose page Notion may have made** with no answer (`unsure_pages`), and each weekly review 0.25.0 can write whole (`weekly_rows`).
 - **It names each Factory whose Overview may hold lines the user typed,** so they look and copy theirs out first (`overviews`).
@@ -756,7 +756,7 @@ Where it runs: `npm test` (its `pretest`) and `npm run build` (so `prepack`) wit
 
 [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3 as amended by [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md). The table maps the 0.25.0 prompts to their destinations. The live comparison of skill selection is deferred to CC-817.
 
-**What a request reads gets no longer.** A merged skill's `SKILL.md` says what all its requests share and names one reference for each, so a review doesn't read how to adopt a plan. For each request, the rules block, `SKILL.md` and the reference it names add up to no more words than in 0.25.0, by more than the phrase that was added here (`tests/twelve-skills.test.mjs`).
+**What a request reads gets no longer.** A merged skill's `SKILL.md` says what all its requests share and names one reference for each, so a review doesn't read how to adopt a plan. For each request, the rules block, `SKILL.md` and the reference it names add up to no more words than in 0.25.0, by more than the phrase that was added here (`tests/twelve-skills.test.mjs`). **One exception:** a request that names a place ("where do we stand with Harbor") reads `references/place.md` too, at most 385 words more. That is a step 0.25.0 didn't have: it opens the place's brief first ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md)).
 
 | 0.25.0's skill | Its text goes to |
 |---|---|

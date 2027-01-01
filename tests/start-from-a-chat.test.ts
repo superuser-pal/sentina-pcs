@@ -39,7 +39,7 @@ const fieldsIn = (language: Language, database: Database): string => `${label(ma
 
 const STEPS: ReadonlyArray<readonly [string, number, Record<Language, RegExp>]> = [
   ["asks for the copy and the connection before anything", 1, { en: /^1\. Get ready\. Ask me if I have done these two things/, es: /^1\. Lo primero\. Pregúntame si ya hice estas dos cosas/ }],
-  ["says where to connect, in both apps", 1, { en: /In Claude: Customize, then Connectors \(or Plugins\), and check that Notion is on in this chat, under \+\. In ChatGPT: Settings, then Plugins\./, es: /En Claude: Customize y luego Connectors \(o Plugins\), y comprueba que Notion está activado en este chat, en el \+\. En ChatGPT: Configuración \(o Settings\) y luego Complementos \(o Plugins\)\./ }],
+  ["says where to connect, in both apps", 1, { en: /In Claude: Customize, then Connectors \(or Plugins\), and check that Notion is on in this chat, under \+\. In ChatGPT: Settings, then Plugins\./, es: /En Claude: Customize y luego Connectors \(«conectores», o Plugins\), y comprueba que Notion está activado en este chat, en el \+\. En ChatGPT: Configuración \(o Settings\) y luego Complementos \(o Plugins\)\./ }],
   ["stops when it can't write", 1, { en: /can't add anything to it from here, say so now and stop\./, es: /no puedes añadir nada, dímelo ya y para\./ }],
   ["looks in every database, changing nothing", 2, { en: /^2\. Look, and change nothing\. .*look inside every database on it\./, es: /^2\. Mira sin cambiar nada\. .*mira dentro de todas sus bases de datos\./ }],
   ["stops with no copy", 2, { en: /^- No such page: stop, /m, es: /^- No aparece: para /m }],

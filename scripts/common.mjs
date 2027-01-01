@@ -210,7 +210,7 @@ export function ciWorkflowProblem(tsv) {
   const state = ciWorkflowState(tsv);
   if (state === "success") return undefined;
   if (state !== "cancelled") return `CI is not green on HEAD (${state})`;
-  return `CI on HEAD was cancelled, and a run cancelled by hand doesn't start again by itself: run it again with gh run rerun ${newestMainRun(tsv)[5]} --failed, and release once it is green`;
+  return `CI on HEAD was cancelled, and a run cancelled by hand doesn't start again by itself: run it again with gh run rerun ${newestMainRun(tsv)[5]} --failed, and release once it is green. If GitHub says that it is running already, rerun-macos started it: wait for it, and release again`;
 }
 
 export function packageVersion() {

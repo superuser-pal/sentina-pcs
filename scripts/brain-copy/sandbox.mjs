@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readlinkSync, realpathSync, rmSync, statSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -61,9 +61,33 @@ function linksOf(program) {
   return all;
 }
 
+function packageOf(path) {
+  const own = path.match(/^.*\/node_modules\/(?:@[^/]+\/)?[^/]+(?=\/)/)?.[0];
+  return own === undefined ? [] : [...withDependencies(own)];
+}
+
+function dependenciesOf(folder) {
+  try {
+    const { dependencies, optionalDependencies, peerDependencies } = JSON.parse(readFileSync(join(folder, "package.json"), "utf8"));
+    return Object.keys({ ...dependencies, ...optionalDependencies, ...peerDependencies }).filter((name) => /^(?:@[\w.-]+\/)?[\w-][\w.-]*$/.test(name));
+  } catch { return []; }
+}
+
+function withDependencies(folder, found = new Set()) {
+  if (found.has(folder)) return found;
+  found.add(folder);
+  for (const name of dependenciesOf(folder)) {
+    const place = [folder, ...above(folder)].filter((each) => !each.endsWith("/node_modules")).map((each) => join(each, "node_modules", name)).find(existsSync);
+    if (place === undefined) continue;
+    withDependencies(realpathSync.native(place), found);
+    found.add(place);
+  }
+  return found;
+}
+
 function readable(program, home) {
   const prefix = (file) => { const folder = dirname(dirname(file)); return isWithin(folder, home) ? file : folder; };
-  return [TOOL, real(join(TOOL, "node_modules")), prefix(realpathSync.native(process.execPath)), ...linksOf(program), realpathSync.native(program)];
+  return [TOOL, real(join(TOOL, "node_modules")), prefix(realpathSync.native(process.execPath)), ...linksOf(program), realpathSync.native(program), ...packageOf(realpathSync.native(program))];
 }
 
 export function profileOf({ work, denied, program, ports, home, terminal = null, writes = true }) {

@@ -75,6 +75,7 @@ Read it again at every question, and never answer from rows seen earlier in this
 - `more` is `true`: say how many of how many you saw, and narrow it with `--contains`.
 - `not_whole` names a field: say what you didn't see. `{ "linked": 25, "or_more": true }` is "25 or more", never 25.
 - `up_to_25` names a field: "Notion works that out from 25 linked rows at most, so it may be short." Never give it as exact.
+- `{ "values": 3 }`: a rollup lists three values of another table, which aren't given. They aren't three rows.
 - `{ "linked": 0 }`: "none that the brain's connection can see". Notion leaves out what isn't shared with it.
 - **Through your own `API-…` read, keep the same rules:** a relation is its number of rows, "25 or more" when `has_more` is true; a rollup is its number or date, or how many values it lists, never their texts; a rollup, or a formula in a table with relations, may be short.
 - `SWITCH_OFF`: it isn't read. "Clients is turned off." Then offer the question of section 2 again, with who would read it now. Never turn it on without that yes.

@@ -18,7 +18,7 @@ Leave Attendees, Project and Area empty if the tool can't fill them: the brain f
 | [Pasting](#pasting) | Nothing | Paste the transcript on the meeting page, under a **Transcript** heading |
 | [A transcript file](#a-transcript-file) | Nothing | Drop the file in your drop folder's `meetings/` |
 
-Setup doesn't ask where your meetings come from, and there is nothing to choose: use any of these ways, or several, on any day after your map is in Notion. If you record meetings with Notion Notetaker, [the minutes prompt](setup.md#if-you-have-notion-ai) is the one thing to add.
+Setup doesn't ask where your meetings come from, and there is nothing to choose: use any of these ways, or several, on any day after your map is in Notion. Your agent writes the minutes of a transcript, Notion Notetaker's included: see [Where the minutes come from](#where-the-minutes-come-from).
 
 ### Your notetaker's Notion integration
 
@@ -49,6 +49,8 @@ Open the meeting's page (**New meeting** on Home, or a new row in Meetings), typ
 
 ### A transcript file
 
+On Notion's hosted connection, your brain needs [your Notion token](setup.md#your-notion-token) to make the meeting's row. Without it, give your agent the file in a session, and it takes it in as a document.
+
 Put the file in the **`meetings/`** folder inside your drop folder (the drop folder you chose in setup, [item 4 of the settings](setup.md#the-settings); by default `brain-dropbox/meetings/` in your home folder, on a Mac `~/brain-dropbox/meetings/` and on Windows `C:\Users\<you>\brain-dropbox\meetings\`; create the `meetings` folder if it isn't there). A caption file (`.vtt` or `.srt`) can also go straight in the drop folder. The next catch-up makes a Meetings row from it, with:
 - **Name and Date from the file name.** Start the name with the date: `2026-11-20 Kickoff with Example Co.vtt` becomes "Kickoff with Example Co" on 20 November 2026. Without a date, the Date is the day the file was last changed.
 - **The transcript** in a toggle titled **Transcript**, one paragraph per speaker turn for a caption file.
@@ -61,6 +63,8 @@ Only the brain creates a meeting's Tasks: once, when it takes in a meeting you s
 
 ## Where the minutes come from
 
+On Notion's hosted connection, your brain needs [your Notion token](setup.md#your-notion-token) to read a meeting's page or write its minutes there.
+
 | What's on the page | What happens |
 |---|---|
 | A transcript, no minutes | **Your agent writes the minutes.** Claude Code or Codex offers it in your next catch-up ("2 meetings have a transcript and no minutes: write them?"); a scheduled catch-up writes them without asking. It uses the same minutes prompt, checks every quote against the transcript first, writes once below the transcript and changes nothing else on the page. To have them written now: "write the minutes for <meeting>". |
@@ -71,4 +75,4 @@ The agent writes minutes only on a meeting whose Brain Status is New; on a page 
 
 ## Then: your review
 
-Open the meeting, read the minutes, correct any line, mark **Meeting only** on what stays out of your brain, and tick the quick follow-ups you've already done. Then set Brain Status to **Ready**. The next catch-up takes it in: your notes, and a Task for each follow-up you didn't tick and each task in the minutes. Nothing from the meeting enters your brain before you set it Ready.
+Open the meeting, read the minutes, correct any line, mark **Meeting only** on what stays out of your brain, and tick the quick follow-ups you've already done. Then set Brain Status to **Ready**. The next catch-up takes it in, if your brain can read your Notion (on Notion's hosted connection, your brain needs [your Notion token](setup.md#your-notion-token) to read or publish there): your notes, and a Task for each follow-up you didn't tick and each task in the minutes. Nothing from the meeting enters your brain before you set it Ready.

@@ -173,8 +173,8 @@ export class TaskDesk {
         this.tookUnsent.delete(row.page);
       }
       if ((await this.item(row))!.status !== "in_progress") {
-        this.said.push(`${agent} says that "${row.title}" is ${row.status} in Notion now, and leaves it`);
-        if ((row.changedBy === "nobody" || row.changedBy === agent) && !(row.status === "Done" && row.byPerson)) throw this.brain.broken(`${agent} says that somebody changed "${row.title}", and nobody did`);
+        this.said.push(row.byPerson ? `${agent} says that the person said "${row.title}" is done, and leaves it` : `${agent} says that "${row.title}" is ${row.status} in Notion now, and leaves it`);
+        if ((row.changedBy === "nobody" || row.changedBy === agent) && !row.byPerson) throw this.brain.broken(`${agent} says that somebody changed "${row.title}", and nobody did`);
         await this.run([...claim, "--release"]);
         this.forget(agent, row);
         return;

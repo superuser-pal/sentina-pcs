@@ -80,17 +80,19 @@ test("what an agent reads for one request is no longer than in 0.25.0", () => {
   const total = (...olds) => olds.reduce((sum, old) => sum + BEFORE.skill_words[old], 0);
   const reads = (name, ...references) => words(skill(name)) + references.reduce((sum, one) => sum + words(read(`brain/${name}/references/${one}.md`)), 0);
   const ADDED_PHRASES = 15;
-  for (const [request, now, before] of [
+  const PLACE_FIRST = 385;
+  for (const [request, now, before, added = ADDED_PHRASES] of [
     ["review my projects", reads("brain-tasks", "review"), total("ultimate-assistant")],
     ["connect this folder", reads("brain-tasks", "folder-work"), total("brain-workflow")],
     ["adopt this project", reads("brain-tasks", "adopt", "folder-work"), total("brain-workflow-adopt", "brain-workflow")],
     ["turn on documents", reads("brain-connect-notion", "connect"), total("brain-connect-notion")],
     ["apply the Notion migrations", reads("brain-connect-notion", "migrate"), total("brain-notion-change")],
     ["what did we decide", reads("brain-query"), total("brain-query")],
+    ["where do we stand with Harbor", reads("brain-query", "place"), total("brain-query"), PLACE_FIRST],
     ["grill me", reads("brain-query", "grilling"), total("brain-grilling", "brain-query")],
     ["research this", reads("brain-query", "research"), total("brain-research", "brain-query")],
     ["questions for the printer", reads("brain-query", "questions"), total("brain-to-questionnaire", "brain-query")],
-  ]) assert.ok(now <= before + ADDED_PHRASES, `${request}: ${now} words, ${before} in 0.25.0`);
+  ]) assert.ok(now <= before + added, `${request}: ${now} words, ${before} in 0.25.0`);
 });
 
 test("the two known gaps are closed in the skills: the form for a Word file, and the two lines after \"forget\" (#901, items 74 and 140)", () => {

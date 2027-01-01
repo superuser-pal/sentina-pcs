@@ -68,7 +68,7 @@ On Windows, the same command from PowerShell, with `$env:NOTION_TOKEN = "…"` f
 | `--state` | the test space's state folder (default `~/.ub-test-space`) |
 | `--anchor` | the seed's day (default today, in this machine's zone) |
 | `--break` | the planted break (below); runs the scenarios without a model only |
-| `--memory-native` | also run memory-0.12's native harness on these cases (`all`, or ids), reported only |
+| `--memory-native` | also run memory-0.12's native harness on these cases (`all`, or ids), reported only. Its sessions don't get a run's conditions, so it takes no `--keep-out`, `--claude-model`, `--codex-model` or `--codex-without-apps` |
 | `--setup-copy <folder>` | also run `setup-copy`, setup's path and checks on a fresh duplicate of the published template (0118 §7). The folder is the copy's own state folder, made without a write to Notion: `node eval/reference-brain/reset.mjs --root <the copy's top page id> --state <a new folder> --find`. The run refuses to start when it is missing, or names the kept test space or one of its databases. With `--plan core` it runs beside the sessions, the list's or `--pairs`', and counts as `setup_copy_minutes` of `core.json` |
 | `--no-space` | with `--only case`: a partial run of the Git-only scenarios, which never touches Notion |
 | `--neutral-folders` | names each session's folder `s-<hash>` instead of after its scenario, since the agents are shown the folder they work in; `folders` in the results says which is which, and `rejudge.mjs` reads it. Not with `--gateway`. For runs that compare two texts, as CC-785 and CC-787 do |

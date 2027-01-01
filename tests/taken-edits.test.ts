@@ -9,8 +9,9 @@ import { runCli } from "../src/cli.ts";
 import { parseFrontmatter, serializeFrontmatter } from "../src/lib/frontmatter.ts";
 import { exclusionsMark } from "../src/lib/unfinished-take.ts";
 import { openBrain } from "../src/lib/brain.ts";
-import { withholdExcluded } from "../src/lib/taken-edits.ts";
+import { editsStillIn, withholdExcluded } from "../src/lib/taken-edits.ts";
 import { Workspace } from "../src/lib/workspace.ts";
+import { inLanguage } from "../src/text/language.ts";
 import { World, removeTemplate } from "./edits-world.ts";
 import { cutAfter, firstListWorld, person } from "./first-list-world.ts";
 import { GITHUB_ADDRESS } from "./github-copy.ts";
@@ -219,6 +220,40 @@ test("a run that forgets --take-edits asks and takes nothing, and the option ref
   assert.deepEqual([applied.edits, applied.corrections.map((item: Json) => item.result), (await attributes(PROJECT_PATH)).summary], [undefined, ["written"], before]);
 });
 
+test("the step back names what came in and the brain still holds, not an edit it has replaced since (#951, item 69)", async (context) => {
+  const { w, session, edit } = await bench(context);
+  await session();
+  w.types(PROJECT, "Client", [NEW_ORG]);
+  w.types(PROJECT, "Summary", "Typed.");
+  await session();
+  const told = async () => editsStillIn(await Workspace.open(await openBrain({ brainFlag: w.dir, env: {} })));
+  const named = async () => (await told()).map(({ items }) => items.map(({ letter, property }) => `${letter} ${property}`).sort());
+  const both = await named();
+  assert.deepEqual([both.length, both[0]!.map((one) => one.slice(2)).sort()], [1, ["Client", "Summary"]]);
+  const client = both[0]!.filter((one) => one.endsWith("Client"));
+  await edit(PROJECT_PATH, (a) => { a.summary = "Later."; });
+  assert.deepEqual(await named(), [client], "it keeps its letter for the undo");
+  assert.match((await told())[0]!.text, new RegExp(` To put it back: undo 1${client[0]![0]}\\.$`));
+  await edit(PROJECT_PATH, (a) => { delete a.client; });
+  assert.deepEqual(await named(), []);
+});
+
+for (const [language, whole, hint] of [["en", "To put them all back: undo 1. Just one: undo 1b.", "To put them all back: undo 1a,c. Just one: undo 1c."], ["es", "Para volver a lo de antes en todo: deshaz 1. Solo en uno: deshaz 1b.", "Para volver a lo de antes en todo: deshaz 1a,c. Solo en uno: deshaz 1c."]] as const) test(`with b replaced, the step back's hint names only a and c, in ${language} (#951, item 69)`, async (context) => {
+  const { w, session, edit } = await bench(context, { language });
+  await session();
+  w.types(PROJECT, "Client", [NEW_ORG]);
+  w.types(PROJECT, "Summary", "Typed.");
+  w.types(PROJECT, BUDGET!, "95000 EUR");
+  await session();
+  const told = async () => inLanguage(language, async () => editsStillIn(await Workspace.open(await openBrain({ brainFlag: w.dir, env: {} })))[0]!);
+  const all = await told();
+  assert.deepEqual([all.items.map(({ letter }) => letter), all.text.endsWith(whole)], [["a", "b", "c"], true], all.text);
+  const { property } = all.items[1]!;
+  await edit(PROJECT_PATH, (a) => { if (property === "Client") delete a.client; else if (property === "Summary") a.summary = "Later."; else a.facts.budget = "1 EUR"; });
+  const left = await told();
+  assert.deepEqual([left.items.map(({ letter }) => letter), left.text.endsWith(hint), left.text.includes("b) ")], [["a", "c"], true, false], left.text);
+});
+
 test("an undo asks before it writes over a later value, names what can't go back, and goes on without it (cli §5.14.24)", async (context) => {
   const { w, session, edit, attributes, undo } = await bench(context);
   await session();
@@ -299,7 +334,9 @@ test("two applies of one plan at the same moment take an edit in once (#688)", {
   const done = await race(context, apply, apply);
   const winner = done.findIndex((said) => said.code === 0);
   assert.notEqual(winner, -1);
-  assert.deepEqual([done[1 - winner]!.json?.error?.code, done[1 - winner]!.json?.error?.details?.reason], ["PLAN_STALE", "OTHER_APPLY"]);
+  const other = done[1 - winner]!.json?.error;
+  assert.ok(other?.code === "WRITE_CONFLICT" || (other?.code === "PLAN_STALE" && other.details?.reason === "OTHER_APPLY"), JSON.stringify(other));
+  assert.equal((await w.run(apply.slice(4))).json?.error?.code, "PLAN_APPLIED", "run again, as both refusals say, it finds the plan applied");
   assert.deepEqual([(await state()).taken.length, (await attributes(PROJECT_PATH)).timeline.filter((entry: Json) => entry.value === "95000 EUR").length], [1, 1]);
 });
 
