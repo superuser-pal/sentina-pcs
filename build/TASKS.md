@@ -717,7 +717,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] The run is kept before the first PR that changes a skill's description or the block.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-786 · Twelve skills · `todo`
+### CC-786 · Twelve skills · `in progress`
 **Release:** 0.26.0
 **Changelog:** 12 skills instead of 19. The phrases you use stay the same.
 **Output:** [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3, `spec/skills-delivery.md` first. The schedule and the linked folders move with the upgrade. The three pages in Skills, in both languages. **Item 74 of #901:** the skill gives a command form for a Word file the user names, and for one in a linked repo. **Item 140 of #901,** one of 0.25.0's two known gaps, is here because it is in the same skills: after "forget", the reply says that a note drawn from the email can still repeat its text, and that the note's own file stays, archived. It stays in the release even if a merge leaves. If trial 4 failed, 14 skills.

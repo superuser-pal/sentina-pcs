@@ -66,14 +66,28 @@ Who owns each is in notion-space-design.md §2 and §3. The names of Tasks are t
 
 **The guide for any AI** ([notion/guide-pages.md](../notion/guide-pages.md), 0.26.0) names databases, properties and options too, for an AI that reads the user's Notion and has no command. A PR that renames one of them changes that text in both languages (`tests/notion-guide-pages.test.ts` compares them with the manifest). It is no line of §2: that table is for what your own skills and Factories call.
 
+### 1.5 The skills (0.26.0)
+
+`brain-apply`, `brain-catch-up`, `brain-connect-notion`, `brain-howto`, `brain-ingest`, `brain-query`, `brain-reflect`, `brain-repos`, `brain-setup`, `brain-sync`, `brain-tasks`, `brain-weekly-review`.
+
+A skill or a Factory of yours may send the agent to one of them by its name. What is inside one, its references included, isn't listed.
+
 ## 2. The changes
 
-**This table only grows:** a line is added in the PR that makes the change, and is never edited or removed. 0.21.0 is where it starts, so it is empty.
+**This table only grows:** a line is added in the PR that makes the change, and is never edited or removed. 0.21.0 is where it starts, and 0.26.0 has the first lines (skills-delivery.md §9.15).
 
 | Release | Kind | Command or database | Old name | New name | What to do |
 |---|---|---|---|---|---|
+| 0.26.0 | skill | - | ultimate-assistant | brain-tasks | Name brain-tasks instead. |
+| 0.26.0 | skill | - | brain-workflow | brain-tasks | Name brain-tasks instead. |
+| 0.26.0 | skill | - | brain-workflow-adopt | brain-tasks | Name brain-tasks instead. |
+| 0.26.0 | skill | - | brain-notion-change | brain-connect-notion | Name brain-connect-notion instead. |
+| 0.26.0 | skill | - | brain-grilling | brain-query | Name brain-query instead. |
+| 0.26.0 | skill | - | brain-to-questionnaire | brain-query | Name brain-query instead. |
+| 0.26.0 | skill | - | brain-research | brain-query | Name brain-query instead. |
+| 0.26.0 | skill | - | brain-wait-what | none | Take the name out: the brain's rules do this without a skill. |
 
-- **Release:** the first one with the change. **Kind:** `command`, `option`, `field`, `frontmatter` or `property`. **Command or database:** where the name is used; `-` for a command, and for a field of every note.
+- **Release:** the first one with the change. **Kind:** `command`, `option`, `field`, `frontmatter`, `property` or `skill`. **Command or database:** where the name is used; `-` for a command, for a skill, and for a field of every note.
 - **New name:** what replaces it, or `none`. A name that stays but means something else is a line too, with the same new name.
 - **What to do:** one sentence, shown to you as it is.
 
@@ -94,7 +108,8 @@ An example, in a release that doesn't exist: `| 9.9.0 | field | proposal list --
 - `option`: the option as a whole word, and `brain <its command>`;
 - `field`: the last part of the old name as a whole word, and `brain <its command>`, whose options may stand anywhere in the file;
 - `frontmatter`: the old name as a whole word, and `brain query`, `brain note new` or `brain proposal new`;
-- `property`: the old name, exactly, and the database's name.
+- `property`: the old name, exactly, and the database's name;
+- `skill`: the old name as a whole word, but not as the name of the file `.claude/agents/ultimate-assistant.md`, of the sub-agent after `--agent`, or of `.brain-workflow.json`, which keep theirs. A skill of yours that has the old name isn't a find in its own folder.
 
 Each find is `{ "where": "<your skill's name, or the Factory's>", "path", "line", "release", "kind", "old", "new", "do" }`, one per file and changed name, at its first line. `path` is relative to the brain or to the Factory's folder.
 
@@ -107,4 +122,5 @@ A test holds the names and this file together, and fails when one changes alone 
 2. **Real output has every listed field.** Each command of §1.2 runs on a synthetic brain that is a Git repository and has an entry in every list, and each field of its row is in what it printed. A list in the code can't vouch for itself.
 3. **The frontmatter fields are in `note.schema.json`,** under the type named.
 4. **The properties are in notion-space-design.md §3,** under the database named.
-5. **The table only grows:** against the last released tag, every line of §2 is there unchanged, and each name of §1 that was there and isn't now is the old name of a line. Where the tags aren't fetched, the test says it was skipped; CI fetches them.
+5. **The skills of §1.5** are the folders of the snapshot.
+6. **The table only grows:** against the last released tag, every line of §2 is there unchanged, and each name of §1 that was there and isn't now is the old name of a line. Where the tags aren't fetched, the test says it was skipped; CI fetches them.

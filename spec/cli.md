@@ -206,7 +206,7 @@ Failure:
 | `WORKFLOW_UNREADABLE` | 5 | a record under `_workflows/` or, from 0.26.0, `_tasks/` exists and can't be read, or isn't a JSON record: every command that looks a workflow up or loads its records refuses, so an open workflow is never taken for none; `details` `{ path, reason }`; nothing is written (`lint` flags it, `workflow-record`; connected-workflows.md §12; 0.21.0) |
 | `WORK_NOT_MOVED` | 4 | a `workflow` command that would write on work still tied to a Project or an Area, other than the move, the end and bringing back what an AI finished; `details` `{ workflow, folder, destination }`; nothing is written (connected-workflows.md §3.6; 0.26.0) |
 | `WORKFLOW_ENDED` | 4 | a `workflow` command other than `find` and `show` on an ended workflow (§12) |
-| `BRAIN_BUSY` | 5 | Git's index stayed locked for 10 seconds; run the command again (connected-workflows.md §10.1). |
+| `BRAIN_BUSY` | 5 | Git's index stayed locked for 10 seconds; run the command again (connected-workflows.md §10.1). `upgrade` and `upgrade --back` (0.26.0): a scheduled run is going on; nothing is written (§5.15). |
 | `RETIRED` | 2 | a command retired in this version (`source full-text`, 0049; `proposal revise`, 0096); the message names what replaces it |
 | `SNAPSHOT_INCOMPLETE` | 4 | `sync snapshot`, `sync plan`: a database the pull was to read has no finished read (§5.14.10, §5.14.2; 0.20.0) |
 | `CUT_OFF_NOT_RECORDED` | 4 | `sync snapshot --since`: the pull record has no cut-off, or a time it gives is after it; read every database whole, with no `--since` (§5.14.10; 0.22.0) |
