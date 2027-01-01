@@ -202,7 +202,7 @@ Failure:
 | `FACTORY_EXISTS` | 4 | `factory add`: the folder is a linked repo, or a Factory that isn't archived has it, or the name is another entry's (§5.39; 0.18.0) |
 | `POINTER_EXISTS` | 4 | `workflow new` in a folder whose pointer names an open workflow (§3.1) |
 | `WORKFLOW_NOT_FOUND` | 4 | a `workflow` command names no workflow in the brain (§12) |
-| `WORKFLOW_UNREADABLE` | 5 | a record under `_workflows/` exists and can't be read, or isn't a JSON record: every command that looks a workflow up or loads its records refuses, so an open workflow is never taken for none; `details` `{ path, reason }`; nothing is written (`lint` flags it, `workflow-record`; connected-workflows.md §12; 0.21.0) |
+| `WORKFLOW_UNREADABLE` | 5 | a record under `_workflows/` or, from 0.26.0, `_tasks/` exists and can't be read, or isn't a JSON record: every command that looks a workflow up or loads its records refuses, so an open workflow is never taken for none; `details` `{ path, reason }`; nothing is written (`lint` flags it, `workflow-record`; connected-workflows.md §12; 0.21.0) |
 | `WORKFLOW_ENDED` | 4 | a `workflow` command other than `find` and `show` on an ended workflow (§12) |
 | `BRAIN_BUSY` | 5 | Git's index stayed locked for 10 seconds; run the command again (connected-workflows.md §10.1). |
 | `RETIRED` | 2 | a command retired in this version (`source full-text`, 0049; `proposal revise`, 0096); the message names what replaces it |

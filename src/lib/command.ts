@@ -144,6 +144,7 @@ export async function runCommand(
 
       finished = brain === null || JOURNAL_EXEMPT.has(command.name) ? null : await finishTakenIn(brain.root);
       const opened = finished === null ? brain : await openBrain(resolution, command.allowInvalidBrainConfig);
+      if (finished !== null) finished = await (await import("./told-again.ts")).toldAgain(opened!, finished);
       const result = await command.run({ args, brain: opened, now, environment, finished });
       const shown = json ? JSON.stringify(result.data) : result.human ?? `${JSON.stringify(result.data, null, 2)}\n`;
       const warnings = [...(result.warnings ?? []), ...untold(shown)];

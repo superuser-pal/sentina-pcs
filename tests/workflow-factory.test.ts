@@ -197,7 +197,7 @@ test("reconcile: open_tasks lists To Do, Doing and empty, in progress first, wit
   const c = await setup(context);
   const wf = await c.connect();
   const taken = task(2, "Taken here", "Doing");
-  const item = await c.take(wf, taken);
+  const item = await c.take(wf, { ...taken, status: "To Do" });
   assert.equal(item.code, 0, item.stdout);
   const id = (await c.show(wf)).items[0].id;
   await c.ok(["workflow", "item", "claim", wf, id, "--by", "Claude Code"]);
@@ -278,6 +278,44 @@ test("TASK_TAKEN: an item of any open workflow has the page, or the Brain ID is 
   const held = await c.take(other, { ...mine, page: page(4), brain_id: id });
   assert.deepEqual([code(held), held.json.error.details.workflow, held.json.error.details.item], ["TASK_TAKEN", wf, id]);
   assert.equal((await c.take(other, mine)).code, 0);
+});
+
+test("a Factory's task is one agent's, in both orders, and one in Doing with no record is taken only with take_over", async (context) => {
+  for (const [first, second] of [["Claude Code", "Codex"], ["Codex", "Claude Code"]] as const) {
+    const c = await setup(context);
+    const wf = await c.connect();
+    const mine = task(1, "Speed up login");
+    assert.equal((await c.take(wf, mine)).code, 0);
+    const id = (await c.show(wf)).items[0].id;
+    await c.ok(["workflow", "item", "claim", wf, id, "--by", first]);
+    const again = await c.take(wf, mine);
+    assert.deepEqual([code(again), again.json.error.details.item, again.json.error.details.holder.by], ["TASK_TAKEN", id, first]);
+    assert.equal(code(await c.call(["workflow", "item", "claim", wf, id, "--by", second])), "CLAIMED");
+    const started = task(2, "Started by a chat app", "Doing");
+    const left = await c.take(wf, started);
+    assert.deepEqual([code(left), left.json.error.details.status], ["TASK_TAKEN", "Doing"]);
+    assert.equal((await c.show(wf)).items.length, 1);
+    assert.equal((await c.take(wf, started, { take_over: true })).code, 0);
+  }
+});
+
+test("a task taken again with the status just read is sent Doing; one the user changes after that wins (connected-workflows.md §8.4)", async (context) => {
+  const c = await setup(context);
+  const wf = await c.connect();
+  const mine = task(1, "Speed up login");
+  await c.take(wf, mine);
+  const { id } = (await c.show(wf)).items[0];
+  const put = async (input: object): Promise<any> => c.call(["workflow", "item", "put", wf, "--rev", String((await c.show(wf)).items[0].rev), "--input", await c.file({ id, ...input })]);
+  assert.equal((await put({ status: "review" })).code, 0);
+  const read = { page: mine.page, title: mine.title, status: "To Do", brain_id: id };
+  for (const [input, where] of [[{ task: read }, "/task"], [{ status: "review", task: read }, "/task"], [{ status: "in_progress", task: { ...read, page: page(4) } }, "/task/page"], [{ status: "in_progress", task: "To Do" }, "/task"]] as const) assert.equal(pointer(await put(input)), where);
+  assert.equal((await put({ status: "in_progress", task: { page: mine.page, title: "Renamed", status: "Waiting On", brain_id: id } })).code, 0);
+  const item = (await c.show(wf)).items[0];
+  assert.deepEqual([item.status, item.notion.status, item.title, item.notion.title], ["in_progress", "Waiting On", "Speed up login", "Speed up login"]);
+  await c.reconcileOk(wf, [{ ...mine, status: "Waiting On", brain_id: id }]);
+  assert.deepEqual((await c.show(wf)).ops.map(({ kind, payload }: any) => [kind, payload.status]), [["update_task", "Doing"]]);
+  await c.reconcileOk(wf, [{ ...mine, status: "To Do", brain_id: id }]);
+  assert.equal((await c.show(wf)).items[0].status, "todo");
 });
 
 test("the user's status wins: changed on both sides, Notion's is adopted with no question, accepted and the claim cleared", async (context) => {

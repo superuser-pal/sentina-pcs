@@ -146,7 +146,7 @@ You read the user's words, and you **never apply a change they don't clearly ask
    Needs you: 3 decisions still wait
    Next: say "more", or "what needs my decision" later
    ```
-   None left: `Nothing else waits.` instead. Below, if any: **Fixes** (each correction you read, repeated back: "2: budget set to 90000 EUR") and **Check** (stale items with the current value unless the user excluded it, deferred items, failures). Never ids, paths or commands. Then the backup line (brain-setup references/backup.md, "The report's last line").
+   None left: `Nothing else waits.` instead. Below, if any: **Fixes** (each correction you read, repeated back: "2: budget set to 90000 EUR") and **Check** (stale items with the current value unless the user excluded it, deferred items, failures, a `TIME_GOES` warning's `message` as it is). Never ids, paths or commands. Then the backup line (brain-setup references/backup.md, "The report's last line").
 
 ## Notion writes
 

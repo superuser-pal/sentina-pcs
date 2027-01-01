@@ -22,7 +22,7 @@ When its `text` isn't empty, show it as it is, in the batch: one question for al
 
 After `sync apply`, when the user answered: write `{ "list": "<its list>", "take": ["a"], "leave": ["b"] }` in a file outside the brain and run `brain sync added --input <the same snapshot.json> --answers <file>`. "Yes" takes every letter, "no" leaves every letter, and one they said nothing about goes in neither. Say its `text`.
 
-- **`other_list`:** nothing came in. Show the new text and ask again.
+- **`other_list`:** this answer took nothing in. Say its `text`, which also covers what an earlier answer took in, and ask again when it holds a list.
 - **A `taken` item with a `source`:** the lines are in the brain as a source of their own. It is an input of this run: ask its parts and write its notes as any input's (brain-ingest references/parts.md), citing that source. Never make a second source for it.
 
 ## Before you replace a page

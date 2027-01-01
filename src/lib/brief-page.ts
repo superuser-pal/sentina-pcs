@@ -212,8 +212,10 @@ export async function writePageRecord(root: string, page: string, now: Date, nex
   await writeWhole(root, recordName(page), { ...next, at: now.toISOString() });
 }
 
+export const briefPaths = (note: Note): string[] => note.type === "area" ? [areaBriefPath(note), areaReadPath(note)] : [projectViewPath(note, "brief"), projectViewPath(note, "decision_log")];
+
 export async function onceInGit(root: string, note: Note): Promise<ReadonlySet<string>> {
-  const paths = note.type === "area" ? [areaBriefPath(note), areaReadPath(note)] : [projectViewPath(note, "brief"), projectViewPath(note, "decision_log")];
+  const paths = briefPaths(note);
   const log = await git(root, ["log", "--format=", "-p", "--unified=0", "--no-color", "--no-ext-diff", "--", ...paths], { literal: true }).then(({ stdout }) => stdout.toString("utf8"), () => "");
   const texts = LANGUAGES.map((language) => inLanguage(language, pageTexts));
   const prints = new Set<string>(texts.flatMap((said) => [said.withheld, said.out_of_date]).map((text) => printOf(linesOf(text)[0]!.key)));

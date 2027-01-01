@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 
 import { runCli } from "../src/cli.ts";
 import { parseFrontmatter, serializeFrontmatter } from "../src/lib/frontmatter.ts";
+import { exclusionsMark } from "../src/lib/unfinished-take.ts";
 import { World, removeTemplate } from "./edits-world.ts";
 import { firstListWorld, person } from "./first-list-world.ts";
 import { GITHUB_ADDRESS } from "./github-copy.ts";
@@ -666,7 +667,8 @@ test("what came in is said until it was: by an error too, once, and a scheduled 
   const text = (await w.ok(command)).edits.text as string;
   const path = join(w.dir, "_assistant", "taken-in-unfinished.json");
   await assert.rejects(readFile(path), "it was said, so nothing is kept");
-  const kept = { version: 1, command: "edits", n: 1, at: w.now(), steps: [], log: [], data: { n: 1, items: [], text }, earlier: ["Said by nobody yet."] };
+  const said = { command: "edits", n: 1, exclusions: exclusionsMark(w.dir), data: { n: 1, items: [], text } };
+  const kept = { version: 1, ...said, at: w.now(), steps: [], log: [], earlier: [{ ...said, data: { ...said.data, text: "Said by nobody yet." } }] };
   await writeFile(path, JSON.stringify(kept));
   let job = "";
   await runCli(["sync", "edits", "--brain", w.dir, "--now", w.now(), "--json"], { io: { stdout: { write: (value) => { job += value; } }, stderr: { write: () => {} } }, env: { UB_RUN_JOB: "catch-up" }, homeDirectory: w.folder });
@@ -676,6 +678,154 @@ test("what came in is said until it was: by an error too, once, and a scheduled 
   assert.equal(refused.json.error.code, "PLAN_APPLIED");
   assert.deepEqual(refused.json.warnings.map(({ code, message }: Json) => [code, message.includes(text), message.includes("Said by nobody yet.")]), [["TAKEN_IN_FINISHED", true, true]]);
   assert.deepEqual((await w.run(["status"])).json.warnings.filter(({ code }: Json) => code === "TAKEN_IN_FINISHED"), []);
+});
+
+for (const [language, goes, gone] of [
+  ["en", "the new day is 15 Jul 2027. Your Notion had 2 Jul 2027, 10:00 (UTC-06:00). Your brain keeps only the day, so the rest goes from your Notion when I write it.", "your brain has no date any more. Your Notion had 2 Jul 2027, 09:00 (UTC-06:00). It goes from your Notion when I write it."],
+  ["es", "el nuevo día es el 15 jul 2027. Tu Notion tenía 2 jul 2027, 10:00 (UTC-06:00). Tu cerebro guarda solo el día, así que lo demás se va de tu Notion cuando lo escriba.", "tu cerebro ya no tiene fecha. Tu Notion tenía 2 jul 2027, 09:00 (UTC-06:00). Se va de tu Notion cuando lo escriba."],
+] as const) test(`the time of a goal's Deadline stays in Notion while the day is the same, and its going is said, ${language} (cli §5.14.2, §5.14.4, #951 item 44)`, async (context) => {
+  const { w, session, edit } = await bench(context, { language });
+  await session();
+  const goal = w.pages.get(GOAL)!;
+  const path = (await readdir(join(w.dir, "goals"))).map((name) => `goals/${name}`).find((name) => name.endsWith(".md"))!;
+  const attributes = async (): Promise<Json> => parseFrontmatter(await readFile(join(w.dir, path), "utf8")).attributes as Json;
+  const toSend = async (): Promise<{ item: Json | undefined; warnings: Json[] }> => { const run = await w.run(["sync", "render", "--ids", goal.note, "--plan", w.planFile()]); return { item: run.json.data.items[0], warnings: run.json.warnings.filter(({ code }: Json) => code === "TIME_GOES") }; };
+  const inBrain = String((await attributes()).facts.deadline);
+  const day = `${inBrain}-01`.slice(0, 10);
+  w.types(GOAL, "Deadline", { start: `${day}T10:00:00.000-06:00`, end: null });
+  assert.equal(await session(), null, "the same day is no edit");
+  assert.equal((await attributes()).facts.deadline, inBrain);
+  assert.equal(((await w.ok(["sync", "edits"])).items as Json[]).length, 0);
+  assert.deepEqual((await attributes()).notion_published.Deadline, { start: `${day}T10:00:00.000-06:00`, end: null });
+  await edit(path, (a) => { a.summary = "Another summary."; });
+  const same = await toSend();
+  assert.deepEqual(["Summary" in same.item!.properties, "Deadline" in same.item!.properties, same.warnings], [true, false, []]);
+  assert.deepEqual(same.item!.published.Deadline, { start: `${day}T10:00:00.000-06:00`, end: null });
+  w.types(GOAL, "Deadline", { start: "2027-07-02T10:00:00.000-06:00", end: null });
+  assert.match((await session())!.text, /2027-07-02\. /);
+  assert.equal((await attributes()).facts.deadline, "2027-07-02");
+  assert.equal("Deadline" in (await toSend()).item!.properties, false);
+  await edit(path, (a) => { a.facts.deadline = "2027-07-15"; a.timeline.push({ field: "deadline", value: "2027-07-15", from: "2026-12-10", learned: "2026-12-10", source: "mtg-5r2k8v3a", assessment: "accepted" }); });
+  const moved = await toSend();
+  assert.equal(moved.item!.properties.Deadline.value.start, "2027-07-15");
+  assert.ok(moved.warnings[0]!.message.endsWith(`Deadline: ${goes}`), JSON.stringify(moved.warnings));
+
+  w.types(GOAL, "Deadline", { start: "2027-07-02T09:00:00.000-06:00", end: null });
+  assert.equal(await session(), null, "a time typed beside the day last sent is no edit, with another day in the brain");
+  assert.equal(((await w.ok(["sync", "edits"])).items as Json[]).length, 0);
+  assert.equal((await attributes()).facts.deadline, "2027-07-15");
+  const typed = await toSend();
+  assert.deepEqual([typed.item!.properties.Deadline.value.start, typed.warnings.length], ["2027-07-15", 1]);
+  assert.match(typed.warnings[0]!.message, /2027, 09:00/, "what goes is what Notion has now");
+
+  await edit(path, (a) => { delete a.facts.deadline; a.timeline = a.timeline.filter(({ field }: Json) => field !== "deadline"); });
+  const emptied = await toSend();
+  assert.equal(emptied.item!.properties.Deadline.value, null);
+  assert.ok(emptied.warnings[0]!.message.endsWith(`Deadline: ${gone}`), JSON.stringify(emptied.warnings));
+});
+
+const exclude = async (dir: string): Promise<void> => {
+  await mkdir(join(dir, "_suppressions"), { recursive: true });
+  await writeFile(join(dir, "_suppressions", `${EXCLUDED}.json`), JSON.stringify({ input: EXCLUDED, records: [{ version: 2, passages: [{ extract_of: EXCLUDED, transcript_hash: "a".repeat(64), n: 2 }], full_copies: [], status: "active" }] }));
+};
+
+for (const [language, hidden, line] of [
+  ["en", "a value you excluded", "Budget: a value you excluded → 95000 EUR"],
+  ["es", "un valor que excluiste", "Budget: un valor que excluiste → 95000 EUR"],
+] as const) test(`a text told later is made again with what is excluded by then, ${language} (cli §5.14.24)`, async (context) => {
+  const { w, session, edit, attributes } = await bench(context, { language });
+  await edit(PROJECT_PATH, (a) => { a.sources = [...(a.sources ?? []), `notion:${EXCLUDED}`]; });
+  const { summary } = await attributes(PROJECT_PATH);
+  await session();
+  w.types(PROJECT, BUDGET!, "95000 EUR");
+  w.types(PROJECT, "Summary", "Typed.");
+  w.minute += 5;
+  await w.pull(false, true, false);
+  const path = join(w.dir, "_assistant", "taken-in-unfinished.json");
+  const left = async (command: readonly string[], until: (kept: Json) => boolean): Promise<void> => {
+    const start = join(w.folder, `start-${command[1]}`);
+    await cp(w.dir, start, { recursive: true });
+    for (let writes = 1; ; writes += 1) {
+      assert.ok(w.cutRun(command, writes).cut, `${command[1]} ended before it was cut there`);
+      const kept = await readFile(path, "utf8").then(JSON.parse, () => null);
+      if (kept !== null && until(kept)) return;
+      await rm(w.dir, { recursive: true, force: true, maxRetries: 5 });
+      await cp(start, w.dir, { recursive: true });
+    }
+  };
+  const finished = (run: { json: Json }): string => run.json.warnings.find(({ code }: Json) => code === "TAKEN_IN_FINISHED")?.message ?? "";
+  const apply = ["sync", "apply", "--input", w.planFile(), "--take-edits"];
+  await left(apply, ({ steps }) => steps.length > 0);
+  const before = join(w.folder, "before");
+  await cp(w.dir, before, { recursive: true });
+  assert.match(finished(await w.run(["status"])), /80000 EUR/, "nothing is hidden when nothing was excluded");
+  await rm(w.dir, { recursive: true, force: true, maxRetries: 5 });
+  await cp(before, w.dir, { recursive: true });
+  await exclude(w.dir);
+  const scheduled = await readFile(path, "utf8");
+  const told = await w.run(["status"]);
+  assert.ok(finished(told).includes(line), finished(told));
+  assert.doesNotMatch(told.stdout, /80000 EUR/);
+  assert.match(finished(told), /→ Typed\./, "what was typed in Notion is the person's own");
+  assert.match(scheduled, /80000 EUR/);
+  await assert.rejects(readFile(path), "said once");
+  assert.equal(finished(await w.run(["status"])), "");
+
+  await rm(join(w.dir, "_suppressions"), { recursive: true });
+  await left(["sync", "undo", "1"], ({ steps }) => steps.length === 0);
+  await exclude(w.dir);
+  const same = await w.run(["sync", "undo", "1"]);
+  assert.ok(!same.stdout.includes(summary), same.stdout);
+  assert.ok(same.json.data.text.includes(hidden), same.stdout);
+  assert.equal(same.json.data.n, 1);
+  await assert.rejects(readFile(path));
+  assert.ok((await w.ok(["sync", "undo", "1", "--check"])).text.includes(hidden));
+});
+
+test("a text from before an exclusion is made again too when other work came between, and nothing is said while the exclusions can't be read (cli §5.14.24)", async (context) => {
+  const { w, session, edit } = await bench(context);
+  await edit(PROJECT_PATH, (a) => { a.sources = [...(a.sources ?? []), `notion:${EXCLUDED}`]; });
+  await session();
+  w.types(PROJECT, BUDGET!, "95000 EUR");
+  w.minute += 5;
+  await w.pull(false, true, false);
+  await w.ok(["sync", "apply", "--input", w.planFile(), "--take-edits"]);
+  const path = join(w.dir, "_assistant", "taken-in-unfinished.json");
+  const first = { command: "edits", n: 1, exclusions: "sha256:before", kept: [], data: { n: 1, items: [], text: "80000 EUR" } };
+  await writeFile(path, JSON.stringify({ version: 1, at: w.now(), steps: [], log: [], ...first, earlier: [first] }));
+  await mkdir(join(w.dir, "_suppressions"), { recursive: true });
+  await writeFile(join(w.dir, "_suppressions", "broken.json"), "{");
+  const unread = await w.run(["status"]);
+  assert.doesNotMatch(JSON.stringify(unread.json.warnings ?? unread.json), /80000 EUR/);
+  assert.ok((await readFile(path, "utf8")).includes("80000"), "it waits");
+  await rm(join(w.dir, "_suppressions", "broken.json"));
+  await exclude(w.dir);
+  const told = await w.run(["status"]);
+  assert.doesNotMatch(told.stdout, /80000 EUR/);
+  const { message } = told.json.warnings.find(({ code }: Json) => code === "TAKEN_IN_FINISHED");
+  assert.equal(message.split("a value you excluded").length, 3, message);
+  await assert.rejects(readFile(path));
+});
+
+for (const [language, hidden, say_left] of [["en", "a value you excluded", "the value before it may repeat something you excluded"], ["es", "un valor que excluiste", "puede repetir algo que excluiste"]] as const) test(`a value is called excluded only when it may come from what was excluded, ${language} (cli §5.14.24)`, async (context) => {
+  const { w, session, edit, undo, attributes } = await bench(context, { language });
+  await session();
+  await exclude(w.dir);
+  const { summary } = await attributes(MARIA_PATH);
+  w.types(MARIA, "Summary", "New summary.");
+  w.types(PROJECT, "Client", [NEW_ORG]);
+  const told = (await session())!.text;
+  assert.ok(told.includes(`${summary} → New summary.`), told);
+  await edit(MARIA_PATH, (a) => { a.lineage_cleared = [EXCLUDED]; });
+  const cleaned = (await undo("1", "--check")).text;
+  assert.ok(cleaned.includes(say_left), cleaned);
+  await edit(MARIA_PATH, (a) => { delete a.lineage_cleared; });
+  const back = (await undo("1")).text;
+  assert.ok(back.includes(summary), back);
+  for (const said of [told, back, (await undo("1", "--check")).text]) assert.ok(!said.includes(hidden), said);
+  await edit(MARIA_PATH, (a) => { a.sources = [...(a.sources ?? []), `notion:${EXCLUDED}`]; });
+  const check = (await undo("1", "--check")).text;
+  assert.ok(check.includes(hidden) && !check.includes(summary), check);
 });
 
 test("a Lifecycle alone that came in is listed by the next reply, wherever the run was cut (cli §5.14.24)", async (context) => {

@@ -29,17 +29,17 @@
     {
       "operation": "decide what the brain is waiting for (proposals, questions), in the session, and apply the answers",
       "skill": "brain-apply",
-      "words": 3682
+      "words": 3689
     },
     {
       "operation": "pull Notion edits and new rows, republish notes",
       "skill": "brain-sync",
-      "words": 2854
+      "words": 2861
     },
     {
       "operation": "answer a question from the brain, write a report on a subject, or \"make my context pack\"",
       "skill": "brain-query",
-      "words": 3143
+      "words": 3167
     },
     {
       "operation": "test a plan (\"grill me on…\")",
@@ -69,7 +69,7 @@
     {
       "operation": "track and run the work in a folder, standard or connected to a Notion Project or Area: set it up, run a session, pause or end it",
       "skill": "brain-workflow",
-      "words": 2393
+      "words": 2432
     },
     {
       "operation": "take an existing project's plans and tasks (a Markdown plan, issues, Notion tasks) into a connected workflow",
@@ -79,12 +79,12 @@
     {
       "operation": "put what they ask for or settle where it goes (below): a to-do, a project, a goal, an idea, a plan to save, several at once; list and do their tasks for the brain",
       "skill": "ultimate-assistant",
-      "words": 2305
+      "words": 2312
     },
     {
       "operation": "review the structure of your work: what's overdue, stalled, missing a next step or misplaced",
       "skill": "ultimate-assistant",
-      "words": 2305
+      "words": 2312
     },
     {
       "operation": "tidy the brain: contradictions, duplicates, stale facts and recurring themes in your notes",

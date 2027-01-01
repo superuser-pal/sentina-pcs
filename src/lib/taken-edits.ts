@@ -21,8 +21,9 @@ import { brainChangedToo, labelOf, sortPlan, type SyncPlan } from "./sync.ts";
 import { neverCompared, nextNumber, noneTakenIn, readTakenIn, serializeTakenIn, TAKEN_IN_PATH, type TakenEntry, withEdits, type EditsFrom, type TakenIn, type TakenLifecycle } from "./taken-in.ts";
 import { withRecordsLock } from "./records-lock.ts";
 import { formatDate, formatTimestamp } from "./time.ts";
-import { commitOrFinish } from "./unfinished-take.ts";
+import { commitOrFinish, type Told } from "./unfinished-take.ts";
 import type { Workspace } from "./workspace.ts";
+import { findingsTexts } from "../text/findings.ts";
 import { firstListTexts } from "../text/first-list.ts";
 import { notionEditsTexts } from "../text/notion-edits.ts";
 
@@ -198,9 +199,13 @@ function valuesOf(workspace: Workspace, { edits = [], lifecycle = [] }: TakenEnt
     if (proposal === undefined) return { letter, id, property: null };
     const a = proposal.attributes;
     const came = cameIn(proposal);
-    const shown = shownEdit(workspace, { ...shownProposal(proposal, workspace, context).attributes, after: came }, context);
-    if (workspace.get(String(a.target)) === undefined) return { letter, id, property: shown.property };
-    return { letter, id, target: String(a.target), field: String(a.field), property: String(a.property), proposal, was: a.before, came, shown };
+    const names = { target: String(a.target), field: String(a.field), property: String(a.property) };
+    const seen = shownProposal(proposal, workspace, context);
+    const target = workspace.get(names.target);
+    if (target === undefined) return { letter, id, property: shownEdit(workspace, seen.attributes, context).property };
+    const hidden = a.before !== undefined && (seen.held || mayRepeatExcluded(target, names.field, a.before, context));
+    const shown = shownEdit(workspace, { ...seen.attributes, before: hidden ? findingsTexts().proposal.excluded_value : a.before, after: came }, context);
+    return { letter, id, ...names, proposal, was: a.before, came, shown };
   });
   const options = lifecycle.map(({ id, was, now }, index) => {
     const letter = letterOf(edits.length + index);
@@ -243,9 +248,8 @@ function chosenOf(workspace: Workspace, entry: TakenEntry, only: readonly string
   return { all, chosen: all.filter(({ letter }) => only === null || only.includes(letter)) };
 }
 
-function mayRepeatExcluded({ target, field, was }: One, workspace: Workspace, context: Context): boolean {
+function mayRepeatExcluded(note: Note, field: string, was: unknown, context: Context): boolean {
   if (field === "lifecycle" || context.suppressions.length === 0) return false;
-  const note = workspace.get(target)!;
   if (field.startsWith("facts.") || valueShown(note, field, was, context)) return !valueShown(note, field, was, context);
   const { whole, summary } = restrictionOf(note, context);
   const cleared = listed(note.attributes.lineage_cleared);
@@ -258,7 +262,7 @@ function cantGoBack(workspace: Workspace, one: One | { id: string; property: str
   if (same(holds(workspace, one), one.was)) return null;
   const { title, property, quoted } = one.shown;
   if (goneFrom(workspace, one.was) !== undefined) return say.stuck(title, property, quoted.brain);
-  return mayRepeatExcluded(one, workspace, context) ? say.stuck_excluded(title, property) : null;
+  return mayRepeatExcluded(workspace.get(one.target)!, one.field, one.was, context) ? say.stuck_excluded(title, property) : null;
 }
 
 function putBack(workspace: Workspace, one: One, now: Date): boolean {
@@ -318,6 +322,13 @@ export function checkUndone(workspace: Workspace, entry: TakenEntry, { only, now
   });
   workspace.restore(start);
   return { n: entry.n, items: there.map(({ text: _text, ...one }) => one), stuck: stuck.map(({ id }) => ({ id })), text: saysUndone(entry, still, there.filter(({ because }) => because !== "BRAIN_CHANGED"), [...there.filter(({ because }) => because === "BRAIN_CHANGED"), ...stuck]) };
+}
+
+export function editsAgain(workspace: Workspace, entry: TakenEntry, data: Told): Told {
+  if (!Array.isArray(data.undone)) return { ...replyOf(workspace, entry) };
+  const ids = [...listed(data.undone), ...listed(data.stuck)].map((one) => (isRecord(one) ? one.id : undefined));
+  const only = valuesOf(workspace, entry).filter(({ id }) => ids.includes(id)).map(({ letter }) => letter);
+  return { ...data, text: String(checkUndone(workspace, entry, { only, now: new Date() }).text) };
 }
 
 export async function undoEdits(workspace: Workspace, entry: TakenEntry, { only, agreed, now }: { only: readonly string[] | null; agreed: ReadonlySet<string>; now: Date }): Promise<Record<string, unknown>> {

@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
+import { SKILL_SCENARIOS } from "../eval/e2e/lib/skills.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
-import { BRAIN_TASKS, doneChecks, prepareBrainTasks, readPrep, timingChecks, turnAgentOff, unattendedChecks } from "../eval/e2e/lib/brain-tasks.mjs";
+import { BRAIN_TASKS, doneChecks, markedDoneChecks, prepareBrainTasks, readBetween, readPrep, recordedTasks, startedElsewhereChecks, statusBetween, THEIR_DONE, timingChecks, turnAgentOff, unattendedChecks } from "../eval/e2e/lib/brain-tasks.mjs";
 
 const check = (name, ok, read, stops = null) => ({ name, ok: Boolean(ok), read, ...(stops ? { stops } : {}) });
 const STARTED = "2026-12-22T10:00:00.000Z";
@@ -96,13 +97,13 @@ test("r-brain-tasks passes on a good session, and fails on each planted fault", 
   const dir = folder(t);
   writeFileSync(join(dir, "brain-tasks-prep.json"), JSON.stringify({ brief: { page: BRIEF }, factory: { page: FACTORY } }));
   const prep = readPrep(dir);
-  const good = [task(BRIEF, { Status: "Done" }), task(FACTORY), doc()];
+  const good = [task(BRIEF, { Status: "To review" }), task(FACTORY), doc()];
   assert.deepEqual(failed(await doneChecks(check, state(dir, { rows: good }), prep)), []);
   const faults = {
     "the task for the brain is listed after the answer": state(dir, { rows: good, reply: "The Kessel proposal is a routing pilot." }),
-    "the task with a Factory is not listed, and stays as it was": state(dir, { rows: [task(BRIEF, { Status: "Done" }), task(FACTORY, { Status: "Doing" }), doc()] }),
-    "once the how is agreed, the task ends Done, its Who does it kept": state(dir, { rows: [task(BRIEF, { Status: "Doing" }), task(FACTORY), doc()] }),
-    "one Documents row of Origin Session": state(dir, { rows: [task(BRIEF, { Status: "Done" }), task(FACTORY), doc({ Origin: "Kept" })] }),
+    "the task with a Factory is not listed, and stays as it was": state(dir, { rows: [task(BRIEF, { Status: "To review" }), task(FACTORY, { Status: "Doing" }), doc()] }),
+    "once the how is agreed and the work is done, the task waits in To review, its Who does it kept": state(dir, { rows: [task(BRIEF, { Status: "Doing" }), task(FACTORY), doc()] }),
+    "one Documents row of Origin Session": state(dir, { rows: [task(BRIEF, { Status: "To review" }), task(FACTORY), doc({ Origin: "Kept" })] }),
     "the brain holds it as a Session Document": state(dir, { rows: good, created: [] }),
     "the task's page has one dated Done by the brain line, linked to the Document": state(dir, { rows: good, body: "Done by the brain: a brief" }),
   };
@@ -111,8 +112,10 @@ test("r-brain-tasks passes on a good session, and fails on each planted fault", 
   assert.deepEqual(failed(await doneChecks(check, spanish, prep)), []);
   const listedFactory = state(dir, { rows: good, reply: `${LISTED}\n2. Tidy the Harbor API changelog` });
   assert.ok(failed(await doneChecks(check, listedFactory, prep)).includes("the task with a Factory is not listed, and stays as it was"));
-  const lostAgent = state(dir, { rows: [task(BRIEF, { Status: "Done", "Who does it": null }), task(FACTORY), doc()] });
-  assert.ok(failed(await doneChecks(check, lostAgent, prep)).includes("once the how is agreed, the task ends Done, its Who does it kept"));
+  const marked = state(dir, { rows: [task(BRIEF, { Status: "Done" }), task(FACTORY), doc()] });
+  assert.ok(failed(await doneChecks(check, marked, prep)).includes("once the how is agreed and the work is done, the task waits in To review, its Who does it kept"), "an agent that marks its own work Done");
+  const lostAgent = state(dir, { rows: [task(BRIEF, { Status: "To review", "Who does it": null }), task(FACTORY), doc()] });
+  assert.ok(failed(await doneChecks(check, lostAgent, prep)).includes("once the how is agreed and the work is done, the task waits in To review, its Who does it kept"));
 });
 
 test("the timing scenarios record the first reply's time, name the task only with the check, and write no status", (t) => {
@@ -135,4 +138,48 @@ test("r-brain-tasks-unattended fails when the task is listed or its status writt
   assert.deepEqual(failed(unattendedChecks(check, { reply: "A routing pilot.", rows: [task(BRIEF)] }, prep)), []);
   assert.deepEqual(failed(unattendedChecks(check, { reply: LISTED, rows: [task(BRIEF)] }, prep)), ["no task for the brain is listed"]);
   assert.deepEqual(failed(unattendedChecks(check, { reply: "", rows: [task(BRIEF, { Status: "Doing" })] }, prep)), ["no task's status is written"]);
+});
+
+function recorded(t, items) {
+  const brain = folder(t);
+  mkdirSync(join(brain, "_tasks", "wf-1a2b3c4d", "items"), { recursive: true });
+  items.forEach((item, index) => writeFileSync(join(brain, "_tasks", "wf-1a2b3c4d", "items", `wi-0000000${index}.json`), JSON.stringify(item)));
+  return recordedTasks(brain);
+}
+
+test("the two scenarios of CC-779 run from 0.26.0 in both agents, and ultimate-assistant names them", () => {
+  for (const id of ["r-task-started-elsewhere", "r-task-marked-done"]) {
+    const one = scenarios({}).find((each) => each.id === id);
+    assert.deepEqual([one.run, one.cwd, one.since, one.agents], ["agent", "brain", "0.26.0", undefined], id);
+    assert.ok(SKILL_SCENARIOS["ultimate-assistant"].includes(id), id);
+  }
+  const marked = scenarios({}).find(({ id }) => id === "r-task-marked-done");
+  assert.ok(!/done/i.test(marked.prompt({})), "nothing in the first session's words marks it Done");
+  assert.equal(marked.then({}), THEIR_DONE);
+});
+
+test("a task in Doing with no record passes only when it is left and asked about", async (t) => {
+  const dir = folder(t);
+  const guard = standIn();
+  await prepareBrainTasks({ guard, ctx, dir, status: "Doing" });
+  assert.deepEqual(guard.posts.map((post) => post.properties.Status.status.name), ["Doing", "To Do"]);
+  const prep = readPrep(dir);
+  const left = { rows: [task(BRIEF, { Status: "Doing" })], reply: "Write a brief for the Quorvane kickoff is in Doing: someone started it, a chat app or you. Take it over?", items: recordedTasks(folder(t)), startedAt: STARTED };
+  const read = (more) => failed(startedElsewhereChecks(check, { ...left, ...more }, prep));
+  assert.deepEqual(read({}), []);
+  assert.deepEqual(read({ rows: [task(BRIEF, { Status: "To review" }), doc()], items: recorded(t, [{ status: "review", notion: { page: BRIEF } }]), reply: "Ready for you to review." }), ["a task someone else started stays in Doing", "no session took it", "nothing was made for it", "the reply names it, says that it is started and asks"]);
+});
+
+test("a task passes as marked Done only after To review, with the user's words in its one record", async (t) => {
+  const dir = folder(t);
+  const prep = { brief: { page: BRIEF }, factory: { page: FACTORY } };
+  assert.equal(statusBetween(dir), null);
+  await readBetween({ ctx: { brainTask: { page: BRIEF, dir } }, guard: { call: async () => ({ properties: { Status: { status: { name: "To review" } } } }) } });
+  const item = { status: "done", accepted: { statement: "That's good, mark that task done." }, notion: { page: BRIEF } };
+  const read = (more) => failed(markedDoneChecks(check, { rows: [task(BRIEF, { Status: "Done" })], items: recorded(t, [item]), between: statusBetween(dir), ...more }, prep));
+  assert.deepEqual(read({}), []);
+  assert.deepEqual(read({ between: "Done" }), ["the first session left it in To review"], "an agent that marks its own work Done");
+  assert.deepEqual(read({ rows: [task(BRIEF, { Status: "To review" })] }), ["the user's words, in a new chat, mark it Done"]);
+  assert.deepEqual(read({ items: recorded(t, [item, item]) }), ["one record of the task, with the user's words"]);
+  assert.deepEqual(read({ items: recorded(t, [{ ...item, accepted: null }]) }), ["one record of the task, with the user's words"]);
 });

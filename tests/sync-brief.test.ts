@@ -10,7 +10,7 @@ import { test, type TestContext } from "node:test";
 import { runCli } from "../src/cli.ts";
 import { blockOf, knownFrom, linesOf, planSection, printOf, type Block, type Edit, type Known, type SectionPlan } from "../src/lib/brief-lines.ts";
 import { TEXTS_DIR } from "../src/lib/brief-page.ts";
-import { parseFrontmatter } from "../src/lib/frontmatter.ts";
+import { parseFrontmatter, serializeFrontmatter } from "../src/lib/frontmatter.ts";
 import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { fixtureCopy, givePage, testPackageRoot } from "./helpers.ts";
@@ -1059,6 +1059,67 @@ test("a page from 0.25.0, with no lines recorded: what the brain wrote is known 
   const asked = await brief();
   assert.deepEqual(asked.question, [{ section: "Project brief", yours: ["Typed by hand"], removed: [], instead: [] }]);
   assert.deepEqual(without(notion.text(section), ["Typed by hand"]), await plainBrief(dir));
+});
+
+for (const path of ["program", "agent"] as const) test(`${path}: on a page from 0.25.0 a link you took out, or pointed elsewhere, is asked about once, and a link the brain didn't have yet isn't (#951 item 46)`, async (context) => {
+  const ELSEWHERE = `https://www.notion.so/${"b2".repeat(16)}`;
+  const before026 = async (own: World): Promise<string> => {
+    const { dir, notion, brief } = own;
+    const section = notion.toggle(PAGE, "Project brief"); notion.toggle(PAGE, "Decision log");
+    await brief();
+    const file = join(dir, PROJECT_FILE);
+    const { attributes, body } = parseFrontmatter(await readFile(file, "utf8"));
+    const { "@lines": _lines, ...kept } = attributes.notion_published as Json;
+    assert.equal(typeof kept["@content"], "string");
+    await writeFile(file, serializeFrontmatter({ attributes: { ...attributes, notion_published: kept }, body }));
+    await rm(join(dir, TEXTS_DIR), { recursive: true });
+    const git = gitIn(dir);
+    git("init", "-q"); git("add", "-A"); git("commit", "-q", "-m", "0.25.0");
+    return section;
+  };
+  for (const [url, kind] of [[null, "yours"], [null, "brain"], [ELSEWHERE, "yours"], [ELSEWHERE, "brain"], [MINE, "yours"]] as const) {
+    const own = await world(context, path);
+    const { dir, notion, brief } = own;
+    const section = await before026(own);
+    const id = notion.ids(section).get(LAUNCH)!;
+    relink(notion, id, url);
+    await change(dir, "Budget: 80000 EUR", "Budget: 95000 EUR");
+    await givePage(dir, NAMED[0]!, pageNumber(1));
+    const asked = await brief();
+    assert.deepEqual(asked.question, [{ section: "Project brief", yours: [url === null ? LAUNCH : `${LAUNCH} (${url})`], removed: [`${LAUNCH} (${PROJECT_PAGE})`], instead: [] }]);
+    assert.equal(linkOn(notion, id) ?? null, url, "nothing is put back before the answer");
+    assert.ok(notion.text(section).includes("Budget: 95000 EUR (project)"), "the rest goes through");
+    assert.ok(linkOn(notion, notion.ids(section).get(CARLOS)!)?.endsWith(pageNumber(1).replaceAll("-", "")), "a new link of the brain's goes in with no question");
+    assert.equal((await brief(["--answer", kind, "--question", asked.asked])).state, "written");
+    assert.equal(linkOn(notion, id) ?? null, kind === "brain" ? PROJECT_PAGE : url);
+    assert.equal(notion.text(section).filter((line) => line === LAUNCH).length, 1);
+    await change(dir, "Budget: 95000 EUR", "Budget: 96000 EUR");
+    assert.equal((await brief()).state, "written", "asked once");
+  }
+  const withdrawn = await world(context, path);
+  const section = await before026(withdrawn);
+  const id = withdrawn.notion.ids(section).get(LAUNCH)!;
+  relink(withdrawn.notion, id, ELSEWHERE);
+  await change(withdrawn.dir, "- Launch date: 2027-02 ([project](project.md))\n", "");
+  assert.deepEqual((await withdrawn.brief()).question, [{ section: "Project brief", yours: [LAUNCH], removed: [], instead: [] }], "the brain no longer says it: yours stays");
+  for (const asks of [false, true]) {
+    const late = await world(context, path);
+    const git = gitIn(late.dir);
+    git("init", "-q"); git("add", "-A"); git("commit", "-q", "-m", "before the brief");
+    if (asks) await givePage(late.dir, NAMED[0]!, pageNumber(1));
+    const brief = await before026(late);
+    const carlos = late.notion.ids(brief).get(CARLOS)!;
+    if (asks) relink(late.notion, carlos, null);
+    else {
+      assert.equal(linkOn(late.notion, carlos) ?? null, null);
+      await givePage(late.dir, NAMED[0]!, pageNumber(1));
+      git("add", "-A"); git("commit", "-q", "--amend", "--no-edit");
+    }
+    await change(late.dir, "Budget: 80000 EUR", "Budget: 95000 EUR");
+    const next = await late.brief();
+    assert.deepEqual([next.state, next.question?.[0].yours], asks ? ["asks", [CARLOS]] : ["written", undefined], "a page made after the text was sent and recorded with it is no edit; a link that was sent and taken out is");
+    assert.equal(linkOn(late.notion, carlos) !== null && linkOn(late.notion, carlos) !== undefined, !asks);
+  }
 });
 
 test("a page with no toggles gets them, one with others is left whole and recorded, and an Area's goes at its end", async (context) => {

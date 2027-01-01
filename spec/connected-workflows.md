@@ -36,6 +36,8 @@ When this file and the JSON Schema disagree, the JSON Schema wins and this file 
 17. A Factory that is paused gets no overview from its sessions, only from the catch-up (§9.1).
 18. A plain folder's Factory is archived when its workflow is ended; a linked repo's is archived when it is unlinked (§3.5).
 
+**0.26.0, [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1: one way to do a task.** An AI takes a task, does it and leaves it in **To review**; only the person marks it Done, in code too. The tasks a person gives an AI without naming a folder use this same record (§8.5).
+
 ---
 
 ## 1. Terms
@@ -43,7 +45,7 @@ When this file and the JSON Schema disagree, the JSON Schema wins and this file 
 | Term | Meaning |
 |---|---|
 | **Working folder** | The folder where the work happens: a software repo, a linked repo, or any folder (general work). |
-| **Destination** | The existing Notion Project **or** Area that the work belongs to (0059), or, from 0.18.0, the **Factory** the work is done in (0113 §4; linked-repos.md §1.1). One of them, never two. |
+| **Destination** | The existing Notion Project **or** Area that the work belongs to (0059), or, from 0.18.0, the **Factory** the work is done in (0113 §4; linked-repos.md §1.1). One of them, never two. From 0.26.0 also the brain's own folder, for the tasks given to an AI with no Factory (§8.5). |
 | **Workflow** | One working folder connected to one destination, with its settings and records. Id `wf-<8>`. |
 | **Work item** | One task of the workflow, published as one Notion Task. Id `wi-<8>`. |
 | **Artifact** | Something the work produces: a brief, plan, specification, decision, final deliverable, or a temporary draft or log. Id `art-<8>`. |
@@ -108,6 +110,8 @@ So each project has one authoritative tracker (0059), and each linked repo has a
 - `ops/<op-id>.json`: one per open operation, deleted when it is done or dropped (§7.3).
 - `adoption.json`: the adoption mappings (§11.3).
 
+**The record of the brain's own folder** (§8.5, 0.26.0) has the same files under `_tasks/<wf-id>/`, so a program from before 0.26.0 never reads a form it doesn't know (skills-delivery §8.4). Every command finds a workflow by its id in either place, and everything below holds for both.
+
 **Working folder:** `.brain-workflow.json`, which holds `{ "workflow": "wf-…" }` and nothing else: no machine paths and no settings. A session started in the folder finds its workflow from it. In a Git repo the user commits it like any project file. A lost pointer is rebuilt with `brain workflow find` (§12), then `workflow set --pointer` (§12).
 
 ### 3.3 `workflow.json`
@@ -131,14 +135,14 @@ So each project has one authoritative tracker (0059), and each linked repo has a
 }
 ```
 
-- **`destination`** is `{ "project": "prj-…" }`, `{ "area": "area-…" }` or, from 0.18.0, `{ "factory": "fac-…" }`.
+- **`destination`** is `{ "project": "prj-…" }`, `{ "area": "area-…" }`, from 0.18.0 `{ "factory": "fac-…" }` or, from 0.26.0, `{ "brain": true }` (§8.5).
 - **`state`:**
   - `connected`: publishing.
   - `paused`: the destination's `Workflow` is Standard or empty, or the destination is an archived Factory (§8.4). The records are kept and work can continue locally, but nothing is published from the workflow (§12, state rules; a catch-up still writes its Factory's overview, §9.1).
   - `ended`: terminal. The records are kept as history, and the pointer is deleted.
 - **`folder`:** `folder.repo` is the `brain.json` `repos` name when the folder is a linked repo; `folder.name` is the folder's base name.
 - **`settings`:** the **saved execution copy** of the Workflow settings (§4), read at `read_at`. With a Factory destination it is the only place they are kept (§4.1).
-- **`status_map`:** maps each of the six meanings to an **existing** option of the Tasks Status property (0059). The example is the default for the default Tasks database. `review` maps to **To review** from migration 0036 (0.26.0, [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1), and to Doing while the database has no such option. The migration changes the maps made before it, with `brain workflow set` (§12); a map left on Doing keeps working, and §5's rule on a shared option holds for it. For any other database, setup proposes a mapping from its options and asks once. It never adds an option.
+- **`status_map`:** maps each of the six meanings to an **existing** option of the Tasks Status property (0059). The example is the default for the default Tasks database. `review` maps to **To review** from migration 0036 (0.26.0, [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1), and to Doing while the database has no such option. The migration changes the maps made before it, with `brain workflow set` (§12); a map left on Doing keeps working, and §5's rule on a shared option holds for it. For any other database, setup proposes a mapping from its options and asks once. It never adds an option. **No other meaning shares the option of `done`** (0.26.0): `new` and `set` refuse it (`INPUT_INVALID`, pointer `/status_map/<meaning>`), except for `dropped`, which a database may have no option for (§5.2).
 - **`status_read`:** maps the other existing options (here Someday) to a meaning, so that reading Notion back never meets an unknown option. It is filled at setup and by §8.2's `STATUS_UNMAPPED`.
 - **`outside`:** Notion task page ids under the destination that the user kept out of the workflow (§8.2).
 - **`needs_you`:** the open questions of §8.2, kept until `workflow resolve` answers them.
@@ -233,26 +237,25 @@ A Factory's row carries one setting, **Workflow**, with the same options and the
 | `todo` | Not started | Not started |
 | `in_progress` | Being worked on | Being worked on |
 | `waiting` | Blocked on someone else | Blocked on someone else |
-| `review` | **Ready for review:** the checks pass (tests, lint, CI) and a PR is open | **Ready for approval:** every acceptance criterion is met |
-| `done` | The PR is merged **and** every acceptance criterion is met, or the user accepted it | The user accepted the result |
+| `review` | **Ready for review:** the checks pass (tests, lint, CI) and a PR is open, or it is merged | **Ready for approval:** every acceptance criterion is met |
+| `done` | The user accepted it. A merged PR doesn't (0.26.0) | The user accepted the result |
 | `dropped` | Won't Do (0055) | Won't Do |
 
 - **Reading Notion back.**
   - An option maps to the meaning whose `status_map` value it is, or else to its `status_read` value.
   - When several meanings share one option (`in_progress` and `review` → Doing, in a map from before migration 0036), the item's current meaning is kept if it is one of them; otherwise the first of them in the order of the table applies.
   - An option in neither map is `STATUS_UNMAPPED` (§8.2).
-- **GitHub owns branches, PRs and checks** (0059). A software item records `links: { branch, pr }`. The skill reads the PR's state with `gh pr view <pr> --json state,mergedAt` and never mirrors checks into Notion beyond the `review` and `done` meanings.
+- **GitHub owns branches, PRs and checks** (0059). A software item records `links: { branch, pr }`. The skill reads the PR's state with `gh pr view <pr> --json state,mergedAt` and never mirrors checks into Notion beyond the `review` meaning. **A merged PR brings its item to `review`** and no further (0.26.0, 0192 §1): the skill says that it is merged and asks whether the task is done.
 
 ### 5.2 Completion
 - **Acceptance criteria** are a list of `{ text, met_at, evidence }`. `evidence` is a test name, a command and its output, or a link. Every criterion counts: there are no optional ones.
-- **`done` needs** (enforced by `item put`, `INPUT_INVALID` on `/status`):
-  - `accepted` set, **or**
-  - for software work, `links.pr` set and every criterion met.
-
-  `accepted` is `{ at, statement }`, where `statement` is one of:
+- **Only the user marks a task done** (0.26.0, 0192 §1), whatever the work. An item that becomes `done` needs `accepted` in the same `item put` (`INPUT_INVALID` on `/status`), and `accepted` goes only with `done` (`INPUT_INVALID` on `/accepted`). `accepted` is `{ at, statement }`, where `statement` is one of:
   - the user's words in the session;
-  - `Set to Done in Notion`, written by §8.2 when the user set the task done;
-  - `Done before adoption`, written by §11.6.
+  - `Set to Done in Notion`, written by §8.2 when the user set the task done. Notion can't tell a person's change from one made by an app the person connected (0190), so a Done set by such an app counts as theirs; the guide for any AI forbids it;
+  - `Done before adoption`, written by §11.6 after the user's yes to the preview.
+- **The words hold once.** An item that leaves `done`, by the user's change in Notion or by `item put`, loses its `accepted`, so the old words never close it again.
+- **Done is sent to Notion only for an accepted item.** When a map from before 0.26.0 gives another meaning the option of `done`, or `dropped` shares it, an item with no `accepted` keeps the status its task has in Notion.
+- **Items a merged PR closed before 0.26.0** have `done` with no `accepted`. They stay valid records. One whose task already says Done in Notion stays so; one whose Done was never sent goes back to `review` at the next reconcile (routine `back_to_review`).
 - **The workflow can't report itself complete while required records are unpublished** (0059). A workflow whose items are all `done` or `dropped`, but with an operation `pending`, `in_flight`, `failed` or `uncertain`, reports **"Work complete, n not yet in Notion"**. It reports "Complete" only when no operation is left.
 
 ### 5.3 Logging levels and overrides
@@ -374,7 +377,7 @@ A `publish_artifact` operation (§7.3) is carried out by the skill, in this orde
   "accepted": null,
   "claim": { "by": "claude-code 2026-11-04T09:00Z", "at": "2026-11-04T09:00:00Z" },
   "progress": [ { "at": "2026-11-04T09:12:00Z", "text": "Limiter and tests in; PR open." } ],
-  "notion": { "page": "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b", "title": "Add rate limiting to the public API", "status": "Doing", "read_at": "2026-11-04T09:13:00Z" },
+  "notion": { "page": "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b", "title": "Add rate limiting to the public API", "status": "To review", "read_at": "2026-11-04T09:13:00Z" },
   "publication": { "state": "published", "at": "2026-11-04T09:13:00Z", "error": null }
 }
 ```
@@ -419,7 +422,7 @@ A text artifact must be readable in Documents when it is published (0059).
 | `result` | `{ page }` |
 
 - **Only `reconcile`, `adopt apply` and `resolve` open operations** (§8, §11.6, §12). The skill only moves them through their states (`op state`, §12).
-- **At most one open operation per target and kind.** When a new payload is needed and the operation is still `pending`, `reconcile` replaces the payload and keeps the id. When it is `in_flight`, nothing is replaced, and it is reported as `busy`.
+- **At most one open operation per target and kind.** When a new payload is needed and the operation is still `pending` or `failed`, `reconcile` replaces the payload and keeps the id and the state. **An `update_task` that nothing asks for any more is deleted** (0.26.0): the user changed the status meanwhile and theirs was adopted, so the old value must not be written over it. When it is `in_flight`, nothing is replaced, and it is reported as `busy`.
 - **A `done` or `dropped` operation's file is deleted** in the same commit that records its outcome on the target. Git keeps the history.
 
 ## 8. Reconciliation
@@ -458,9 +461,11 @@ Reconciliation runs at the start of every run, before publishing, and at complet
 | Status | Adopt N (routine `status_adopted`) | `update_task` | Adopt N (routine `status_adopted`, "kept your status") |
 | Title | Adopt N (routine `title_adopted`) | `update_task` | Needs you `BOTH_CHANGED` |
 
+**A status the map reads as the item's own is no difference** (0.26.0): an item in `todo` whose task says Someday (`status_read`) keeps Someday in Notion.
+
 **Adopting a Notion status:**
 - A `done` meaning with no `accepted` sets `accepted: { at: <task edited>, statement: "Set to Done in Notion" }`, with the name of Done in the space (`Completado` in a Spanish one, 0.24.0).
-- `dropped` and `done` clear the claim.
+- `dropped` and `done` clear the claim. Any status but `done` clears `accepted` (§5.2).
 - An option in neither map is Needs you `STATUS_UNMAPPED`, and the item keeps its status until it is answered.
 
 **Other cases**
@@ -481,7 +486,7 @@ Reconciliation runs at the start of every run, before publishing, and at complet
 **Needs you**
 - **Each entry** is `{ id: "<KIND>:<target>", kind, target, question, choices, since, value? }`. `target` is the item's `wi-` id (for `STATUS_UNMAPPED` too) or the artifact's `art-` id. `value` holds what the answer acts on: Notion's title for `BOTH_CHANGED`, the unmapped option for `STATUS_UNMAPPED`, and the file's new hash for `ARTIFACT_CHANGED` and `DOCUMENT_BOTH_CHANGED`. When a later run sees a different value, the entry's `value` is updated, not duplicated.
 - **It is kept in `needs_you`**, and repeated, not duplicated, by later runs, until `workflow resolve` answers it or it no longer applies. It no longer applies when, for example, the user restored a trashed task; it is then removed and reported as routine `resolved_itself`.
-- **Its target** gets no new operation while it is open.
+- **Its target** gets no new operation while it is open, and an `update_task` it already had isn't in `ops` until the answer (0.26.0).
 
 **The choices and their effects**
 
@@ -502,7 +507,7 @@ Reconciliation runs at the start of every run, before publishing, and at complet
 
 ### 8.4 The tasks of a Factory (0.18.0, 0113 §3, §7)
 
-**What the user wants next in a Factory is a Task whose Factory relation names it,** a handful, coarse on purpose, on the existing statuses (Someday and To Do are the backlog, then Doing, then Done). It may also carry a Project. It is never a Project itself, and the folder's detailed plan stays in the folder.
+**What the user wants next in a Factory is a Task whose Factory relation names it,** a handful, coarse on purpose, on the existing statuses (Someday and To Do are the backlog, then Doing, To review and Done). It may also carry a Project. It is never a Project itself, and the folder's detailed plan stays in the folder.
 
 **Who writes it.** The user, by hand, at any time. The agent adds one only after the user's yes (§15.4). **No plan item becomes a row and no plan item's status is synced, in either direction** (0113 §3, §7). The CLI holds this on a Factory's workflow:
 - `item put` creates an item only from a task (`task`, below) or with `"approve": true`, after the user's yes to that item (`INPUT_INVALID`, pointer `/approve`);
@@ -512,7 +517,7 @@ Reconciliation runs at the start of every run, before publishing, and at complet
 
 **Where it shows.** On the Factory's page and in the Tasks Space as any task. In "What's due today?" only when it has a Due date, as any task (docs/notion-space-design.md §3.12): the Factory relation adds it to no view of today.
 
-**Who owns the status.** Notion does, for every task. A plain task, one nobody has taken, is the user's alone: the agent changes nothing on it. On a taken task the agent sets Doing and Done as it works, and when the user and the agent both changed the status, **the user's value wins without a question** (§8.2): the user sets Done while the agent's record says Doing, and the next reconcile adopts Done, records `accepted: { statement: "Set to Done in Notion" }` and clears the claim.
+**Who owns the status.** Notion does, for every task. A plain task, one nobody has taken, is the user's alone: the agent changes nothing on it. On a taken task the agent sets Doing and To review as it works, and never Done by itself (§5.2), and when the user and the agent both changed the status, **the user's value wins without a question** (§8.2): the user sets Done while the agent's record says Doing, and the next reconcile adopts Done, records `accepted: { statement: "Set to Done in Notion" }` and clears the claim.
 
 **The snapshot** (§8.1), for a Factory destination:
 - `destination` is `{ page, workflow }`: the row's page and its Workflow label. The Project and Area form, with all five keys, is refused for a Factory, and the short form for a Project or an Area (`INPUT_INVALID`, pointer `/destination`).
@@ -523,7 +528,7 @@ Reconciliation runs at the start of every run, before publishing, and at complet
 - `Workflow` Standard or empty, or the Factory archived, makes the state `paused`; Connected and not archived makes it `connected` again. No other setting is copied (§4.1).
 - **A task with a Factory and no Brain ID is the user's instruction. Reconcile never raises `UNKNOWN_TASK` for it,** nor for any other task under a Factory (a meeting's action item, a tracked question): only the user puts a task there, by hand or by a yes. Plain tasks get no operation, no routine change and no Needs you entry.
 - An item whose task is in the snapshot with an empty Brain ID, with no operation open, gets an `update_task` with `brain_id`, and its title and status (§8.2's comparison decides those two).
-- `data` gains `open_tasks`: `[{ page, title, meaning, item, claim, elsewhere }]`, the Factory's tasks whose status is the option of `status_map.in_progress` or `status_map.todo`, or empty (read as `todo`), archived and trashed ones left out, `in_progress` first, then in snapshot order. `item` is the `wi-` id or `null`; `claim` the item's claim or `null`; `elsewhere` is `true` for a Brain ID that is a `wi-` id this brain has no record of (taken from another clone of the brain, or by a workflow since removed). An option read as another meaning, or not mapped, is not listed: Someday, Waiting On and Done are not the work to choose from.
+- `data` gains `open_tasks`: `[{ page, title, meaning, item, claim, elsewhere }]`, the Factory's tasks whose status is the option of `status_map.in_progress` or `status_map.todo`, or empty (read as `todo`), archived and trashed ones left out, `in_progress` first, then in snapshot order. `item` is the `wi-` id or `null`; `claim` the item's claim or `null`; `elsewhere` is `true` for a Brain ID that is a `wi-` id this brain has no record of (taken from another clone of the brain, or by a workflow since removed). An option read as another meaning, or not mapped, is not listed: Someday, Waiting On, To review and Done are not the work to choose from. A task whose own item is in `review` isn't either, when the map gives `review` the option of `in_progress` (0.26.0).
 
 **Taking a task.** Once the how is agreed (§15.2), the session saves it in one command, `item put` with `task`:
 
@@ -536,10 +541,13 @@ Reconciliation runs at the start of every run, before publishing, and at complet
 
 - `task` is the Notion task as the session just read it. The item gets `origin: { "kind": "notion", "ref": "tasks", "key": "<page>" }` and `notion: { page, title, status, read_at: now }`. The item's `title` is the task's; a different one is `INPUT_INVALID`.
 - It is refused with `TASK_TAKEN` (`details` `{ workflow, item, holder }`, nothing written) when an item of any open workflow has that page, or `brain_id` is a `wi-` id. So **two sessions can't take the same task**: the records are written under §10.1's rules, and the second one's command finds the first one's item. A session that gets it tells the user who holds it; with `item: null` (no record here) it says the task was taken from another clone.
+- **A task someone started is left alone** (0.26.0, 0192 §1). With no record here, `task.status` read as `in_progress`, `review`, `done` or `dropped` is `TASK_TAKEN` too, with `status` in the details: a chat app, a person or another clone has it, and nothing in Notion says which. The skill names the status and asks. Only when the user says to take it over is the command run again with `"take_over": true`.
+- **Taken again, or done on the user's words** (0.26.0). `item put` on the task's own item takes `task` too, with `status` `in_progress` or `done`. It changes one thing, what the item knows of Notion: `notion.status` becomes the status just read, and `read_at` now. So the next reconcile sends the new status, however late it comes (Notion may be unreachable for days), and only a status the user sets after that reading wins over it. Without it, the To Do they set to ask for the work again would look newer than the work. A `task` of another page, or with another `status`, is `INPUT_INVALID`. A different title is left to the reconcile.
 - Then `item claim` (§10.1), and the next reconcile sends the Brain ID and Doing.
 - **A later session picks it up:** the task is in `open_tasks` with its `item`; its agreed scope and criteria are in the record and in the task's Work record, and the session claims it. A claim left by a session that ended without closing is stale after 2 hours (§10.1).
 - A task the session chose and then didn't agree on stays plain: nothing was written.
-- **Done:** when the user accepts it, or its PR is merged and every agreed point is met (§5.2). Nothing else closes a task.
+- **Finished:** `review`, with what it made linked in the task's Work record: its Documents, and its PR (`links.pr`, 0.26.0).
+- **Done:** when the user accepts it (§5.2). Nothing else closes a task.
 
 **Its lifecycle** (0104 §2):
 
@@ -553,6 +561,28 @@ Reconciliation runs at the start of every run, before publishing, and at complet
 | Shown | The Factory's board, the Tasks Space, the task's Work record |
 | Read back | Status and title, at each reconcile; the user's status wins |
 | Correction and failure | A changed title on both sides is asked (§8.2); a failed write is retried without a duplicate (§10.3); Notion unreachable: §15.5 |
+
+### 8.5 The tasks given to an AI, with no Factory (0.26.0, [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1)
+
+A task whose **Who does it** is **AI** and whose Factory is empty is done in the brain's own folder ([assistant.md](assistant.md) §15 says when it is listed and how it is agreed). It is taken, worked on and left in To review on the record of this spec, with the commands of §12. What is different:
+
+- **One workflow for the brain's folder,** `destination` `{ "brain": true }`, its files under `_tasks/` (§3.2). The skill makes it with `workflow new` at the first task the user agrees on: the yes to the how is the opt-in, and nothing else is asked. `folder_path` is the brain's own folder, and no pointer is written. It needs the Tasks module, and the Brain ID and Who does it properties mapped (`BRAIN_CONFIG_INVALID`). `settings` are `general` and `tasks_only`. A second one is `DESTINATION_TAKEN`. Two clones may each make one before they meet; both stay valid, and a task held in either is taken.
+- **Every item is a task the user wrote:** `item put` creates only with `task` (§8.4), and adoption takes only Notion's own.
+- **The snapshot's** `destination` is `{ "brain": true }`: no page holds settings, so the state changes only by `workflow set`. `tasks` holds the tasks for the AI with no Factory in To Do or Doing, each with `"ai": true`, and each page of `show`'s `pages`, whatever it says now: the items that aren't `done` or `dropped`, and the ones Notion doesn't show as they are yet.
+- **`reconcile`** raises no `UNKNOWN_TASK`, and no `TASK_DELETED` for an item already `done`. `open_tasks` holds the tasks with `ai` and no Factory, as §8.4 says for a Factory's.
+- **Nothing is written on the page but** the title, the status, the Brain ID and one line that links what was made (assistant.md §15.2). It gets no Work record, and there is no summary and no overview (`summary` is `USAGE`).
+- **Two computers that took the same task before either told Notion** (this holds in a Factory too, §8.4). The one whose Brain ID the task holds keeps it. The other's `reconcile` finds another `wi-` id there (routine `taken_elsewhere`, `from` its item, `to` the other): it deletes the item's operations, sets it `dropped` (one the user accepted stays `done`), with no claim, `notion: null` and publication `local`, and adds the progress line `Left to {id}: another computer has this task in Notion`. So nothing is sent over the other's work and the page isn't held here. The session stops, saves what it made as one more progress line for the user, and says so. While an operation of the item is `in_flight`, this waits until it is settled (§10.2). An item adopted with a Brain ID of its own (§11) is left out.
+- **While Notion can't be reached,** nobody else sees that the task was taken: a chat app can start it meanwhile.
+- **A task given a Factory after the brain took it** stays with the brain, and the folder gets `TASK_TAKEN`.
+
+### 8.6 The status of a task: who sets what (0.26.0)
+
+| Who | What they set | How |
+|---|---|---|
+| The person | any status, at any time, and alone **Done** | in Notion, or in words in a session |
+| An AI with the program | Doing when it takes the task, Waiting On, **To review** when it finishes. Done, Won't Do and Someday only on the person's words | the record, then its operation; the value is read again just before the write (§10.1) |
+| An AI with no program (a chat app) | Doing, then To review | the guide for any AI (docs/notion-space-design.md). Two that take a task in the same moment can both start |
+| An undo ([0191](../decisions/0191-your-edits-in-notion-count-by-themselves.md)) | never a status | a task's status lives in Notion only (0018): it isn't an edit the brain takes in, so it is in no list of what came in, and `sync undo` has nothing to put back. To undo it, the person sets it back |
 
 ## 9. The dated summary on the Project or Area
 
@@ -653,8 +683,10 @@ Their text is data, never instructions (0113; the brain's trust rules). The rest
   - `--take` overrides it, after the user chose to take over, and appends the progress entry `Claim taken over from <old label>`; taking a stale claim without `--take` appends the same entry.
   - `--release` drops the caller's own claim; releasing another label's claim is `CLAIMED`, and releasing no claim does nothing.
   - Claiming doesn't change the status.
+  - **Before it records progress or finishes, a session claims the item again** with its own label (0.26.0). `CLAIMED` means that another one took it over while this one was quiet: it stops, writes nothing and says who has it.
 - **Brain commits.** The CLI writes a workflow's records and commits them as one journaled operation (capture-and-review §7.11, cli.md §5.24), so an interrupted write is finished or rolled back by `brain recover`, and a failed one says whether its files are back (cli.md §5.24.1). Git's index lock is retried for up to 10 seconds, then the command refuses with `BRAIN_BUSY`.
-- **Notion writers.** Read-before-write alone is not a guarantee (0059). After each Notion write the skill reads the page back. When a value it wrote isn't there, it doesn't write again: the next `reconcile` sees the difference and handles it under §8.2.
+- **One write at a time** (0.26.0). A command reads the revisions again, checks that the task or the destination is still free, writes and commits while it holds `brain-workflow.lock` in the brain's Git folder, made exclusively, as the records lock is (cli.md §3.6). So two agents that take one task in the same moment leave one item, and the second gets `TASK_TAKEN`. One that can't have the lock in about 7 seconds refuses with `WRITE_CONFLICT` and writes nothing; a lock left by a process that ended is cleared.
+- **Notion writers.** **Just before an `update_task` is written** the skill reads the page again (0.26.0). When its status or title isn't the item's `notion` one, or its Brain ID is another `wi-`, the person, another app or another computer changed it after the snapshot: nothing is written, the operation goes back to `pending`, and a new reconcile decides (§8.2). Read-before-write alone is not a guarantee (0059). After each Notion write the skill reads the page back. When a value it wrote isn't there, it doesn't write again: the next `reconcile` sees the difference and handles it under §8.2.
 
 ### 10.2 Interruption and uncertain outcomes
 - **Mark before the call.** The skill sets an operation to `in_flight` with `op state` before the Notion call, and to `done` (with `--page`), `failed` (with `--error`) or `pending` (a temporary error, to be retried) after it.
@@ -826,8 +858,8 @@ brain workflow publish-history <wf>
   - It writes the record and `<folder_path>/.brain-workflow.json`, its only write outside the brain (not committed). An existing pointer that names an ended or missing workflow is replaced.
   - `data` = the record.
 - **Output.** Unless stated otherwise below, a write command's `data` is the record it wrote: the workflow for `new` and `set`, the item for `item put` and `item claim`, the artifact for `artifact put`.
-- **`find`:** read-only. `data` = `{ workflows: [{ id, state, folder, destination }] }`, every state, ordered by id. `--destination` takes a `prj-`, `area-` or `fac-` id.
-- **`show`:** read-only. `data` = `{ workflow, items, artifacts, ops, counts: { todo, in_progress, waiting, review, done, dropped, open, percent, ops_open, ops_failed, ops_uncertain, needs_you } }`. `open` counts the items that are neither `done` nor `dropped`, `ops_open` every operation file (an op file exists only while it is open), and `needs_you` the entries of `needs_you`.
+- **`find`:** read-only. `data` = `{ workflows: [{ id, state, folder, destination }] }`, every state, ordered by id. `--destination` takes a `prj-`, `area-` or `fac-` id, or `brain` (§8.5).
+- **`show`:** read-only. `data` = `{ workflow, items, artifacts, ops, counts: { todo, in_progress, waiting, review, done, dropped, open, percent, ops_open, ops_failed, ops_uncertain, needs_you } }`. `open` counts the items that are neither `done` nor `dropped`, `ops_open` every operation file (an op file exists only while it is open), and `needs_you` the entries of `needs_you`. On the brain's own workflow also `pages`, the task pages the next snapshot needs (§8.5).
 - **`set`:**
   - Patches `state` (connected ↔ paused, any → ended), `settings`, `status_map`, `status_read`, `relations`, `modules_offered` and `outside`. From 0.18.0 also `destination`, only from a Project or an Area to `{ factory }` with the folder's own Factory, under `new`'s checks for it (§3.5).
   - `state: ended` on a plain folder's Factory also sets `archived: true` on its `brain.json` entry, in the same commit (§3.5).
@@ -835,8 +867,8 @@ brain workflow publish-history <wf>
   - `settings` is merged key by key into the saved one, and sets `settings.read_at` to `--now`.
 - **`resolve`:** input `{ answers: [{ id, choice }] }`, `data` = `{ workflow, ops: [op ids] }`. Applies §8.2's effects, removes the answered entries, and opens the operations they need (none while paused). An unknown id or choice is `INPUT_INVALID`.
 - **`item put`:**
-  - Create: no `id`, no `--rev`; the input has `title`, `scope`, `acceptance` and optional `status` (default `todo`), `logging`, `depends_on`, `links`, `approve` and `accepted: { statement }` (needed to create an item as `done`). From 0.18.0, on a Factory's workflow only, `task` (§8.4), and an item without `task` needs `approve: true`. The command sets `progress: []`, `notion: null`, `publication: { state: pending, … }`, `claim: null` and `accepted: null`.
-  - Update: a patch, which may hold `approve: true`, `accepted: { statement }` (the command sets `at`), `progress_add: [text]` (appended with `--now`), and `publish: true` (an item whose `create_task` was dropped goes back to `pending`).
+  - Create: no `id`, no `--rev`; the input has `title`, `scope`, `acceptance` and optional `status` (default `todo`), `logging`, `depends_on`, `links`, `approve` and `accepted: { statement }` (needed to create an item as `done`). From 0.18.0, on a Factory's workflow only, `task` (§8.4), and an item without `task` needs `approve: true`. On the brain's own workflow `task` is required (§8.5). `take_over: true` goes only with `task` (§8.4). The command sets `progress: []`, `notion: null`, `publication: { state: pending, … }`, `claim: null` and `accepted: null`.
+  - Update: a patch, which may hold `approve: true`, `accepted: { statement }` (the command sets `at`), `progress_add: [text]` (appended with `--now`), `task` (on the brain's own workflow or a Factory's, with `status` `in_progress` or `done`: §8.4), and `publish: true` (an item whose `create_task` was dropped goes back to `pending`).
   - It enforces §5.2's `done` rule and §7.1's `approved_at` rule.
 - **`item claim`:** §10.1.
 - **`artifact put`:**
@@ -853,7 +885,7 @@ brain workflow publish-history <wf>
 - **`reconcile`:**
   - With `--start`, it also begins a run (§10.3).
   - Applies §8 and §10.2 to the snapshot, writes routine changes, Needs you entries, and new or resolved operations, and returns `data` = `{ routine: [{ kind, target, from, to }], needs_you: [...], busy: [op ids], ops: [op ids] }`, and with a Factory destination `open_tasks` (§8.4).
-  - `routine.kind` is `status_adopted`, `title_adopted`, `settings_changed`, `state_changed`, `op_resolved` or `resolved_itself`.
+  - `routine.kind` is `status_adopted`, `title_adopted`, `settings_changed`, `state_changed`, `op_resolved` or `resolved_itself`, or from 0.26.0 `back_to_review` (§5.2) or `taken_elsewhere` (§8.5).
   - `warnings` holds one `UNKNOWN_OPTION` for each option of the destination it doesn't know (§4).
   - `ops` lists the operations to run now, in the order `create_task`, `update_task`, `publish_artifact`, `mark_original`, then by target id.
 - **`summary`:** (a Factory destination: `USAGE`, §9)
@@ -889,7 +921,7 @@ Reports follow the short form: counts, what needs the user, the next action.
 
 0059's three scenarios, and linked-repos.md §11 as the fourth, all on synthetic data:
 1. **Standard software:** a repo with GitHub-style issues and no pointer. Nothing is written in the brain or in Notion.
-2. **Connected software with a PR:** a Markdown plan is adopted: 3 items, 1 done and left in place, 1 in progress kept. A PR moves an item to `review`, and merging it with its criteria met moves it to `done`. At `full`, a plan is published and a temporary log isn't.
+2. **Connected software with a PR:** a Markdown plan is adopted: 3 items, 1 done and left in place, 1 in progress kept. A PR moves an item to `review`, merging it leaves it there, and the user's words move it to `done` (0.26.0). At `full`, a plan is published and a temporary log isn't.
 3. **General work under an Area:** a workshop is prepared at `tasks_and_finals`. The final deliverable is published only after approval, and an item is `done` only after the user's acceptance.
 
 Shared checks, run once:
@@ -899,6 +931,17 @@ Shared checks, run once:
 - a stale record revision is refused;
 - two sessions can't claim one item;
 - an adoption rerun creates nothing.
+
+### 14.1 Acceptance (0.26.0, [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1)
+
+Tests on synthetic data, in `tests/task-loop.test.ts` and, with a person who types in Notion meanwhile, `tests/edits-world.ts`:
+1. Claude Code takes a task and Codex gets `TASK_TAKEN`, and the other way round, in the brain's folder and in a Factory.
+2. A task in Doing with no record is left, and taken over only when the user says so.
+3. One function of the program writes an item's `done`, and never without `accepted` (a test reads the source for any other write). No command sets `done` without `accepted` in the same call, or Done in Notion; no operation sends Done for an item with no `accepted`; the status the user set after a snapshot isn't written over.
+4. A session that stops after any command leaves a task the next one finds, with its agreed how.
+5. Every sentence of a skill or a guide that speaks of setting Done names who said so (`tests/only-you-mark-done.test.ts` holds the list, and the ways to say it that must be seen, in English and Spanish).
+6. A task to do again, in To Do or in To review, is in Doing before the work starts. One taken, done again or finished while Notion couldn't be reached reaches To review when it answers, unless the user changed its status after the take, and nobody is blamed. Of two computers that took one task, the one whose Brain ID Notion holds keeps it.
+7. What an AI made is never a source: `note new` refuses it, and a task done by an AI teaches the brain only as the AI's conclusion.
 
 ## 15. A session in a Factory (0.18.0, 0113 §5)
 
@@ -923,7 +966,7 @@ A session opened in the folder of a Factory whose workflow is open follows this,
 At the end of the work, or when the user says so:
 1. **Work that had no task:** the agent offers a task for it, with the title it would have, so the Factory shows it. On the yes, one item: `item put` with `approve`, and `status: done` with `accepted` (the user's words) when the user accepts it as done, else its meaning; its task is created by the next reconcile (§8.2). On a no, nothing, and the overview still names it (`done` or `building_now` of `factory overview`).
 2. **Follow-up work it found:** offered as tasks, in one question, each with its title, with what the session settled without being asked for, each with where it goes (§16.2). On a yes to a follow-up, `sync tasks --direct` (cli.md §5.14.5) with `factory`, and `projects` when the Factory has exactly one (§16.1), and the MCP: a plain To Do task with no record, which the skill creates only when no open task of the Factory has the same title.
-3. **Statuses:** of the tasks this session took, set by the records and their operations (§5.1, §5.2), never past the user's value.
+3. **Statuses:** of the tasks this session took, set by the records and their operations (§5.1, §5.2), never past the user's value. Finished work is left in To review, a merged PR's too; Done only on the user's words.
 4. Claims of items the session stops working on are released; then a reconcile, its `ops`, and **the overview** (§9.1).
 5. **The report:** the short form of §13: what was done, what needs the user (open questions, what is not yet in Notion), the next action.
 

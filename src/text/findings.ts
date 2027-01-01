@@ -364,9 +364,11 @@ export const findingsTexts = texts({
     acceptance: "Acceptance:",
     depends_on: (tasks: string) => `Depends on: ${tasks}`,
     documents: (documents: string) => `Documents: ${documents}`,
+    pull_request: (url: string) => `Pull request: ${url}`,
     progress: "Progress:",
     dropped: (operation: string) => `Dropped: ${operation}`,
     claim_taken: (holder: string) => `Claim taken over from ${holder}`,
+    taken_elsewhere: (other: string) => `Left to ${other}: another computer has this task in Notion`,
     done_in_notion: (done: string) => `Set to ${done} in Notion`,
   },
   question: {
@@ -572,9 +574,11 @@ export const findingsTexts = texts({
     acceptance: "Criterios de aceptación:",
     depends_on: (tasks) => `Depende de: ${tasks}`,
     documents: (documents) => `Documentos: ${documents}`,
+    pull_request: (url) => `Pull request: ${url}`,
     progress: "Avance:",
     dropped: (operation) => `Descartado: ${operation}`,
     claim_taken: (holder) => `Se retomó el trabajo que tenía ${holder}`,
+    taken_elsewhere: (other) => `Se dejó a ${other}: otro equipo tiene esta tarea en Notion`,
     done_in_notion: () => "Marcada como completada en Notion",
   },
   question: {

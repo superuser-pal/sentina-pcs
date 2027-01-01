@@ -18,7 +18,7 @@ Run `brain sync edits` only to ask the user: what it shows waits for their answe
 
 1. **`asks`:** nothing was done yet. Say `text`, which names what changed since. Only after their yes, run the same command with `--changed-too <the ids in changed>`.
 2. `brain index`, `brain views`, `brain lint`, and commit: `sync: undo 3`.
-3. **Publish the notes in `publish` now,** also with `settings.publish: ask`: asking for the undo was the yes to that write (0191 §6). Pull first when the last pull is over 3 hours old, then `brain sync render --ids <publish> --plan <its plan>`, and SKILL.md "Push" steps 10, 11 and 13. Nothing else is published with it.
+3. **Publish the notes in `publish` now,** also with `settings.publish: ask`: asking for the undo was the yes to that write (0191 §6). Pull first when the last pull is over 3 hours old, then `brain sync render --ids <publish> --plan <its plan>`, and SKILL.md "Push" steps 10, 11 and 13. Say a warning `TIME_GOES` as it is, after step 4's text. Nothing else is published with it.
 4. **Then `brain sync undo 3 --check`,** with the same `--only`, and say its `text` as it is, in place of the undo's: it says what Notion has from what was read back. **Never say in your own words that Notion is back.** When the render's `held` or a `kept` names one of these properties with another reason than a question that waits, add that reason.
 
 What is in `stuck` didn't go back, and the text says why. What was already sent or done with the value stays done, and the text says so: never promise more.

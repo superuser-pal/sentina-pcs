@@ -613,25 +613,21 @@ test("item put accepted records the user's statement with --now", async (context
   assert.deepEqual(after.accepted, { at: NOW, statement: "Ship it" });
 });
 
-test("item put refuses done without acceptance or a merged-style completion (§5.2)", async (context) => {
+test("item put refuses done without the user's words in the same call, a merged PR with every criterion met included (§5.2)", async (context) => {
   const env = await setup(context);
   const record = await wfPlain(env);
   const pr = "https://github.com/acme/acme-api/pull/42";
-  const bare = await mkItem(env, record.id, { title: "Bare" });
-  const refused = await patchItem(env, record.id, bare.id, { status: "done" });
-  assert.equal(errorCode(refused), "INPUT_INVALID");
-  assert.ok(refused.json.error.details.some((d: any) => d.pointer === "/status"), JSON.stringify(refused.json.error));
-
-  const unmet = await mkItem(env, record.id, { title: "Unmet", acceptance: [{ text: "A", met_at: NOW, evidence: "e" }, { text: "B", met_at: null, evidence: null }] });
-  assert.equal(errorCode(await patchItem(env, record.id, unmet.id, { status: "done", links: { pr } })), "INPUT_INVALID", "a criterion is not met");
-  const noPr = await mkItem(env, record.id, { title: "No PR", acceptance: [{ text: "A", met_at: NOW, evidence: "e" }] });
-  assert.equal(errorCode(await patchItem(env, record.id, noPr.id, { status: "done" })), "INPUT_INVALID", "no PR");
-
   const merged = await mkItem(env, record.id, { title: "Merged", acceptance: [{ text: "A", met_at: NOW, evidence: "e" }] });
-  const ok = await patchItem(env, record.id, merged.id, { status: "done", links: { pr } });
-  assert.equal(ok.code, 0, ok.stdout);
-  assert.equal((await show(env, record.id)).items.find((i: any) => i.id === merged.id).status, "done");
-  assert.equal((await show(env, record.id)).items.find((i: any) => i.id === bare.id).status, "todo");
+  const refused = await patchItem(env, record.id, merged.id, { status: "done", links: { pr } });
+  assert.deepEqual([errorCode(refused), refused.json.error.details[0].pointer], ["INPUT_INVALID", "/status"]);
+  assert.equal((await patchItem(env, record.id, merged.id, { status: "review", links: { pr } })).code, 0);
+  const early = await patchItem(env, record.id, merged.id, { accepted: { statement: "Ship it" } });
+  assert.deepEqual([errorCode(early), early.json.error.details[0].pointer], ["INPUT_INVALID", "/accepted"], "the words go with done");
+  assert.equal((await patchItem(env, record.id, merged.id, { status: "done", accepted: { statement: "Ship it" } })).code, 0);
+  assert.equal((await patchItem(env, record.id, merged.id, { progress_add: ["Tagged."] })).code, 0, "a done item still takes a line");
+  assert.equal((await patchItem(env, record.id, merged.id, { status: "in_progress" })).code, 0);
+  assert.equal((await show(env, record.id)).items[0].accepted, null);
+  assert.equal(errorCode(await patchItem(env, record.id, merged.id, { status: "done" })), "INPUT_INVALID", "the old words don't close it again");
 });
 
 test("item put on general work: a PR does not complete an item", async (context) => {
