@@ -68,7 +68,7 @@ Only those of the app they use. The menus can change, so say what to look for. O
 > 2. Open Settings, then Personalization, then Custom instructions, and paste the text. On a phone it is Settings, then Customize ChatGPT. If something is already there, keep it and paste below.
 > 3. In Settings, then Plugins, open Notion, then Permission, and choose "Allow read-only tools", so that it asks before a change. On a work account, the company's own rules can win over this.
 
-- **It doesn't fit beside what is there** (the short context pack also goes in ChatGPT's box): make a project in the app and paste this text in the project's instructions. It then works in that project's chats only.
+- **It doesn't fit beside what is there**: make a project in the app and paste this text in the project's instructions. It then works in that project's chats only.
 - **To try it,** in a new chat: "What is due today in my brain?" With Tasks off, or a tasks database of their own, the guide leaves tasks out: "Which projects are active in my brain?"
 
 Then say, always:

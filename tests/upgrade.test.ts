@@ -29,6 +29,56 @@ async function gitBrain(root: string): Promise<void> {
   await git(root, ["init"]); await git(root, ["config", "user.name", "Test"]); await git(root, ["config", "user.email", "test@example.test"]); await git(root, ["add", "."]); await git(root, ["commit", "-m", "init"]);
 }
 
+test("a brain last installed before 0.25.0 refuses opening and upgrading in its own language", async (context) => {
+  const { root, target } = await freshBrain(context);
+  await gitBrain(target);
+  const pin = join(target, "skills.lock.json");
+  const config = join(target, "brain.json");
+  const agents = join(target, "AGENTS.md");
+  const lock = JSON.parse(await readFile(pin, "utf8"));
+  const settings = JSON.parse(await readFile(config, "utf8"));
+  for (const language of ["en", "es"]) {
+    await writeFile(pin, JSON.stringify({ ...lock, installed_by: "0.24.0" }));
+    await writeFile(config, JSON.stringify({ ...settings, settings: { ...settings.settings, language } }));
+    const paths = [pin, config, agents];
+    const before = await Promise.all(paths.map((path) => readFile(path)));
+    for (const args of [["status"], ["upgrade", "--dry-run"], ["upgrade"]]) {
+      const result = await brain([...args, "--brain", target, "--json"], root);
+      assert.equal(result.json.error?.code, "BRAIN_VERSION_UNSUPPORTED", result.stdout);
+      assert.match(result.json.error.message, language === "es" ? /Primero instala/ : /First install/);
+      assert.match(result.json.error.message, /sentina-pcs@0\.25\.0.*brain upgrade.*sentina-pcs@0\.26\.0.*brain upgrade/);
+    }
+    assert.deepEqual(await Promise.all(paths.map((path) => readFile(path))), before);
+    assert.equal(await git(target, ["status", "--short", "--untracked-files=all"]), " M brain.json\n M skills.lock.json\n");
+  }
+  await writeFile(pin, JSON.stringify({ ...lock, installed_by: "0.25.0" }));
+  const opened = await brain(["upgrade", "--brain", target, "--dry-run", "--json"], root);
+  assert.equal(opened.code, 0, opened.stdout);
+});
+
+test("forward upgrade leaves pending Desktop captures in place and proceeds when the queue is empty", async (context) => {
+  const { root, target } = await freshBrain(context);
+  await gitBrain(target);
+  const drop = join(root, "drop");
+  const queue = join(drop, "claude-desktop");
+  await mkdir(queue, { recursive: true });
+  const agents = join(target, "AGENTS.md");
+  await writeFile(agents, `${await readFile(agents, "utf8")}\nDrop folder: ${drop}\n`);
+  const capture = join(queue, "capture-0123456789abcdef.md");
+  const text = "A synthetic conversation.\n";
+  await writeFile(capture, text);
+  for (const args of [[], ["--dry-run"]]) {
+    const result = await brain(["upgrade", ...args, "--brain", target, "--json"], root);
+    assert.equal(result.json.error?.code, "DESKTOP_CAPTURES_PENDING", result.stdout);
+    assert.equal(await readFile(capture, "utf8"), text);
+  }
+  assert.equal(await git(target, ["status", "--short", "--untracked-files=all"]), " M AGENTS.md\n");
+  await mkdir(join(drop, "processed"));
+  await rename(capture, join(drop, "processed", "capture-0123456789abcdef.md"));
+  const clear = await brain(["upgrade", "--dry-run", "--brain", target, "--json"], root);
+  assert.equal(clear.code, 0, clear.stdout);
+});
+
 test("upgrade restores product-owned files and keeps everything the user wrote", async (context) => {
   const { root, target } = await freshBrain(context);
   const agentsPath = join(target, "AGENTS.md");
