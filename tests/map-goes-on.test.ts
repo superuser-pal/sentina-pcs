@@ -4,8 +4,10 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 
 import { runCli } from "../src/cli.ts";
+import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import { WRITES_PATH } from "../src/lib/notion-write.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
+import { textHash } from "../src/lib/wording.ts";
 import { at, firstListWorld } from "./first-list-world.ts";
 import { testPackageRoot } from "./helpers.ts";
 
@@ -34,6 +36,15 @@ const notionForm = (property: Json): Json => {
   return { [type]: type === "select" ? value === null ? null : { name: value } : value };
 };
 
+const LABELS: Record<string, string> = { Areas: "areas", Goals: "goals", Projects: "projects", People: "people", Orgs: "orgs", Inbox: "inbox", Documents: "documents" };
+const namedIn = (text: string | undefined): string[] => Object.entries(LABELS).filter(([label]) => new RegExp(`\\b${label}\\b`).test(text ?? "")).map(([, database]) => database);
+
+async function placesTheSkillNames(): Promise<{ byName: string[]; byBrainId: string[] }> {
+  const step = (await readFile(new URL("../brain/brain-setup/references/notion.md", import.meta.url), "utf8")).split("\n").find((line) => line.startsWith("2. **What is there already.**"))!;
+  const byName = namedIn(/Read the names in [^.]*\./.exec(step)?.[0]);
+  return { byName, byBrainId: [...byName, ...namedIn(/Look by Brain ID too[^.]*\./.exec(step)?.[0])] };
+}
+
 async function mapWorld(context: TestContext, path: Path) {
   const w = await firstListWorld(context);
   const notion: Json = madeUpNotion({ pageSize: 50 });
@@ -55,8 +66,7 @@ async function mapWorld(context: TestContext, path: Path) {
     note("person", ana, "Ana Ruiz", { org }), note("person", ben, "Ben Cole", { org }),
   ] })]);
   await w.ok(["log", "setup", "-", "step=map", "result=done", "from=told", "areas=2", "projects=2", "domains=0"]);
-  const page = (await w.ok(["views"])).page?.id as string | undefined;
-  assert.ok(page !== undefined);
+  const { id: page, path: pagePath } = (await w.ok(["views"])).page as { id: string; path: string };
   const map = [org, clients, money, site, tax, ana, ben, source, page];
   w.commit("map");
 
@@ -101,11 +111,17 @@ async function mapWorld(context: TestContext, path: Path) {
   };
   const record = async (id: string, page: string, published?: Json) => w.ok(["sync", "record", "--input", await w.file({ records: [{ id, notion: page, synced_at: at(2), ...(published === undefined ? {} : { published }) }] })], at(2));
   const named: string[] = [];
+  const bodies = new Map<string, string>();
+  const readBack = (item: Json, id: string): Json => item.id !== page ? {} : { "@notion_body": textHash(bodies.get(id) ?? notion.answer("GET", `/pages/${id}/markdown`).body.markdown) };
 
   const byAgent = async (item: Json): Promise<void> => {
     if (item.action === "create") {
-      const made = counted(() => notion.row(sources[item.database]!.id, Object.fromEntries(Object.entries(item.properties as Json).map(([name, property]) => [name, notionForm(property as Json)]))));
-      return void await record(item.id, made.id, item.published);
+      const made = counted(() => {
+        const own = notion.row(sources[item.database]!.id, Object.fromEntries(Object.entries(item.properties as Json).map(([name, property]) => [name, notionForm(property as Json)])));
+        if (item.body !== null) bodies.set(own.id, item.body);
+        return own;
+      });
+      return void await record(item.id, made.id, { ...item.published, ...readBack(item, made.id) });
     }
     const own = notion.get(item.page_id);
     if (own.in_trash) return void named.push(`${item.id} in the trash`);
@@ -113,7 +129,7 @@ async function mapWorld(context: TestContext, path: Path) {
     const sending: Json = {};
     for (const [name, property] of Object.entries(item.properties as Json) as Array<[string, Json]>) {
       const now = property.type === "relation" ? related(own, name).map(compact).sort() : [];
-      if (property.type === "relation" && JSON.stringify(now) === JSON.stringify(property.value.map(compact).sort())) continue;
+      if (property.expect !== undefined && JSON.stringify(now) === JSON.stringify(property.value.map(compact).sort())) continue;
       if ((property.expect !== undefined && JSON.stringify(now) !== JSON.stringify(property.expect.map(compact).sort())) || (property.mode === "if_empty" && now.length > 0)) { delete published[name]; named.push(`${item.id} ${name}`); }
       else sending[name] = notionForm(property);
     }
@@ -136,14 +152,17 @@ async function mapWorld(context: TestContext, path: Path) {
   const first = () => render("--first", "--ids", map.join());
   const notesWithNoPage = async (): Promise<Json[]> => (await first()).items.filter((item: Json) => item.action === "create");
 
+  const places = await placesTheSkillNames();
+  const brainId = (own: Json): string => own.properties["Brain ID"].rich_text.map((part: Json) => part.plain_text).join("");
   const link = async (): Promise<void> => {
     for (const item of await notesWithNoPage()) {
-      const own = notion.childrenOf(sources[item.database]!.id).find((each: Json) => title(each) === item.properties.Name.value);
+      const rows: Json[] = notion.childrenOf(sources[item.database]!.id);
+      const made = places.byBrainId.includes(item.database) ? rows.find((each) => brainId(each) === item.id) : undefined;
+      const own = made ?? (places.byName.includes(item.database) ? rows.find((each) => title(each) === item.properties.Name.value) : undefined);
       if (own === undefined) continue;
-      const mine = own.properties["Brain ID"].rich_text.map((part: Json) => part.plain_text).join("") === item.id;
-      if (!mine) { await record(item.id, own.id); continue; }
+      if (made === undefined) { await record(item.id, own.id); continue; }
       const relations = Object.fromEntries(Object.entries(item.properties as Json).filter(([, property]) => (property as Json).type === "relation").map(([name]) => [name, related(own, name)]));
-      await record(item.id, own.id, { ...item.published, ...relations });
+      await record(item.id, own.id, { ...item.published, ...relations, ...readBack(item, own.id) });
     }
   };
   const go = async (cutAt = 0, moment: Moment = "before the write"): Promise<boolean> => {
@@ -176,7 +195,8 @@ async function mapWorld(context: TestContext, path: Path) {
     });
     return JSON.stringify(plain);
   }).sort()]));
-  return { w, notion, sources, state, go, shown, named, first, render, record, map, ids: { org, clients, money, site, tax, ana, ben, source, page }, row: (database: string, name: string) => notion.childrenOf(sources[database]!.id).find((own: Json) => title(own) === name) as Json };
+  const pageBody = async (): Promise<unknown> => parseFrontmatter(await readFile(join(w.dir, pagePath), "utf8")).attributes.notion_published;
+  return { w, notion, sources, state, pageBody, go, shown, named, first, render, record, map, ids: { org, clients, money, site, tax, ana, ben, source, page }, row: (database: string, name: string) => notion.childrenOf(sources[database]!.id).find((own: Json) => title(own) === name) as Json };
 }
 
 for (const path of ["hosted", "token"] as const) {
@@ -195,6 +215,7 @@ for (const path of ["hosted", "token"] as const) {
         assert.equal(await w.go(cut % 3 === 0 ? 1 : 0, moment), cut % 3 !== 0, `the second go after cut ${cut}`);
         if (cut % 3 === 0) assert.equal(await w.go(), true);
         assert.deepEqual(w.shown(), whole, `${moment}, write ${cut} of ${writes}`);
+        assert.match(String((await w.pageBody() as Json)["@notion_body"]), /^sha256:/, `${moment}, write ${cut} of ${writes}`);
         assert.deepEqual(w.named, [], `${moment}, write ${cut} of ${writes}`);
       }
     }
@@ -232,8 +253,11 @@ test("a row that was only joined gets nothing, and once the map was shown a publ
   const w = await mapWorld(context, "hosted");
   const { site, clients } = w.ids;
   const theirs = w.notion.row(w.sources.projects!.id, { Name: { title: rich("New website") } });
+  const capture = w.notion.row(w.sources.inbox!.id, { Name: { title: rich("Setup: my work (owner ruling)") } });
   assert.equal(await w.go(), true);
   assert.deepEqual([related(theirs, "Area"), related(theirs, "People")], [[], []]);
+  assert.equal(w.notion.childrenOf(w.sources.inbox!.id).length, 2, "a row of the Inbox that only shares the name isn't the source's");
+  assert.deepEqual([related(capture, "People"), capture.properties["Brain ID"].rich_text], [[], []]);
   const again = await w.first();
   assert.deepEqual(again.items, []);
   assert.deepEqual(again.skipped.filter((entry: Json) => [site, clients].includes(entry.id)), [clients, site].map((id) => ({ id, reason: "ALREADY_IN_NOTION" })));
