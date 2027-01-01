@@ -699,7 +699,7 @@ Desde la versión 0.25.0. También puedes usar tu cerebro en Notion desde la apl
 
 ### La extensión y los paquetes de versiones anteriores
 
-Desde la 0.26.0, usa la guía de Notion para conectar Claude o ChatGPT. Las copias que ya subiste siguen en la aplicación. Antes de actualizar, cierra la extensión y revisa, con la 0.25.0, las capturas que queden en la carpeta `claude-desktop/`.
+Usa la guía de Notion para conectar Claude o ChatGPT. Las copias que ya subiste siguen en la aplicación. Antes de actualizar, cierra la extensión y revisa, con la 0.25.0, las capturas que queden en la carpeta `claude-desktop/`.
 
 ### Una nota que se queda en tu equipo
 

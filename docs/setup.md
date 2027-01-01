@@ -699,7 +699,7 @@ From 0.25.0. You can also use your brain in Notion from the Claude or ChatGPT ap
 
 ### The extension and packs from earlier versions
 
-From 0.26.0, use the Notion guide to connect Claude or ChatGPT. Copies you already uploaded stay in the app. Before upgrading, quit the extension and review any captures left in `claude-desktop/` with 0.25.0.
+Use the Notion guide to connect Claude or ChatGPT. Copies you already uploaded stay in the app. Before upgrading, quit the extension and review any captures left in `claude-desktop/` with 0.25.0.
 
 ### A note that stays on your computer
 

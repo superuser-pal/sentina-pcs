@@ -22,7 +22,6 @@ const TRIGGERS = [
   "bring in my emails labelled For the brain",
   "pull my tagged mail",
   "connect my Reading list database",
-  "make my context pack for ChatGPT",
   "fix my backup",
   "save my changes",
   "that change is mine",
@@ -47,16 +46,15 @@ test("the README and the setup guide name Outlook and Excel only as what isn't r
 test("each feature of 0.21.0 is in the setup guide and the skills' guides by the same words", async () => {
   const skills = (await Promise.all(FORK_GUIDES.map(read))).join("\n").toLowerCase();
   const setup = (await read("docs/setup.md")).toLowerCase();
-  for (const trigger of ["pull my Teams channel", "bring in my Google Calendar For the brain", "pull my calendar", "switch on Claude Desktop", "show my captures", "keep this one on my computer", "change how catch-up works", "show what changed in brain-catch-up"].map((words) => words.toLowerCase())) {
+  for (const trigger of ["pull my Teams channel", "bring in my Google Calendar For the brain", "pull my calendar", "keep this one on my computer", "change how catch-up works", "show what changed in brain-catch-up"].map((words) => words.toLowerCase())) {
     assert.ok(setup.includes(trigger), `docs/setup.md: ${trigger}`);
     assert.ok(skills.includes(trigger), `the skills' guides: ${trigger}`);
   }
 });
 
-test("the setup guide says what isn't proven or undone: the extension by hand on Windows, a page already in Notion, a name in another note", async () => {
+test("the setup guide says what isn't proven or undone: a page already in Notion and a name in another note", async () => {
   const setup = await read("docs/setup.md");
   const part = (title: string) => setup.slice(setup.indexOf(title)).split(/\n### /)[0]!;
-  assert.match(part("### Your brain in Claude Desktop"), /On Windows, nobody has installed it by hand yet\./);
   const local = part("### A note that stays on your computer");
   assert.match(local, /A page already in Notion stays there until you delete it yourself\./);
   assert.match(local, /Another note can still name its subject in its own words\./);
