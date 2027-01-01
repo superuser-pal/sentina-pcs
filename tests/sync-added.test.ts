@@ -145,7 +145,7 @@ test("a list that changed takes nothing in and is shown again", async (context) 
   const run = await lib.world.run(["sync", "added", "--input", await lib.snapshot(minute(17)), "--answers", await lib.world.file({ list: shown.list, take: ["a"] })], minute(17));
   assert.equal(run.code, 1);
   assert.equal(run.json.data.other_list, true);
-  assert.match(run.json.data.text, /^Those documents have changed since you saw the list, so I took nothing in\. This is the list now:\n\nYou added text to 1 document/);
+  assert.match(run.json.data.text, /^I took nothing in this time: that list isn't the one that waits now\. What an earlier answer took in is already in your brain\. This is the list now:\n\nYou added text to 1 document/);
   assert.equal(await lib.bodyOf(1), BODY);
   const unknown = await lib.world.run(["sync", "added", "--input", await lib.snapshot(minute(17)), "--answers", await lib.world.file({ list: run.json.data.list, take: ["b"] })], minute(17));
   assert.equal(unknown.json.error.code, "INPUT_INVALID");
@@ -252,6 +252,34 @@ test("the brain's text changed too: a yes keeps both, and nothing of the brain's
   await lib.answer(minute(16), { take: ["a"] }, shown.list);
   assert.equal(await lib.bodyOf(1), "The kiln is shared.\n\nMine.\n\n- Book it early\n- Fire it\n\nA new end.\n");
   assert.equal((await lib.list(minute(17))).text, "");
+});
+
+for (const [language, all, some] of [
+  ["en", "I took nothing in this time: nothing of that list waits any more. What an earlier answer took in is already in your brain.", "I took nothing in this time: that list isn't the one that waits now. What an earlier answer took in is already in your brain. This is the list now:\n\nYou added text to 1 document"],
+  ["es", "Esta vez no tomé nada: de esa lista ya no espera nada. Lo que tomó una respuesta anterior ya está en tu cerebro.", "Esta vez no tomé nada: esa lista ya no es la que espera. Lo que tomó una respuesta anterior ya está en tu cerebro. Esta es la lista ahora:\n\nAgregaste texto a 1 documento"],
+] as const) test(`an answer given again after a cut never denies what came in, ${language} (CC-811)`, async (context) => {
+  const lib = await library(context, language);
+  await lib.make(1, "Atlas brief", "promoted");
+  await lib.make(2, "Kiln notes", "promoted");
+  lib.type(1, "Mine one.", "The kiln is shared.", minute(10));
+  lib.type(2, "Mine two.", "The kiln is shared.", minute(10));
+  const input = await lib.snapshot(minute(15));
+  const { list } = await lib.world.ok(["sync", "added", "--input", input], minute(15));
+  lib.world.commit("asked");
+  const args = ["sync", "added", "--input", input, "--answers", await lib.world.file({ list, take: ["a", "b"] })];
+  const told = new Set<number>();
+  for (let writes = 1; writes < 40 && !told.has(2); writes += 1) {
+    const world = await lib.world.clone();
+    assert.ok(world.kill(args, writes, minute(15)), "every run here is cut before it can answer");
+    const again = await world.run(args, minute(17));
+    if (again.code === 0) continue;
+    const files = await world.files();
+    const came = ["Mine one.", "Mine two."].filter((line, at) => files[PATH(at + 1)]!.includes(line)).length;
+    const { text } = again.json.data;
+    assert.ok(came === 2 ? text === all : text.startsWith(some), `${came} came in: ${text}`);
+    told.add(came);
+  }
+  assert.deepEqual([...told], [1, 2], "cuts came with one document in, and with both");
 });
 
 test("a run cut at any write leaves the text and its mark, or neither", async (context) => {
