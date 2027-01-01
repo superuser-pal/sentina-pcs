@@ -365,6 +365,79 @@ test("with no private copy by choice an edit is asked about, and counts once the
   assert.deepEqual((await session())!.items.length, 1);
 });
 
+const OFFER = "Until now I've asked you before taking in what you change in Notion. I can take it in right away and show you each change, with a way to put it back. I'll still ask when more than 5 values change at once, or when something is deleted. I can't tell your changes from those of an AI you connected. ";
+const OFERTA = "Hasta ahora te pregunto antes de tomar lo que cambias en Notion. Puedo tomarlo enseguida y mostrarte cada cambio, con la forma de volver a lo de antes. Te seguiré preguntando si cambian más de 5 valores a la vez o si se borra algo. No puedo distinguir tus cambios de los de una IA que conectaste. ";
+
+test("a brain that never answered is offered it while it has a backup and nobody said that others edit, in both languages, and never in a scheduled run (0191 §7, cli §5.14.24)", async (context) => {
+  const { w, configure } = await bench(context, { on: false });
+  const offer = async (change: (config: Json) => void = () => {}): Promise<unknown> => { await configure(change); return (await w.ok(["sync", "edits"])).offer; };
+  assert.equal(await offer(), `${OFFER}Shall I do it? (yes / no)`);
+  assert.equal(await offer(({ notion }) => { delete notion.shared; }), `${OFFER}This is only for a Notion that nobody else edits. Shall I do it? (yes, only I edit it / no / others edit it too)`);
+  assert.equal(await offer(({ settings }) => { settings.language = "es"; }), `${OFERTA}Esto es solo para un Notion que nadie más edita. ¿Lo hago así? (sí, solo yo lo edito / no / otras personas también lo editan)`);
+  assert.equal(await offer(({ notion }) => { notion.shared = false; }), `${OFERTA}¿Lo hago así? (sí / no)`);
+  assert.equal(await offer(({ notion }) => { notion.shared = true; }), null);
+  for (const answer of [true, false]) assert.equal(await offer(({ notion, settings }) => { notion.shared = false; settings.notion_edits = answer; }), null);
+  assert.ok(await offer(({ settings }) => { delete settings.notion_edits; }));
+  let job = "";
+  await runCli(["sync", "edits", "--brain", w.dir, "--now", w.now(), "--json"], { io: { stdout: { write: (value) => { job += value; } }, stderr: { write: () => {} } }, env: { UB_RUN_JOB: "catch-up" }, homeDirectory: w.folder });
+  assert.equal(JSON.parse(job).data.offer, null);
+  await writeFile(join(w.dir, ".git", "config"), "[core]\n\trepositoryformatversion = 0\n");
+  assert.equal(await offer(), null, "no backup");
+});
+
+test("a brain from 0.25.0 is asked once: a yes takes in nothing that waited or was there before it, and a no stays (0191 §5 and §7, cli §5.14.24)", async (context) => {
+  const { w, session, configure, attributes } = await bench(context, { on: false });
+  const summary = (await attributes(PROJECT_PATH)).summary;
+  w.types(PROJECT, "Summary", "Waited since before the upgrade");
+  assert.equal(await session(), null);
+  const asked = await w.ok(["sync", "edits"]);
+  assert.deepEqual([asked.why, asked.items.length, typeof asked.offer], ["NOT_ANSWERED", 1, "string"]);
+  assert.equal(typeof (await w.ok(["sync", "edits"])).offer, "string", "an answer that is neither writes nothing, so it is offered again");
+
+  await w.ok(["sync", "edits", "off"]);
+  for (let day = 0; day < 2; day += 1) { await session(); assert.equal((await w.ok(["sync", "edits"])).offer, null, "a no isn't asked again"); }
+
+  await configure(({ settings }) => { delete settings.notion_edits; });
+  w.types(MARIA, "Role", "Typed before the yes, and not read yet");
+  assert.equal((await w.ok(["sync", "edits", "on"])).on, true);
+  w.on = true;
+  assert.equal((await w.ok(["sync", "edits"])).offer, null);
+  assert.equal(await session(), null, "the first plan after the yes asks");
+  assert.deepEqual(await properties(w), ["Summary", "Role"].sort());
+  assert.equal((await attributes(PROJECT_PATH)).summary, summary);
+  w.types(MARIA, "Summary", "Typed after");
+  assert.deepEqual((await session())!.items.map((item: Json) => item.property), ["Summary"]);
+  assert.equal((await attributes(PROJECT_PATH)).summary, summary, "what waited still waits");
+});
+
+test("a new brain takes edits in only once both conditions hold, and its first plan asks (0191 §7, cli §5.14.24)", async (context) => {
+  const { w, session, configure } = await bench(context, { on: false });
+  const made = join(w.folder, "made");
+  await promisify(execFile)(process.execPath, ["--experimental-strip-types", join(import.meta.dirname, "..", "src", "cli.ts"), "init", made, "--owner", "Owner", "--no-git"]);
+  const start = JSON.parse(await readFile(join(made, "brain.json"), "utf8"));
+  assert.deepEqual([start.settings.notion_edits, "shared" in start.notion], [true, false]);
+  await assert.rejects(readFile(join(made, "_assistant", "taken-in.json")));
+  await configure(({ notion, settings }) => { delete notion.shared; settings.notion_edits = start.settings.notion_edits; });
+  const git = (...args: string[]) => promisify(execFile)("git", args, { cwd: w.dir });
+  await git("remote", "remove", "origin");
+  const asks = async (property: string, value: string, why: string | null, label: string): Promise<void> => {
+    w.types(MARIA, property, value);
+    assert.equal(await session(), null, label);
+    const question = await w.ok(["sync", "edits"]);
+    assert.deepEqual([question.why, question.offer], [why, null], label);
+  };
+  await asks("Role", "One", "SHARING_UNKNOWN", "nobody said who can edit, and no backup");
+  await configure(({ notion }) => { notion.shared = false; });
+  await asks("Role", "Two", "NO_BACKUP", "no backup yet");
+  await git("remote", "add", "origin", GITHUB_ADDRESS);
+  await git("push", "-qu", "origin", "main");
+  await w.ok(["log", "setup", "-", "step=backup", "result=done"]);
+  w.on = true;
+  await asks("Role", "Three", null, "the first plan once both hold");
+  w.types(PROJECT, "Summary", "Typed after");
+  assert.deepEqual((await session())!.items.map((item: Json) => item.property), ["Summary"]);
+});
+
 test("what was asked about by any command leaves the queue, and never comes in by itself (cli §5.14.24)", async (context) => {
   const { w, session, scheduled, state } = await bench(context);
   await session();

@@ -235,7 +235,7 @@ async function world(context: TestContext, realHook = false) {
   await writeFile(template, (await readFile(template, "utf8")).replace("<!-- ultimate-brain:rules:end -->", "A rule only 0.26.0 has.\n\n<!-- ultimate-brain:rules:end -->"));
   if (!realHook) await writeFile(join(newer, "templates/brain/.agents/write-path.md"), "# Only 0.26.0's\n");
   const brain = await initBrain(context, older, home);
-  await setConfig(brain, (config) => { config.notion.tasks.properties.agent = "Agent"; });
+  await setConfig(brain, (config) => { config.notion.tasks.properties.agent = "Agent"; delete config.settings.notion_edits; });
   await run(["upgrade", "--brain", brain, "--now", "2027-01-09T09:00:00Z", "--json"], { product: older, home });
   await saveAll(brain, "on 0.25.0");
   const cli = (product: string) => (...args: string[]) => run([...args, "--brain", brain, "--json"], { product, home });
