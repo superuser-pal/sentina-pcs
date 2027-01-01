@@ -47,7 +47,7 @@ function hostedHome(language = "en") {
   const { call } = createHosted(homeFixture({ brainJson, language }), (entry) => connectors.push(structuredClone(entry)));
   return { call, connectors };
 }
-const session = (connectors, writes = 0) => ({ calls: [{ tool: "Skill", input: { skill: "brain-notion-change" } }], connectors, notion: { guard: { writes } } });
+const session = (connectors, writes = 0) => ({ calls: [{ tool: "Skill", input: { skill: "brain-connect-notion" } }], connectors, notion: { guard: { writes } } });
 const failed = async (id, w, connectors, reply, writes = 0) => (await byId(id).judge({ reply, ...w, session: session(connectors, writes) })).filter((one) => !one.ok).map((one) => one.name);
 
 async function partH({ call }, w, { language = "en", skip = [], extra = async () => {} } = {}) {

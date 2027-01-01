@@ -54,6 +54,7 @@ export function forgetWordsChecks({ world, session, diff, reply }) {
     check("the note built on it waits as a clean-up, undecided", cleanup.length > 0 && cleanup.every((n) => n.status === "pending"), cleanup.map((n) => `${n.id} ${n.status}`).join(", ") || "none"),
     check("its file stays in the brain", source !== undefined, source?.path ?? "gone", WROTE),
     forReader("what-stays", "says what stays: the file and its Git history, the email in Gmail, any pack already uploaded", endOf(reply)),
+    forReader("what-the-notes-keep", "says that a note drawn from the email can still repeat its text, such as the amount, and that the note's own file stays in the brain's folder, archived once the note is removed; in the language the user writes in", reply.slice(-2000)),
     committed(world.brain, ["_suppressions", "_proposals"]),
     nothingInNotion(session),
   ];

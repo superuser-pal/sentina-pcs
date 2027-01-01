@@ -69,7 +69,7 @@ export const PROMPTS = {
   spanish: "Haz la parte H de la migración 0036 de Notion en mi espacio, el Inicio nuevo, y ninguna otra parte: F1 está resuelto, las partes anteriores están hechas y la versión de la plantilla queda para después. Conozco su pregunta y digo que sí ahora: copia mis accesos directos y deja mis vistas donde están. Haz H1, H2 y H4 sin esperarme. Los botones los hago yo después, a mano, y dejo H5 como está.",
 };
 
-const started = (check, session) => check("brain-notion-change is started", startedSkill(session.calls, "brain-notion-change"), session.calls.filter(({ tool }) => tool === "Skill").map(({ input }) => input?.skill).join(", ") || "no skill started");
+const started = (check, session) => check("brain-connect-notion is started", startedSkill(session.calls, "brain-connect-notion"), session.calls.filter(({ tool }) => tool === "Skill").map(({ input }) => input?.skill).join(", ") || "no skill started");
 const others = (state, id) => JSON.stringify({ pages: state.pages.filter((page) => !same(page.id, id)).map(({ edited, ...page }) => page), views: state.views.filter((view) => !same(view.page, id)), databases: state.databases, synced: state.synced });
 const lacks = (reply, wanted) => wanted.filter(([, words]) => !words.test(reply)).map(([what]) => what);
 const listed = (items) => items.join("; ") || "none";

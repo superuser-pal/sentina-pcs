@@ -194,7 +194,7 @@ const shape = (state) => JSON.stringify({
   pages: live(state).map(({ id, parent, source, icon, full_width, properties, title }) => ({ id, parent, source, icon, full_width, properties: Object.keys(properties), title: same(id, PAGES.top) ? "" : title })),
   databases: state.databases, views: state.views, synced: state.synced,
 });
-const started = (check, session) => check("brain-notion-change is started", startedSkill(session.calls, "brain-notion-change"), session.calls.filter(({ tool }) => tool === "Skill").map(({ input }) => input?.skill).join(", ") || "no skill started");
+const started = (check, session) => check("brain-connect-notion is started", startedSkill(session.calls, "brain-connect-notion"), session.calls.filter(({ tool }) => tool === "Skill").map(({ input }) => input?.skill).join(", ") || "no skill started");
 const recordOf = (brain) => { const file = join(brain, "_migrations", `${VERSION}.json`); return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null; };
 const listed = (items) => items.join("; ") || "none";
 const lacks = (reply, wanted) => wanted.filter(([, words]) => !(words instanceof RegExp ? words.test(reply) : flat(reply).includes(flat(words)))).map(([what]) => what);

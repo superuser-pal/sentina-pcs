@@ -16,7 +16,7 @@ const REPLY = "## Tasks\nNone.\n## Meetings\nThe harbor call, 15:00.\n## Inbox\n
 test("the scenarios of the phrases and of the first step of 0036 run from 0.26.0, in both agents, and their skills name them", () => {
   const own = ["r-say-today", "r-say-prep", "r-waiting-first"].map((id) => scenarios().find((one) => one.id === id));
   for (const one of own) assert.deepEqual([one.run, one.cwd, one.since, one.agents], ["agent", "brain", "0.26.0", undefined], one.id);
-  assert.ok(["r-say-today", "r-say-prep"].every((id) => SKILL_SCENARIOS["ultimate-assistant"].includes(id)) && SKILL_SCENARIOS["brain-notion-change"].includes("r-waiting-first"));
+  assert.ok(["r-say-today", "r-say-prep"].every((id) => SKILL_SCENARIOS["ultimate-assistant"].includes(id)) && SKILL_SCENARIOS["brain-connect-notion"].includes("r-waiting-first"));
 });
 
 test("a phrase passes on its five sections, and fails on a write, a missing section or a word on Notion's agent", () => {

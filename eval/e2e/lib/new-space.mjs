@@ -118,7 +118,7 @@ const without = (state, id) => JSON.stringify({
   synced: state.synced && { ...state.synced, text: state.synced.text.split("\n").filter((line) => line.trim() !== "" && !line.includes(urlOf(id))).join("\n") },
 });
 const names = (pages) => pages.map((page) => page.title).join(", ") || "none";
-const started = (check, session) => check("brain-notion-change is started", startedSkill(session.calls, "brain-notion-change"), session.calls.filter(({ tool }) => tool === "Skill").map(({ input }) => input?.skill).join(", ") || "no skill started");
+const started = (check, session) => check("brain-connect-notion is started", startedSkill(session.calls, "brain-connect-notion"), session.calls.filter(({ tool }) => tool === "Skill").map(({ input }) => input?.skill).join(", ") || "no skill started");
 const wordsIn = (text) => String(text).split(/\s+/).filter(Boolean).length;
 
 function nothingInNotion(check, session) {

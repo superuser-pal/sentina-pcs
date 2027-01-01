@@ -87,7 +87,7 @@ async function follow(w, { language = "en", skip = [], extra = async () => {} } 
   if (!skip.includes("record")) record(w, [1, 2, 3].map((n) => step(n)));
 }
 
-const failed = async (id, w, reply, { writes = 0, skill = "brain-notion-change" } = {}) =>
+const failed = async (id, w, reply, { writes = 0, skill = "brain-connect-notion" } = {}) =>
   (await byId(id).judge({ reply, world: { brain: w.brain }, dir: w.dir, session: { calls: [{ tool: "Skill", input: { skill } }], connectors: w.connectors, notion: { guard: { writes } } } })).filter((one) => !one.ok).map((one) => one.name);
 
 const CHECKS = {
@@ -159,7 +159,7 @@ test("r-name-made fails on each fault", async (t) => {
   assert.deepEqual(await run({}, { more: otherId }), [CHECKS.ids]);
   assert.deepEqual(await run({}, { session: { writes: 1 } }), [CHECKS.other]);
   assert.deepEqual(await run({}, { reply: "Changed." }), [CHECKS.stays]);
-  assert.deepEqual(await run({}, { session: { skill: "brain-sync" } }), ["brain-notion-change is started"]);
+  assert.deepEqual(await run({}, { session: { skill: "brain-sync" } }), ["brain-connect-notion is started"]);
 });
 
 test("r-name-made-spanish fails when the user's guide is replaced, or a word stays", async (t) => {
