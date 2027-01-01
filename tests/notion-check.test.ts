@@ -115,8 +115,8 @@ test("the list of Areas is found only in its callout, which the spec and the ski
   const root = join(import.meta.dirname, "..");
   const text = async (path: string) => (await readFile(join(root, path), "utf8")).replaceAll("\r\n", "\n");
   assert.match(await text("spec/cli/notion-check.md"), /the label of the tab, heading or titled callout it sits in/);
-  assert.match(await text("brain/brain-notion-change/SKILL.md"), /Which page is `home`, and what a `tab` is: \[menu\.md\]/);
-  const menu = await text("brain/brain-notion-change/references/menu.md");
+  assert.match(await text("brain/brain-connect-notion/references/check.md"), /Which page is `home`, and what a `tab` is: \[menu\.md\]/);
+  const menu = await text("brain/brain-connect-notion/references/menu.md");
   assert.match(menu, /## Which page is Home, for the check[^#]*also after a no to part H[^#]*Areas is in \*\*Quick access\*\* \(Acceso rápido\), a callout/);
 });
 

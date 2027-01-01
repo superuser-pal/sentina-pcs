@@ -2,7 +2,7 @@
 
 Before: [Prompt 7](07-spaces-views.md) (or the optional [Prompt 8](08-navigation.md)). Afterwards: "After building" in [../CHECKLIST.md](../CHECKLIST.md).
 
-This puts on System the database **Skills** with its three skills, which any AI connected to your Notion can follow, and the user guide on **How it works** (docs/notion-space-design.md §5, §10). The published template carries both.
+This puts on System the database **Skills** with its six skills, which any AI connected to your Notion can follow, and the user guide on **How it works** (docs/notion-space-design.md §5, §10). The published template carries both.
 
 ## 1 · The database (your agent)
 
@@ -28,7 +28,7 @@ Ask your agent: "publish the skills to Notion". With your yes, it creates one pa
 
 **Through the MCP,** a Notion text property takes at most 2000 characters per item, and the minutes prompt is longer: write Description, and the block of Write minutes' body, as a list of `rich_text` items, each at most 2000 characters, cut at line ends with every line break kept (100 items at most). Each `[@Brain Data]` and `[@How it works]` is an item of its own, a page mention (`{"type": "mention", "mention": {"page": {"id": "<that page>"}}}`) of the page under your top page. Then read each page back: the items joined in order are the block, and the body is empty (Write minutes: Description is its short line, and the body joined is the minutes prompt).
 
-Or create the three pages by hand from the same files: paste each text block into Description, and replace *[@…]* with a real @mention of that page under your top page.
+Or create the six pages by hand from the same files: paste each text block into Description, and replace *[@…]* with a real @mention of that page under your top page.
 
 **A space with Spanish names** takes its skills from [../es/brain-assistant.md](../es/brain-assistant.md), section "Skills", in the same places: the title in Nombre, the text block in Descripción, an empty body, and each `[@Datos del cerebro]` and `[@Cómo funciona]` a mention of that page. Escribir notas is the exception there: its Descripción is its **Descripción:** line, and its body the text block of [../es/minutes-format.md](../es/minutes-format.md). The prompt of part 1 is then:
 
@@ -43,7 +43,7 @@ Ask your agent: "publish the user guide to the How it works page". With your yes
 
 ## Verify
 - [ ] "Skills" is on "System", not on "Brain Data", and has only Name and Description.
-- [ ] It holds three pages, one per skill: Today, Prep, Write minutes. Today and Prep have the whole text block in Description and an empty body; Write minutes has its short line in Description and the minutes prompt of minutes-format.md in its body.
-- [ ] In a space with Spanish names, "Skills" on "Sistema" holds the three of es/brain-assistant.md: Hoy, Preparar reunión, Escribir notas.
-- [ ] `node scripts/skills-pages-check.mjs <pages.json>` says "3 same" for either language: it compares the pages with the set most of their names belong to.
+- [ ] It holds six pages, one per skill: Today, Prep, Write minutes, Test my plan, Questions for someone, Research. Each has the whole text block in Description and an empty body, but Write minutes, which has its short line in Description and the minutes prompt of minutes-format.md in its body.
+- [ ] In a space with Spanish names, "Skills" on "Sistema" holds the six of es/brain-assistant.md: Hoy, Preparar reunión, Escribir notas, Poner a prueba mi plan, Preguntas para alguien, Investigar.
+- [ ] `node scripts/skills-pages-check.mjs <pages.json>` says "6 same" for either language: it compares the pages with the set most of their names belong to.
 - [ ] "How it works" holds what guide-pages.md says.

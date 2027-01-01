@@ -217,7 +217,7 @@ Only when no Factories row has that title. **The agent** creates it from the Fac
 
 ### Step 7: the relations, and the properties the prompts missed (agent, through the API, with your yes; or by hand)
 
-The prompts create the rows but don't reliably set relations, so this step sets them. **The agent** (the `brain-notion-change` skill, on the copy, after your yes) finds each row on the copy's Brain Data by its exact title, sets what's missing below, and reads every row back: the API can answer 200 and still ignore a write. **By hand:** open each row and pick the related rows in the property. Only fill what is empty: a value already there stays.
+The prompts create the rows but don't reliably set relations, so this step sets them. **The agent** (the `brain-connect-notion` skill, on the copy, after your yes) finds each row on the copy's Brain Data by its exact title, sets what's missing below, and reads every row back: the API can answer 200 and still ignore a write. **By hand:** open each row and pick the related rows in the property. Only fill what is empty: a value already there stays.
 
 The relations of prompt 4's rows. Each relation points to the row with exactly that title:
 

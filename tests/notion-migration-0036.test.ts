@@ -327,7 +327,7 @@ test("the menu's order is the same in part D, the prompt, the views guide and th
   assert.deepEqual(rows, [...shown.map((row) => [...row, false]), ["Archive", "Brain", "40", true], ["Sort", "Brain", "50", true]]);
   const numbers = "Work: Tasks 10, Projects 20, Meetings 30, Plan 40";
   assert.ok((await read("notion/views-guide.md")).includes(`${numbers}. Brain: Knowledge 10, Skills 20, Guide 30, Archive 40 with Hidden ticked`));
-  assert.ok((await read("brain/brain-notion-change/references/menu.md")).includes(`${numbers}; Brain: Knowledge 10, Skills 20, Guide 30, Archive 40, hidden`));
+  assert.ok((await read("brain/brain-connect-notion/references/menu.md")).includes(`${numbers}; Brain: Knowledge 10, Skills 20, Guide 30, Archive 40, hidden`));
   const prompt = await read("notion/prompts/08-navigation.md");
   assert.deepEqual([...prompt.matchAll(/(\w+)"? \((Work|Brain), (\d+)[,)]/g)].map(([, page, part, order]) => [page, part, order]), [...shown, ["Archive", "Brain", "40"]]);
   assert.match(d8, /\*\*Never delete a row:\*\*/);
@@ -475,7 +475,7 @@ test("part H goes on where it stopped, also after a way back, and asks a second 
   assert.match(does("None of these"), /The question below/);
   const h4 = between(part, "### H4 · ", "### H5 · ");
   assert.match(h4, /A run that stopped before this step, or a way back to 0\.25\.0, left it out of the menu:\*\* do it now/);
-  assert.match(await read("brain/brain-notion-change/references/migration-record.md"), /part H's answer and page \(New Home\)/);
+  assert.match(await read("brain/brain-connect-notion/references/migration-record.md"), /part H's answer and page \(New Home\)/);
 });
 
 test("the line on What your brain knows is written only with the Reports module, whose view shows that page", async () => {

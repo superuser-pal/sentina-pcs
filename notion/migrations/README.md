@@ -2,7 +2,9 @@
 
 A migration brings an **existing** Notion space up to date after the design changes (decision 0022). New spaces don't need migrations: the build prompts in [../prompts/](../prompts/) already include every change.
 
-Run them in number order, once each. The `brain-notion-change` skill writes them, and after you run one it checks your space against the design.
+Run them in number order, once each. Your agent runs one when you say "apply the Notion migrations" (the `brain-connect-notion` skill), and then checks your space against the design. How one is written: [docs/changing-the-notion-design.md](../../docs/changing-the-notion-design.md).
+
+**A migration before 0036 may name a skill that 0.26.0 replaced:** `brain-notion-change` is `brain-connect-notion` now, and `ultimate-assistant`, `brain-workflow` and `brain-workflow-adopt` are `brain-tasks`.
 
 ## Format
 

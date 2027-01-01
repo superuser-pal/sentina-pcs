@@ -55,9 +55,9 @@ async function publishedPages() {
   return pages;
 }
 
-test("publishing the skills creates three pages: Today, Prep and Write minutes", async () => {
+test("publishing the skills creates six pages, the three of 0.26.0 after Today, Prep and Write minutes", async () => {
   const pages = await publishedPages();
-  assert.deepEqual(pages.map((page) => page.title), ["Today", "Prep", "Write minutes"]);
+  assert.deepEqual(pages.map((page) => page.title), ["Today", "Prep", "Write minutes", "Test my plan", "Questions for someone", "Research"]);
   for (const page of pages) {
     assert.ok(page.line, `${page.title} has a Description line`);
     if (page.title === "Write minutes") {

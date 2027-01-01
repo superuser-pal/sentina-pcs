@@ -9,7 +9,7 @@
 - **Each page shows a few fields first,** and folds the rest in a group you can open.
 - **Four fields leave the pages of your areas and projects:** Workflow, Work type, Logging level and Log artifacts. Connected folders are Factories now, so nothing reads them. They keep their values.
 - **Fewer tabs, and no page to sort things in:** seven pages, with 17 tabs between them. Sort leaves the menu; it isn't deleted.
-- **"Today", "prep my meeting" and "write the minutes" work with the AI you already use,** from three pages in Skills. Notion Brain Assistant, its buttons and the Accept step are no longer part of Sentina PCS. **A document that waits on Accept is settled first,** and nothing else runs until it is.
+- **"Today", "prep my meeting" and "write the minutes" work with the AI you already use,** from pages in Skills. Notion Brain Assistant, its buttons and the Accept step are no longer part of Sentina PCS. **A document that waits on Accept is settled first,** and nothing else runs until it is.
 - **Two pages say how an AI works with your brain:** Guide for any AI, which the AI reads, and Guide, which is for you. They can't make an AI follow them, and they say so.
 - **A new, shorter Home,** as a page of its own, if you say yes. The Home you have stays as it is.
 
@@ -37,7 +37,7 @@
 | Areas and Projects · Workflow, Work type, Logging level, Log artifacts | Áreas y Proyectos · Flujo de trabajo, Tipo de trabajo, Nivel de registro, Qué registrar |
 | Documents · Accepted, Accepted at; the buttons Accept, Write, Update | Documentos · Aceptado, Aceptado el; Aceptar, Redactar, Actualizar |
 | Inbox · the button Tidy | Bandeja de entrada · Refinar |
-| Skills · Today, Prep, Write minutes | Skills · Hoy, Preparar reunión, Escribir notas |
+| Skills · Today, Prep, Write minutes, Test my plan, Questions for someone, Research | Skills · Hoy, Preparar reunión, Escribir notas, Poner a prueba mi plan, Preguntas para alguien, Investigar |
 | Guide, Guide for any AI | Guía, Guía para cualquier IA |
 | New Home | Inicio nuevo |
 
@@ -48,7 +48,7 @@ Run it after `brain upgrade` has put 0.26.0 in place, in an attended session (ne
 **Why the status comes before the view here.** Decision 0193 §5 changes views before a status, so that no task drops out of sight. A Notion filter can't name an option that doesn't exist yet. So A2 adds To review with no task in it, A3 and A4 make Today and the tab Open of your area and project pages show it, and only then does A5 let anything set it. At no point is a task in a status that Today doesn't show. Part D changes no status and no option, so it can come after.
 
 Who does each step:
-- **agent:** the `brain-notion-change` skill, through your Notion connection, with your yes. Notion's API can answer 200 and still ignore a write, so the agent reads every write back. Before it writes, it reads [the agent notes](README.md#notes-for-the-agent-every-migration) in the README, and records each step with its undo (`brain migration record`, [spec/cli/migration.md](../../spec/cli/migration.md)) before it writes.
+- **agent:** the `brain-connect-notion` skill, through your Notion connection, with your yes. Notion's API can answer 200 and still ignore a write, so the agent reads every write back. Before it writes, it reads [the agent notes](README.md#notes-for-the-agent-every-migration) in the README, and records each step with its undo (`brain migration record`, [spec/cli/migration.md](../../spec/cli/migration.md)) before it writes.
 - **by hand:** you, in Notion. An agent whose Notion connection can write views and layouts (Notion's hosted one) may do A3, A4, part C, D2 to D5 and E2 instead, with your yes, and reads them back.
 
 **Nothing of yours is deleted.** No row, field, option, page or text goes, and no value you set changes. Part D takes away eight tabs of ours, each a view of rows you also see elsewhere, after your yes to its list. Fields, options, views, tabs and pages you added stay as they are. Part E writes only where the page still says the product's own words. A skill page you changed is named and left.
@@ -317,7 +317,7 @@ A tab of a module you left off isn't there: skip it. A tab you renamed is found 
 
 **The rule of every step: the new place first, then the old one goes.** A view that moves is made in its new tab, looked at, and only then does its old tab go. A run that stops halfway leaves a view in two places, never in none. A leaving tab or view is deleted only when all four hold: D1's list named it and you said yes to that list; it holds nothing of yours; the view that replaces it shows the rows D1 counted; and what is deleted is a linked view, never a database.
 
-**Who does it.** By hand, in Notion, or an agent whose connection can write views and read the page's text back. Such an agent makes a view on the page, then moves its tag into the tab by rewriting the page's text, with every other tag it had ([menu.md](../../brain/brain-notion-change/references/menu.md), "Build the menu box on a page", moves one the same way). It never confirms a call that Notion answers with "would delete … child page(s), database(s)": it stops, reads the page again and gives you the step by hand. Moving a view into a tab this way hasn't been tried yet.
+**Who does it.** By hand, in Notion, or an agent whose connection can write views and read the page's text back. Such an agent makes a view on the page, then moves its tag into the tab by rewriting the page's text, with every other tag it had ([menu.md](../../brain/brain-connect-notion/references/menu.md), "Build the menu box on a page", moves one the same way). It never confirms a call that Notion answers with "would delete … child page(s), database(s)": it stops, reads the page again and gives you the step by hand. Moving a view into a tab this way hasn't been tried yet.
 
 ### D1 · What is there, and one yes (agent; reads only)
 
@@ -489,7 +489,7 @@ Only after D6 and D7. Your menu has one of two forms.
 
 ## Part E · Notion AI leaves
 
-Three phrases stay, and work in any AI you already use: "Today", "prep my meeting" and "write the minutes". In Claude Code or Codex you need nothing for them. A Claude or ChatGPT app connected to your Notion follows their pages in **Skills**. The text you may have pasted in that app before 0.26.0 lets it follow no page: after part G, say "give me the text for ChatGPT" and paste the new one in its place. Notion Brain Assistant, its three buttons and Accept leave (decision [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1). **F1 is settled before this part starts;** if a session ended in between, the agent runs F1's check again first.
+Three phrases stay, and work in any AI you already use: "Today", "prep my meeting" and "write the minutes". Three pages are new, for the same use: **Test my plan**, **Questions for someone** and **Research** (**Poner a prueba mi plan**, **Preguntas para alguien**, **Investigar**; decision [0195](../../decisions/0195-twelve-skills-in-one-repository.md) §1). In Claude Code or Codex you need nothing for them. A Claude or ChatGPT app connected to your Notion follows their pages in **Skills**. The text you may have pasted in that app before 0.26.0 lets it follow no page: after part G, say "give me the text for ChatGPT" and paste the new one in its place. Notion Brain Assistant, its three buttons and Accept leave (decision [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1). **F1 is settled before this part starts;** if a session ended in between, the agent runs F1's check again first.
 
 ### E1 · The pages of Skills (agent; or by hand)
 
@@ -504,21 +504,21 @@ Three phrases stay, and work in any AI you already use: "Today", "prep my meetin
 
 | It says | The page | Then |
 |---|---|---|
-| `same` | Today, Prep or Write minutes, with today's text | **Already done?** Yes |
-| `earlier` | one of the three, with the whole text of an earlier version | With your yes, today's text goes where that page keeps it: Description, or the body. **A page with its text in the body gets today's Description line too,** Write minutes always: there the line may be all that changed. Its title stays, and each page it mentions stays a mention |
+| `same` | one of the six, with today's text | **Already done?** Yes |
+| `earlier` | one of the six, with the whole text of an earlier version | With your yes, today's text goes where that page keeps it: Description, or the body. **A page with its text in the body gets today's Description line too,** Write minutes always: there the line may be all that changed. Its title stays, and each page it mentions stays a mention |
 | `retired` | a skill with no page any more (Check minutes, Weekly review, Plan check, Tidy capture, Voice summary, Clean email, Write up, Refresh report), with the product's whole text | Nothing on it changes. It is left out of the list: 4 |
 | `yours` | a page you changed, or made | **Nothing. It is named to you, and stays** |
-| `missing` | one of the three isn't there | The agent offers to make it, from [brain-assistant.md](../brain-assistant.md) (or [es/brain-assistant.md](../es/brain-assistant.md)) |
+| `missing` | one of the six isn't there: the three new ones, in a space from before 0.26.0 | The agent offers to make them, with one yes for all, from [brain-assistant.md](../brain-assistant.md) (or [es/brain-assistant.md](../es/brain-assistant.md)) |
 
 3. **Before each write** the agent keeps the page's whole earlier text in this step's record, reads the page again, and runs the check on it again. It says anything but `earlier` now: write nothing, and name it.
 4. **The retired ones** leave the view **Which skills do I have?** (¿Qué skills tengo?) of the page Skills: its filter gains **Name is not <that name>**, for each page the check called `retired` and no other. A page you changed is never filtered out. The pages stay in the database, and a later release offers to delete them. "Tidy that capture" and the others still work in Claude Code and Codex. You make a skill of your own with one of those names later: take its line out of the filter.
-5. **Say what stays yours,** by name: "I left these as they are, since you changed them: …". A Today, Prep or Write minutes of yours goes on working in your words. To take the product's text, say so for that page.
+5. **Say what stays yours,** by name: "I left these as they are, since you changed them: …". One of the six that you changed goes on working in your words. To take the product's text, say so for that page.
 
-**Undo:** the agent puts back each earlier text from the record, where the page still holds the one it wrote, and takes the lines out of the filter.
+**Undo:** the agent puts back each earlier text from the record, where the page still holds the one it wrote, and takes the lines out of the filter. A page it made goes to the trash, if you didn't change it since.
 
-**Back to 0.25.0:** undone, so the three pages have the text they had and every page of Skills shows in the view again. One you changed since stays yours. With no earlier text in a record, the pages stay as they are.
+**Back to 0.25.0:** undone, so the earlier pages have the text they had and every page of Skills shows in the view again. One you changed since stays yours. With no earlier text in a record, the pages stay as they are.
 
-**Read back** (agent): the check again. The three say `same`, or are named as yours, and every page it called `yours` or `retired` has the text it had.
+**Read back** (agent): the check again. The six say `same`, or are named as yours, and every page it called `yours` or `retired` has the text it had.
 
 ### E2 · The buttons and Accept leave your pages (by hand, or an agent that can write layouts)
 
@@ -698,7 +698,7 @@ Quick access                Today
 
 **The agent** needs a connection that can write views (Notion's hosted one). Without it, make the page by hand: a new page named New Home, then [Prompt 7a](../prompts/07a-home.md)'s two columns and [views-guide.md](../views-guide.md) §1's table, without the Start here callout and without the toggle System. It has no id in a record then, so a later run asks whether the page is this part's.
 
-1. **Make the page.** With the database **Spaces** (**Espacios**): a row, Section Work (Trabajo), Order 5, by [menu.md](../../brain/brain-notion-change/references/menu.md)'s "Add a Space", with **Hidden (Oculto) ticked until H4**. The first page of Work has an Order of 5 or less, since you changed it: take a lower number than that one's. Without the database: a page under the top page, at full width. Notion then shows a line with its name at the end of the top page, as it does for any page under another; nothing else there changes. **Record its id at once,** in the step's undo, before anything goes on it.
+1. **Make the page.** With the database **Spaces** (**Espacios**): a row, Section Work (Trabajo), Order 5, by [menu.md](../../brain/brain-connect-notion/references/menu.md)'s "Add a Space", with **Hidden (Oculto) ticked until H4**. The first page of Work has an Order of 5 or less, since you changed it: take a lower number than that one's. Without the database: a page under the top page, at full width. Notion then shows a line with its name at the end of the top page, as it does for any page under another; nothing else there changes. **Record its id at once,** in the step's undo, before anything goes on it.
 2. **Its left column** starts with a menu box of its own, as on any page you add: a link to the top page, a divider, and the view Menu. The link opens your top page, which is the Home you have, or holds it. With a menu of links, or with none, the box holds plain links to your pages, never a synced copy: Notion removes every copy of an original with more than 10.
 3. **Its views,** each made on the page and then moved to its place in the page's text, as menu.md's "Build the menu box on a page" does. The names are the table's above, each with its database title hidden:
 
@@ -844,7 +844,7 @@ Part D:
 - [ ] *(API)* Sort is hidden, or out of the box of links, and not in the trash; it starts with D7's text, with its tabs below. A link to it opens it.
 
 Part E:
-- [ ] *(API)* The skills check says `same` for the three pages, or names them as yours; each page it called `yours` or `retired` has the text it had, in English and in Spanish.
+- [ ] *(API)* The skills check says `same` for the six pages, or names them as yours; each page it called `yours` or `retired` has the text it had, in English and in Spanish.
 - [ ] *(you)* A capture and a Document show none of the four buttons, and Keep is there.
 - [ ] *(API)* Start here, System and First things first name no Notion Brain Assistant, but in words you kept.
 - [ ] *(you)* In your Claude or ChatGPT app: "Today: follow the page Today in Skills, in my Notion." It lists what is due and changes nothing.

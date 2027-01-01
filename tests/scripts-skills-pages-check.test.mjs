@@ -158,10 +158,10 @@ function productPages(folder = "") {
   }));
 }
 
-const SETS = [["", ["Today", "Prep", "Write minutes"]], ["es", ["Hoy", "Preparar reunión", "Escribir notas"]]];
+const SETS = [["", ["Today", "Prep", "Write minutes", "Test my plan", "Questions for someone", "Research"]], ["es", ["Hoy", "Preparar reunión", "Escribir notas", "Poner a prueba mi plan", "Preguntas para alguien", "Investigar"]]];
 const tail = (result) => result.stdout.trimEnd().split("\n").at(-1);
 
-test("run on the product's three skills, in each language: all the same, exit 0, however accents are written", (t) => {
+test("run on the product's six skills, in each language: all the same, exit 0, however accents are written", (t) => {
   for (const [folder, names] of SETS) {
     const pages = productPages(folder);
     assert.deepEqual(pages.map((page) => page.name), names);
@@ -169,7 +169,7 @@ test("run on the product's three skills, in each language: all the same, exit 0,
     for (const form of ["NFC", "NFD"]) {
       const good = check(t, `﻿${JSON.stringify(pages).normalize(form)}`);
       assert.equal(good.status, 0, good.stdout + good.stderr);
-      assert.equal(tail(good), "3 same · 0 earlier · 0 retired · 0 yours · 0 missing");
+      assert.equal(tail(good), "6 same · 0 earlier · 0 retired · 0 yours · 0 missing");
       assert.equal(good.stdout.startsWith("Compared with the Spanish skills, notion/es/brain-assistant.md\n"), folder === "es");
     }
   }
@@ -219,7 +219,7 @@ test("a page of your own, a second page of a name and one in the other language 
   const today = FIXTURES.find(({ name }) => name === "Today");
   const page = { name: "Today", description: today.text, body: "" };
   const result = check(t, JSON.stringify([page, { ...page }, { name: "Packing list", description: today.text, body: "" }]));
-  assert.equal(tail(result), "0 same · 0 earlier · 0 retired · 3 yours · 2 missing", result.stdout);
+  assert.equal(tail(result), "0 same · 0 earlier · 0 retired · 3 yours · 5 missing", result.stdout);
   const hoy = productPages("es")[0];
   assert.match(check(t, JSON.stringify([...productPages(), hoy])).stdout, /^yours {4}Hoy: no skill of notion\/brain-assistant\.md, or not the product's text: leave it$/m);
   assert.equal(pagesToChange(SKILLS, { constructor: { lines: [], texts: [] } }, [{ name: "toString", description: "", body: "" }], "x").at(-1).status, "yours");
@@ -242,8 +242,8 @@ test("the set is the one that holds most of the names, and English when none doe
   const pages = productPages();
   const mixed = check(t, JSON.stringify([...pages.slice(1), productPages("es")[0]]));
   assert.match(mixed.stdout, /^missing {2}Today\n/);
-  assert.equal(tail(mixed), "2 same · 0 earlier · 0 retired · 1 yours · 1 missing");
-  assert.equal(tail(check(t, "[]")), "0 same · 0 earlier · 0 retired · 0 yours · 3 missing");
+  assert.equal(tail(mixed), "5 same · 0 earlier · 0 retired · 1 yours · 1 missing");
+  assert.equal(tail(check(t, "[]")), "0 same · 0 earlier · 0 retired · 0 yours · 6 missing");
 });
 
 test("a file it can't read is refused with the usage line", (t) => {

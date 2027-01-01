@@ -252,5 +252,53 @@
    "0656452135b740e6a9b3a59af25b7fac208d7b1c8a55985a5be6c73477bd677c",
    "17e2cc97350d4a192ff80c2c82d75b9e7ea583b9a5252b12eb3af08f4535ad39"
   ]
+ },
+ "Test my plan": {
+  "lines": [
+   "2d3e8f44daf626ecdc8845b7df5bed13fe415b8233282a19b27d3827a3fbad36"
+  ],
+  "texts": [
+   "282b95c52cc0f3386b3765c3714656dc67b286fb3f015ba1fc721ab92d0c4744"
+  ]
+ },
+ "Questions for someone": {
+  "lines": [
+   "15607c66aacb9486229a1b5c4f3c4e32edc70689190dac992c9d2cfcb057008e"
+  ],
+  "texts": [
+   "5f486ba5f3e6a91f1af0a0102454456cbb9433a0fd8a0ad7f5f6dbbd9ccb2e5f"
+  ]
+ },
+ "Research": {
+  "lines": [
+   "e4b8996e2f3ed49464cd83c1de10d1b1dfa1b68c33d4c3ef1b72b0b1a2b6aaed"
+  ],
+  "texts": [
+   "f97488275c8b2df486e741e774b36a8de380db42ae557cc145ca5cc44f20e159"
+  ]
+ },
+ "Poner a prueba mi plan": {
+  "lines": [
+   "ad7ec3fb2c49990b9ed7bd743a833702a7a1e1d93efe0357b1823d3d10584a56"
+  ],
+  "texts": [
+   "ee8b14c05ad9dd242164b1e31a648b171632ccf1a878d90a039a15239c72d1fe"
+  ]
+ },
+ "Preguntas para alguien": {
+  "lines": [
+   "476d2cf5eacc0336e40b45ae97b945560ef06efe574d7e70c770b4de6db3a29e"
+  ],
+  "texts": [
+   "4c10267459e27714b9d8992fc7319031403426357b121ed07ab632b3940b78b5"
+  ]
+ },
+ "Investigar": {
+  "lines": [
+   "79bbc10d36d87e498938cc340fe2e8185949d4401ba9b6c76077bcad65b1e345"
+  ],
+  "texts": [
+   "b3043883dbb54b2a7a2552c77c4222f41f59dd5d2154dd81d06b5d8cb6499fa9"
+  ]
  }
 }

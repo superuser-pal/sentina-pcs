@@ -42,7 +42,7 @@ A step whose read-back fails stops, and moves to your part.
 
 **Before A1:**
 - The author's yes to write in this copy, and only in it. Every page, database and block the agent writes is under the copy's top page; it checks that by id before each write.
-- Every database of the copy is empty but two: Espacios, whose eight rows are the Spaces themselves (docs/notion-space-design.md §3.21), and Skills, with its three pages, which A14 changes. With a row in another one, or a page of yours in either, stop: A4 would clear its values.
+- Every database of the copy is empty but two: Espacios, whose eight rows are the Spaces themselves (docs/notion-space-design.md §3.21), and Skills, with its six pages, which A14 changes. With a row in another one, or a page of yours in either, stop: A4 would clear its values.
 - Save what the copy holds today: each data source, template, view, tab, block and description. The English in the tables below is what the design says: a text that isn't there word for word is shown to the author, never guessed.
 - Renaming a heading, and the tool that trashes a block by default: [the agent notes](../migrations/README.md#notes-for-the-agent-every-migration). Send back the style and the links a text had. Notion may turn a plain file name or address into a link: take it out.
 - Delete nothing, and never send `erase_content` or `allow_deleting_content`.
@@ -441,8 +441,11 @@ Each page of Skills takes its Spanish title and text from [brain-assistant.md](b
 | Today | Hoy |
 | Prep | Preparar reunión |
 | Write minutes | Escribir notas |
+| Test my plan | Poner a prueba mi plan |
+| Questions for someone | Preguntas para alguien |
+| Research | Investigar |
 
-**Read back:** the three pages, saved outside the repository, through `node scripts/skills-pages-check.mjs <pages.json>`: 3 same, 0 earlier, 0 retired, 0 yours, 0 missing.
+**Read back:** the six pages, saved outside the repository, through `node scripts/skills-pages-check.mjs <pages.json>`: 6 same, 0 earlier, 0 retired, 0 yours, 0 missing.
 
 ### A15 · The guides
 
