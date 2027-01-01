@@ -25,7 +25,7 @@ import { latestMigration, loadSetupCopy, loadState, migrationCheck, readRows, re
 import { diffNotes, judgeCase, judgeMustCause, lostNotes, notesOf, openAreas } from "./lib/state.mjs";
 import { agentsFor, atLeast, blocks, byRun, DEFAULT_PLAN, ENVIRONMENT, INCOMPLETE, inPlan, packageHash, PLANS, renderResults, rerunsAfter, resultsName, runOk, runsFor, SCENARIO_RUNS, sessionHolds, sortShortCheck, takeTurns, verdictOf } from "./lib/verdict.mjs";
 import { prepConnected } from "./lib/connected.mjs";
-import { conditionsIn, conditionsRecorded, conditionsRefused, runnerCommit } from "./lib/conditions.mjs";
+import { anyOf, conditionsIn, conditionsRecorded, conditionsRefused, runnerCommit } from "./lib/conditions.mjs";
 import { foldersFor } from "./lib/neutral-folders.mjs";
 import { leaveYourChange, prepScheduled } from "./lib/scheduled.mjs";
 import { prepNotionSettings } from "./lib/rollback.mjs";
@@ -72,7 +72,7 @@ export function parseArgs(argv) {
   if (core && a.limit > CORE.limit_minutes) throw new Error(`a release's live test takes at most ${CORE.limit_minutes} minutes (0180): --limit can only be lower`);
   const expected = core ? expectedTime(sessions, a) : null;
   if (expected?.minutes > a.limit) throw new Error(`these sessions need ${expectedText(expected)}, and the limit is ${a.limit}: name fewer`);
-  if (a.memoryNative && a.conditions.keepOut.length > 0) throw new Error("--memory-native's own sessions keep no folder out: run it without --keep-out");
+  if (a.memoryNative && anyOf(a.conditions)) throw new Error("--memory-native's own sessions don't get these conditions: run it without --keep-out, --claude-model, --codex-model or --codex-without-apps");
   if (a.neutralFolders && a.gateway) throw new Error("--gateway's answers are found by the scenario's own folder: it takes no --neutral-folders");
   const unknown = a.plan === "short" ? (a.scenarios ?? []).filter((id) => !scenarios().some((s) => s.id === id)) : [];
   if (unknown.length) throw new Error(`no such scenario: ${unknown.join(", ")}`);

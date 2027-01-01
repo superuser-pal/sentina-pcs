@@ -255,6 +255,8 @@ test("a failure that doesn't come back is reported as it was seen, with no searc
   const failure = await shortest(4, steps, { message: "brain sync apply ended with 1", said: ["the person types typed 1 in Role"], taken: 9 }, async () => { played += 1; return null; });
   assert.deepEqual([failure.once, failure.steps.length, played], [true, 9, 1]);
   assert.match(report(failure), /^seed 4: brain sync apply ended with 1\nIt failed once: played again, the same sequence passed:\n {2}100:pull[^]*What happened:\n {2}the person types typed 1 in Role$/);
+  const other = await shortest(4, steps, { message: "brain sync apply ended with 1", said: [], taken: 9 }, async () => ({ message: "the row was written over a value", said: [], taken: 3 }));
+  assert.match(report(other), /^seed 4: brain sync apply ended with 1\nPlayed again, the same sequence failed in another way: the row was written over a value\nThe sequence:\n {2}100:pull/);
 });
 
 test("a failure gives its seed and the shortest sequence", async () => {

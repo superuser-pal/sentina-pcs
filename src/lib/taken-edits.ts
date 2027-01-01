@@ -221,9 +221,11 @@ export const editsStillIn = (workspace: Workspace): EditsReply[] => (readTakenIn
 
 function replyOf(workspace: Workspace, entry: TakenEntry, without: ReadonlySet<string> = new Set()): EditsReply {
   const say = notionEditsTexts();
-  const values = valuesOf(workspace, entry).filter(stands).filter(({ id }) => !without.has(id));
+  const all = valuesOf(workspace, entry);
+  const values = all.filter(stands).filter(({ id }) => !without.has(id));
+  const undo = `${entry.n}${values.length === all.length ? "" : values.map(({ letter }) => letter).join(",")}`;
   const line = ({ shown }: One): string => say.changed(shown.title, shown.property, shown.fresh ? say.fresh : shown.brain, shown.notion);
-  const text = values.length === 1 ? say.came_in_one(line(values[0]!), entry.n) : say.came_in(values.map((one) => say.lettered(one.letter, line(one))).join("\n"), entry.n);
+  const text = values.length === 1 ? say.came_in_one(line(values[0]!), undo) : say.came_in(values.map((one) => say.lettered(one.letter, line(one))).join("\n"), undo, `${entry.n}${values[1]?.letter}`);
   return { n: entry.n, items: values.map(({ letter, id, target, property }) => ({ letter, id, target, property })), text };
 }
 

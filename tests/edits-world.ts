@@ -1028,7 +1028,7 @@ function read(type: string, given: Json): unknown {
 }
 
 interface Broke { message: string; said: string[]; taken: number }
-export interface Failure { seed: number; steps: Step[]; message: string; said: string[]; once: boolean }
+export interface Failure { seed: number; steps: Step[]; message: string; said: string[]; once: boolean; replayed?: string }
 
 export async function play(steps: readonly Step[], hands: Hands, settles = true): Promise<Broke | null> {
   const world = await World.make(hands);
@@ -1049,14 +1049,15 @@ export async function play(steps: readonly Step[], hands: Hands, settles = true)
 export async function shortest(seed: number, steps: readonly Step[], first: Broke, again: (steps: readonly Step[], settles: boolean) => Promise<Broke | null>): Promise<Failure> {
   const kind = (text: string): string => text.replace(/\d+/g, "#").split(" ").slice(0, 3).join(" ");
   const settles = first.taken > steps.length;
-  const failsAlike = async (some: readonly Step[]): Promise<Broke | null> => { const failed = await again(some, settles); return failed !== null && kind(failed.message) === kind(first.message) ? failed : null; };
+  const alike = (failed: Broke | null): Broke | null => failed !== null && kind(failed.message) === kind(first.message) ? failed : null;
   let left = steps.slice(0, first.taken);
-  let seen = await failsAlike(left);
-  if (seen === null) return { seed, steps: left, message: first.message, said: first.said, once: true };
+  const replay = await again(left, settles);
+  let seen = alike(replay);
+  if (seen === null) return { seed, steps: left, message: first.message, said: first.said, once: true, ...(replay === null ? {} : { replayed: replay.message }) };
   for (let size = Math.ceil(left.length / 2); size >= 1; size = size === 1 ? 0 : Math.ceil(size / 2)) {
     for (let from = 0; from < left.length;) {
       const fewer = [...left.slice(0, from), ...left.slice(from + size)];
-      const failed = await failsAlike(fewer);
+      const failed = alike(await again(fewer, settles));
       if (failed === null) from += size; else [left, seen] = [fewer.slice(0, failed.taken), failed];
     }
   }
@@ -1087,4 +1088,4 @@ export async function firstFailure(seeds: Iterable<number>, hands: Hands, of: (s
   return null;
 }
 
-export const report = (failure: Failure): string => `seed ${failure.seed}: ${failure.message}\n${failure.once ? "It failed once: played again, the same sequence passed" : "The shortest sequence"}:\n  ${inWords(failure.steps)}\nWhat happened:\n  ${failure.said.join("\n  ")}`;
+export const report = (failure: Failure): string => `seed ${failure.seed}: ${failure.message}\n${!failure.once ? "The shortest sequence" : failure.replayed === undefined ? "It failed once: played again, the same sequence passed" : `Played again, the same sequence failed in another way: ${failure.replayed}\nThe sequence`}:\n  ${inWords(failure.steps)}\nWhat happened:\n  ${failure.said.join("\n  ")}`;
