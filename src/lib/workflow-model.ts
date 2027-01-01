@@ -72,6 +72,7 @@ export function sharedDoneProblems(map: unknown): InputProblem[] {
 }
 
 export function sentOption(workflow: Json, item: Json): string {
+  if (item.notion?.status && readOption(workflow, item.notion.status, item.status) === item.status) return item.notion.status;
   const option = workflow.status_map[item.status] as string;
   if (foldOption(option) !== foldOption(workflow.status_map.done) || (item.status === "done" && item.accepted !== null)) return option;
   return item.notion?.status ?? workflow.status_map.todo;

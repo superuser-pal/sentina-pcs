@@ -337,6 +337,14 @@ function acceptedProblems(input: Json): InputProblem[] {
   return isRecord(value) && typeof value.statement === "string" && value.statement !== "" && Object.keys(value).every((key) => key === "statement") ? [] : [{ pointer: "/accepted", message: "must be { statement }: the user's words" }];
 }
 
+function seenProblems(input: Json, item: Json): InputProblem[] {
+  const problems: InputProblem[] = [];
+  const bare = (page: unknown): string => String(page).replaceAll("-", "");
+  if (input.status !== "in_progress" && input.status !== "done") problems.push({ pointer: "/task", message: "goes only with status in_progress or done: what Notion said when the user asked" });
+  if (isRecord(input.task) && (item.notion === null || bare(input.task.page) !== bare(item.notion.page))) problems.push({ pointer: "/task/page", message: "isn't this item's task" });
+  return problems;
+}
+
 function assertDepsExist(records: Records, depends: unknown): void {
   for (const id of Array.isArray(depends) ? depends : []) if (!records.items.has(id)) throw new BrainError("UNKNOWN_ID", `depends_on names ${String(id)}, which isn't an item of ${records.id}`);
 }
@@ -381,7 +389,7 @@ export const workflowItemPutCommand: Command = {
       records.items.set(item.id, item);
     } else {
       const rev = revOf(args, ITEM_PUT);
-      problems.push(...unknownKeys(input, ["id", "title", "scope", "acceptance", "status", "logging", "depends_on", "links", "approve", "accepted", "progress_add", "publish", ...ITEM_MANAGED], ""), ...managed(input, ITEM_MANAGED));
+      problems.push(...unknownKeys(input, ["id", "title", "scope", "acceptance", "status", "logging", "depends_on", "links", "approve", "accepted", "progress_add", "publish", ...(ownsItsTasks(records.workflow) ? ["task"] : []), ...ITEM_MANAGED], ""), ...managed(input, ITEM_MANAGED));
       const found = records.items.get(input.id);
       if (found === undefined) throw new BrainError("UNKNOWN_ID", `No item ${String(input.id)} in ${records.id}`);
       item = found;
@@ -389,6 +397,7 @@ export const workflowItemPutCommand: Command = {
       const acceptance = input.acceptance === undefined ? undefined : criteria(input.acceptance, "/acceptance", problems);
       problems.push(...acceptedProblems(input));
       if (input.progress_add !== undefined && (!Array.isArray(input.progress_add) || input.progress_add.some((text) => typeof text !== "string" || text === ""))) problems.push({ pointer: "/progress_add", message: "must be a list of texts" });
+      if (input.task !== undefined) problems.push(...taskProblems(input.task), ...seenProblems(input, item));
       if (input.publish !== undefined && input.publish !== true) problems.push({ pointer: "/publish", message: "can only be true" });
       assertNoProblems(problems);
       assertRev(item, rev, item.id);
@@ -400,6 +409,7 @@ export const workflowItemPutCommand: Command = {
       for (const text of (input.progress_add as string[] | undefined) ?? []) progress(item, now, text);
       if (input.publish === true && item.publication.state === "local") item.publication = { state: "pending", at: ts(now), error: null };
       if (input.approve === true) item.approved_at = ts(now);
+      if (input.task !== undefined) Object.assign(item.notion, { status: input.task.status ?? "", read_at: ts(now) });
     }
     if (input.approve !== undefined && input.approve !== true) throw new BrainError("INPUT_INVALID", "1 problem in input: /approve can only be true", [{ pointer: "/approve", message: "can only be true" }]);
     const next = input.status ?? item.status;

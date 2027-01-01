@@ -224,7 +224,7 @@ export class World {
     const types = (): void => { if (pick(7200, 3) === 0) desk.personRenames(row, `Task typed ${step.id}`); else desk.personSets(row, other); note("the person changed a task while it was written"); };
     const meanwhile = pick(21_600, 2) === 0 ? types : null;
     this.cutsNext = pick(43_200, 4) === 0 ? 1 + pick(5, 3) : null;
-    desk.down = pick(7, 9) === 0;
+    desk.down = desk.down ? pick(7, 3) > 0 : pick(7, 9) === 0;
     if (desk.down) note("Notion couldn't be reached for a task");
     await this.commit();
     try {
@@ -243,7 +243,6 @@ export class World {
       if (holder !== agent) desk.stops(agent);
       if ((await desk.run(["find", "--destination", "brain"])).code !== 0) throw new Broken("after a cut, the tasks can't be read");
     } finally {
-      desk.down = false;
       this.cutsNext = null;
     }
   }

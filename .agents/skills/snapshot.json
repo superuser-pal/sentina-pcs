@@ -715,8 +715,8 @@
         },
         {
           "path": "references/factory.md",
-          "sha256": "2d72d47ac8b5a167a91d67b6e9836b05329e8f7a4787042f16e28018a087c18d",
-          "bytes": 13262
+          "sha256": "5d192499c1e6da5dae2987be1983f3aa36cc5d0467cb3cc20759404eccbdfe3d",
+          "bytes": 13407
         },
         {
           "path": "references/notion.md",
@@ -802,8 +802,8 @@
         },
         {
           "path": "references/tasks-for-the-brain.md",
-          "sha256": "09cba49bce4f094d07ae2c8e5061cf903a473634ab7dcb1d82ff9d329737fbf3",
-          "bytes": 12218
+          "sha256": "a8c1b201306e96b034e65715ce93efb2b065c164c4b01b6435889274e8581c91",
+          "bytes": 12144
         },
         {
           "path": "references/where-things-go.md",

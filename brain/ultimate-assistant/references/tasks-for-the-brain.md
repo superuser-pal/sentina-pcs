@@ -39,14 +39,14 @@ Never start one by yourself: the user asks for it. In a Spanish space (`notion.l
 3. **The work,** through the skill that does it, with its own yeses: a brief, plan, draft or write-up is a Session Document, saved as [where-things-go.md](where-things-go.md) "Saving a plan" says, placed in the task's Project or Area; a report is brain-query's; taking something in is brain-ingest's. Never write knowledge another way: what you made is an AI's work, and the brain never cites it as proof.
 4. **To review.** First claim the item again with the same label: on `CLAIMED`, another session took it over, so stop, write nothing and say who has it. Then Send ("The record", step 3), which takes in what changed in Notion, and look at the item (`show`):
    - no `notion` any more: another computer has the task (step 3 says what to do);
-   - Notion couldn't be reached when you took it: say `Notion couldn't be reached when I took <title>: it knows now.` When Notion still has the status you took it in, set the item to `in_progress` and Send again;
+   - Notion couldn't be reached when you took it: say `Notion couldn't be reached when I took <title>: it knows now.`;
    - not `in_progress`: the status was changed in Notion, and that wins. Write no status, release the claim, and say `<title> is <status> in Notion now: I left it.`
 
    Otherwise:
-   - append one paragraph at the end of the task's page, unless the line for this result is there already: `Done by the brain, <YYYY-MM-DD>: <what>`, with `<what>` a link to the page you made (the Document's, the report's). The line is in the language of the space: when `brain.json` has `notion.language: "es"` (not `settings.language`, which is how you talk), write `Hecho por el cerebro, <YYYY-MM-DD>: <what>`. Copy those words exactly, comma included: the brain finds your text by them;
-   - `item put` with `"status": "review"` and `"progress_add": ["<what you made>"]`, release the claim (`item claim … --release`), and Send: its operation sets To review;
+   - append one paragraph at the end of the task's page, unless a line with the link to this result is there already: `Done by the brain, <YYYY-MM-DD>: <what>`, with `<what>` a link to the page you made (the Document's, the report's). The line is in the language of the space: when `brain.json` has `notion.language: "es"` (not `settings.language`, which is how you talk), write `Hecho por el cerebro, <YYYY-MM-DD>: <what>`. Copy those words exactly, comma included: the brain finds your text by them;
+   - `item put` with `"status": "review"` and `"progress_add": ["<what you made, with its link>"]`, release the claim (`item claim … --release`), and Send: its operation sets To review;
    - confirm in one line: `Ready for you to review: Write a brief for the kickoff · Kickoff brief in Documents`. In a database with no To review the task stays in Doing: say that it is finished.
-5. **Done is the user's.** They set it in Notion, or say so here ("that's good, mark it done"). On those words, and only on them, `item put` with `{ "id", "status": "done", "accepted": { "statement": "<their words>" } }`, and Send. A task with no item is a Notion-owned field (SKILL.md). Their yes to the how, a thank you or silence is not that. Never ask for it twice.
+5. **Done is the user's.** They set it in Notion, or say so here ("that's good, mark it done"). On those words, and only on them, `item put` with `{ "id", "status": "done", "accepted": { "statement": "<their words>" }, "task": <the task as you just read it, left out when Notion can't be reached> }`, and Send. A task with no item is a Notion-owned field (SKILL.md). Their yes to the how, a thank you or silence is not that. Never ask for it twice.
 
 These are the only statuses you write without a `notion_change` proposal. Everything else about a task (Due, Project, Area, another status) still goes through SKILL.md's "A Notion-owned field".
 
@@ -74,15 +74,14 @@ The same record as connected work, kept in this folder ([brain-workflow](../../b
    ```
 
    Then `brain workflow item claim <wf> <wi> --by "<agent> <session start, YYYY-MM-DDTHH:MMZ>"`, the same label for the whole session, and Send (step 3). On `TASK_TAKEN`:
-   - with an `item` of this workflow: the AI took it before, and it goes on or is done again. Claim that one and Send, which takes in the user's status. Then, when the item isn't `in_progress`, `item put` with `{ "id", "status": "in_progress" }` (and the changed `scope` and `acceptance` with `"approve": true`, when the user agreed a new how) and Send again: Notion says Doing before you work. `CLAIMED`: `<holder> has <title> since <time>. Take it over?`, and `--take` only on a yes;
+   - with an `item` of this workflow: the AI took it before, and it goes on or is done again. Claim that one, then `item put` with `{ "id", "status": "in_progress", "task": <the same task, as you read it> }` (and the changed `scope` and `acceptance` with `"approve": true`, when the user agreed a new how), and Send: Notion says Doing before you work. `CLAIMED`: `<holder> has <title> since <time>. Take it over?`, and `--take` only on a yes;
    - with an `item` elsewhere, or none and no `status`: say where it was taken, and leave it;
    - with a `status`: `<title> is in <status>: someone started it, a chat app or you. Take it over?` Only on a yes, the same command with `"take_over": true`.
 3. **Send:** the snapshot, then `brain workflow reconcile <wf> --input <file>` (`--start` the first time in the session), then the operations in `ops` as [brain-workflow's notion.md](../../brain-workflow/references/notion.md), "Operations", says, with no Work record on the page. The snapshot is `{ "read_at", "destination": { "brain": true }, "tasks": [...] }`, its tasks in that file's form:
    - every task of the check's query (AI, no Factory, To Do or Doing), each with `"ai": true`;
-   - every page in `pages` of `brain workflow show <wf>`, read by its id, whatever its status now;
-   - the page of the task you are taking or finishing, the same way: one that was Done isn't in `pages`.
+   - every page in `pages` of `brain workflow show <wf>`, read by its id, whatever its status now.
 
-   Before an operation that sets To review, add the line of "One task", step 4, when the page lacks it.
+   Before an operation that sets To review, add the line of "One task", step 4, when the page lacks the one for this result (its link is in the item's last progress).
 
    **Another computer has it:** `routine` says `taken_elsewhere`, and the item has no `notion` any more. Two of the user's computers took the task before either told Notion, and Notion holds the other's Brain ID. Stop, and write nothing in Notion. Save what you made with `item put` and `"progress_add": ["Made so far: <what, with its link>"]`, and say `Another of your computers has <title>: I stopped. What I made so far: <link>`.
 

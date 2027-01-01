@@ -772,7 +772,7 @@ They were found by their wording, so the guides are read once more for others.
 
 **From CC-779** (each also in its Spanish page, at the same line):
 - `brain/brain-howto/references/guide.md`: 624 (a task "shows Doing, then Done when you accept it, or when its PR is merged") and 666 (Software is "done when it is merged") are untrue: finished work, a merged PR's too, waits in To review, and only you mark it Done. `tests/only-you-mark-done.test.ts` lists them as untrue, and their entries go with the sentences.
-- New to tell: give a task to any AI you connected (Who does it: AI); it agrees the plan, takes it (Doing), does it and leaves it in To review with a line that links what it made; you mark it Done, in Notion or in words. What a chat app can't promise: two that take a task in the same moment can both start. Another app connected to your Notion can set Done too, and the brain can't tell it from you.
+- New to tell: give a task to any AI you connected (Who does it: AI); it agrees the plan, takes it (Doing), does it and leaves it in To review with a line that links what it made; you mark it Done, in Notion or in words. What a chat app can't promise: two that take a task in the same moment can both start, and while Notion can't be reached a chat app can start a task that another AI already took, since Notion doesn't say so yet. Another app connected to your Notion can set Done too, and the brain can't tell it from you.
 
 **Acceptance:**
 - [ ] No guide names what left (a test over the names of [0194](../decisions/0194-what-leaves-in-0-26-0.md) and [0195](../decisions/0195-twelve-skills-in-one-repository.md)).

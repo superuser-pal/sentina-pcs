@@ -125,6 +125,7 @@ test("the tasks given to an AI, among the edits: two agents, a chat app, a cut, 
 for (const [name, seed, tasks, says] of [
   ["an agent writes a status without looking", 11, { ...TASKS_AS_TOLD, looksFirst: false }, /which the person had just changed/],
   ["an agent closes its own work", 5, { ...TASKS_AS_TOLD, finishesIn: "done" }, /the person never said so/],
+  ["an agent takes a task again and doesn't say what it read", 120, { ...TASKS_AS_TOLD, saysWhatItSaw: false }, /was finished, nobody changed it, and it is in/],
   ["an agent takes what is in Doing", 5, { ...TASKS_AS_TOLD, leavesDoing: false }, /nobody said to/],
 ] as Array<[string, number, TaskHands, RegExp]>) test(`a planted fault is caught in a task: ${name}`, async () => {
   const failed = await play(tasksOf(seed), { skill: "as_told", tasks });

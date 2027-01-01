@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 type Json = Record<string, any>;
 export interface Ran { code: number; json: Json; stdout: string }
-export interface Row { page: string; title: string; status: string | null; brain_id: string | null; edited: string; lines: string[]; ai: boolean; factory: boolean; unread: boolean; byPerson: boolean; changedBy: string }
+export interface Row { page: string; title: string; status: string | null; brain_id: string | null; edited: string; lines: string[]; ai: boolean; factory: boolean; unread: boolean; byPerson: boolean; changedBy: string; changes: number }
 export type AgentName = "Claude Code" | "Codex";
 
 export interface TaskHands {
@@ -12,8 +12,9 @@ export interface TaskHands {
   finishesIn: "review" | "done";
   checksAtTheEnd: boolean;
   setsDoing: boolean;
+  saysWhatItSaw: boolean;
 }
-export const AS_TOLD: TaskHands = { looksFirst: true, leavesDoing: true, finishesIn: "review", checksAtTheEnd: true, setsDoing: true };
+export const AS_TOLD: TaskHands = { looksFirst: true, leavesDoing: true, finishesIn: "review", checksAtTheEnd: true, setsDoing: true, saysWhatItSaw: true };
 
 export interface Brain {
   dir: string;
@@ -31,8 +32,11 @@ const AGREED = { scope: "One page, as agreed", acceptance: [{ text: "It is in Do
 export class TaskDesk {
   readonly rows: Map<string, Row>;
   down = false;
+  private readonly seen = new Map<string, number>();
+  private readonly owed = new Map<string, number>();
   private readonly ids = new Map<string, string>();
-  private readonly tookUnsent = new Map<string, string | null>();
+  private readonly tookUnsent = new Set<string>();
+  private readonly results = new Map<string, number>();
   private readonly started = new Set<string>();
   private readonly thinksItHas = new Map<string, Set<AgentName>>();
   readonly said: string[];
@@ -44,7 +48,7 @@ export class TaskDesk {
 
   give(title: string, over: Partial<Row> = {}): Row {
     const page = `7a000000-0000-4000-8000-${String(this.rows.size + 1).padStart(12, "0")}`;
-    const row = { page, title, status: "To Do", brain_id: null, edited: this.brain.now(), lines: [], ai: true, factory: false, unread: false, byPerson: false, changedBy: "nobody", ...over };
+    const row = { page, title, status: "To Do", brain_id: null, edited: this.brain.now(), lines: [], ai: true, factory: false, unread: false, byPerson: false, changedBy: "nobody", changes: 0, ...over };
     this.rows.set(page, row);
     this.said.push(`the person gives "${title}" to an AI`);
     return row;
@@ -52,7 +56,7 @@ export class TaskDesk {
 
   personSets(row: Row, status: string): void {
     if (row.status === status) return;
-    Object.assign(row, { status, edited: this.brain.now(), unread: true, byPerson: status === "Done", changedBy: "the person" });
+    Object.assign(row, { status, edited: this.brain.now(), unread: true, byPerson: status === "Done", changedBy: "the person", changes: row.changes + 1 });
     this.said.push(`the person sets "${row.title}" to ${status}`);
   }
 
@@ -63,7 +67,7 @@ export class TaskDesk {
 
   chatAppTakes(row: Row): boolean {
     if (row.status !== "To Do") return false;
-    Object.assign(row, { status: "Doing", edited: this.brain.now(), changedBy: "a chat app" });
+    Object.assign(row, { status: "Doing", edited: this.brain.now(), changedBy: "a chat app", changes: row.changes + 1 });
     this.said.push(`a chat app takes "${row.title}"`);
     return true;
   }
@@ -133,22 +137,24 @@ export class TaskDesk {
     if (before.claim !== null && before.claim.by !== this.label(agent) && others.length > 0 && !takeOver && !quiet) throw this.brain.broken(`${agent} and ${others[0]} both have "${row.title}"`);
     this.thinksItHas.set(row.page, new Set([...others, agent]));
     this.said.push(`${agent} takes "${row.title}"`);
-    if (this.down) this.tookUnsent.set(row.page, read.status);
+    if (this.down) this.tookUnsent.add(row.page);
+    if (result.code !== 0 && this.hands.setsDoing) {
+      const { rev, status } = (await this.item(row))!;
+      if (status !== "in_progress") this.results.set(row.page, this.result(row) + 1);
+      await this.ok(["item", "put", wf, "--rev", String(rev), "--input", await this.brain.file({ id, status: "in_progress", ...this.saw(read) })]);
+    }
     this.ids.set(row.page, id);
-    await this.sync(agent, null, row);
-    if (await this.anotherComputerHas(agent, row)) return "left";
-    await this.toDoing(agent, row);
+    this.seen.set(row.page, row.changes);
+    this.owed.delete(row.page);
+    await this.sync(agent);
     if (await this.anotherComputerHas(agent, row)) return "left";
     if (!this.down && row.status !== "Doing") throw this.brain.broken(`${agent} has "${row.title}", and Notion says ${row.status}`);
     return "taken";
   }
 
-  private async toDoing(agent: AgentName, row: Row): Promise<void> {
-    const item = await this.item(row);
-    if (!this.hands.setsDoing || item === undefined || item.status === "in_progress") return;
-    await this.ok(["item", "put", (await this.workflow())!, "--rev", String(item.rev), "--input", await this.brain.file({ id: item.id, status: "in_progress" })]);
-    await this.sync(agent, null, row);
-  }
+  private saw({ page, title, status, brain_id }: Row): Json { return this.hands.saysWhatItSaw ? { task: { page, title, status, brain_id } } : {}; }
+
+  private result(row: Row): number { return this.results.get(row.page) ?? 1; }
 
   async finish(agent: AgentName, row: Row, meanwhile: (() => void) | null = null): Promise<void> {
     if (!this.workers(row).includes(agent)) return;
@@ -158,16 +164,15 @@ export class TaskDesk {
     if (this.hands.checksAtTheEnd) {
       const still = await this.run(claim);
       if (still.json?.error?.code === "CLAIMED") { this.forget(agent, row); this.said.push(`${agent} finds "${row.title}" with ${still.json.error.details.holder.by}, and stops`); return; }
-      await this.sync(agent, null, row);
+      await this.sync(agent);
       if (await this.anotherComputerHas(agent, row)) { await this.keepsTheWork(wf, id); return; }
       if (!this.down && this.tookUnsent.has(row.page)) {
         this.said.push(`${agent} says that Notion couldn't be reached when it took "${row.title}"`);
-        if (row.status === this.tookUnsent.get(row.page)) await this.toDoing(agent, row);
         this.tookUnsent.delete(row.page);
       }
       if ((await this.item(row))!.status !== "in_progress") {
         this.said.push(`${agent} says that "${row.title}" is ${row.status} in Notion now, and leaves it`);
-        if (row.changedBy === "nobody" || row.changedBy === agent) throw this.brain.broken(`${agent} says that somebody changed "${row.title}", and nobody did`);
+        if ((row.changedBy === "nobody" || row.changedBy === agent) && !(row.status === "Done" && row.byPerson)) throw this.brain.broken(`${agent} says that somebody changed "${row.title}", and nobody did`);
         await this.run([...claim, "--release"]);
         this.forget(agent, row);
         return;
@@ -178,9 +183,10 @@ export class TaskDesk {
     const item = (await this.item(row))!;
     await this.ok(["item", "put", wf, "--rev", String(item.rev), "--input", await this.brain.file({ id, status, progress_add: ["Brief saved in Documents."], ...(status === "done" ? { accepted: { statement: "It is finished" } } : {}) })]);
     this.said.push(`${agent} finishes "${row.title}"`);
+    this.owed.set(row.page, this.seen.get(row.page)!);
     await this.run([...claim, "--release"]);
     this.forget(agent, row);
-    await this.sync(agent, meanwhile, row);
+    await this.sync(agent, meanwhile);
   }
 
   private async mine(row: Row): Promise<Json> {
@@ -197,7 +203,8 @@ export class TaskDesk {
   private forget(agent: AgentName, row: Row): void { this.thinksItHas.get(row.page)?.delete(agent); }
 
   private writeLine(row: Row): void {
-    if (!row.lines.some((line) => line.startsWith(LINE))) row.lines.push(`${LINE}${this.brain.now().slice(0, 10)}: [Kickoff brief](https://www.notion.so/x)`);
+    const link = `[Kickoff brief ${this.result(row)}](https://www.notion.so/x${this.result(row)})`;
+    if (!row.lines.some((line) => line.endsWith(link))) row.lines.push(`${LINE}${this.brain.now().slice(0, 10)}: ${link}`);
   }
 
   private async keepsTheWork(wf: string, id: string): Promise<void> {
@@ -207,30 +214,31 @@ export class TaskDesk {
 
   async personSaysDone(agent: AgentName, row: Row, meanwhile: (() => void) | null = null): Promise<void> {
     const item = await this.item(row);
-    if (item === undefined || item.status === "done") return;
+    if (item === undefined || row.status === "Done") return;
     row.byPerson = true;
+    this.owed.delete(row.page);
     this.said.push(`the person says that "${row.title}" is done`);
-    await this.ok(["item", "put", (await this.workflow())!, "--rev", String(item.rev), "--input", await this.brain.file({ id: item.id, status: "done", accepted: { statement: "That's good, mark it done" } })]);
-    await this.sync(agent, meanwhile, row);
+    await this.ok(["item", "put", (await this.workflow())!, "--rev", String(item.rev), "--input", await this.brain.file({ id: item.id, status: "done", accepted: { statement: "That's good, mark it done" }, ...(this.down ? {} : this.saw(row)) })]);
+    await this.sync(agent, meanwhile);
   }
 
-  async snapshot(wf: string, working: Row | null): Promise<string> {
-    const open = new Set([...(await this.ok(["show", wf])).pages as string[], ...(working === null ? [] : [working.page])]);
+  async snapshot(wf: string): Promise<string> {
+    const open = new Set((await this.ok(["show", wf])).pages as string[]);
     const tasks = [...this.rows.values()].filter((row) => open.has(row.page) || (row.ai && !row.factory && ["To Do", "Doing"].includes(row.status ?? "")));
     for (const row of tasks) row.unread = false;
     return this.brain.file({ read_at: this.brain.now(), destination: { brain: true }, tasks: tasks.map(({ page, title, status, brain_id, edited, ai, factory }) => ({ page, title, status, brain_id, edited, archived: false, in_trash: false, ...(ai && !factory ? { ai } : {}), ...(factory ? { factory } : {}) })) });
   }
 
-  async reconcile(start: boolean, working: Row | null = null): Promise<Json> {
+  async reconcile(start: boolean): Promise<Json> {
     const wf = (await this.workflow())!;
-    return this.ok(["reconcile", wf, "--input", await this.snapshot(wf, working), ...(start ? ["--start"] : [])]);
+    return this.ok(["reconcile", wf, "--input", await this.snapshot(wf), ...(start ? ["--start"] : [])]);
   }
 
-  async sync(agent: AgentName, meanwhile: (() => void) | null = null, working: Row | null = null): Promise<void> {
+  async sync(agent: AgentName, meanwhile: (() => void) | null = null): Promise<void> {
     const wf = await this.workflow();
     if (wf === null || this.down) return;
     let typing = meanwhile;
-    let data = await this.reconcile(!this.started.has(this.label(agent)), working);
+    let data = await this.reconcile(!this.started.has(this.label(agent)));
     this.started.add(this.label(agent));
     for (let round = 0; round < 3; round += 1) {
       let again = false;
@@ -253,7 +261,7 @@ export class TaskDesk {
         await this.ok(["op", "state", wf, id, "--state", "done", "--page", row.page]);
       }
       if (!again) return;
-      data = await this.reconcile(false, working);
+      data = await this.reconcile(false);
     }
   }
 
@@ -277,13 +285,17 @@ export class TaskDesk {
     if (wf === null) return;
     await this.sync("Claude Code");
     await this.sync("Claude Code");
+    for (const [page, changes] of this.owed) {
+      const row = this.rows.get(page)!;
+      if (row.changes === changes && row.status !== "To review") throw this.brain.broken(`"${row.title}" was finished, nobody changed it, and it is in ${row.status}`);
+    }
     const { items, ops, workflow } = await this.ok(["show", wf]);
     if (ops.length > 0 || workflow.needs_you.length > 0) throw this.brain.broken(`with everything sent, the tasks still have ${JSON.stringify([...ops, ...workflow.needs_you])}`);
     for (const item of (items as Json[]).filter(({ notion }) => notion !== null)) {
       const row = this.rows.get(item.notion.page)!;
       if (item.status !== "done" && item.status !== "dropped" && row.status !== "Someday" && (STATUS_MAP as Json)[item.status] !== row.status) throw this.brain.broken(`"${row.title}" is ${row.status} in Notion and ${item.status} in the record`);
       if (item.status === "done" && item.accepted === null) throw this.brain.broken(`"${row.title}" is done and nobody said so`);
-      if (row.lines.length > 1) throw this.brain.broken(`"${row.title}" has the line ${row.lines.length} times`);
+      if (new Set(row.lines.map((line) => line.split(": ")[1])).size !== row.lines.length) throw this.brain.broken(`"${row.title}" has a line twice: ${row.lines.join(", ")}`);
       if (row.brain_id !== item.id) throw this.brain.broken(`"${row.title}" has the Brain ID ${row.brain_id}`);
     }
   }

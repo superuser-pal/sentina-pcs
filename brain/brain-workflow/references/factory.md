@@ -28,7 +28,7 @@ Everything in SKILL.md section 4 holds in a Factory, with these differences. The
    ```
 
    `brain workflow item put <wf> --input <file>`, with no `id` and no `--rev`. `task` is the task as you just read it from Notion, and `title` is its title, unchanged. `TASK_TAKEN`: tell the user who holds it (`holder`; with `item: null`, it was taken from another clone of the brain), and ask for another. With a `status` in the details, the task is in Doing or further with no record here: someone started it, a chat app or the user. Say so, leave it, and only when the user says to take it over run the command again with `"take_over": true`. Then reconcile again (no `--start`) and run its `ops`: they send the Brain ID and Doing. The overview waits for the close (step 12). A task you discussed and didn't agree on stays plain: write nothing.
-7. **A task with an item already** (`item` in `open_tasks`): claim it, show its saved scope and points, and go on from them, or agree a changed how, recorded with `item put` and `"approve": true`.
+7. **A task with an item already** (`item` in `open_tasks`): claim it, show its saved scope and points, and go on from them, or agree a changed how, recorded with `item put` and `"approve": true`. `item put` with `{ "id", "status": "in_progress", "task": <the task as you just read it> }` sets it back to Doing when it isn't, then reconcile.
 
 **A request with no task**
 8. Do it, the folder's way. Make no record and no task before the close.

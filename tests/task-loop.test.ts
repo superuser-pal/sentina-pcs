@@ -92,7 +92,7 @@ for (const again of ["To Do", "To review", "Done", "Waiting On"]) test(`a task t
   assert.deepEqual([row.status, (await desk.item(row))!.status], ["Doing", "in_progress"]);
   assert.equal(desk.chatAppTakes(row), false, "a chat app sees that someone has it");
   await desk.finish("Codex", row);
-  assert.deepEqual([row.status, row.lines.length], ["To review", 1]);
+  assert.deepEqual([row.status, row.lines.length], ["To review", 2], "one line for each result");
   await desk.settle();
 });
 
@@ -111,14 +111,28 @@ test("taken while Notion couldn't be reached: the finish says so, blames nobody 
     desk.said.length = 0;
     await desk.finish("Codex", row);
     assert.deepEqual([...desk.said].sort(), [
-      ...(row === first ? ['Codex writes To review on "Plan the week"', 'Codex writes Doing on "Write a brief"'] : []),
+      ...(row === first ? ['Codex writes To review on "Plan the week"', 'Codex writes Doing on "Write a brief"', 'Codex writes Doing on "Draft the plan"'] : []),
       `Codex says that Notion couldn't be reached when it took "${row.title}"`,
-      ...(row === again ? ['Codex writes Doing on "Draft the plan"'] : []), `Codex finishes "${row.title}"`, `Codex writes To review on "${row.title}"`,
+      `Codex finishes "${row.title}"`, `Codex writes To review on "${row.title}"`,
     ].sort());
     assert.equal(row.status, "To review");
   }
   assert.deepEqual([late.status, late.lines.length, late.brain_id === null], ["To review", 1, false]);
   await desk.settle();
+});
+
+for (const from of ["To Do", "Waiting On", "Done"]) for (const changed of [false, true]) test(`a task to redo from ${from}, taken and finished while Notion couldn't be reached: ${changed ? "the person's change after the take wins" : "it reaches To review"}`, async (context) => {
+  const { desk } = await setup(context);
+  const row = desk.give("Write a brief");
+  await desk.take("Claude Code", row);
+  await desk.finish("Claude Code", row);
+  desk.personSets(row, from);
+  desk.down = true;
+  await desk.take("Codex", row);
+  await desk.finish("Codex", row);
+  if (changed) desk.personSets(row, "Someday");
+  await desk.settle();
+  assert.equal(row.status, changed ? "Someday" : "To review");
 });
 
 test("a person who changed it while Notion couldn't be reached at the take still wins", async (context) => {

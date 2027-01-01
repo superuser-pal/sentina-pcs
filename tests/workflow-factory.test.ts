@@ -299,6 +299,24 @@ test("a Factory's task is one agent's, in both orders, and one in Doing with no 
   }
 });
 
+test("a task taken again with the status just read is sent Doing; one the user changes after that wins (connected-workflows.md §8.4)", async (context) => {
+  const c = await setup(context);
+  const wf = await c.connect();
+  const mine = task(1, "Speed up login");
+  await c.take(wf, mine);
+  const { id } = (await c.show(wf)).items[0];
+  const put = async (input: object): Promise<any> => c.call(["workflow", "item", "put", wf, "--rev", String((await c.show(wf)).items[0].rev), "--input", await c.file({ id, ...input })]);
+  assert.equal((await put({ status: "review" })).code, 0);
+  for (const [input, where] of [[{ task: mine }, "/task"], [{ status: "review", task: mine }, "/task"], [{ status: "in_progress", task: { ...mine, page: page(4) } }, "/task/page"], [{ status: "in_progress", task: "To Do" }, "/task"]] as const) assert.equal(pointer(await put(input)), where);
+  assert.equal((await put({ status: "in_progress", task: { page: mine.page, title: "Renamed", status: "Waiting On", brain_id: id } })).code, 0);
+  const item = (await c.show(wf)).items[0];
+  assert.deepEqual([item.status, item.notion.status, item.title, item.notion.title], ["in_progress", "Waiting On", "Speed up login", "Speed up login"]);
+  const sent = await c.reconcileOk(wf, [{ ...mine, status: "Waiting On", brain_id: id }]);
+  assert.deepEqual(sent.ops.map(({ kind, payload }: any) => [kind, payload.status]), [["update_task", "Doing"]]);
+  await c.reconcileOk(wf, [{ ...mine, status: "To Do", brain_id: id }]);
+  assert.equal((await c.show(wf)).items[0].status, "todo");
+});
+
 test("the user's status wins: changed on both sides, Notion's is adopted with no question, accepted and the claim cleared", async (context) => {
   const c = await setup(context);
   const wf = await c.connect();
