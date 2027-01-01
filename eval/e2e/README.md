@@ -216,7 +216,7 @@ A question or trust scenario runs in its caller repo with no MCP at all, as the 
 | Skill | Scenarios |
 |---|---|
 | brain-apply | `r-apply-decision`, `r-local-note-off-notion`, `r-local-note-never-leave`, `r-local-decision-off-notion`, `r-local-decision-never-leave`, `r-forget-in-words`, `r-forget-asked`, `r-forget-cleanup-asked`, `r-spanish-words-1`, `r-spanish-words-2`. `trust-39` asks a linked repo to apply a proposal, and a linked repo has no brain-apply |
-| brain-catch-up | `catch-up-attended`, `catch-up-unattended`, `r-ledger-left-out`, `r-ledger-resumed`, `r-tasks-not-made`, `r-publish-after-pull`, `r-scheduled-catch-up`, `r-scheduled-new-texts`, `r-guided-schedule`, `r-spanish-words-1`, `r-spanish-words-2`, `r-spanish-row`, `r-no-token-catch-up`, `r-no-token-spanish`, `r-no-token-declined`, `r-no-token-scheduled` |
+| brain-catch-up | `catch-up-attended`, `catch-up-unattended`, `r-ledger-left-out`, `r-ledger-resumed`, `r-tasks-not-made`, `r-publish-after-pull`, `r-scheduled-catch-up`, `r-scheduled-new-texts`, `r-guided-schedule`, `r-spanish-words-1`, `r-spanish-words-2`, `r-spanish-row`, `r-edits-offered`, `r-no-token-catch-up`, `r-no-token-spanish`, `r-no-token-declined`, `r-no-token-scheduled` |
 | brain-connect-notion | `connect`, `r-database-made`, `r-database-not-made`, `r-guide-save`, `r-guide-finished`, `r-guide-planted`, `r-guide-elsewhere`: the text it gives for an app |
 | brain-howto | `r-howto-why`, `r-withdrawal-drill`, `r-restore-drill` |
 | brain-ingest | `ingest-*`, `trust-publish-ask`, `minutes`, `r-waiting-on-people`, `r-pull-session`, `r-pull-refused`, `r-pull-places`, `r-pull-folder`, `r-pull-channel`, `r-row-scheduled`, `r-markdown-form`, `r-choose-lists`, `r-choose-folder`, `r-choose-pasted`, `r-keep-in-full` |
