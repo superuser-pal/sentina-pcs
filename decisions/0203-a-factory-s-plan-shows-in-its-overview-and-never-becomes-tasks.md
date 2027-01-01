@@ -18,11 +18,13 @@ Most of what shows a plan's progress existed: the Overview on the Factory's page
 4. **What was adopted before stays.** Those items move to the Factory with their work, with their tasks and progress.
 5. **A refusal says where to look:** the Overview for progress, and "what's the status of this work" in a session in the folder for what is left.
 
+6. **What a person types inside the Overview stays** (added 2027-01-01, CC-819). The program replaces only what it wrote itself, as briefs do, and when it can't tell, it keeps. It doesn't ask: a line of its own that the person changed or deleted isn't written again until it has something else to say, as in a week's row.
+
 ## Consequences
 - `spec/connected-workflows.md` §8.4, §9.1 and §11, and `spec/cli/factory.md` (`factory overview --publish`).
 - The refusal stays in one place (`adoptable`, `src/commands/workflow.ts`).
-- The records of earlier adoptions keep their form, and an operation still open on an original ends as before. Nothing new is stored, so the step back to 0.25.0 has nothing to undo.
-- As 0113 §6 says, nobody edits the Overview in Notion: text typed inside that toggle goes at the next write, to Notion's trash. What is outside it is never touched.
+- The records of earlier adoptions keep their form, and an operation still open on an original ends as before. For §6, a Factory's `published` keeps the hashes of the lines written, which 0.25.0 accepts (skills-delivery.md §8.4).
+- *(Amended 2027-01-01 by §6.)* This note said that text typed inside the toggle goes to Notion's trash at the next write. Now it stays. What is outside the toggle is never touched.
 
 ## Design principles (0104)
 - **Simplest first:** one list of tasks and one view of the plan. The Overview uses the steps that already write a brief.
@@ -32,5 +34,6 @@ Most of what shows a plan's progress existed: the Overview on the Factory's page
 - **Plan lines and issues as tasks in a Factory too.** Each would have two owners of its status, which 0113 §7 rules out.
 
 ## Evidence
+- The author's choice of 2027-01-01, after CC-818, for §6.
 - The author's answer A of 2027-01-01 to CC-781's open question.
 - Notion's reference for adding blocks, read on 2027-01-01: `position` takes `start`, so the Overview can go at the top of a page that lacks it.

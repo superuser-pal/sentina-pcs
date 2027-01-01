@@ -1,18 +1,19 @@
 import "./git-env.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 
 import { runCli } from "../src/cli.ts";
+import { blockOf, nothingHanded, saysOf } from "../src/lib/brief-lines.ts";
 import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { testPackageRoot } from "./helpers.ts";
 import { ignoreRuns } from "./pull-fixture.ts";
-import { Notion, NotionOnTheWeb } from "./notion-page.ts";
+import { Notion, NotionOnTheWeb, Person, seeded } from "./notion-page.ts";
 
 type Json = Record<string, any>;
 const PAGE = "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b";
@@ -52,7 +53,7 @@ async function world(context: TestContext, { language = "en", publish = "auto", 
     setInstalledProductRootForTests(await testPackageRoot());
     const out: string[] = [];
     const now = new Date(Date.parse("2026-12-10T09:00:00Z") + minute * 60_000).toISOString().replace(".000Z", "Z");
-    const code = await runCli([...args, "--brain", dir, "--now", now, "--json"], { io: { stdout: { write: (text) => out.push(String(text)) }, stderr: { write: () => true } }, env: { PATH: process.env.PATH, ...env }, homeDirectory: folder, secureStore: noStore, notionPace: { sleep: async () => {}, clock: () => 0, interval: 0, timeout: 5000, backoff: [], patience: 60_000 } });
+    const code = await runCli([...args, "--brain", dir, ...(args.includes("--now") ? [] : ["--now", now]), "--json"], { io: { stdout: { write: (text) => out.push(String(text)) }, stderr: { write: () => true } }, env: { PATH: process.env.PATH, ...env }, homeDirectory: folder, secureStore: noStore, notionPace: { sleep: async () => {}, clock: () => 0, interval: 0, timeout: 5000, backoff: [], patience: 60_000 } });
     assert.deepEqual(web.wrong, []);
     return { code, json: JSON.parse(out.join("")) };
   };
@@ -63,6 +64,14 @@ async function world(context: TestContext, { language = "en", publish = "auto", 
       await writeFile(input, JSON.stringify({ by: "session", plan: sentence }));
       return run(["factory", "overview", FACTORY, "--input", input, "--publish"], env);
     },
+    render: async (sentence = "A card game."): Promise<Json> => {
+      await writeFile(input, JSON.stringify({ by: "session", plan: sentence }));
+      return (await run(["factory", "overview", FACTORY, "--input", input], {})).json.data;
+    },
+    written: async ({ as_of, sha256 }: Json, ...more: string[]) => (await run(["factory", "overview", FACTORY, "--input", input, "--written", sha256, ...more, "--now", as_of], {})).json,
+    replies: (): Promise<string> => mkdtemp(join(folder, "replies-")),
+    overview: (): string => notion.inside.get(PAGE)!.find((id) => notion.blocks.get(id)!.type === "heading_2")!,
+    forget: (): Promise<void> => rm(join(dir, "_runs", "notion-text"), { recursive: true, force: true }),
     changed: async (): Promise<boolean> => (await run(["factory", "read", FACTORY], {})).json.data.changed,
     entry: async (): Promise<Json> => JSON.parse(await readFile(join(dir, "brain.json"), "utf8")).factories[0],
   };
@@ -164,4 +173,164 @@ test("what stops it before Notion: a scheduled run that may not publish, uncommi
   const none = await world(context, { page: false });
   assert.equal((await none.publish()).json.error.code, "USAGE");
   assert.equal((await none.run(["factory", "overview", FACTORY, "--input", "-", "--publish", "--written", "abc"], {})).json.error.code, "USAGE");
+});
+
+const PLANS = ["- [x] Draw the board\n- [ ] Print the cards\n", "- [x] Draw the board\n- [x] Print the cards\n- [ ] Cut the box\n", "- [ ] Cut the box\n- [ ] Test it\n"];
+const starting = (lines: readonly string[], label: string): string[] => lines.filter((line) => line.startsWith(label));
+
+for (const [where, elsewhere] of [["on the same computer", false], ["on another one", true]] as const) {
+  test(`what you type in the Overview stays, under a line of the brain's too, and a line you change is yours, ${where} (0113 §6, 0203)`, async (context) => {
+    const w = await world(context);
+    await w.publish();
+    const ids = w.notion.ids(w.overview());
+    const after = w.notion.type(w.overview(), "Ask the printer first.", ids.get("Next: Print the cards")!);
+    const nested = w.notion.type(ids.get("Next: Print the cards")!, "He is away on Monday.");
+    const plan = [...ids.keys()].find((line) => line.startsWith("Plan:"))!;
+    w.notion.retype(ids.get(plan)!, "Plan: a card game for four.");
+    for (const text of PLANS.slice(1)) {
+      if (elsewhere) await w.forget();
+      await w.plan(text);
+      w.later(60);
+      assert.equal((await w.publish()).json.data.state, "written");
+      assert.equal(w.notion.lineOf(after), "Ask the printer first.");
+      assert.equal(w.notion.lineOf(nested), "He is away on Monday.");
+      const lines = w.notion.text(w.overview());
+      assert.deepEqual(starting(lines, "Plan:"), ["Plan: a card game for four."], "the line you changed isn't written again beside yours");
+      assert.deepEqual([starting(lines, "As of").length, starting(lines, "Next:").length], [1, 1], lines.join("\n"));
+    }
+    await w.publish("A card game with a board.");
+    assert.equal(starting(w.notion.text(w.overview()), "Plan:").length, 2, "a plan that says something else is written, beside yours");
+  });
+}
+
+test("a line you delete stays out until it says something else, and comes back when it does (0203)", async (context) => {
+  const w = await world(context);
+  await w.publish();
+  const next = (): string[] => starting(w.notion.text(w.overview()), "Next:");
+  w.notion.remove(w.notion.ids(w.overview()).get("Next: Print the cards")!);
+  w.later(60);
+  await w.publish("A card game, again.");
+  assert.deepEqual(next(), []);
+  for (const at of [1, 0]) {
+    await w.plan(PLANS[at]!);
+    w.later(60);
+    await w.publish();
+    assert.deepEqual(next(), [at === 1 ? "Next: Cut the box" : "Next: Print the cards"]);
+  }
+});
+
+test("an unchanged Overview whose toggle or lines you deleted is written again with its own date (#951 item 66)", async (context) => {
+  const w = await world(context);
+  await w.publish();
+  const text = w.notion.text(w.overview());
+  for (const gone of [() => [w.overview()], () => w.notion.inside.get(w.overview())!.slice()]) {
+    for (const id of gone()) w.notion.remove(id);
+    w.web.rows.clear();
+    w.later(60);
+    const { json } = await w.publish();
+    assert.deepEqual([json.data.state, json.data.unchanged, json.data.as_of], ["written", true, "2026-12-10T09:00:00Z"]);
+    assert.ok(json.data.made > 0);
+    assert.doesNotMatch(json.data.human ?? "", /already says/);
+    assert.deepEqual(w.notion.text(w.overview()), text);
+    assert.deepEqual(w.web.rows.get(PAGE)!["Overview as of"], { date: { start: "2026-12-10T09:00:00Z", end: null } });
+    assert.equal((await w.entry()).overview.as_of, "2026-12-10T09:00:00Z");
+  }
+});
+
+test("an Overview the agent or 0.25.0 wrote is replaced when it is whole, and kept with what was typed when it isn't (0203)", async (context) => {
+  for (const typed of [false, true]) {
+    const w = await world(context);
+    const before = await w.render();
+    w.notion.toggle(PAGE, "Overview", before.markdown.trim().split("\n"));
+    assert.equal((await w.written(before)).ok, true);
+    const old = w.notion.text(w.overview());
+    if (typed) w.notion.type(w.overview(), "Ask the printer first.");
+    await w.plan(PLANS[1]!);
+    w.later(60);
+    const { json } = await w.publish();
+    assert.equal(json.data.kept_earlier, typed);
+    const lines = w.notion.text(w.overview());
+    assert.equal(lines.filter((line) => line.startsWith("As of")).length, typed ? 2 : 1);
+    if (typed) for (const line of [...old, "Ask the printer first."]) assert.ok(lines.includes(line), line);
+    assert.equal(starting(lines, "Plan:").length, 1, "a line that says the same isn't written twice");
+    await w.plan(PLANS[2]!);
+    w.later(60);
+    assert.equal((await w.publish()).json.data.kept_earlier, false, "it is said once");
+  }
+});
+
+test("an agent with no token makes the same edits by hand, and what was typed stays (0203)", async (context) => {
+  const w = await world(context);
+  const byHand = async (): Promise<Json> => {
+    const render = await w.render();
+    let folder = await w.replies();
+    for (let round = 0, files = 0; round < 20; round++) {
+      const { data } = await w.written(render, "--page", folder);
+      if (data.state === "written") return data;
+      if (data.state === "write") { w.notion.apply(data.edits); folder = await w.replies(); continue; }
+      for (const { block } of data.read) await writeFile(join(folder, `blocks.${block}.${++files}.json`), JSON.stringify({ object: "list", results: w.notion.children(block), has_more: false, next_cursor: null }));
+    }
+    return assert.fail("it never settles");
+  };
+  assert.equal((await byHand()).unchanged, false);
+  const typed = w.notion.type(w.overview(), "Ask the printer first.");
+  await w.plan(PLANS[1]!);
+  w.later(60);
+  await byHand();
+  assert.equal(w.notion.lineOf(typed), "Ask the printer first.");
+  assert.deepEqual(starting(w.notion.text(w.overview()), "Next:"), ["Next: Cut the box"]);
+  assert.equal(w.web.rows.size, 0);
+  const misused = await w.run(["factory", "overview", FACTORY, "--input", "-", "--page", "x"], {});
+  assert.equal(misused.json.error.code, "USAGE");
+});
+
+async function story(context: TestContext, seed: number, planted = false): Promise<string[]> {
+  const w = await world(context);
+  const random = seeded(seed);
+  await w.publish();
+  const person = new Person(w.notion, random, { acts: { "type after": 3, "type inside": 2, "type an empty line": 1, retype: 2, delete: 1, drag: 1, "put inside": 1 }, keeps: /^/ });
+  const yours = new Map<string, string>();
+  const lost: string[] = [];
+  const told: string[] = [];
+  for (let round = 0; round < 8; round++) {
+    for (let edits = random(3); edits >= 0; edits--) {
+      const edit = person.edit(w.overview());
+      if (edit === null) continue;
+      told.push(edit.said);
+      for (const id of edit.gone.keys()) yours.delete(id);
+      for (const id of [...edit.made, ...edit.act === "retype" ? [edit.block!] : []]) if (w.notion.lineOf(id) !== "") yours.set(id, w.notion.lineOf(id));
+    }
+    await w.plan(PLANS[random(PLANS.length)]!);
+    w.later(20);
+    if (random(4) === 0) await w.forget();
+    if (planted) await callItTheBrains(w);
+    w.web.writesLeft = random(3) === 0 ? random(3) : Infinity;
+    const first = await w.publish();
+    w.web.writesLeft = Infinity;
+    told.push(`publish ${round}: ${first.json.data.state}`);
+    if (first.json.data.state !== "written") { w.later(20); assert.equal((await w.publish()).json.data.state, "written"); }
+    for (const [id, line] of yours) if (!w.notion.blocks.has(id) || w.notion.lineOf(id) !== line) lost.push(`${line}\n  ${told.join("\n  ")}`);
+    if (lost.length > 0) return lost;
+    const heads = w.notion.text(w.overview()).filter((line) => line.startsWith("As of") && ![...yours.values()].includes(line));
+    assert.equal(heads.length, 1, told.join("\n"));
+  }
+  return lost;
+}
+
+async function callItTheBrains(w: Awaited<ReturnType<typeof world>>): Promise<void> {
+  const folder = join(w.dir, "_runs", "notion-text");
+  for (const name of await readdir(folder).catch(() => [])) if (name.endsWith(".record.json")) {
+    const record = JSON.parse(await readFile(join(folder, name), "utf8"));
+    const mine = w.notion.under(w.overview()).filter((id) => w.notion.lineOf(id) !== "").map((id) => [id, saysOf(blockOf(w.notion.blocks.get(id)!, []))]);
+    await writeFile(join(folder, name), JSON.stringify({ ...record, sections: { Overview: { mine, others: [], handed: nothingHanded() } } }));
+  }
+}
+
+test("whatever you do in the Overview, and wherever a write is cut, no line of yours is lost (0203)", async (context) => {
+  for (let seed = 1; seed <= 12; seed++) assert.deepEqual(await story(context, seed), [], `seed ${seed}`);
+});
+
+test("the same run finds a planted fault: the brain takes your lines for its own", async (context) => {
+  for (let seed = 1; seed <= 4; seed++) if ((await story(context, seed, true)).length > 0) return;
+  assert.fail("no story lost a line");
 });

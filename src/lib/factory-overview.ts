@@ -2,13 +2,14 @@ import { createHash } from "node:crypto";
 import { readFile, realpath, stat } from "node:fs/promises";
 import { join, posix, sep } from "node:path";
 
+import { inLanguage, LANGUAGES } from "../text/language.ts";
 import { overviewTexts } from "../text/written.ts";
 import { answerWait } from "./bounded.ts";
 import type { Brain } from "./brain.ts";
 import type { Warning } from "./command.ts";
 import { FolderUnread, realFolderWithin } from "./drop-folder.ts";
 import { BrainError } from "./errors.ts";
-import { factoryPath, factoryWorkflow, type Factory } from "./factories.ts";
+import { factoryPath, factoryWorkflow, type Factory, type OverviewRecord } from "./factories.ts";
 import { assertNoProblems, isRecord, unknownKeys, type InputProblem } from "./input.ts";
 import { FACTORY_PLAN, FACTORY_STATUS_MAP, FACTORY_TASK_SOURCE, hasFactoryPlan, matchesAny, readKitFile, validKit, type Kit, type Meaning, type TaskSource } from "./link-kit.ts";
 import { scanNotes } from "./notes.ts";
@@ -243,7 +244,7 @@ export function checkOverviewInput(value: unknown, reading: FactoryReading, now:
 const plain = (title: string): string => title.replace(/\s*[\r\n]+\s*/g, " ").replaceAll(";", ",").trim();
 const short = (title: string): string => { const text = characters(title); return text.length > 80 ? `${text.slice(0, 79).join("")}…` : title; };
 
-export function overviewText(reading: FactoryReading, input: OverviewInput, now: Date): { markdown: string; sha256: string } {
+export function overviewText(reading: FactoryReading, input: OverviewInput, now: Date, dated: Date = now): { markdown: string; sha256: string } {
   const say = overviewTexts();
   const plan = reading.plan!;
   const listed = new Set<string>();
@@ -263,7 +264,7 @@ export function overviewText(reading: FactoryReading, input: OverviewInput, now:
     .filter((item): item is { title: string; date: string } => item.date !== null && item.date >= from && item.date <= to)
     .map((item, order) => ({ ...item, order })).sort((a, b) => compare(b.date, a.date) || a.order - b.order)).slice(0, 5);
 
-  const head = say.asOf(formatAsOf(now));
+  const head = say.asOf(formatAsOf(dated));
   const lines = [say.from(input.by)];
   lines.push(plan.where.length > 0
     ? say.plan(input.plan!.trim(), plan.where.join(", "))
@@ -274,5 +275,15 @@ export function overviewText(reading: FactoryReading, input: OverviewInput, now:
   const counted = countsLine(plan.items.length > 0 ? plan.counts : countItems(reading.taken as unknown as TaskItem[]));
   if (counted !== "") lines.push(counted);
   const body = `${lines.join("\n")}\n`;
-  return { markdown: `${head}${body}`, sha256: `sha256:${createHash("sha256").update(body, "utf8").digest("hex")}` };
+  return { markdown: `${head}${body}`, sha256: hashOfBody(body) };
+}
+
+const hashOfBody = (body: string): string => `sha256:${createHash("sha256").update(body, "utf8").digest("hex")}`;
+
+export function saysTheOverview(lines: readonly string[], { as_of, sha256 }: OverviewRecord): boolean {
+  const text = `${lines.join("\n")}\n`;
+  return LANGUAGES.some((language) => {
+    const head = inLanguage(language, () => overviewTexts().asOf(formatAsOf(new Date(as_of))));
+    return text.startsWith(head) && hashOfBody(text.slice(head.length)) === sha256;
+  });
 }

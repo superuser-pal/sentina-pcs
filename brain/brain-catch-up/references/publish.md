@@ -48,7 +48,7 @@ Detail for the catch-up's step 4: the publish sub-agent's brief (CC-267), the pa
 
 ## Step 4.1.7: The Factories' overviews
 
-7. *(Factories)* **Overviews,** by the run itself, only when it publishes, after the commit of step 4.1.5 (the last command, `--publish` or `--written`, needs a clean brain and commits its own record). For each Factory of step 1.7 with `changed: true`: brain-tasks' references/overview.md, steps 1 to 6, with `"by": "catch-up"` (read again first: this run may have moved its tasks). A Factory whose page isn't in Notion yet: after its row is published in step 4.1.1. `unchanged`: no Notion write, only its record. A failure is named under Check and the next run writes it. Count them on the Done line ("2 overviews updated").
+7. *(Factories)* **Overviews,** by the run itself, only when it publishes, after the commit of step 4.1.5 (the last command, `--publish` or `--written`, needs a clean brain and commits its own record). For each Factory of step 1.7 with `changed: true`: brain-tasks' references/overview.md, steps 1 to 6, with `"by": "catch-up"` (read again first: this run may have moved its tasks). A Factory whose page isn't in Notion yet: after its row is published in step 4.1.1. `unchanged`: only a line missing there is written, and its record. A failure is named under Check and the next run writes it. Count them on the Done line ("2 overviews updated").
 
 ## Step 4.3: Finish the ledger
 
