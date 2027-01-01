@@ -27,12 +27,12 @@ Read Notion and the folder, then pass:
 - `artifacts`: for each artifact whose `location.path` still exists in the folder, the hash of its bytes: `shasum -a 256 <file>`, written `sha256:<hex>`. Leave out a missing file.
 - `marked`: the ids of open `mark_original` operations whose issue already has the comment "Tracked in Notion: <link>" (check with `gh issue view <n> --repo <owner/name> --comments` or `glab issue view`). Leave it out when there are none.
 
-The reply: `routine` (changes it made: list them in the report in one line, "Notion status taken for 2 tasks"), `needs_you` (the questions), `busy` (operations another live session holds: leave them), `ops` (the operations to run now, in order), and in a Factory `open_tasks` (factory.md, "A session"). Say each `UNKNOWN_OPTION` of its `warnings` as it comes.
+The reply: `routine` (changes it made: list them in the report in one line, "Notion status taken for 2 tasks"), `needs_you` (the questions), `busy` (operations another live session holds: leave them), `ops` (the operations to run now, in order), and in a Factory `open_tasks` (factory.md, "A session"). A `taken_elsewhere` in `routine`: another computer took that task before yours told Notion. Stop that item, write nothing for it in Notion, save what you made on it (`item put`, `progress_add`) and tell the user. Say each `UNKNOWN_OPTION` of its `warnings` as it comes.
 
 ## Operations
 
 For each id in `ops`, read it (`brain workflow show <wf>`, `ops[]`), then:
-1. `brain workflow op state <wf> <op> --state in_flight`, **before** the Notion call. For an `update_task`, then read the page: when its status or title isn't the one in the item's `notion` (an empty status is `""`), someone changed it after the snapshot. Write nothing, `--state pending`, and reconcile again with a new snapshot: theirs wins.
+1. `brain workflow op state <wf> <op> --state in_flight`, **before** the Notion call. For an `update_task`, then read the page: when its status or title isn't the one in the item's `notion` (an empty status is `""`), or its Brain ID is another `wi-`, it changed after the snapshot. Write nothing, `--state pending`, and reconcile again with a new snapshot: theirs wins.
 2. The call, by `kind` (below). After a write, read the page back; a value that isn't there isn't written again: the next reconcile handles it.
 3. The outcome:
    - success: `op state … --state done --page <page id>` (the page for `create_task` and `publish_artifact`; give it for every kind);
@@ -46,7 +46,7 @@ Never drop an operation yourself: only the user's "drop" does (`--state dropped`
 2. Otherwise `brain workflow render <wf> --item <wi>`. `payload` is in the form of `brain sync tasks` (`database_id`, `properties` with each property's `type` and `value`, `pending_relations`): create the page in that database with those properties, typed as given. Leave out `pending_relations` (they are pages that don't exist yet).
 3. Write the Work record toggle (below), named `toggle.heading`, with `toggle.markdown`.
 
-**`update_task`** (target `wi-`): set the payload's `title` and `status` on `item.notion.page` (the property names and status type from `brain workflow render <wf> --item <wi>`'s `properties`), and `Brain ID` when the payload has `brain_id`. A render property with `"mode": "if_empty"` (a taken task's Brain ID; the Area of an item moved to a Factory) is written only while the page's property is empty: read it first, and leave a value the user set. Then refresh the Work record toggle with that render's `toggle.markdown`.
+**`update_task`** (target `wi-`): set the payload's `title` and `status` on `item.notion.page` (the property names and status type from `brain workflow render <wf> --item <wi>`'s `properties`), and `Brain ID` when the payload has `brain_id`. A render property with `"mode": "if_empty"` (a taken task's Brain ID; the Area of an item moved to a Factory) is written only while the page's property is empty: read it first, and leave a value that is there. Then refresh the Work record toggle with that render's `toggle.markdown`.
 
 **`publish_artifact`** (target `art-`), spec §6.3:
 1. If the artifact has no `note`, first read `<brain path>/.agents/write-path.md` (`brain`, in every command's reply): the rules for every write there. Then write the note with `brain note new`, **commit it** (`git add -A && git commit -m "workflow: note for <art>"`), then `artifact put` with `{ "id", "note": "<new id>" }` and the artifact's current `rev`. Every `brain workflow` command refuses a brain with uncommitted changes (`DIRTY_TREE`), so commit each brain write you make outside `brain workflow` before the next one:

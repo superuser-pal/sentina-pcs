@@ -368,6 +368,7 @@ export const findingsTexts = texts({
     progress: "Progress:",
     dropped: (operation: string) => `Dropped: ${operation}`,
     claim_taken: (holder: string) => `Claim taken over from ${holder}`,
+    taken_elsewhere: (other: string) => `Left to ${other}: another computer has this task in Notion`,
     done_in_notion: (done: string) => `Set to ${done} in Notion`,
   },
   question: {
@@ -577,6 +578,7 @@ export const findingsTexts = texts({
     progress: "Avance:",
     dropped: (operation) => `Descartado: ${operation}`,
     claim_taken: (holder) => `Se retomó el trabajo que tenía ${holder}`,
+    taken_elsewhere: (other) => `Se dejó a ${other}: otro equipo tiene esta tarea en Notion`,
     done_in_notion: () => "Marcada como completada en Notion",
   },
   question: {

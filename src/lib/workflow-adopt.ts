@@ -1,7 +1,8 @@
 import { BrainError } from "./errors.ts";
 import { assertNoProblems, type InputProblem } from "./input.ts";
 import { loadSchemas } from "./schemas.ts";
-import { openOp, progress, taskPayload, ts } from "./workflow-model.ts";
+import type { Meaning } from "./link-kit.ts";
+import { markDone, openOp, progress, setStatus, taskPayload, ts } from "./workflow-model.ts";
 import type { Json, Records } from "./workflow-store.ts";
 import { staysEnglish } from "../text/language.ts";
 import { noteTexts } from "../text/remaining.ts";
@@ -113,11 +114,14 @@ export function adoptApply(records: Records, input: Json, now: Date): { created:
     const dropped = new Set(((preview.dependencies as Json[]).find((entry) => entry.key === key)?.dropped ?? []) as string[]);
     const item: Json = {
       id, rev: 1, title: source.title, scope: source.body === "" ? source.title : source.body, acceptance: [], approved_at: ts(now),
-      status: source.meaning, logging: null,
+      status: "todo", logging: null,
       depends_on: [...new Set((source.depends_on as string[]).filter((dep) => !dropped.has(dep)).map((dep) => ids.get(dep)).filter((dep): dep is string => dep !== undefined))],
-      origin: source.origin, accepted: source.meaning === "done" ? { at: ts(now), statement: noteTexts().adopted.done } : null,
+      origin: source.origin, accepted: null,
       claim: null, progress: [], notion: null, publication: { state: "pending", at: ts(now), error: null },
     };
+    const meaning = source.meaning as Meaning;
+    if (meaning === "done") markDone(item, { at: ts(now), statement: noteTexts().adopted.done });
+    else setStatus(item, meaning);
     progress(item, now, adoptedFrom(source));
     records.items.set(id, item);
     if (source.origin.kind === "notion") {

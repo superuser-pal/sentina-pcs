@@ -14,7 +14,7 @@ import { scanNotes, type Note } from "../lib/notes.ts";
 import { expandPath, folderKey, linkedRepos } from "../lib/repos.ts";
 import { loadSchemas } from "../lib/schemas.ts";
 import { adoptApply, adoptPreview, assertAdoptionRev, checkAdoptionInput } from "../lib/workflow-adopt.ts";
-import { approveArtifact, assertDoneAllowed, decidePublication, itemCounts, isFree, moveOp, openTasks, ownsItsTasks, progress, publishHistory, reconcile, resolve, setStatus, sharedDoneProblems, summaryOf, ts, unsettledPages, workRecord, type OpError } from "../lib/workflow-model.ts";
+import { approveArtifact, assertDoneAllowed, decidePublication, itemCounts, isFree, markDone, moveOp, openTasks, ownsItsTasks, progress, publishHistory, reconcile, resolve, sentOption, setStatus, sharedDoneProblems, summaryOf, ts, unsettledPages, workRecord, type OpError } from "../lib/workflow-model.ts";
 import { generateId } from "../lib/ids.ts";
 import { newTaskArea } from "../lib/task-areas.ts";
 import { Workspace } from "../lib/workspace.ts";
@@ -373,8 +373,8 @@ export const workflowItemPutCommand: Command = {
       if (task !== undefined) { free = () => assertTaskFree(brain!.root, task); free(); if (input.take_over !== true) assertNotStarted(records.workflow, task); }
       item = {
         id: records.newId("wi"), rev: 1, title: input.title, scope: input.scope, acceptance,
-        approved_at: input.approve === true ? ts(now) : null, status: input.status ?? "todo", logging: input.logging ?? null, depends_on: input.depends_on ?? [],
-        ...(input.links === undefined ? {} : { links: input.links }), accepted: input.accepted === undefined ? null : { at: ts(now), statement: input.accepted.statement }, claim: null, progress: [],
+        approved_at: input.approve === true ? ts(now) : null, status: "todo", logging: input.logging ?? null, depends_on: input.depends_on ?? [],
+        ...(input.links === undefined ? {} : { links: input.links }), accepted: null, claim: null, progress: [],
         ...(task === undefined ? {} : { origin: { kind: "notion", ref: "tasks", key: task.page } }),
         notion: task === undefined ? null : { page: task.page, title: task.title, status: task.status ?? "", read_at: ts(now) }, publication: { state: "pending", at: ts(now), error: null },
       };
@@ -399,14 +399,14 @@ export const workflowItemPutCommand: Command = {
       if (acceptance !== undefined) item.acceptance = acceptance;
       for (const text of (input.progress_add as string[] | undefined) ?? []) progress(item, now, text);
       if (input.publish === true && item.publication.state === "local") item.publication = { state: "pending", at: ts(now), error: null };
-      if (input.status !== undefined) setStatus(item, input.status);
-      if (input.accepted !== undefined) item.accepted = { at: ts(now), statement: input.accepted.statement };
       if (input.approve === true) item.approved_at = ts(now);
     }
     if (input.approve !== undefined && input.approve !== true) throw new BrainError("INPUT_INVALID", "1 problem in input: /approve can only be true", [{ pointer: "/approve", message: "can only be true" }]);
-    if (!MEANINGS.includes(item.status)) throw new BrainError("INPUT_INVALID", "1 problem in input: /status is not a status meaning", [{ pointer: "/status", message: `must be one of ${MEANINGS.join(", ")}` }]);
-    assertDoneAllowed(item.status, was, input.accepted !== undefined);
-    if (item.status === "done" || item.status === "dropped") item.claim = null;
+    const next = input.status ?? item.status;
+    if (!MEANINGS.includes(next)) throw new BrainError("INPUT_INVALID", "1 problem in input: /status is not a status meaning", [{ pointer: "/status", message: `must be one of ${MEANINGS.join(", ")}` }]);
+    assertDoneAllowed(next, was, input.accepted !== undefined);
+    if (input.accepted !== undefined) markDone(item, { at: ts(now), statement: input.accepted.statement });
+    else if (input.status !== undefined && next !== "done") setStatus(item, next);
     await records.commit(now, ITEM_PUT, free);
     return done(records, item, `${item.id} ${item.status}\n`);
   },
@@ -522,7 +522,7 @@ export const workflowRenderCommand: Command = {
     const pending: Json[] = [];
     const put = (key: string, type: string, value: unknown, mode?: "if_empty") => { const name = names[key]; if (typeof name === "string" && name !== "") properties[name] = { type, value, ...(mode === undefined ? {} : { mode }) }; };
     put("title", "title", item.title);
-    put("status", tasks?.status_type === "status" ? "status" : "select", records.workflow.status_map[item.status]);
+    put("status", tasks?.status_type === "status" ? "status" : "select", sentOption(records.workflow, item));
     const relate = (key: string, id: string | undefined, page: unknown, mode?: "if_empty") => {
       if (id === undefined || typeof names[key] !== "string" || names[key] === "") return;
       if (typeof page === "string") put(key, "relation", [page], mode); else pending.push({ property: names[key], ids: [id] });

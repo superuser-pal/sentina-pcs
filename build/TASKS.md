@@ -771,7 +771,7 @@ They were found by their wording, so the guides are read once more for others.
 - New to tell: a map that stopped halfway in setup goes on where it was, also without a token.
 
 **From CC-779** (each also in its Spanish page, at the same line):
-- `brain/brain-howto/references/guide.md`: 624 (a task "shows Doing, then Done when you accept it, or when its PR is merged") and 666 (Software is "done when it is merged") are untrue: finished work, a merged PR's too, waits in To review, and only you mark it Done. `tests/only-you-mark-done.test.ts` lists line 624 as untrue, and its entry goes with the sentence.
+- `brain/brain-howto/references/guide.md`: 624 (a task "shows Doing, then Done when you accept it, or when its PR is merged") and 666 (Software is "done when it is merged") are untrue: finished work, a merged PR's too, waits in To review, and only you mark it Done. `tests/only-you-mark-done.test.ts` lists them as untrue, and their entries go with the sentences.
 - New to tell: give a task to any AI you connected (Who does it: AI); it agrees the plan, takes it (Doing), does it and leaves it in To review with a line that links what it made; you mark it Done, in Notion or in words. What a chat app can't promise: two that take a task in the same moment can both start. Another app connected to your Notion can set Done too, and the brain can't tell it from you.
 
 **Acceptance:**

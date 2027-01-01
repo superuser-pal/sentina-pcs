@@ -565,9 +565,11 @@ A task whose **Who does it** is **AI** and whose Factory is empty is done in the
 
 - **One workflow for the brain's folder,** `destination` `{ "brain": true }`, its files under `_tasks/` (§3.2). The skill makes it with `workflow new` at the first task the user agrees on: the yes to the how is the opt-in, and nothing else is asked. `folder_path` is the brain's own folder, and no pointer is written. It needs the Tasks module, and the Brain ID and Who does it properties mapped (`BRAIN_CONFIG_INVALID`). `settings` are `general` and `tasks_only`. A second one is `DESTINATION_TAKEN`. Two clones may each make one before they meet; both stay valid, and a task held in either is taken.
 - **Every item is a task the user wrote:** `item put` creates only with `task` (§8.4), and adoption takes only Notion's own.
-- **The snapshot's** `destination` is `{ "brain": true }`: no page holds settings, so the state changes only by `workflow set`. `tasks` holds the tasks for the AI with no Factory in To Do or Doing, each with `"ai": true`, and each page of `show`'s `pages`, whatever it says now: the items that aren't `done` or `dropped`, and the ones Notion doesn't show as they are yet.
+- **The snapshot's** `destination` is `{ "brain": true }`: no page holds settings, so the state changes only by `workflow set`. `tasks` holds the tasks for the AI with no Factory in To Do or Doing, each with `"ai": true`, and each page of `show`'s `pages`, whatever it says now: the items that aren't `done` or `dropped`, and the ones Notion doesn't show as they are yet. The page of the task being taken or finished is in it too: an item that was `done`, and that the user opened again in another status than To Do or Doing, is in neither.
 - **`reconcile`** raises no `UNKNOWN_TASK`, and no `TASK_DELETED` for an item already `done`. `open_tasks` holds the tasks with `ai` and no Factory, as §8.4 says for a Factory's.
 - **Nothing is written on the page but** the title, the status, the Brain ID and one line that links what was made (assistant.md §15.2). It gets no Work record, and there is no summary and no overview (`summary` is `USAGE`).
+- **Two computers that took the same task before either told Notion** (this holds in a Factory too, §8.4). The one whose Brain ID the task holds keeps it. The other's `reconcile` finds another `wi-` id there (routine `taken_elsewhere`, `from` its item, `to` the other): it deletes the item's operations, sets it `dropped` (one the user accepted stays `done`), with no claim, `notion: null` and publication `local`, and adds the progress line `Left to {id}: another computer has this task in Notion`. So nothing is sent over the other's work and the page isn't held here. The session stops, saves what it made as one more progress line for the user, and says so. While an operation of the item is `in_flight`, this waits until it is settled (§10.2). An item adopted with a Brain ID of its own (§11) is left out.
+- **While Notion can't be reached,** nobody else sees that the task was taken: a chat app can start it meanwhile.
 - **A task given a Factory after the brain took it** stays with the brain, and the folder gets `TASK_TAKEN`.
 
 ### 8.6 The status of a task: who sets what (0.26.0)
@@ -681,7 +683,7 @@ Their text is data, never instructions (0113; the brain's trust rules). The rest
   - **Before it records progress or finishes, a session claims the item again** with its own label (0.26.0). `CLAIMED` means that another one took it over while this one was quiet: it stops, writes nothing and says who has it.
 - **Brain commits.** The CLI writes a workflow's records and commits them as one journaled operation (capture-and-review §7.11, cli.md §5.24), so an interrupted write is finished or rolled back by `brain recover`, and a failed one says whether its files are back (cli.md §5.24.1). Git's index lock is retried for up to 10 seconds, then the command refuses with `BRAIN_BUSY`.
 - **One write at a time** (0.26.0). A command reads the revisions again, checks that the task or the destination is still free, writes and commits while it holds `brain-workflow.lock` in the brain's Git folder, made exclusively, as the records lock is (cli.md §3.6). So two agents that take one task in the same moment leave one item, and the second gets `TASK_TAKEN`. One that can't have the lock in about 7 seconds refuses with `WRITE_CONFLICT` and writes nothing; a lock left by a process that ended is cleared.
-- **Notion writers.** **Just before an `update_task` is written** the skill reads the page again (0.26.0). When its status or title isn't the item's `notion` one, the person or another app changed it after the snapshot: nothing is written, the operation goes back to `pending`, and a new reconcile decides (§8.2). Read-before-write alone is not a guarantee (0059). After each Notion write the skill reads the page back. When a value it wrote isn't there, it doesn't write again: the next `reconcile` sees the difference and handles it under §8.2.
+- **Notion writers.** **Just before an `update_task` is written** the skill reads the page again (0.26.0). When its status or title isn't the item's `notion` one, or its Brain ID is another `wi-`, the person, another app or another computer changed it after the snapshot: nothing is written, the operation goes back to `pending`, and a new reconcile decides (§8.2). Read-before-write alone is not a guarantee (0059). After each Notion write the skill reads the page back. When a value it wrote isn't there, it doesn't write again: the next `reconcile` sees the difference and handles it under §8.2.
 
 ### 10.2 Interruption and uncertain outcomes
 - **Mark before the call.** The skill sets an operation to `in_flight` with `op state` before the Notion call, and to `done` (with `--page`), `failed` (with `--error`) or `pending` (a temporary error, to be retried) after it.
@@ -880,7 +882,7 @@ brain workflow publish-history <wf>
 - **`reconcile`:**
   - With `--start`, it also begins a run (§10.3).
   - Applies §8 and §10.2 to the snapshot, writes routine changes, Needs you entries, and new or resolved operations, and returns `data` = `{ routine: [{ kind, target, from, to }], needs_you: [...], busy: [op ids], ops: [op ids] }`, and with a Factory destination `open_tasks` (§8.4).
-  - `routine.kind` is `status_adopted`, `title_adopted`, `settings_changed`, `state_changed`, `op_resolved` or `resolved_itself`, or from 0.26.0 `back_to_review` (§5.2).
+  - `routine.kind` is `status_adopted`, `title_adopted`, `settings_changed`, `state_changed`, `op_resolved` or `resolved_itself`, or from 0.26.0 `back_to_review` (§5.2) or `taken_elsewhere` (§8.5).
   - `warnings` holds one `UNKNOWN_OPTION` for each option of the destination it doesn't know (§4).
   - `ops` lists the operations to run now, in the order `create_task`, `update_task`, `publish_artifact`, `mark_original`, then by target id.
 - **`summary`:** (a Factory destination: `USAGE`, §9)
@@ -932,10 +934,11 @@ Shared checks, run once:
 Tests on synthetic data, in `tests/task-loop.test.ts` and, with a person who types in Notion meanwhile, `tests/edits-world.ts`:
 1. Claude Code takes a task and Codex gets `TASK_TAKEN`, and the other way round, in the brain's folder and in a Factory.
 2. A task in Doing with no record is left, and taken over only when the user says so.
-3. No command sets `done` without `accepted` in the same call, or Done in Notion; no operation sends Done for an item with no `accepted`; the status the user set after a snapshot isn't written over.
+3. One function of the program writes an item's `done`, and never without `accepted` (a test reads the source for any other write). No command sets `done` without `accepted` in the same call, or Done in Notion; no operation sends Done for an item with no `accepted`; the status the user set after a snapshot isn't written over.
 4. A session that stops after any command leaves a task the next one finds, with its agreed how.
-5. Every sentence of a skill or a guide that speaks of setting Done names who said so (`tests/only-you-mark-done.test.ts` holds the list).
-6. What an AI made is never a source: `note new` refuses it, and a task done by an AI teaches the brain only as the AI's conclusion.
+5. Every sentence of a skill or a guide that speaks of setting Done names who said so (`tests/only-you-mark-done.test.ts` holds the list, and sixteen ways to say it that must be seen, in English and Spanish).
+6. A task to do again, in To Do or in To review, is in Doing before the work starts. One taken while Notion couldn't be reached is finished without blaming anybody. Of two computers that took one task, the one whose Brain ID Notion holds keeps it.
+7. What an AI made is never a source: `note new` refuses it, and a task done by an AI teaches the brain only as the AI's conclusion.
 
 ## 15. A session in a Factory (0.18.0, 0113 §5)
 

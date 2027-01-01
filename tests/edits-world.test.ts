@@ -118,7 +118,7 @@ test("the tasks given to an AI, among the edits: two agents, a chat app, a cut, 
   happened.clear();
   const failure = await firstFailure(Array.from({ length: Number(process.env.UB_SEEDS ?? 4) }, (_, index) => index + 1), AS_TOLD, tasksOf);
   assert.equal(failure, null, failure === null ? "" : report(failure));
-  const expected = ["a task was taken", "a task was left", "a task was finished", "a chat app took a task", "the person changed a task while it was written", "a task's command was cut"];
+  const expected = ["a task was taken", "a task was left", "a task was finished", "a chat app took a task", "the person changed a task while it was written", "a task's command was cut", "Notion couldn't be reached for a task"];
   assert.deepEqual(expected.filter((what) => !happened.has(what)), [], JSON.stringify([...happened]));
 });
 

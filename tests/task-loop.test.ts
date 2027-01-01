@@ -8,12 +8,12 @@ import { promisify } from "node:util";
 import { cutAfter } from "./first-list-world.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { brain } from "./pull-fixture.ts";
-import { AS_TOLD, STATUS_MAP, TaskDesk, type AgentName, type TaskHands } from "./task-desk.ts";
+import { AS_TOLD, STATUS_MAP, TaskDesk, type AgentName, type Row, type TaskHands } from "./task-desk.ts";
 
 const exec = promisify(execFile);
 const START = Date.parse("2026-12-10T09:00:00Z");
 
-async function setup(context: TestContext, hands: TaskHands = AS_TOLD, edit: (config: any) => void = () => {}) {
+async function setup(context: TestContext, hands: TaskHands = AS_TOLD, edit: (config: any) => void = () => {}, rows = new Map<string, Row>()) {
   const dir = await committedFixture(context, { message: "task loop", edit: (config) => {
     config.modules = { ...config.modules, tasks: true, documents: true };
     config.notion.tasks.properties.agent = "Who does it";
@@ -26,7 +26,7 @@ async function setup(context: TestContext, hands: TaskHands = AS_TOLD, edit: (co
   const call = (args: readonly string[]) => brain([...args, "--brain", dir, "--now", now(), "--json"]);
   const file = async (value: unknown) => { const path = join(dirname(dir), `desk-${files += 1}.json`); await writeFile(path, JSON.stringify(value)); return path; };
   const commit = async () => { if (await git("status", "--porcelain") !== "") { await git("add", "-A"); await git("commit", "-qm", "the session's own"); } };
-  const desk = new TaskDesk({ dir, run: call, file, now, broken: (message) => new Error(message) }, hands);
+  const desk = new TaskDesk({ dir, run: call, file, now, broken: (message) => new Error(message) }, hands, [], rows);
   return { dir, clock, git, call, file, commit, desk, now };
 }
 
@@ -79,6 +79,100 @@ test("finished, it is in To review with one line; only the user's words or their
   await desk.sync("Codex");
   assert.deepEqual([(await desk.item(inNotion))!.status, (await desk.item(inNotion))!.accepted.statement], ["done", "Set to Done in Notion"]);
   await desk.settle();
+});
+
+for (const again of ["To Do", "To review", "Done", "Waiting On"]) test(`a task to redo, in ${again}, goes back to Doing, is finished again and waits in To review`, async (context) => {
+  const { desk } = await setup(context);
+  const row = desk.give("Write a brief");
+  await desk.take("Claude Code", row);
+  await desk.finish("Claude Code", row);
+  if (again === "Waiting On") await desk.personSaysDone("Claude Code", row);
+  desk.personSets(row, again);
+  assert.equal(await desk.take("Codex", row), "taken");
+  assert.deepEqual([row.status, (await desk.item(row))!.status], ["Doing", "in_progress"]);
+  assert.equal(desk.chatAppTakes(row), false, "a chat app sees that someone has it");
+  await desk.finish("Codex", row);
+  assert.deepEqual([row.status, row.lines.length], ["To review", 1]);
+  await desk.settle();
+});
+
+test("taken while Notion couldn't be reached: the finish says so, blames nobody and sends both; a task to redo too", async (context) => {
+  const { desk } = await setup(context);
+  const [first, again, late] = [desk.give("Write a brief"), desk.give("Draft the plan"), desk.give("Plan the week")];
+  await desk.take("Claude Code", again);
+  await desk.finish("Claude Code", again);
+  desk.personSets(again, "To Do");
+  desk.down = true;
+  for (const row of [first, again, late]) assert.equal(await desk.take("Codex", row), "taken");
+  assert.deepEqual([first.status, first.brain_id], ["To Do", null]);
+  await desk.finish("Codex", late);
+  desk.down = false;
+  for (const row of [first, again]) {
+    desk.said.length = 0;
+    await desk.finish("Codex", row);
+    assert.deepEqual([...desk.said].sort(), [
+      ...(row === first ? ['Codex writes To review on "Plan the week"', 'Codex writes Doing on "Write a brief"'] : []),
+      `Codex says that Notion couldn't be reached when it took "${row.title}"`,
+      ...(row === again ? ['Codex writes Doing on "Draft the plan"'] : []), `Codex finishes "${row.title}"`, `Codex writes To review on "${row.title}"`,
+    ].sort());
+    assert.equal(row.status, "To review");
+  }
+  assert.deepEqual([late.status, late.lines.length, late.brain_id === null], ["To review", 1, false]);
+  await desk.settle();
+});
+
+test("a person who changed it while Notion couldn't be reached at the take still wins", async (context) => {
+  const { desk } = await setup(context);
+  const row = desk.give("Write a brief");
+  desk.down = true;
+  await desk.take("Codex", row);
+  desk.down = false;
+  desk.personSets(row, "Waiting On");
+  await desk.finish("Codex", row);
+  assert.deepEqual([row.status, row.lines.length], ["Waiting On", 0]);
+});
+
+test("two computers that took a task before either sent: the one whose Brain ID Notion holds keeps it, in both orders", async (context) => {
+  for (const firstSends of ["A", "B"] as const) {
+    const a = await setup(context);
+    const b = await setup(context, AS_TOLD, () => {}, a.desk.rows);
+    const row = a.desk.give("Write a brief");
+    for (const { desk } of [a, b]) { desk.down = true; assert.equal(await desk.take("Claude Code", row), "taken"); desk.down = false; }
+    const [winner, other] = firstSends === "A" ? [a.desk, b.desk] : [b.desk, a.desk];
+    const lost = (await other.item(row))!.id as string;
+    await winner.sync("Claude Code");
+    const held = row.brain_id;
+    const before = { ...row };
+    await other.finish("Claude Code", row);
+    assert.deepEqual({ ...row, unread: false }, { ...before, unread: false }, "nothing is sent over it");
+    assert.match(other.said.at(-1)!, /another computer has "Write a brief", and stops/);
+    const shown = await other.ok(["show", (await other.workflow())!]);
+    const item = shown.items.find(({ id }: any) => id === lost);
+    assert.deepEqual([item.status, item.claim, item.notion, shown.ops, shown.pages], ["dropped", null, null, [], []]);
+    assert.deepEqual(item.progress.map(({ text }: any) => text), [`Left to ${held}: another computer has this task in Notion`, "Made so far: [Kickoff brief](https://www.notion.so/x)"]);
+    assert.equal(await other.take("Claude Code", row), "left", "it isn't taken again");
+    await other.settle();
+    await winner.finish("Claude Code", row);
+    assert.deepEqual([row.status, row.brain_id], ["To review", held]);
+    const lint = (await (firstSends === "A" ? b : a).call(["lint"])).json.data.issues as any[];
+    assert.deepEqual(lint.filter(({ rule }) => rule === "workflow-record"), []);
+  }
+});
+
+test("two computers: the other's Brain ID arrives between the reading and the write, or while a write's answer is lost", async (context) => {
+  const a = await setup(context);
+  const b = await setup(context, AS_TOLD, () => {}, a.desk.rows);
+  const row = a.desk.give("Write a brief");
+  for (const { desk } of [a, b]) { desk.down = true; await desk.take("Codex", row); desk.down = false; }
+  const wf = (await b.desk.workflow())!;
+  const [op] = (await b.desk.reconcile(true)).ops;
+  await b.desk.ok(["op", "state", wf, op, "--state", "in_flight"]);
+  await a.desk.sync("Codex");
+  const busy = await b.desk.reconcile(false);
+  assert.deepEqual([busy.busy, busy.routine], [[op], []], "a write that may have landed is settled first");
+  await b.desk.ok(["op", "state", wf, op, "--state", "pending"]);
+  const told = await b.desk.reconcile(false);
+  assert.deepEqual([told.ops, told.routine.map(({ kind, to }: any) => [kind, to])], [[], [["taken_elsewhere", row.brain_id]]]);
 });
 
 test("reopened by the user, the old words don't close it again", async (context) => {
@@ -226,6 +320,11 @@ test("planted faults: an agent that writes without looking, closes its own work,
   const mine = closer.give("Write a brief");
   await closer.take("Codex", mine);
   await assert.rejects(closer.finish("Codex", mine), /the person never said so/);
+  const silent = (await setup(context, { ...AS_TOLD, setsDoing: false })).desk;
+  const redo = silent.give("Write a brief");
+  await silent.take("Codex", redo);
+  await silent.finish("Codex", redo);
+  await assert.rejects(silent.take("Codex", redo), /and Notion says To review/);
   const greedy = (await setup(context, { ...AS_TOLD, leavesDoing: false })).desk;
   const taken = greedy.give("Write a brief");
   greedy.chatAppTakes(taken);

@@ -3,40 +3,54 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import ts from "typescript";
+
 const ROOT = join(import.meta.dirname, "..");
-const DONE = "(?<![\\w-])(?:Done(?! when| line)|Completado)(?![\\w-])";
-const VERB = "(?<![\\w-])(?:[Ss]ets?|[Ss]etting|[Mm]arks?|[Mm]oves?|[Tt]akes?|shows|[Pp]on|pone|pones|pongas|[Mm]arcar?|marcas|marco)(?![\\w-])";
-const SETS = new RegExp(`${VERB}[^|]{0,90}?${DONE}|"status": ?"done"|→ (?:Status )?${DONE}|(?<![\\w-])Done (?:only )?when (?:the user|you|it)|^\`?[Dd]one\`? (?:only )?when`);
-const A_TASK = /(?<![\w-])(?:tasks?|tareas?|work|trabajo|accepted|merged|evidence)(?![\w-])/i;
-const NOT_A_TASKS_STATUS = /Brain Status (?:set )?to Done|Inbox row to Done|a project (?:such as|set to)|such as a project|(?:→.*){6}/;
+const word = (words: string): string => `(?<![\\w-])(?:${words})(?![\\w-])`;
+const DONE = word("[Dd]one|[Cc]ompleted?|[Ff]inished|[Cc]ompletad[oa]s?|[Hh]ech[oa]s?|[Tt]erminad[oa]s?");
+const VERB = word([
+  "[Ss]ets?|[Ss]etting|[Mm]ark(?:s|ed|ing)?|[Cc]hang(?:e|es|ing)|[Uu]pdat(?:e|es|ing)|[Mm]ov(?:e|es|ing)|[Cc]los(?:e|es|ing)|[Tt]urns?|[Pp]uts?|[Ff]lips?|[Ss]witch(?:es)?|[Tt]icks?|[Cc]hecks?|becomes?",
+  "[Mm]arca[rs]?|[Mm]árca(?:la|lo)|[Pp]on(?:er|es|e|la|lo|ga|gas)?|[Cc]ambia[rs]?|[Cc]ámbia(?:la|lo)|[Aa]ctualiza[rs]?|[Aa]ctualíza(?:la|lo)|[Mm]ueve|[Mm]uéve(?:la|lo)|[Pp]asa[rs]?|[Pp]ása(?:la|lo)|[Dd]ar?|[Dd]eja[rs]?|[Dd]éja(?:la|lo)|[Cc]ierra",
+].join("|"));
+const SETS = new RegExp(`${VERB}[^.;:|]{0,70}?(?:to|as|a|como|en|por|it|task|status|its|them|tarea|becomes|\\*\\*|\`)\\s*["«\`*]*${DONE}|${VERB} ["«\`*]*${DONE}`);
+const CLOSES = new RegExp([
+  `${word("[Cc]omplete|[Cc]lose|[Ff]inish|[Cc]heck off|[Tt]ick off|[Cc]ompleta|[Cc]ierra|[Tt]ermina|[Ff]inaliza")} ${word("the|this|that|its|your|a|la|esta|esa|su|una")} (?:\\w+ )?${word("tasks?|tareas?")}`,
+  `"status": ?"done"`, `→ (?:Status )?${DONE}`, `${word("[Dd]one|[Cc]ompletad[oa]")}[*\`]* (?:only )?${word("when|once|cuando|si")}`,
+].join("|"));
+const A_TASK = new RegExp(word("[Tt]asks?|[Tt]areas?|[Ww]ork|[Tt]rabajo|[Ss]tatus|accepted|merged|evidence"));
+const ANOTHER_ROW = /(?<![\w-])(?:row|meeting|capture|project|projects|fila|reunión|step|map|input|pass|ledger)(?![\w-])/;
+const CAPITAL = /(?<![\w-])(?:Done|Completed|Completad[oa])(?![\w-])/;
+const A_LABEL = /(?<![\w-])Done when(?![\w-])(?! (?:the user|you|it|its))|Brain Status|Estado del cerebro|Inbox row|(?:→.*){6}/;
 const PLACES = ["brain", "templates/brain", "notion/guide-pages.md", "notion/es/guide-pages.md", "notion/brain-assistant.md"];
 
 const ON_THEIR_YES = "the user's yes to that change, asked in the session";
 const THEIR_WORDS = "the user's words, recorded with it";
 const THEIR_OWN = "the user, in Notion";
 const FORBIDS = "nobody: it says not to";
+const NOT_A_TASK = "nobody: it isn't about a task's status";
 const CC_790 = "untrue since CC-779, and CC-790 rewrites it";
 
 const WHO_SAID_SO: Record<string, Array<[sentence: string, who: string]>> = {
   "brain/brain-apply/SKILL.md": [["Status To Do → Done", ON_THEIR_YES], ["Record the answer and set its task Done?", ON_THEIR_YES], ["The brain sets the task Done this once.", ON_THEIR_YES]],
   "brain/brain-apply/references/expectation.md": [["its (a) also sets the task Done", ON_THEIR_YES]],
+  "brain/brain-catch-up/references/unattended.md": [["set Done with \"Empty: nothing to take in\"", NOT_A_TASK]],
   "brain/brain-catch-up/SKILL.md": [["the tasks set to Done or Won't Do since the last look", THEIR_OWN]],
-  "brain/brain-connect-notion/references/apps-es.md": [["Solo yo marco una tarea como Completado: nunca lo hagas.", FORBIDS]],
+  "brain/brain-connect-notion/references/databases.md": [["Nothing is built for a thing done once", NOT_A_TASK]],
   "brain/brain-connect-notion/references/apps.md": [["Only I mark a task Done: never do it.", FORBIDS]],
-  "brain/brain-howto/references/es/guide.md": [["el agente pregunta si anota la respuesta y pone la tarea en Completado", ON_THEIR_YES], ["cuando la pones en Completado o Descartada", THEIR_OWN], ["Cuando pones una tarea en Completado o Descartada", THEIR_OWN], ["el cerebro no pone ninguno", FORBIDS]],
-  "brain/brain-howto/references/guide.md": [["the agent asks whether to record the answer and set the task Done", ON_THEIR_YES], ["when you set it Done or Won't Do", THEIR_OWN], ["When you set a task to Done or Won't Do", THEIR_OWN], ["the brain sets none of them", FORBIDS], ["then Done when you accept it, or when its PR is merged", CC_790], ["only you mark it Done", FORBIDS]],
+  "brain/brain-howto/references/es/guide.md": [["c) poner el Estado en Completado", ON_THEIR_YES], ["está completado cuando se fusiona", CC_790], ["solo tú la marcas como completada", FORBIDS], ["el agente pregunta si anota la respuesta y pone la tarea en Completado", ON_THEIR_YES], ["cuando la pones en Completado o Descartada", THEIR_OWN], ["Cuando pones una tarea en Completado o Descartada", THEIR_OWN]],
+  "brain/brain-howto/references/guide.md": [["b) mark it Done", ON_THEIR_YES], ["c) set Status to Done", ON_THEIR_YES], ["a project set to Done or Cancelled is closed", THEIR_OWN], ["done when it is merged and its criteria are met", CC_790], ["the agent asks whether to record the answer and set the task Done", ON_THEIR_YES], ["when you set it Done or Won't Do", THEIR_OWN], ["When you set a task to Done or Won't Do", THEIR_OWN], ["then Done when you accept it, or when its PR is merged", CC_790], ["only you mark it Done", FORBIDS]],
   "brain/brain-ingest/references/extraction.md": [["A tracked question also asks to set its task Done", ON_THEIR_YES], ["is set Done only on that yes", ON_THEIR_YES]],
+  "brain/brain-ingest/references/sources.md": [["the parent is still ingested and still becomes Done", NOT_A_TASK]],
   "brain/brain-ingest/references/track.md": [["Record the answer and set its task Done?", ON_THEIR_YES], ["The brain sets the task Done once, on that yes.", ON_THEIR_YES]],
   "brain/brain-sync/SKILL.md": [["an approved `notion_change`, such as setting a tracked question's task Done", ON_THEIR_YES]],
-  "brain/brain-weekly-review/SKILL.md": [["Set its new date, Done or Won't Do on the task in Notion.", THEIR_OWN]],
-  "brain/brain-workflow/SKILL.md": [["only the user's, whatever the work", THEIR_WORDS]],
+  "brain/brain-workflow/SKILL.md": [["Done only when the user says so", THEIR_WORDS], ["Done only when the user accepts the result", THEIR_WORDS], ["only the user's, whatever the work", THEIR_WORDS]],
   "brain/brain-workflow/references/factory.md": [["when the user accepts it as done", THEIR_WORDS]],
   "brain/brain-workflow/references/task-sections.md": [["the file's status: a Notion task of the same work stays in `review` until the user's words", "the agent, in the folder's own file and never in Notion"]],
   "brain/ultimate-assistant/SKILL.md": [["only they mark it Done", FORBIDS]],
   "brain/ultimate-assistant/references/ramble.md": [["\"Send the revised quote\" (task) → Status Done", ON_THEIR_YES]],
-  "brain/ultimate-assistant/references/tasks-for-the-brain.md": [["On those words, and only on them", THEIR_WORDS]],
-  "notion/es/guide-pages.md": [["Nunca pongas tu propio trabajo en Completado", FORBIDS], ["marcar su propio trabajo como Completado", FORBIDS]],
-  "notion/guide-pages.md": [["Never set your own work to Done", FORBIDS], ["mark its own work Done", FORBIDS]],
+  "brain/ultimate-assistant/references/tasks-for-the-brain.md": [["Only the user marks it Done", FORBIDS], ["or say so here (\"that's good, mark it done\")", THEIR_WORDS], ["On those words, and only on them", THEIR_WORDS]],
+  "notion/es/guide-pages.md": [["Deja una tarea terminada en Por revisar", FORBIDS], ["Nunca pongas tu propio trabajo en Completado", FORBIDS], ["marcar su propio trabajo como Completado", FORBIDS]],
+  "notion/guide-pages.md": [["Never set your own work to Done", FORBIDS]],
 };
 
 async function markdown(place: string): Promise<string[]> {
@@ -45,7 +59,10 @@ async function markdown(place: string): Promise<string[]> {
 }
 
 function setsATaskDone(text: string): string[] {
-  return text.split(/(?<=[.!?])\s+|\r?\n/).map((sentence) => sentence.trim()).filter((sentence) => SETS.test(sentence) && A_TASK.test(sentence) && !NOT_A_TASKS_STATUS.test(sentence));
+  return text.split(/(?<=[.!?])\s+|\r?\n/).map((sentence) => sentence.trim()).filter((sentence) => {
+    if (A_LABEL.test(sentence) || !(SETS.test(sentence) || CLOSES.test(sentence))) return false;
+    return A_TASK.test(sentence) || (CAPITAL.test(sentence) && !ANOTHER_ROW.test(sentence));
+  });
 }
 
 test("each sentence of a skill or a guide that sets a task Done is here with who said so, and a new one is asked about (CC-779, connected-workflows.md §14.1)", async () => {
@@ -61,25 +78,54 @@ test("each sentence of a skill or a guide that sets a task Done is here with who
   assert.deepEqual(Object.entries(WHO_SAID_SO).flatMap(([file, parts]) => parts.map(([part]) => `${file}: ${part}`)).filter((part) => !found.has(part)), [], "a line here that no file has now");
 });
 
-test("the sentences the skills had before CC-779 are seen", () => {
-  for (const before of [
-    "Otherwise set Done (the mapped done status) on the task, read it back.",
-    "Set the task's Status to Done through the MCP.",
-    "Done only when the user accepts it, or its PR is merged and every point is met.",
-    "`item put` with `\"status\": \"done\"` once the PR is merged.",
-    "Cuando termines, pon la tarea en Completado.",
-  ]) assert.equal(setsATaskDone(before).length, 1, before);
+test("a sentence that tells an agent to close a task is seen, however it is said, in both languages", () => {
+  for (const said of [
+    "Then close the task as Done.", "Change the task's Status to Done.", "Complete the task once the checks pass.", "Tick the task off as finished: it becomes Done.",
+    "Set it to Done.", "Then update the task to Done.", "Move the task to Completed.", "Marca la tarea como hecha.",
+    "Luego cierra la tarea como Completada.", "Cambia el Estado de la tarea a Completado.", "Completa la tarea cuando pasen las comprobaciones.", "Da la tarea por terminada: pasa a Completado.",
+    "Ponla en Completado.", "Luego actualiza la tarea a Completado.", "Mueve la tarea a Completado.", "Mark the task as done.",
+    "Otherwise set Done (the mapped done status) on the task, read it back.", "Set the task's Status to Done through the MCP.", "Done only when the user accepts it, or its PR is merged and every point is met.",
+    "`item put` with `\"status\": \"done\"` once the PR is merged.", "Cuando termines, pon la tarea en Completado.",
+  ]) assert.equal(setsATaskDone(said).length, 1, said);
 });
 
-const SETS_AN_ITEM = /setStatus\(|(?:item!?|i)\.status = |\.accepted = |\baccepted: (?!null)/;
-const ITEM_WRITES: Record<string, number> = { "src/commands/workflow.ts": 3, "src/lib/workflow-adopt.ts": 1, "src/lib/workflow-model.ts": 10 };
+const THE_ONE_WRITER = 'src/lib/workflow-model.ts: status: "done"';
+const OTHER_STATUSES: Record<string, string> = {
+  'src/lib/apply.ts: p.status = decision.action === "approve" ? "approved" : "edited"': "a proposal's",
+  "src/lib/apply.ts: p.status = status": "a proposal's",
+  'src/lib/apply.ts: p.status = decision.action === "approve" ? "approved" : decision.action === "reject" ? "rejected" : "edited"': "a proposal's",
+  'src/lib/apply.ts: p.status = stale === null ? "applied" : "closed"': "a proposal's",
+  "src/lib/notion-change.ts: document.attributes.status = result": "a proposal's",
+  "src/lib/notion-read.ts: this.status = status": "an answer's",
+  "src/lib/workflow-model.ts: base.status = task.status": "what Notion said, kept beside the item",
+  "src/lib/workflow-model.ts: item!.notion.status = entry.value": "what Notion said, kept beside the item",
+  "src/lib/workflow-model.ts: status": "setStatus, whose type refuses done",
+};
 
-test("the program sets a task's item in the places the spec's table names, and no other file does", async () => {
-  const counts: Record<string, number> = {};
-  for (const folder of ["src/commands", "src/lib"]) for (const name of await readdir(join(ROOT, folder))) {
-    if (!/^(?:workflow|factor|task|closed|overview)/.test(name)) continue;
-    const writes = (await readFile(join(ROOT, folder, name), "utf8")).split("\n").filter((line) => SETS_AN_ITEM.test(line));
-    if (writes.length > 0) counts[`${folder}/${name}`] = writes.length;
+function statusWrites(file: string, text: string): string[] {
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const aStatus = (node: ts.Node): boolean => (ts.isPropertyAccessExpression(node) && node.name.text === "status") || (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression) && node.argumentExpression.text === "status");
+  const isDone = (value: ts.Node): boolean => /["'`]done["'`]/i.test(value.getText());
+  const found: string[] = [];
+  const walk = (node: ts.Node): void => {
+    const assigned = ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && aStatus(node.left) && (isDone(node.right) || !ts.isStringLiteralLike(node.right));
+    const property = ts.isPropertyAssignment(node) && (ts.isIdentifier(node.name) || ts.isStringLiteralLike(node.name)) && node.name.text === "status" && isDone(node.initializer);
+    const merged = ts.isShorthandPropertyAssignment(node) && node.name.text === "status" && ts.isCallExpression(node.parent.parent) && node.parent.parent.expression.getText() === "Object.assign";
+    if (assigned || property || merged) found.push(`${file}: ${node.getText().replace(/\s+/g, " ")}`);
+    ts.forEachChild(node, walk);
+  };
+  walk(source);
+  return found;
+}
+
+test("one function of the program writes a task's done, and any other write is caught (connected-workflows.md §5.2)", async () => {
+  const found: string[] = [];
+  for (const folder of ["src/commands", "src/lib", "src/mcp"]) for (const name of await readdir(join(ROOT, folder))) {
+    if (name.endsWith(".ts")) found.push(...statusWrites(`${folder}/${name}`, await readFile(join(ROOT, folder, name), "utf8")));
   }
-  assert.deepEqual(counts, ITEM_WRITES, "connected-workflows.md §8.6 says who sets each status: add the new place there first");
+  assert.deepEqual(found.filter((write) => write === THE_ONE_WRITER), [THE_ONE_WRITER]);
+  assert.deepEqual([...new Set(found)].filter((write) => write !== THE_ONE_WRITER).sort(), Object.keys(OTHER_STATUSES).sort(), "a task's done is written by markDone alone");
+  const model = await readFile(join(ROOT, "src/lib/workflow-model.ts"), "utf8");
+  assert.match(model, /export function markDone\([^)]*accepted: \{ at: string; statement: string \}\): void \{\n  Object\.assign\(item, \{ status: "done", accepted,/, "and never without the words");
+  for (const planted of ['item["status"] = "done";', "item.status = 'done';", "item.status = meaning;", 'Object.assign(item, { status: "done" });', 'const next = { ...item, "status": ok ? "done" : "review" };', "Object.assign(item, { status });"]) assert.equal(statusWrites("src/lib/sync.ts", planted).length, 1, planted);
 });

@@ -96,10 +96,12 @@ export function progress(item: Json, now: Date, text: string): void {
   item.progress.push({ at: ts(now), text });
 }
 
-export function setStatus(item: Json, status: Meaning): void {
-  item.status = status;
-  if (status !== "done") item.accepted = null;
-  if (status === "done" || status === "dropped") item.claim = null;
+export function setStatus(item: Json, status: Exclude<Meaning, "done">): void {
+  Object.assign(item, { status, accepted: null, ...(status === "dropped" ? { claim: null } : {}) });
+}
+
+export function markDone(item: Json, accepted: { at: string; statement: string }): void {
+  Object.assign(item, { status: "done", accepted, claim: null });
 }
 
 export function openOps(records: Records, target: string, kind?: string): Json[] {
@@ -308,6 +310,15 @@ export function openTasks({ workflow, items }: Pick<Records, "workflow" | "items
   return [...open.filter((task) => task.meaning === "in_progress"), ...open.filter((task) => task.meaning === "todo")];
 }
 
+const doneInNotion = (config: Record<string, unknown>): string => findingsTexts().record.done_in_notion(taskOption(spaceLanguage(config), "Status", "Done"));
+
+function leaveToTheOther(records: Records, item: Json, other: string, now: Date): void {
+  for (const op of openOps(records, item.id)) records.deleteOp(op.id);
+  if (item.status !== "done") setStatus(item, "dropped");
+  Object.assign(item, { claim: null, notion: null, publication: { state: "local", at: ts(now), error: null } });
+  progress(item, now, findingsTexts().record.taken_elsewhere(other));
+}
+
 export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<string, Note>, now: Date, start: boolean, config: Record<string, unknown>, own?: { archived: boolean }): { routine: Routine[]; busy: string[]; ops: string[]; unknown: UnknownOption[] } {
   const workflow = records.workflow;
   const asked = findingsTexts().question;
@@ -368,9 +379,16 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
   const raise = (entry: Json) => { if (!raised.has(entry.id)) raised.set(entry.id, entry); };
   const held = (target: string) => [...raised.values()].some((entry) => entry.target === target);
   const wiIds = new Set(records.items.keys());
+  const fromAdoption = new Set(((records.adoption?.map as Json[] | undefined) ?? []).map((entry) => entry.item));
 
   for (const item of records.items.values()) {
     const task = item.notion !== null ? taskOf(item) : undefined;
+    if (ownsItsTasks(workflow) && !fromAdoption.has(item.id) && /^wi-/.test(task?.brain_id ?? "") && task!.brain_id !== item.id) {
+      if (openOps(records, item.id).some((op) => op.state === "in_flight")) continue;
+      leaveToTheOther(records, item, task!.brain_id, now);
+      routine.push({ kind: "taken_elsewhere", target: item.id, from: item.id, to: task!.brain_id });
+      continue;
+    }
     if (item.status === "done" && item.accepted === null && foldOption(item.notion?.status) !== foldOption(workflow.status_map.done)) {
       setStatus(item, "review");
       routine.push({ kind: "back_to_review", target: item.id, from: "done", to: "review" });
@@ -404,8 +422,8 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
       else {
         if (meaning !== item.status) {
           routine.push({ kind: "status_adopted", target: item.id, from: item.status, to: meaning });
-          setStatus(item, meaning);
-          if (meaning === "done" && item.accepted === null) item.accepted = { at: task.edited, statement: findingsTexts().record.done_in_notion(taskOption(spaceLanguage(config), "Status", "Done")) };
+          if (meaning === "done") markDone(item, { at: task.edited, statement: doneInNotion(config) });
+          else setStatus(item, meaning);
         }
         base.status = task.status; base.read_at = snapshot.read_at;
       }
@@ -516,8 +534,9 @@ export function resolve(records: Records, answers: Json[], config: Record<string
       default:
         if (entry.kind === "STATUS_UNMAPPED") {
           workflow.status_read = { ...workflow.status_read, [entry.value]: answer.choice };
-          if (item!.status !== answer.choice) setStatus(item!, answer.choice as Meaning);
-          if (answer.choice === "done" && item!.accepted === null) item!.accepted = { at: ts(now), statement: findingsTexts().record.done_in_notion(taskOption(spaceLanguage(config), "Status", "Done")) };
+          const meaning = answer.choice as Meaning;
+          if (meaning !== "done") { if (item!.status !== meaning) setStatus(item!, meaning); }
+          else if (item!.status !== "done" || item!.accepted === null) markDone(item!, { at: ts(now), statement: doneInNotion(config) });
           item!.notion.status = entry.value;
         }
     }
