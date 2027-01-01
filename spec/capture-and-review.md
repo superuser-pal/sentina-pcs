@@ -1149,7 +1149,7 @@ After "it helps", the agent asks for the table's link and **looks at the table's
 Then it asks one question, which names the table, **each field it will read**, the Area, and that nothing is written to the table and no row is kept. The question also says, only when it is so:
 - **a named field is a formula:** its value is worked out from other fields, which may be in another table;
 - **a named field is a relation or a rollup:** it gives a number or a date from another table, never its texts (§14.11.5);
-- **the table is on a page of the brain's space,** which `brain notion save` copies (cli/notion-save.md §5.61.1): one sentence, that a saved copy of your Notion holds this table whole, the fields you didn't name too. It is said there and never again.  The row's name is one of the fields and is always named. The yes covers that list and nothing else: another field needs another yes.
+- **the table is on a page of the brain's space, or inside one of your tasks,** which `brain notion save` copies (cli/notion-save.md §5.61.1): one sentence, that a saved copy of your Notion holds this table whole, the fields you didn't name too. It is said there and never again.  The row's name is one of the fields and is always named. The yes covers that list and nothing else: another field needs another yes.
 
 Then, in this order: `database add` (state `known`, `write: no`), `database connect --mode reference`, `switch on`, and the first live answer. Stopped after any of them, the table isn't read: only the last one opens it. A field that isn't there under that name stops `look` and `connect`, which list the table's field names. No row is read to find that out.
 
@@ -1164,7 +1164,7 @@ Then, in this order: `database add` (state `known`, `write: no`), `database conn
 | That computer has | The live read there |
 |---|---|
 | the token, in use | the program's, as above |
-| no token in use, the local connection | when the brain has a token's name (`notion_token.name`), your yes was for the program. So the agent says once in that chat that here it reads itself and that its connection could open more, and waits for a yes. With no token's name, your yes was for this way already |
+| no token in use, the local connection | when the brain has a token's name (`notion_token.name`), your yes was for the program. So the agent says once in that chat that here it reads itself and that its connection could open more, and waits for a yes. With no token's name, your yes was for this way: taking the token away turned off each table that was on (cli/notion-token.md §5.57.3), so one still on got its yes since |
 | no token in use, only the hosted connection or none | none. The agent says that this computer can't read it live, and offers the token here or pasted rows |
 
 With the token too, the agent may have a Notion connection of its own that can open more. The rule for it is the same: the table is read with `brain database read`, and with nothing else. **Another connected app** (Claude or ChatGPT with Notion) has all your Notion permissions, and these fields don't limit it (0196 §3).

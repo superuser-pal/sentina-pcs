@@ -84,7 +84,7 @@ function takeOne(workspace: Workspace, item: PlannedCorrection): Taken | null {
   const known = item.proposal ?? idOfEdit(item);
   if (appliedFromNotion(workspace.get(known))) return { result: "already", proposal: known };
   const target = workspace.get(item.target);
-  if (target === undefined || !isDeepStrictEqual(brainFieldValue(target, item.field), item.before)) return null;
+  if (target === undefined || heldOnlyByTheNote(item) || !isDeepStrictEqual(brainFieldValue(target, item.field), item.before)) return null;
   const start = workspace.checkpoint();
   const context = contextFor(workspace.notes, requireSuppressions(workspace.root));
   const day = item.observed_at.slice(0, 10);
@@ -247,6 +247,25 @@ function chosenOf(workspace: Workspace, entry: TakenEntry, only: readonly string
   if (unknown !== undefined) throw new BrainError("USAGE", notionEditsTexts().no_letter(entry.n, unknown));
   return { all, chosen: all.filter(({ letter }) => only === null || only.includes(letter)) };
 }
+
+export function withholdExcluded(workspace: Workspace, plan: Pick<SyncPlan, "corrections" | "conflicts">): void {
+  const context = contextFor(workspace.notes, requireSuppressions(workspace.root));
+  const repeats = (id: unknown, field: string, value: unknown): boolean => { const note = workspace.get(String(id)); return note !== undefined && mayRepeatExcluded(note, field, value, context); };
+  plan.corrections = plan.corrections.map((item) => {
+    if (item.before === undefined || !repeats(item.target, item.field, item.before)) return item;
+    const { before: _before, ...rest } = item;
+    return { ...rest, before_withheld: true };
+  });
+  plan.conflicts = plan.conflicts.map((item) => {
+    const key = typeof item.property === "string" && item.property.startsWith(`${KEY_FACTS}/`) ? item.property.slice(KEY_FACTS.length + 1) : undefined;
+    if (key === undefined || item.brain_value === undefined || !repeats(item.brain_id, `facts.${key}`, item.brain_value)) return item;
+    const { brain_value: _value, ...rest } = item;
+    return { ...rest, brain_value_withheld: true };
+  });
+}
+
+export const heldOnlyByTheNote = ({ before, before_withheld }: PlannedCorrection): boolean => before_withheld === true && before === undefined;
+export const withTheNotesValue = (workspace: Workspace, item: PlannedCorrection): PlannedCorrection => ({ ...item, before: brainFieldValue(workspace.get(item.target)!, item.field) });
 
 function mayRepeatExcluded(note: Note, field: string, was: unknown, context: Context): boolean {
   if (field === "lifecycle" || context.suppressions.length === 0) return false;

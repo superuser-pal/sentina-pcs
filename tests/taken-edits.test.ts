@@ -8,8 +8,11 @@ import { promisify } from "node:util";
 import { runCli } from "../src/cli.ts";
 import { parseFrontmatter, serializeFrontmatter } from "../src/lib/frontmatter.ts";
 import { exclusionsMark } from "../src/lib/unfinished-take.ts";
+import { openBrain } from "../src/lib/brain.ts";
+import { withholdExcluded } from "../src/lib/taken-edits.ts";
+import { Workspace } from "../src/lib/workspace.ts";
 import { World, removeTemplate } from "./edits-world.ts";
-import { firstListWorld, person } from "./first-list-world.ts";
+import { cutAfter, firstListWorld, person } from "./first-list-world.ts";
 import { GITHUB_ADDRESS } from "./github-copy.ts";
 import { race } from "./race.ts";
 
@@ -780,6 +783,134 @@ for (const [language, hidden, line] of [
   assert.equal(same.json.data.n, 1);
   await assert.rejects(readFile(path));
   assert.ok((await w.ok(["sync", "undo", "1", "--check"])).text.includes(hidden));
+});
+
+async function withheldBench(context: TestContext, { excludedFirst = true } = {}) {
+  const b = await bench(context);
+  const { w, edit, session, attributes } = b;
+  await edit(PROJECT_PATH, (a) => { a.sources = [...(a.sources ?? []), `notion:${EXCLUDED}`]; });
+  await edit(MARIA_PATH, (a) => { a.sources = [...(a.sources ?? []), `notion:${EXCLUDED}`]; });
+  await session();
+  const [project, maria] = [await attributes(PROJECT_PATH), await attributes(MARIA_PATH)];
+  if (excludedFirst) {
+    await exclude(w.dir);
+    w.types(PROJECT, "Summary", "Asked before.");
+    await session();
+    await w.publish("program", { page: MARIA, name: "Summary", field: "summary", kind: "text" }, null);
+    assert.ok(!String(w.valueOf(MARIA, "Summary")).includes(maria.summary), "what was excluded has left Notion");
+  }
+  const edits = async (): Promise<Json[]> => {
+    const all = await Promise.all((await readdir(join(w.dir, "_proposals"))).filter((name) => name.endsWith(".md")).map((name) => attributes(`_proposals/${name}`)));
+    return all.filter(({ kind, source }) => kind === "notion_correction" && [PROJECT, MARIA].includes(String(source).replace("notion:", ""))).map(({ status, target, field, before, after }) => ({ status, target, field, before, after })).sort((x, y) => `${x.target} ${x.field}`.localeCompare(`${y.target} ${y.field}`));
+  };
+  const planned = async (): Promise<Json> => { w.minute += 5; await w.pull(false, true, false); return JSON.parse(await readFile(w.planFile(), "utf8")); };
+  w.types(PROJECT, BUDGET!, "95000 EUR");
+  w.types(MARIA, "Summary", "Typed.");
+  w.types(PROJECT, "Summary", "Asked again.");
+  const wanted: Json[] = [
+    { status: "applied", target: maria.id, field: "summary", before: maria.summary, after: "Typed." },
+    { status: "applied", target: project.id, field: "facts.budget", before: "80000 EUR", after: "95000 EUR" },
+    { status: excludedFirst ? "pending" : "applied", target: project.id, field: "summary", before: project.summary, after: "Asked again." },
+  ];
+  return { ...b, edits, planned, wanted, shape: ({ corrections }: Json): unknown[] => corrections.map((item: Json) => [item.field, item.before_withheld ?? false, Object.hasOwn(item, "before"), item.takes ?? false]), old: (said: string): boolean => ["80000 EUR", maria.summary, project.summary].some((value) => said.includes(value)) };
+}
+
+test("sync plan withholds an old value that may repeat something excluded, says so, and the proposal keeps it (#951 item 52)", async (context) => {
+  const { w, planned, edits, wanted, shape, old } = await withheldBench(context);
+  const plan = await planned();
+  assert.deepEqual(shape(plan), [["facts.budget", true, false, true], ["summary", true, false, false], ["summary", true, false, true]]);
+  assert.equal(old(JSON.stringify(plan.corrections)), false);
+  for (const flags of [["--dry-run"], []]) {
+    const run = await w.run(["sync", "apply", "--input", w.planFile(), "--take-edits", ...flags]);
+    assert.equal(run.code, 0, run.stdout);
+    assert.equal(old(run.stdout), false, run.stdout);
+    assert.deepEqual(run.json.data.corrections.map(({ field, result }: Json) => [field, result]), [["facts.budget", "taken"], ["summary", "updated"], ["summary", "taken"]]);
+  }
+  assert.deepEqual(await edits(), wanted);
+});
+
+test("a conflict withholds the brain's value of a fact that may repeat something excluded, and a Lifecycle's stays (#951 item 52)", async (context) => {
+  const { w } = await withheldBench(context);
+  const workspace = await Workspace.open(await openBrain({ brainFlag: w.dir, env: {} }));
+  const brain_id = workspace.notes.find(({ path }) => path === PROJECT_PATH)!.id;
+  const fact = { code: "AMBIGUOUS_PERSON", property: "Key Facts/budget", brain_id, notion_value: "Robin" };
+  const lifecycle = { code: "BOTH_CHANGED", property: "Lifecycle", brain_id, brain_value: "draft" };
+  const plan = { corrections: [], conflicts: [{ ...fact, brain_value: "80000 EUR" }, lifecycle] };
+  withholdExcluded(workspace, plan);
+  assert.deepEqual(plan.conflicts, [{ ...fact, brain_value_withheld: true }, lifecycle]);
+});
+
+test("an exclusion between the plan and its apply: the plan that holds the value is applied, and no reply says it (#951 item 52)", async (context) => {
+  const { w, planned, edits, wanted, shape, old } = await withheldBench(context, { excludedFirst: false });
+  assert.deepEqual(shape(await planned()), [["facts.budget", false, true, true], ["summary", false, true, true], ["summary", false, true, true]], "nothing is withheld when nothing was excluded");
+  await exclude(w.dir);
+  const run = await w.run(["sync", "apply", "--input", w.planFile(), "--take-edits"]);
+  assert.equal(run.code, 0, run.stdout);
+  assert.equal(old(run.stdout), false, run.stdout);
+  assert.deepEqual(await edits(), wanted);
+});
+
+test("with a value withheld, a run cut at any write and run again writes each edit once, with its value (#951 item 52)", async (context) => {
+  const { w, planned, edits, wanted } = await withheldBench(context);
+  assert.equal((await planned()).corrections.every((item: Json) => item.before_withheld === true), true);
+  const [start, minute, plan] = [join(w.folder, "withheld"), w.minute, w.planFile()];
+  await cp(w.dir, start, { recursive: true });
+  for (const flags of [["--take-edits"], []]) {
+    const command = ["sync", "apply", "--input", plan, ...flags];
+    const all: Json[] = flags.length > 0 ? wanted : wanted.map((one) => ({ ...one, status: "pending" }));
+    const seen = { cuts: 0, left_for_the_next_pull: 0 };
+    for (let writes = 1; ; writes += flags.length > 0 ? 1 : 3) {
+      await rm(w.dir, { recursive: true, force: true, maxRetries: 5 });
+      await cp(start, w.dir, { recursive: true });
+      w.minute = minute;
+      if (!cutAfter([...command, "--brain", w.dir, "--now", w.now(), "--json"], writes, "every-file").cut) break;
+      seen.cuts += 1;
+      const again = await w.run(command);
+      assert.ok(again.code === 0 || again.json.error.code === "PLAN_APPLIED", `cut after ${writes} writes: ${again.stdout}`);
+      const skipped = ((again.json.data?.corrections ?? []) as Json[]).filter(({ reason }) => reason === "BASELINE_CHANGED").map(({ target, field }) => `${target} ${field}`);
+      assert.deepEqual(await edits(), all.flatMap((one) => !skipped.includes(`${one.target} ${one.field}`) ? [one] : one.after === "Asked again." ? [{ ...one, after: "Asked before." }] : []), `cut after ${writes} writes`);
+      if (skipped.length === 0) continue;
+      await planned();
+      await w.ok(["sync", "apply", "--input", w.planFile()]);
+      assert.deepEqual(await edits(), all, `cut after ${writes} writes, and the next pull`);
+      seen.left_for_the_next_pull += 1;
+    }
+    assert.ok(seen.cuts > 4, JSON.stringify(seen));
+  }
+});
+
+test("with a value withheld, a note changed since the plan stops it, also one whose row wasn't read, and a run that goes on never takes the changed value (#951 item 52)", async (context) => {
+  const { w, planned, edits, edit } = await withheldBench(context);
+  await planned();
+  const command = (): string[] => ["sync", "apply", "--input", w.planFile()];
+  const stale = async (): Promise<unknown[]> => { const { json } = await w.run(command()); return [json.error?.code, json.error?.details?.reason]; };
+  const start = join(w.folder, "withheld");
+  await cp(w.dir, start, { recursive: true });
+  assert.ok(cutAfter([...command(), "--brain", w.dir, "--now", w.now(), "--json"], 1, "every-file").cut);
+  assert.deepEqual((await edits()).map(({ after }) => after), ["Asked before."], "cut before its first question");
+  const changed = (value: string): Promise<void> => edit(PROJECT_PATH, (a) => { a.facts.budget = value; a.timeline = a.timeline.map((entry: Json) => entry.field === "budget" && entry.assessment === "accepted" ? { ...entry, value } : entry); });
+  await changed("81000 EUR");
+  const { corrections } = await w.ok(command());
+  assert.deepEqual(corrections.map(({ field, result, reason }: Json) => [field, result, reason]), [["facts.budget", "skipped", "BASELINE_CHANGED"], ["summary", "skipped", "BASELINE_CHANGED"], ["summary", "written", undefined]]);
+  assert.deepEqual((await edits()).map(({ after }) => after), ["Typed.", "Asked before."]);
+
+  await rm(w.dir, { recursive: true, force: true, maxRetries: 5 });
+  await cp(start, w.dir, { recursive: true });
+  await changed("81000 EUR");
+  assert.deepEqual(await stale(), ["PLAN_STALE", "BASELINE_CHANGED"]);
+  assert.deepEqual((await edits()).map(({ after }) => after), ["Asked before."]);
+  await planned();
+  await w.ok(command());
+  await changed("82000 EUR");
+  w.pages.get(PROJECT)!.edited = "2020-01-01T00:00:00Z";
+  const plan = await planned();
+  const follows = plan.corrections.find((item: Json) => item.field === "facts.budget");
+  assert.deepEqual([follows?.before_withheld, plan.binding.compared.includes(follows?.target)], [true, false], "the waiting question follows the brain, and its row wasn't read");
+  await changed("83000 EUR");
+  assert.deepEqual(await stale(), ["PLAN_STALE", "BASELINE_CHANGED"]);
+  await planned();
+  await w.ok(command());
+  assert.equal((await edits()).find(({ field }) => field === "facts.budget")!.before, "83000 EUR");
 });
 
 test("a text from before an exclusion is made again too when other work came between, and nothing is said while the exclusions can't be read (cli §5.14.24)", async (context) => {

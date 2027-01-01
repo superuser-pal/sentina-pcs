@@ -3,7 +3,8 @@ import { syncBuiltinESMExports } from "node:module";
 
 const last = Number(process.env.KILL_AFTER_WRITES);
 let writes = 0;
-const inTheBrain = (path) => /[\\/](?:areas|goals|projects|knowledge|log|_assistant|_tasks|_workflows)[\\/]|brain\.json$|index\.md$/.test(String(path));
+const everyFile = process.env.KILL_COUNTS === "every-file" ? /[\\/](?:_proposals|_runs)[\\/]/ : null;
+const inTheBrain = (path) => everyFile?.test(String(path)) === true || /[\\/](?:areas|goals|projects|knowledge|log|_assistant|_tasks|_workflows)[\\/]|brain\.json$|index\.md$/.test(String(path));
 for (const [name, at] of [["rename", 1], ["link", 1], ["unlink", 0], ["rm", 0], ["appendFile", 0]]) {
   const real = fs[name];
   fs[name] = async (...args) => {

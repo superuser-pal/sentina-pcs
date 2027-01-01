@@ -77,6 +77,11 @@ export async function notionCall(root: string, access: Extract<NotionAccess, { p
   return answer;
 }
 
+export function tasksDatabase(config: Record<string, unknown>): string | null {
+  const tasks = isRecord(config.notion) && isRecord(config.notion.tasks) ? config.notion.tasks.database : undefined;
+  return typeof tasks === "string" && tasks.trim() !== "" ? tasks : null;
+}
+
 export function databaseIds(config: Record<string, unknown>): Array<{ key: string; id: string }> {
   const notion = isRecord(config.notion) ? config.notion : {};
   const databases = isRecord(notion.databases) ? notion.databases : {};

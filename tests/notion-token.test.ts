@@ -442,6 +442,35 @@ test("removing the token leaves today's path working: the program calls nothing 
   assert.equal(JSON.parse(await brainJson(w)).notion.token, "notion-token", "a refused delete changes nothing");
 });
 
+test("removing the token turns off each table read when asked, until a new yes, and says which (#951 item 34)", async (context) => {
+  for (const [language, said] of [
+    ["en", "Tables I no longer read when you ask: Clients, Loans. Your yes was for the brain's own program. To have one read another way, ask me about it, and I ask you first."],
+    ["es", "Tablas que ya no leo cuando me preguntas: Clients, Loans. Tu sí era para el propio programa del cerebro. Para que lea una de otra forma, pregúntame por ella y antes te pido permiso."],
+  ] as const) {
+    const w = await world(context);
+    const memory = memoryStore(GOOD);
+    const config = JSON.parse(await brainJson(w));
+    const table = (name: string, state: string, more = {}) => ({ name, title: name[0]!.toUpperCase() + name.slice(1), app: "notion", id: `c${name.length}000000-0000-4000-8000-0000000000${name.length}0`, area: "area-2m7c4h8n", purpose: "Calls", write: "no", state, map: { title: { name: "Client", id: "title" } }, ...more });
+    config.databases = [table("clients", "reference"), table("loans", "reference"), table("leads", "source", { map: { title: { name: "Client", id: "title" }, tag: { name: "Brain", id: "tag" } } }), table("closed", "reference")];
+    config.settings = { ...config.settings, language, switches: { "database:clients": "on", "database:loans": "on", "database:leads": "on", "database:closed": "off" } };
+    await writeFile(join(w.dir, "brain.json"), `${JSON.stringify(config, null, 2)}\n`);
+    const first = await set(w, memory.store);
+    assert.equal(first.code, 0, first.text);
+    const replaced = await set(w, memory.store);
+    assert.equal(replaced.code, 0);
+    assert.equal(JSON.parse(await brainJson(w)).settings.switches["database:clients"], "on", "a token put in place of another changes no table");
+    const removed = await cli(w, ["notion", "token", "remove"], { store: memory.store });
+    assert.deepEqual(removed.json.data, { name: "notion-token", removed: true, tables_off: ["clients", "loans"], says: said });
+    const after = JSON.parse(await brainJson(w));
+    assert.deepEqual(after.settings.switches, { "database:clients": "off", "database:loans": "off", "database:leads": "on", "database:closed": "off" });
+    assert.deepEqual(after.databases, config.databases);
+    assert.equal((await cli(w, ["switch", "check", "database:clients"], { store: memory.store })).json.error.code, "SWITCH_OFF");
+    await cli(w, ["switch", "on", "database:clients"], { store: memory.store });
+    assert.deepEqual((await cli(w, ["notion", "token", "remove"], { store: memory.store })).json.data, { name: "notion-token", removed: false }, "with no token in the brain, the yes was for the agent's own connection, and stays");
+    assert.equal(JSON.parse(await brainJson(w)).settings.switches["database:clients"], "on");
+  }
+});
+
 test("a token Notion refuses in a run stops it before any write, gives one keyed problem, and later runs take today's path", async (context) => {
   const w = await world(context);
   const memory = memoryStore(GOOD);

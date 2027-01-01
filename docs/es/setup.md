@@ -242,7 +242,7 @@ El comando comprueba el token con Notion antes de guardarlo, así que uno equivo
 **Más adelante.**
 - **Un token que dejó de funcionar:** tu agente dice «Notion ya no acepta el token del cerebro». Hasta que lo arregles, el cerebro lee y escribe en Notion a través de tu agente y lo dice, y el token rechazado no se vuelve a enviar. En Notion, crea un secreto nuevo para tu integración, y después ejecuta otra vez `brain notion token set` en la carpeta de tu cerebro y pégalo.
 - **Otro equipo:** «Tu token de Notion no está guardado en tu equipo» significa que el cerebro espera uno ahí. Ejecuta `brain notion token set` en ese equipo, en la carpeta de tu cerebro. Hasta entonces, ahí lo hace tu agente.
-- **Para quitarlo:** `brain notion token remove`, en la carpeta de tu cerebro. A partir de ahí tu agente vuelve a leer y escribir en Notion para el cerebro, en todos los equipos. Para detener también la integración, quítala de la página principal de tu cerebro en Notion.
+- **Para quitarlo:** `brain notion token remove`, en la carpeta de tu cerebro. A partir de ahí tu agente vuelve a leer y escribir en Notion para el cerebro, en todos los equipos. Una tabla tuya que el cerebro leía cuando preguntabas queda desactivada: pregunta por ella y tu agente te pedirá permiso otra vez antes de leerla. Para detener también la integración, quítala de la página principal de tu cerebro en Notion.
 
 ## Cuando algo sale mal
 

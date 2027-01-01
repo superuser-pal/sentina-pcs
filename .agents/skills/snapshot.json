@@ -387,8 +387,8 @@
         },
         {
           "path": "references/your-table.md",
-          "sha256": "d72165fd0cabf0f4499c06b6dbdbffee2e92010ac9f05bcedc4c4e9c00395767",
-          "bytes": 9935
+          "sha256": "0cb0a282986882060f8594563b0071b5182a5a76c57910735946ecd5baf3c119",
+          "bytes": 10117
         }
       ]
     },
@@ -484,8 +484,8 @@
         },
         {
           "path": "references/es.md",
-          "sha256": "61d73fcacc71b3ffcd81212310d70dd2cdadae39694030bab9ba1965b956e31e",
-          "bytes": 39970
+          "sha256": "88fabd60273614869806ea3d703bc0eb9139fe0ecdb1977ccd5ebc9ff61af998",
+          "bytes": 40085
         },
         {
           "path": "references/map.md",
@@ -499,13 +499,13 @@
         },
         {
           "path": "references/notion-token.md",
-          "sha256": "a9dd64e4c08e60be21ab6b94075f755337fad920614a1e2ad5b0c6c8b27590bb",
-          "bytes": 11299
+          "sha256": "51957dfb2ec8c30d796d5b177cc3f816c9acbce9e1cd34b691b96e7f0d978639",
+          "bytes": 11502
         },
         {
           "path": "references/notion.md",
-          "sha256": "4b603d646286bee1db6338e56171a8bf55bd3e680e3784be7b32344d112372ce",
-          "bytes": 17787
+          "sha256": "4d00f97b06a873b8371779156e23e856b3b7f88beac5017da748b378f1cfeb71",
+          "bytes": 18040
         },
         {
           "path": "references/own-skills.md",
@@ -557,8 +557,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ab8c75dc51fe24329aa8b8e78037bbc7579d8d9ce23d44ec6e5141699bad6518",
-          "bytes": 18496
+          "sha256": "48fef279e65051550f03ca48d25940031e4ec486abf421b0bfcc09c72641441f",
+          "bytes": 18634
         },
         {
           "path": "references/accepted-wording.md",
@@ -567,8 +567,8 @@
         },
         {
           "path": "references/added-text.md",
-          "sha256": "ed62e0f1d4f97dc8a2ce35e4493f3c26918012c153863b695db5a5da14ea10af",
-          "bytes": 4500
+          "sha256": "dc975bfc59d0e16239a1eda4243cd506897d96bf9706f2209022a152a673aa63",
+          "bytes": 4888
         },
         {
           "path": "references/by-hand.md",
@@ -612,8 +612,8 @@
         },
         {
           "path": "references/your-edits.md",
-          "sha256": "2254d226dad769e88f0df786311543cf3698336dec65580aa8c5b24d74cb2980",
-          "bytes": 5380
+          "sha256": "23a234f420d1cea20488b1d8b4bf998717de6f1d9892d52b6337033be15ae350",
+          "bytes": 5736
         }
       ]
     },

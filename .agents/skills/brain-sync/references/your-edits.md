@@ -35,7 +35,7 @@ After `on` or `off`, say its `text`, and commit `brain.json` and `_assistant/tak
 
 ## Only they can edit it
 
-Right after the user answers that nobody else can edit their Notion, and `brain config get settings.notion_edits` is `true`, say once: "Then what you change there will come in by itself once your brain has a private copy. I list each change, with a way to undo it." In Spanish: «Entonces, lo que cambies ahí entrará por sí solo cuando tu cerebro tenga una copia privada. Te muestro cada cambio, con la forma de deshacerlo.» With `false` or an error, say nothing of it: their edits are still asked about.
+Right after the user answers that nobody else can edit their Notion, and `brain config get settings.notion_edits` is `true` and something here reads their Notion (`notion_token.path` in `brain status` is `program`, or you have tools named `API-…`), say once: "Once your brain has a private copy, changes you make there can come in without asking, and I list them so you can undo them. I still ask the first time I read it, about more than five at once, and about anything you take away." In Spanish: «Cuando tu cerebro tenga una copia privada, los cambios que hagas ahí pueden entrar sin que te pregunte, y te los muestro para que puedas deshacerlos. Te sigo preguntando la primera vez que lo lea, si son más de cinco a la vez y por todo lo que quites.» Otherwise say nothing of it: their edits are still asked about, or nothing of their Notion is read here.
 
 ## The offer, once
 

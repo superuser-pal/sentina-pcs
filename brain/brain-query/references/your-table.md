@@ -22,7 +22,7 @@ Answer their question from the pasted rows alone. Then: "I used Client, Stage an
 
 It helped: ask for the table's link. Read `notion_token` in `brain status --brain . --json`, and look at the table's fields before you ask. This reads no row and saves nothing:
 - **`path` is `program`:** `brain database look "<link>" --field "Client" --field "Stage" --field "Next call" --brain . --json`. It gives each field's `type`, and `in_saved_copy`.
-- **`agent`, with tools named `API-…`:** the types from `API-retrieve-a-data-source`. `in_saved_copy` is true when a page above the table, going up its parents, is also above the brain's databases (`notion.databases` in `brain.json`).
+- **`agent`, with tools named `API-…`:** the types from `API-retrieve-a-data-source`. `in_saved_copy` is true when a page above the table, going up its parents, is also above the brain's databases (`notion.databases` in `brain.json`), or when the Tasks database (`notion.tasks.database`) is above it.
 - **`agent`, with the hosted connection or none:** no look and no question (the last line of the table below).
 
 Then one question. It names every field, the row's name included:
@@ -77,7 +77,8 @@ Read it again at every question, and never answer from rows seen earlier in this
 - `up_to_25` names a field: "Notion works that out from 25 linked rows at most, so it may be short." Never give it as exact.
 - `{ "linked": 0 }`: "none that the brain's connection can see". Notion leaves out what isn't shared with it.
 - **Through your own `API-…` read, keep the same rules:** a relation is its number of rows, "25 or more" when `has_more` is true; a rollup is its number or date, or how many values it lists, never their texts; a rollup, or a formula in a table with relations, may be short.
-- `SWITCH_OFF`, or `DATABASE_NOT_FOUND` with a state: it isn't read. Say so and stop. Don't turn it on by yourself.
+- `SWITCH_OFF`: it isn't read. "Clients is turned off." Then offer the question of section 2 again, with who would read it now. Never turn it on without that yes.
+- `DATABASE_NOT_FOUND` with a state: it isn't read. Say so and stop.
 - `fields_gone`: name the field, and offer the question of section 2 again.
 
 **Nothing of a row stays in the brain:** no file, note, source, memory, task, proposal, log line or commit message, and no saved output (never `> file`). `brain log query` keeps its counts only. **A report never holds one:** write the report from the notes, and give what the table says in the chat, apart. It is never a note's evidence, and never stands in for what the brain withholds. To keep one thing, the user says so and says yes to its exact words: brain-ingest takes in those words as theirs.

@@ -4,6 +4,7 @@ import { bodiesInGit } from "./brief-page.ts";
 import type { Context } from "./eligibility.ts";
 import { BrainError } from "./errors.ts";
 import { assertNoProblems, isRecord, unknownKeys, type InputProblem } from "./input.ts";
+import { findLogLines } from "./log-find.ts";
 import type { LogEntry } from "./log.ts";
 import { modulesOf } from "./modules.ts";
 import { assertStagedValid, stageNotes } from "./note-new.ts";
@@ -31,7 +32,8 @@ const OUR_HEADING_ROWS: ReadonlySet<string> = new Set(LANGUAGES.map((language) =
 
 export interface AddedItem { letter: string; note: string; title: string; as: "body" | "input"; lines: string[]; changed: boolean }
 interface Offered extends AddedItem { units: Unit[]; gaps: Gap[]; words: string[]; sent: string; page: Unit[]; sentUnits: Unit[]; compared: Comparison; edited: string }
-export interface AddedList { list: string; text: string; items: AddedItem[]; unread: Array<{ note: string; title: string; reason: "block" | "text"; text: string }>; waits: number; to_read: Array<{ note: string; page_id: string }> }
+export interface AddedList { list: string; text: string; items: AddedItem[]; unread: Array<{ note: string; title: string; reason: "block" | "text"; text: string }>; waits: number; to_read: Array<{ note: string; page_id: string }>; to_take_in: ToTakeIn[] }
+export interface ToTakeIn { source: string; title: string }
 
 const publishedOf = (note: Note): Record<string, unknown> => (isRecord(note.attributes.notion_published) ? note.attributes.notion_published : {});
 const wordsAsked = (note: Note): string[] => { const asked = publishedOf(note)["@asked_text"]; return typeof asked === "string" ? asked.split(" ").filter(Boolean) : []; };
@@ -143,7 +145,20 @@ function newOnly(gap: Gap, asked: ReadonlySet<string>): Gap {
   return old.length === 0 ? gap : { ...gap, units: gap.units.filter((unit) => unit.says && !old.includes(unit)) };
 }
 
-function listOf({ offers, unread, waits }: Looked): Omit<AddedList, "to_read"> {
+const keyOf = ({ note, words }: Offered): string => createHash("sha256").update(JSON.stringify([note, words])).digest("hex").slice(0, 12);
+const ADDED_KEY = /^agent:brain-catch-up\/\d{4}-\d{2}-\d{2}-added-([0-9a-f]{12})$/;
+const addedKey = (note: Note): string | undefined => (note.type === "source" ? ADDED_KEY.exec(String(note.attributes.source_key))?.[1] : undefined);
+
+async function toTakeIn(workspace: Workspace, { offers }: Looked): Promise<ToTakeIn[]> {
+  const asked = new Set(offers.map(keyOf));
+  const cited = new Set(workspace.notes.flatMap((note) => (Array.isArray(note.attributes.sources) ? note.attributes.sources : [])));
+  const open = askableNotes(workspace).filter((note) => { const key = addedKey(note); return key !== undefined && !asked.has(key) && !cited.has(note.id); });
+  if (open.length === 0) return [];
+  const ended = new Set((await findLogLines(workspace.root, "ingest", [])).lines.map((line) => line.id));
+  return open.filter((note) => !ended.has(note.id)).map((note) => ({ source: note.id, title: String(note.attributes.title) })).sort((a, b) => compareCodePoints(a.source, b.source));
+}
+
+function listOf({ offers, unread, waits }: Looked): Omit<AddedList, "to_read" | "to_take_in"> {
   const say = addedTexts();
   const blocks: string[] = [];
   if (offers.length > 0) {
@@ -174,11 +189,11 @@ export async function addedList(workspace: Workspace, snapshot: Snapshot, job: b
   const looked = await look(workspace, snapshot, job);
   for (const [id, marks] of looked.marks) mark(workspace, id, marks);
   await workspace.commit([], now);
-  return { ...listOf(looked), to_read: job ? [] : toReadNow };
+  return { ...listOf(looked), to_read: job ? [] : toReadNow, to_take_in: job ? [] : await toTakeIn(workspace, looked) };
 }
 
-export interface AddedTaken { taken: Array<{ note: string; title: string; as: "body" | "input"; source: string | null }>; left: Array<{ note: string; title: string }>; text: string }
-export interface OtherAdded { other_list: true; list: string; text: string }
+export interface AddedTaken { taken: Array<{ note: string; title: string; as: "body" | "input"; source: string | null }>; left: Array<{ note: string; title: string }>; to_take_in: ToTakeIn[]; text: string }
+export interface OtherAdded { other_list: true; list: string; to_take_in: ToTakeIn[]; text: string }
 
 function answersOf(value: unknown): { list: string; take: string[]; leave: string[] } {
   if (!isRecord(value)) assertNoProblems([{ pointer: "", message: "must be an object" }]);
@@ -201,7 +216,7 @@ export async function answerAdded(workspace: Workspace, snapshot: Snapshot, inpu
   const answers = answersOf(input);
   const looked = await look(workspace, snapshot, false);
   const list = listOf(looked);
-  if (answers.list !== list.list) return { other_list: true, list: list.list, text: addedTexts().other_list(list.text) };
+  if (answers.list !== list.list) return { other_list: true, list: list.list, to_take_in: await toTakeIn(workspace, looked), text: addedTexts().other_list(list.text) };
   const pick = (name: "take" | "leave"): Offered[] => {
     assertNoProblems(answers[name].flatMap((letter, at) => (looked.offers.some((item) => item.letter === letter) ? [] : [{ pointer: `/${name}/${at}`, message: `${letter} is no letter of the list` }])));
     return looked.offers.filter((item) => answers[name].includes(item.letter));
@@ -218,14 +233,18 @@ export async function answerAdded(workspace: Workspace, snapshot: Snapshot, inpu
     return { note: item.note, title: item.title, as: item.as, source };
   });
   for (const item of leave) {
+    const made = workspace.notes.find((note) => addedKey(note) === keyOf(item));
+    if (made !== undefined) log.push({ op: "ingest", id: made.id, title: String(made.attributes.title), pairs: [["created", 0], ["proposals", 0], ["tasks", 0]] });
     settle(workspace, item);
     log.push({ op: "text-left", id: item.note, title: item.title, pairs: [["lines", item.lines.length]] });
   }
   assertStagedValid(workspace, new Map());
   await workspace.commit(log, now);
+  const takenNow = new Set(taken.map((item) => item.source));
+  const to_take_in = (await toTakeIn(workspace, { ...looked, offers: looked.offers.filter((item) => !take.includes(item) && !leave.includes(item)) })).filter(({ source }) => !takenNow.has(source));
   const say = addedTexts();
   const text = [...(take.length > 0 ? [say.taken(listed(take.map((item) => item.title)))] : []), ...(leave.length > 0 ? [say.left(listed(leave.map((item) => item.title)))] : [])].join("\n");
-  return { taken, left: leave.map(({ note, title }) => ({ note, title })), text };
+  return { taken, left: leave.map(({ note, title }) => ({ note, title })), to_take_in, text };
 }
 
 function settle(workspace: Workspace, item: Offered): void {
@@ -247,13 +266,12 @@ function takeIntoBody(workspace: Workspace, note: Note, item: Offered, now: Date
 
 function takeAsInput(workspace: Workspace, note: Note, item: Offered, now: Date): string {
   const body = item.gaps.map((gap) => gap.units.flatMap((unit, at) => [...(at > 0 && unit.blank ? [""] : []), ...unit.rows]).join("\n")).join("\n\n");
-  const key = createHash("sha256").update(JSON.stringify([note.id, item.words])).digest("hex").slice(0, 12);
   const { area, projects } = note.attributes;
   const pointer = (): string => "";
   const staged = stageNotes(workspace, [{
     type: "source", title: addedTexts().source_title(item.title), body,
     frontmatter: {
-      source_key: `agent:brain-catch-up/${formatDate(now)}-added-${key}`, kind: "note", summary: cut2(addedTexts().source_summary(item.title)),
+      source_key: `agent:brain-catch-up/${formatDate(now)}-added-${keyOf(item)}`, kind: "note", summary: cut2(addedTexts().source_summary(item.title)),
       ...(area === undefined ? {} : { area }), ...(projects === undefined ? {} : { projects }),
     },
   }], pointer, { now });

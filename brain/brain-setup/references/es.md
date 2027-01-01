@@ -324,7 +324,7 @@ Encontré más de una copia de la plantilla en tu Notion:
 ### 4. Before the map goes there
 
 - "Before I put anything there" → Antes de poner nada ahí: ¿alguien más que tú puede hacer cambios en este Notion? (sí / no) Si alguien más puede, un sí dado ahí espera hasta que me lo confirmes aquí.
-- "Then what you change there" → Entonces, lo que cambies ahí entrará por sí solo cuando tu cerebro tenga una copia privada. Te muestro cada cambio, con la forma de deshacerlo.
+- "Once your brain has a private copy" → Cuando tu cerebro tenga una copia privada, los cambios que hagas ahí pueden entrar sin que te pregunte, y te los muestro para que puedas deshacerlos. Te sigo preguntando la primera vez que lo lea, si son más de cinco a la vez y por todo lo que quites.
 - "<name> is already in your Notion" → <name> ya está en tu Notion, así que uso esa página
 
 - "Your Notion has <n> other things too." → En tu Notion hay <n> cosas más. Las dejo como están.

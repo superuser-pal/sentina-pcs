@@ -149,6 +149,7 @@ export const notionTokenTexts = texts({
   notDeleted: (why: string) => `The secure store refused to delete the token: ${why}. Nothing changed: the token stays saved and in use`,
   removed: "Removed the saved Notion token. The brain's own program no longer reads or updates your Notion.\n",
   noneSaved: "No Notion token was saved on this computer.\n",
+  tablesOff: (titles: string) => `Tables I no longer read when you ask: ${titles}. Your yes was for the brain's own program. To have one read another way, ask me about it, and I ask you first.`,
 }, {
   through: (reason) => `Esta vez el programa del cerebro no pudo usar Notion: ${reason}.`,
   reasons: {
@@ -178,6 +179,7 @@ export const notionTokenTexts = texts({
   notDeleted: (why) => `El almacén seguro no dejó borrar el token: ${why}. No cambió nada: el token sigue guardado y en uso`,
   removed: "Se quitó el token de Notion guardado. El propio programa del cerebro ya no lee ni actualiza tu Notion.\n",
   noneSaved: "No había ningún token de Notion guardado en tu equipo.\n",
+  tablesOff: (titles) => `Tablas que ya no leo cuando me preguntas: ${titles}. Tu sí era para el propio programa del cerebro. Para que lea una de otra forma, pregúntame por ella y antes te pido permiso.`,
 });
 
 export const tokenWindowTexts = texts({
