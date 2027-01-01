@@ -11,7 +11,7 @@ In every database on "Brain Data", set each property's description to start with
 1b. "Owner: Notion. Derived from the Area's Domain; you never edit it." for Domain in "Projects", "Meetings" and "Documents", and in "Tasks", "Inbox", "Goals" and "Factories" (a rollup; Domain in "Areas" is a relation, and rule 5 covers it).
 2. "Owner: system. Do not edit." for: Brain ID, Last Synced, Ingested At, Created time, Last edited time, and Created in "Inbox".
 2a. "Owner: you. Not used since 0.26.0: the brain only clears it." for Accepted and Accepted at in "Documents".
-2b. "Owner: you. The brain sets it only when you connect work to Notion, or end that connection, after your yes." for Workflow, Work type, Logging level and Log artifacts in "Projects" and "Areas", and for Workflow in "Factories".
+2b. "Owner: you. The brain sets it only when you connect work to Notion, or end that connection, after your yes." for Workflow in "Factories".
 2c. "Owner: brain. Never read back: to change it, change the folder's link in a session there." for Name, Area and Projects in "Factories", and for Factories in "Areas" and "Projects"; "Owner: brain. When the Overview on the page was last written." for Overview as of in "Factories"; "Owner: brain. Ticked when the repo is unlinked or the folder's connection ended. Never read back." for Archived in "Factories"; "Owner: you. The folder where you want this done: a session there lists it and agrees with you how." for Factory in "Tasks".
 2d. "Owner: you. AI means a task for your AI: the next session in the brain lists it and does it with you. The brain sets it only on a task it makes for itself after your yes." for Who does it in "Tasks"; "Owner: you. The page of Skills that says how this kind of task is done. Empty is fine." for Process in "Tasks"; "Owner: you. The day this is from, when it isn't the day it came in. The brain fills it on a row it creates, and never changes it after. Empty is fine." for Date in "Inbox".
 3. "Owner: you." for: every property of "Key Results", every other property of "Tasks", and the "Tasks" relation in Projects, Areas, Meetings, Inbox, Factories and People; in "Inbox": Name, Project, Area (and the "Inbox" relation in Projects and Areas); in "Meetings": Name, Date, Attendees, Project, Area, Brain Status; in "Areas": Goals, Projects; in "Goals": Key Results, Projects; and everywhere: Status, Priority, Dates, Lifecycle, Archived, Email, Website, Relationship, Progress, Countdown, Alert, Favorite, Task Progress, Due, Meetings to review, and every property whose name ends in "via projects".
@@ -22,7 +22,6 @@ Do not rename or change any property.
 
 ## Verify
 - [ ] In Projects, hover: Status says "you", Key Facts says "brain", Brain ID says "system", Area says "you when creating, then brain".
-- [ ] In Projects and Areas, hover: Workflow, Work type, Logging level and Log artifacts say "you" and "after your yes".
 - [ ] In Meetings, hover: Name and Attendees say "you"; in Projects, Key Facts says "brain" and that an edit is asked in your agent session.
 - [ ] (Tasks) In Tasks, hover: Kind says the brain sets Question or Risk.
 - [ ] In Projects, Meetings, Inbox and, of your modules, Documents, Tasks, Goals and Factories, hover: Domain says "Owner: Notion" and "Derived from the Area's Domain"; in Areas, Domain says "brain".

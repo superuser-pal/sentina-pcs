@@ -120,11 +120,11 @@ const NAMED_WITH_NO_RULE: Record<string, [why: string, ...names: string[]]> = {
   "brain-sync/references/formats.md": ["a file's rows are read in either language, and a task's properties are the mapped ones", "Documents", "Tasks"],
   "brain-weekly-review/SKILL.md": ["the user sets them, and the row is read by additions.md, which has the rule", "Brain Status", "Done", "Ready"],
   "brain-weekly-review/references/proposals.md": ["the status goes out as a notion_change, which the CLI names", "On Hold"],
-  "brain-workflow/SKILL.md": ["it sends to notion.md and setup.md, which have the rule", "Done", "Log artifacts", "Tasks + final outputs", "Workflow"],
+  "brain-workflow/SKILL.md": ["it sends to notion.md and setup.md, which have the rule", "Done", "Workflow"],
   "ultimate-assistant/references/answers.md": ["the status goes out as a notion_change, which the CLI names", "On Hold"],
   "ultimate-assistant/references/brain-assistant-skills.md": ["the space's own copy of each skill has its names", "Ready", "Tasks"],
   "ultimate-assistant/references/skips.md": ["the status goes out as a notion_change, which the CLI names", "Waiting On"],
-  "ultimate-assistant/references/tasks-for-the-brain.md": ["a task's properties are the mapped ones, and it gives both statuses in Spanish", "Done", "Factory", "Status", "Tasks"],
+  "ultimate-assistant/references/tasks-for-the-brain.md": ["a task's properties are the mapped ones, and it gives the three statuses and the option AI in Spanish", "AI", "Factory", "Tasks", "To review"],
   "ultimate-assistant/references/where-things-go.md": ["the CLI's render gives the page's properties", "Origin"],
 };
 
@@ -288,4 +288,53 @@ test("text that repeats what the user took out is left out, where a forgetting a
   const check = sources.slice(sources.indexOf("## 2. Pre-check"), sources.indexOf("## 3. "));
   const rule = check.split("\n").find((line) => line.startsWith(`- **${heading}**`)) ?? "";
   for (const said of [/title, summary, digest and body and from every note, proposal and commit/, /take in only what is new/, /Say it without repeating it: .*"take in that part too"/, /never say that you found every repeat/]) assert.match(rule, said);
+});
+
+const RENDER_WARNING_SAID: Record<string, string> = { TIME_GOES: "what a goal's Deadline loses in Notion" };
+const WHERE_IT_IS_SAID: [path: string, file: string, from: string, to: string][] = [
+  ["every skill that publishes", "brain-sync/references/publishing.md", "3. **Publish**", "4. **When the pull fails**"],
+  ["a sync's own push", "brain-sync/SKILL.md", "9. **Render.**", "10. **Write.**"],
+  ["the publish of an undo", "brain-sync/references/your-edits.md", "3. **Publish the notes in `publish` now,**", "4. **Then `brain sync undo"],
+  ["the whole answer of a catch-up's publish sub-agent", "brain-catch-up/references/publish.md", "Its whole answer is", "This is the one sub-agent that writes"],
+  ["a catch-up's Check", "brain-catch-up/references/publish.md", "then **Check** (", "## Step 4.6"],
+  ["a scheduled run's Check", "brain-catch-up/references/unattended.md", "   - **Check:**", "8. **The Catch-up row,**"],
+  ["an apply's Check", "brain-apply/SKILL.md", "5. **Report** in three lines", "## Notion writes"],
+  ["an ingest's Check", "brain-ingest/references/report.md", "gives only **Check**", "For selected input"],
+];
+const RENDERS_WITH_NO_LINK: Record<string, string> = {
+  "brain-catch-up/SKILL.md": "it sends to publish.md and weekly-ticks.md",
+  "brain-catch-up/references/unattended.md": "its own Check says it",
+  "brain-catch-up/references/weekly-ticks.md": "only a week's row",
+  "brain-notion-change/SKILL.md": "only draft pages, and only to the trash",
+  "brain-setup/references/notion.md": "a first publication, when Notion has no date yet",
+  "brain-sync/references/accepted-wording.md": "a step of a sync, whose push says it",
+  "brain-sync/references/formats.md": "the shape of a plan",
+  "brain-sync/references/no-token.md": "a first publication, when Notion has no date yet",
+  "brain-sync/references/publishing.md": "it is the place itself",
+  "brain-sync/references/writes.md": "the same publication rendered again, whose first render says it",
+  "brain-sync/references/your-edits.md": "its own step says it",
+  "brain-weekly-review/SKILL.md": "only reports and Areas, behind pull.md",
+};
+const A_RENDER = /sync render(?! --(?:preview|pending|row-state))[^`\n]*--(?:changed|ids|plan|first|unpublish-drafts)/;
+
+const notSaid = (code: string, text: (file: string) => string): string[] => WHERE_IT_IS_SAID.flatMap(([path, file, from, to]) => {
+  const [start, end] = [text(file).indexOf(from), text(file).indexOf(to)];
+  assert.ok(start >= 0 && end > start, `${file} has "${from}" and then "${to}"`);
+  return text(file).slice(start, end).includes(`\`${code}\``) ? [] : [path];
+});
+
+test("a render's warning for the person is said on every path that renders (CC-811)", async () => {
+  const source = await readFile(join(SKILLS, "..", "src", "lib", "sync.ts"), "utf8");
+  const render = source.slice(source.indexOf("export function render("), source.indexOf("export function renderPending("));
+  const warned = [...render.matchAll(/warnings\.push\(\{ code: "([A-Z_]+)", message: (?!staysEnglish)/g)].map((match) => match[1]!);
+  assert.deepEqual([...new Set(warned)], Object.keys(RENDER_WARNING_SAID), "a warning in the person's language is new: say here what it is, and have each path below say it");
+  const files = (await readdir(SKILLS, { recursive: true })).map((file) => file.replaceAll("\\", "/")).filter((file) => file.endsWith(".md") && !TRANSLATED_COPY.test(file));
+  const texts = new Map(await Promise.all(files.map(async (file) => [file, await skill(file)] as const)));
+  const text = (file: string): string => texts.get(file)!;
+  for (const code of Object.keys(RENDER_WARNING_SAID)) {
+    assert.deepEqual(notSaid(code, text), [], code);
+    for (const [path, file] of WHERE_IT_IS_SAID) assert.ok(notSaid(code, (asked) => asked === file ? text(asked).replaceAll(`\`${code}\``, "") : text(asked)).includes(path), `the check sees ${path} without ${code}`);
+  }
+  const alone = files.filter((file) => A_RENDER.test(text(file)) && (!text(file).includes("publishing.md") || file in RENDERS_WITH_NO_LINK)).sort();
+  assert.deepEqual(alone, Object.keys(RENDERS_WITH_NO_LINK).sort(), "a skill file that renders links publishing.md, or has its reason here");
 });

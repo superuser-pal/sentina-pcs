@@ -7,10 +7,11 @@ import { test, type TestContext } from "node:test";
 
 import { NOTION_PACE } from "../src/lib/notion-read.ts";
 import { WRITES_PATH } from "../src/lib/notion-write.ts";
-import { holdsBody } from "../src/lib/row-body.ts";
+import { holdsBody, marksDiffer } from "../src/lib/row-body.ts";
 import { weeklyOutcome, weeklyReached } from "../src/lib/weekly-reached.ts";
 import { area, areaPage, project, projectPage, taskPage, world } from "./assistant-world.ts";
 import { answerOf, box, cli, date, options, page, relation, schema, scheduledRun, select, sourceOf, status, TASK_STATUS, text, title, type Fake } from "./saved-replies-world.ts";
+import { Notion, NotionOnTheWeb } from "./notion-page.ts";
 import { configure, homeOf, runWeek } from "./weekly-world.ts";
 
 const base = (letter: string) => `a1000000-0000-4000-8000-00000000000${letter}`;
@@ -34,6 +35,8 @@ async function tokenWeek(context: TestContext) {
   const fake = madeUpNotion();
   const state = { fault: null as Fault, body: "", listed: true, unreadableBody: false, writes: [] as Array<{ call: string; body: any }> };
   const inbox = fake.tables[DB.inbox]!.pages;
+  const notion = new Notion();
+  const web = new NotionOnTheWeb(notion);
   const server = createServer((request, response) => {
     let raw = "";
     request.on("data", (chunk) => { raw += chunk; });
@@ -51,6 +54,9 @@ async function tokenWeek(context: TestContext) {
           const { Name, Kind, "Brain Status": brainStatus, "Brain ID": brainId } = body.properties;
           out = page(ROW, DB.inbox, { Name: title(Name.title[0].text.content), Kind: select("knd", Kind.select.name), "Brain Status": select("bst", brainStatus.select.name), "Brain ID": text("bid", brainId.rich_text[0].text.content), "Last Synced": date("ls", null) }, now, now);
           inbox.push(out);
+          const half = body.markdown.slice(0, body.markdown.indexOf("- [ ]")).trimEnd();
+          notion.open(ROW);
+          notion.write(ROW, state.fault === "half" || state.fault === "lost-half" ? half : body.markdown);
           state.body = state.fault === "half" || state.fault === "lost-half" ? body.markdown.slice(0, body.markdown.length / 2) : body.markdown;
         }
         if (state.fault !== null && state.fault !== "half") { request.socket.destroy(); return; }
@@ -59,7 +65,13 @@ async function tokenWeek(context: TestContext) {
         const id = body.filter?.rich_text?.equals;
         out = id !== undefined ? { ...none, results: state.listed ? inbox.filter((row) => row.properties["Brain ID"].rich_text[0].plain_text === id) : [] } : answerOf(fake, { tool: "API-query-data-source", input: { data_source_id: key, ...body, ...(asked.length > 0 ? { filter_properties: asked } : {}) } });
       } else if (kind === "data_sources") out = answerOf(fake, { tool: "API-retrieve-a-data-source", input: { data_source_id: key } });
-      else if (kind === "search" || (kind === "blocks" && rest !== undefined)) out = none;
+      else if (kind === "blocks" && (key === ROW || notion.blocks.has(key))) {
+        const answer = web.answer(request.method!, new URL(request.url!, "http://stand.in"), raw === "" ? null : body);
+        if (answer === null) { request.socket.destroy(); return; }
+        response.writeHead(answer.status, { "content-type": "application/json", ...answer.headers });
+        response.end(JSON.stringify(answer.body));
+        return;
+      } else if (kind === "search" || (kind === "blocks" && rest !== undefined)) out = none;
       else if (kind === "blocks") out = answerOf(fake, { tool: "API-retrieve-a-block", input: { block_id: key } });
       else if (rest === "markdown" && !state.unreadableBody) out = { object: "page_markdown", id: key, markdown: state.body, truncated: false, unknown_block_ids: [] };
       else if (kind === "pages" && rest === undefined) out = answerOf(fake, { tool: "API-retrieve-a-page", input: { page_id: key } });
@@ -103,7 +115,7 @@ async function tokenWeek(context: TestContext) {
   const outcome = (): Promise<{ outcome: string; reason?: string }> => weeklyOutcome(root, config, started, SAID);
   const age = async () => { const path = join(root, WRITES_PATH); await writeFile(path, (await readFile(path, "utf8")).split("\n").filter(Boolean).map((line) => `${JSON.stringify({ ...JSON.parse(line), at: "2026-01-01T00:00:00Z" })}\n`).join("")); };
   const made = () => state.writes.filter(({ call }) => call === "POST /pages");
-  return { root, report, state, inbox, started, step, done, pullAndRender, publish, outcome, age, made };
+  return { root, report, state, inbox, notion, started, step, done, pullAndRender, publish, outcome, age, made };
 }
 
 test("a scheduled weekly review with a saved token puts the week's row and its report in Notion in the same run", async (context) => {
@@ -119,29 +131,26 @@ test("a scheduled weekly review with a saved token puts the week's row and its r
   assert.ok(!record.includes("In short"), "the write record holds no page text");
 });
 
-test("only the weekly job's own new row, as the brain renders it now, gets its text from the program", async (context) => {
+test("a week's new row gets its text from the program in a session and in any scheduled run that publishes, and only as the brain renders it now", async (context) => {
   const week = await tokenWeek(context);
   const { rendered, data } = await week.pullAndRender();
-  const waits = async (what: string, file = rendered, env: NodeJS.ProcessEnv = {}) => assert.deepEqual([(await week.publish(file, env)).item.waiting, week.state.writes.length], ["page", 0], what);
-  await waits("a session", rendered, { UB_RUN_JOB: "" });
-  await waits("a scheduled catch-up", rendered, { UB_RUN_JOB: "catch-up" });
+  const waits = async (what: string, file: string, reason: string) => { const { item } = await week.publish(file); assert.deepEqual([item.waiting, item.reason, week.state.writes.length], ["page", reason, 0], what); };
   const other = `${rendered}.other.json`;
   await writeFile(other, JSON.stringify({ ...data, items: [{ ...data.items[0], body: `${data.items[0].body}\nA line the brain didn't write.` }] }));
-  await waits("another text", other);
+  await waits("another text", other, "RENDER_AGAIN");
   const path = join(week.root, week.report.path);
   const report = await readFile(path, "utf8");
   await writeFile(path, report.replace(/\n---\n/, "\nreach: local\n---\n"));
-  await waits("a report kept on this computer since the render");
+  await waits("a report kept on this computer since the render", rendered, "RENDER_AGAIN");
   await writeFile(path, `${report}\n- [A note that is gone](../knowledge/decisions/gone.md)\n`);
-  await waits("a report withheld for what it rests on", (await week.pullAndRender()).rendered);
+  await waits("a report withheld for what it rests on", (await week.pullAndRender()).rendered, "WITHHELD");
   await writeFile(path, report);
   const current = (await week.pullAndRender()).rendered;
-  const earlier = report.replace(/^id: .*$/m, "id: vw-2b3c4d5e").replace(/^week: .*$/m, "week: 2099-W01");
-  await writeFile(join(week.root, "reports/2098-12-29-weekly-review.md"), earlier);
-  await waits("an earlier week's report", current);
-  await writeFile(join(week.root, "reports/2098-12-29-weekly-review.md"), earlier.replace("2099-W01", "2020-W01"));
   await configure(week.root, (config) => { config.settings.publish = "ask"; });
-  await waits("publishing only when asked", current);
+  await waits("a scheduled run, publishing only when asked", current, "PUBLISH_ASK");
+  await writeFile(join(week.root, "reports/2098-12-29-weekly-review.md"), report.replace(/^id: .*$/m, "id: vw-2b3c4d5e").replace(/^week: .*$/m, "week: 2099-W01"));
+  const { item } = await week.publish(current, { UB_RUN_JOB: "" });
+  assert.deepEqual([item.result, week.state.writes[0]!.body.markdown], ["written", data.items[0].body], "in a session, an earlier week's too");
 });
 
 test("a create whose reply is lost isn't published until the row and its whole text are read, and makes no second row", async (context) => {
@@ -196,6 +205,39 @@ for (const fault of ["half", "lost-half"] as const) {
   });
 }
 
+test("in a session the week's new row is made whole and once, and the agent types none of it", async (context) => {
+  const week = await tokenWeek(context);
+  const session = { UB_RUN_JOB: "" };
+  const { rendered, data } = await week.pullAndRender();
+  week.state.fault = "lost";
+  assert.equal((await week.publish(rendered, session)).item.result, "unknown");
+  week.state.fault = null;
+  const second = await week.publish(rendered, session);
+  assert.deepEqual([second.settled[0].outcome, week.made().length, week.inbox.length], ["written", 1, 1]);
+  assert.equal(week.made()[0]!.body.markdown, data.items[0].body);
+  assert.equal(await weeklyReached(week.root, week.started), "published");
+  assert.deepEqual((await week.pullAndRender()).data.items, []);
+});
+
+for (const job of ["", "catch-up"]) test(`a row that got part of its text is completed line by line ${job === "" ? "in a session" : "in a scheduled run"}, with your tick and your note, and only then is it published`, async (context) => {
+  const week = await tokenWeek(context);
+  const { rendered, data } = await week.pullAndRender();
+  week.state.fault = "half";
+  assert.equal((await week.publish(rendered, { UB_RUN_JOB: job })).item.reason, "BODY_NOT_WHOLE");
+  week.state.fault = null;
+  week.notion.type(ROW, "Ask about the venue");
+  assert.equal(await weeklyReached(week.root, week.started), "report");
+  await week.done(["sync", "apply", "--input", (await week.pullAndRender()).plan]);
+  assert.equal(await weeklyReached(week.root, week.started), "report");
+  const written = await week.step(["sync", "brief", week.report.id], { UB_RUN_JOB: job });
+  assert.deepEqual([written.code, written.json.data.state], [0, "written"], written.stdout);
+  const whole = new Notion(ROW);
+  whole.write(ROW, data.items[0].body);
+  assert.deepEqual(week.notion.text(ROW).filter((line) => line !== "Ask about the venue"), whole.text(ROW));
+  assert.ok(week.notion.text(ROW).includes("Ask about the venue"));
+  assert.deepEqual([week.made().length, await weeklyReached(week.root, week.started)], [1, "published"]);
+});
+
 test("a page holds the text sent whatever form Notion gives it back in, with your ticks and notes, and not when a line is missing", () => {
   const sent = "**In short:** 2 changes, 3 < 4.\n## Actions\n- [ ] A1 · Call [Acme](https://www.notion.so/1a2b) (30 Oct)\n\t<details>\n\t<summary>Show the change</summary>\n\t\trole: Designer\n\t</details>\n\tYour note:\n1. Harbor app: overdue.";
   const back = "**In short:** 2 changes, 3 \\< 4\\.\n## Actions\n- [x] A1 · Call [Acme](https://app.notion.com/p/1a2b) \\(30 Oct\\)\n\t<toggle>\n\tShow the change\n\n\t\trole: Designer\n\t</toggle>\n\tYour note: only if she agrees\nA line of yours\n1. Harbor app: overdue.";
@@ -203,4 +245,15 @@ test("a page holds the text sent whatever form Notion gives it back in, with you
   assert.equal(holdsBody(back.replace(/1\. Harbor.*$/, ""), sent), false);
   assert.equal(holdsBody("", sent), false);
   assert.equal(holdsBody("- [ ] C1 · Mueve Harbor\n\tTu nota: sí", "- [ ] C1 · Mueve Harbor\n\tTu nota:"), true);
+  const row = "Covered: 1 change.\n\n## Clean-up\n**For you to tick**\n- [ ] C1 · Remove a repeated value from aliases of \"Lena Hart\"\n\t<details>\n\t<summary>Show the change</summary>\n\t\taliases: [\"Lena\",\"Lena\"] → [\"Lena\"]\n\t</details>\n\tYour note:\n";
+  const asNotionAnswers = "Covered: 1 change.\n## Clean-up\n**For you to tick**\n- [ ] C1 · Remove a repeated value from aliases of \"Lena Hart\"\n\t<details>\n\t<summary>Show the change</summary>\n\t\taliases: \\[\"Lena\",\"Lena\"\\] → \\[\"Lena\"\\]\n\t</details>\n\tYour note:";
+  assert.deepEqual([holdsBody(asNotionAnswers, row, true), marksDiffer(asNotionAnswers, row)], [true, false]);
+});
+
+test("the skills say, in both languages, that with no token a brief or a week's row wasn't changed, and never record it", async () => {
+  const skill = (path: string) => readFile(new URL(`../brain/${path}`, import.meta.url), "utf8");
+  const rules = (await skill("brain-sync/references/writes.md")).split("## A brief or a week's row with no token")[1]!.split("\n## ")[0]!;
+  for (const said of ["never record the item's `@content`: the text stays due", "The briefs in Notion weren't updated: that needs a Notion token", "Los resúmenes de Notion no se actualizaron", "in Notion wasn't changed: that needs a Notion token, which this brain doesn't have. The new report is in your brain, at <path>.", "en Notion no cambió: para eso hace falta un token de Notion, y este cerebro no tiene ninguno. El reporte nuevo está en tu cerebro, en <ruta>."]) assert.ok(rules.includes(said), said);
+  assert.match(await skill("brain-weekly-review/SKILL.md"), /With no token on the hosted connection.{0,400}weekly review's line of brain-sync references\/no-token\.md, once/);
+  for (const path of ["brain-weekly-review/references/area-read.md", "brain-catch-up/references/weekly-ticks.md"]) assert.ok((await skill(path)).includes("A brief or a week's row with no token"), path);
 });

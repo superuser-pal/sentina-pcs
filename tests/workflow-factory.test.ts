@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
+import { asBefore026, earlierWork } from "./earlier-work.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { brain } from "./pull-fixture.ts";
 
@@ -78,7 +79,6 @@ async function setup(context: TestContext, edit: (config: any) => void = () => {
 
 const code = (result: { json: any }) => result.json?.error?.code;
 const pointer = (result: { json: any }) => result.json?.error?.details?.[0]?.pointer;
-const FULL = { work_type: "Software", logging_level: "Full durable record", log_artifacts: [] };
 
 test("workflow new: a Factory as the destination, its record and its pointer; a linked repo's sets folder.repo", async (context) => {
   const c = await setup(context);
@@ -111,9 +111,9 @@ test("workflow new refuses: the module off, the relation not mapped, an unknown 
 
 test("workflow set moves a Project's workflow to its folder's own Factory: ids kept, nothing else a destination, and nothing moves back", async (context) => {
   const c = await setup(context);
-  const wf = await c.connect({ folder_path: c.repo, folder: { repo: "acme-api" }, destination: { project: PROJECT } });
-  const made = await c.put(wf, { title: "From the plan", scope: "x", acceptance: [] });
-  assert.equal(made.code, 0, made.stdout);
+  const wf = await c.connect({ folder_path: c.repo, destination: { factory: "fac-7k2m9q4x" } });
+  assert.equal((await c.put(wf, { title: "From the plan", scope: "x", acceptance: [], approve: true })).code, 0);
+  await asBefore026(c.dir, wf, { destination: { project: PROJECT } });
   const before = await c.show(wf);
   assert.equal(pointer(await c.set(wf, { destination: { area: AREA } })), "/destination");
   assert.equal(pointer(await c.set(wf, { destination: { factory: "fac-3n6q8v2b" } })), "/destination", "another folder's Factory");
@@ -124,7 +124,7 @@ test("workflow set moves a Project's workflow to its folder's own Factory: ids k
   assert.deepEqual(after.items, before.items);
   assert.equal(pointer(await c.set(wf, { destination: { project: PROJECT } })), "/destination");
 
-  const plain = await c.connect({ destination: { area: AREA } });
+  const plain = await earlierWork(c.dir, { folder: c.folder, destination: { area: AREA } });
   assert.equal((await c.set(plain, { destination: { factory: "fac-3n6q8v2b" } })).code, 0, "a plain folder is known by its pointer");
 });
 
@@ -141,13 +141,10 @@ test("ending a plain folder's workflow archives its Factory in the same commit; 
   assert.equal((await c.config()).factories[0].archived, undefined);
 });
 
-test("the snapshot's destination is the short form for a Factory alone", async (context) => {
+test("the snapshot's destination takes none of the retired settings", async (context) => {
   const c = await setup(context);
   const wf = await c.connect();
-  assert.equal(pointer(await c.reconcile(wf, [], FULL)), "/destination");
-  const project = await c.connect({ folder_path: c.repo, folder: { repo: "acme-api" }, destination: { project: PROJECT } });
-  assert.equal(pointer(await c.reconcile(project, [])), "/destination");
-  assert.equal((await c.reconcile(project, [], FULL)).code, 0);
+  for (const setting of [{ work_type: "Software" }, { logging_level: "Full durable record" }, { log_artifacts: [] }]) assert.equal(pointer(await c.reconcile(wf, [], setting)), "/destination");
 });
 
 test("reconcile: Standard, empty or an archived Factory pauses, Connected resumes, and no other setting is copied", async (context) => {
@@ -180,24 +177,19 @@ test("reconcile refuses with MODULE_OFF while Factories is off, and the workflow
   assert.equal((await c.call(["workflow", "set", wf, "--rev", String(before.workflow.rev), "--input", await c.file({ settings: { work_type: "software" } })])).code, 0, "the session works locally");
 });
 
-test("a task with a Factory and no Brain ID is the user's instruction: no UNKNOWN_TASK, no operation, no change, whoever's workflow reads it", async (context) => {
+test("a task with a Factory and no Brain ID is the user's instruction: no UNKNOWN_TASK, no operation, no change", async (context) => {
   const c = await setup(context);
   const wf = await c.connect();
   const data = await c.reconcileOk(wf, [task(1, "Speed up login"), task(2, "An action item", "To Do", { brain_id: "mtg-5r2k8v3a" }), task(3, "No relation any more", "To Do", { factory: undefined })]);
   assert.deepEqual([data.needs_you, data.ops, data.routine], [[], [], []]);
   assert.deepEqual((await c.show(wf)).items, []);
-
-  const project = await c.connect({ folder_path: c.repo, folder: { repo: "acme-api" }, destination: { project: PROJECT } });
-  const other = await c.reconcileOk(project, [task(1, "Speed up login"), task(4, "By hand under the Project", "To Do", { factory: undefined }), task(5, "Not a Factory's", "To Do", { factory: false })], FULL);
-  assert.deepEqual(other.needs_you.map((entry: any) => entry.kind), ["UNKNOWN_TASK", "UNKNOWN_TASK"]);
-  assert.equal(JSON.stringify(other.needs_you).includes(page(1)), false);
 });
 
 test("reconcile: open_tasks lists To Do, Doing and empty, in progress first, with the item, the claim and elsewhere", async (context) => {
   const c = await setup(context);
   const wf = await c.connect();
   const taken = task(2, "Taken here", "Doing");
-  const item = await c.take(wf, taken);
+  const item = await c.take(wf, { ...taken, status: "To Do" });
   assert.equal(item.code, 0, item.stdout);
   const id = (await c.show(wf)).items[0].id;
   await c.ok(["workflow", "item", "claim", wf, id, "--by", "Claude Code"]);
@@ -210,8 +202,6 @@ test("reconcile: open_tasks lists To Do, Doing and empty, in progress first, wit
   ]);
   assert.equal(data.open_tasks[0].claim.by, "Claude Code");
   assert.deepEqual(Object.keys(data.open_tasks[0]), ["page", "title", "meaning", "item", "claim", "elsewhere"]);
-  const project = await c.connect({ folder_path: c.repo, folder: { repo: "acme-api" }, destination: { project: PROJECT } });
-  assert.equal(Object.hasOwn(await c.reconcileOk(project, [], FULL), "open_tasks"), false, "a Factory's alone");
 });
 
 test("a task under a Project that isn't the Factory's stays the Factory's: listed, taken and reconciled as any other", async (context) => {
@@ -253,9 +243,6 @@ test("item put on a Factory: only from a task or with the user's yes; the title 
   for (const [bad, at] of [[{ page: "x" }, "/task/page"], [{ title: 1 }, "/task/title"], [{ status: 1 }, "/task/status"], [{ brain_id: 1 }, "/task/brain_id"], [{ more: 1 }, "/task/more"]] as const) {
     assert.equal(pointer(await c.take(wf, mine, { task: Object.assign({ page: mine.page, title: mine.title, status: "To Do", brain_id: null }, bad) })), at);
   }
-  const project = await c.connect({ folder_path: c.repo, folder: { repo: "acme-api" }, destination: { project: PROJECT } });
-  assert.equal((await c.put(project, base)).code, 0, "a Project's workflow needs no approve");
-  assert.equal(pointer(await c.take(project, mine)), "/task", "task is a Factory's alone");
 });
 
 test("TASK_TAKEN: an item of any open workflow has the page, or the Brain ID is a wi- id; nothing is written", async (context) => {
@@ -278,6 +265,44 @@ test("TASK_TAKEN: an item of any open workflow has the page, or the Brain ID is 
   const held = await c.take(other, { ...mine, page: page(4), brain_id: id });
   assert.deepEqual([code(held), held.json.error.details.workflow, held.json.error.details.item], ["TASK_TAKEN", wf, id]);
   assert.equal((await c.take(other, mine)).code, 0);
+});
+
+test("a Factory's task is one agent's, in both orders, and one in Doing with no record is taken only with take_over", async (context) => {
+  for (const [first, second] of [["Claude Code", "Codex"], ["Codex", "Claude Code"]] as const) {
+    const c = await setup(context);
+    const wf = await c.connect();
+    const mine = task(1, "Speed up login");
+    assert.equal((await c.take(wf, mine)).code, 0);
+    const id = (await c.show(wf)).items[0].id;
+    await c.ok(["workflow", "item", "claim", wf, id, "--by", first]);
+    const again = await c.take(wf, mine);
+    assert.deepEqual([code(again), again.json.error.details.item, again.json.error.details.holder.by], ["TASK_TAKEN", id, first]);
+    assert.equal(code(await c.call(["workflow", "item", "claim", wf, id, "--by", second])), "CLAIMED");
+    const started = task(2, "Started by a chat app", "Doing");
+    const left = await c.take(wf, started);
+    assert.deepEqual([code(left), left.json.error.details.status], ["TASK_TAKEN", "Doing"]);
+    assert.equal((await c.show(wf)).items.length, 1);
+    assert.equal((await c.take(wf, started, { take_over: true })).code, 0);
+  }
+});
+
+test("a task taken again with the status just read is sent Doing; one the user changes after that wins (connected-workflows.md §8.4)", async (context) => {
+  const c = await setup(context);
+  const wf = await c.connect();
+  const mine = task(1, "Speed up login");
+  await c.take(wf, mine);
+  const { id } = (await c.show(wf)).items[0];
+  const put = async (input: object): Promise<any> => c.call(["workflow", "item", "put", wf, "--rev", String((await c.show(wf)).items[0].rev), "--input", await c.file({ id, ...input })]);
+  assert.equal((await put({ status: "review" })).code, 0);
+  const read = { page: mine.page, title: mine.title, status: "To Do", brain_id: id };
+  for (const [input, where] of [[{ task: read }, "/task"], [{ status: "review", task: read }, "/task"], [{ status: "in_progress", task: { ...read, page: page(4) } }, "/task/page"], [{ status: "in_progress", task: "To Do" }, "/task"]] as const) assert.equal(pointer(await put(input)), where);
+  assert.equal((await put({ status: "in_progress", task: { page: mine.page, title: "Renamed", status: "Waiting On", brain_id: id } })).code, 0);
+  const item = (await c.show(wf)).items[0];
+  assert.deepEqual([item.status, item.notion.status, item.title, item.notion.title], ["in_progress", "Waiting On", "Speed up login", "Speed up login"]);
+  await c.reconcileOk(wf, [{ ...mine, status: "Waiting On", brain_id: id }]);
+  assert.deepEqual((await c.show(wf)).ops.map(({ kind, payload }: any) => [kind, payload.status]), [["update_task", "Doing"]]);
+  await c.reconcileOk(wf, [{ ...mine, status: "To Do", brain_id: id }]);
+  assert.equal((await c.show(wf)).items[0].status, "todo");
 });
 
 test("the user's status wins: changed on both sides, Notion's is adopted with no question, accepted and the claim cleared", async (context) => {
@@ -359,17 +384,18 @@ test("workflow render: a taken task gets its Brain ID when empty, its status and
   }, []]);
 });
 
-test("workflow render: an item moved with its workflow keeps its page's Area", async (context) => {
+test("workflow render: an item moved with its workflow keeps its page's Area and a Factory set on it", async (context) => {
   const c = await setup(context, (config) => { config.factories[0].notion = ROW; });
-  const wf = await c.connect({ folder_path: c.repo, folder: { repo: "acme-api" }, destination: { project: PROJECT } });
+  const wf = await c.connect({ folder_path: c.repo, destination: { factory: "fac-7k2m9q4x" } });
   assert.equal((await c.put(wf, { title: "From before", scope: "x", acceptance: [], approve: true })).code, 0);
-  await c.reconcileOk(wf, [], FULL);
+  await c.reconcileOk(wf, []);
   const { ops, items } = await c.show(wf);
   await c.ok(["workflow", "op", "state", wf, ops[0].id, "--state", "in_flight"]);
   await c.ok(["workflow", "op", "state", wf, ops[0].id, "--state", "done", "--page", page(1)]);
+  await asBefore026(c.dir, wf, { destination: { project: PROJECT } });
   assert.equal((await c.set(wf, { destination: { factory: "fac-7k2m9q4x" } })).code, 0);
   const { payload } = await c.ok(["workflow", "render", wf, "--item", items[0].id]);
-  assert.deepEqual(payload.properties.Factory, { type: "relation", value: [ROW] });
+  assert.deepEqual(payload.properties.Factory, { type: "relation", value: [ROW], mode: "if_empty" });
   assert.equal(Object.hasOwn(payload.properties, "Project"), false);
   assert.deepEqual(payload.properties.Area, { type: "relation", value: [AREA_PAGE], mode: "if_empty" });
 });

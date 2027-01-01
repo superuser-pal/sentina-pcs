@@ -6,6 +6,7 @@ import { installLine } from "../lib/install-line.ts";
 import type { Command, Warning } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { worstBackup } from "../lib/backup.ts";
+import { backupLine } from "../lib/private-copy.ts";
 import { branchCheck } from "../lib/branch.ts";
 import { buildIndex } from "../lib/index-builder.ts";
 import { keyLayerSummary } from "../lib/key-layer-summary.ts";
@@ -21,6 +22,7 @@ import { expandPath, linkedRepos, workTreeTop } from "../lib/repos.ts";
 import { readLog, unattendedRuns, weeklyRun } from "../lib/runs.ts";
 import { ATTEMPT_PATH, readState, weeklySettings, weeklySnapshotPath } from "../lib/weekly-state.ts";
 import { collectAttention } from "../lib/brain-attention.ts";
+import { storeOfBothTokens } from "../lib/notion-token.ts";
 import { dropFolderFacts, protectedFolder } from "../lib/drop-folder.ts";
 import { scheduleFacts } from "../lib/schedule-status.ts";
 import { setupLine, setupStatus } from "../lib/setup.ts";
@@ -113,9 +115,10 @@ export const statusCommand: Command = {
     const home = environment.homeDirectory ?? homedir();
     const skills = statusSkills(brain!.root, installedProduct(), homeOf(environment.env));
     const dropFolder = await dropFolderFacts(brain!.root, home, env);
-    const facts = await scheduleFacts(brain!.root, brain!.config, env, home, now, environment.secureStore, environment.hostname);
+    const store = storeOfBothTokens(brain!.root, brain!.config, env, environment.secureStore);
+    const facts = await scheduleFacts(brain!.root, brain!.config, env, home, now, store, environment.hostname);
     const log = await readLog(brain!.root);
-    const { attention: collected, input } = await collectAttention({ root: brain!.root, config: brain!.config, env, home, now, ...(environment.secureStore === undefined ? {} : { store: environment.secureStore }), ...(environment.hostname === undefined ? {} : { host: environment.hostname }), notes, tasksStatusNote: inLanguage("en", noteOnTasks), skills, branch: branchResult, schedule: facts, dropFolder, log, repos: linked });
+    const { attention: collected, input } = await collectAttention({ root: brain!.root, config: brain!.config, env, home, now, store, ...(environment.hostname === undefined ? {} : { host: environment.hostname }), notes, tasksStatusNote: inLanguage("en", noteOnTasks), skills, branch: branchResult, schedule: facts, dropFolder, log, repos: linked });
     const attention = { ...collected, warnings: collected.warnings.map((item) => item.key === "tasks-status" && taskNote !== null ? { ...item, message: taskNote } : item) };
     const data = {
       schema_version: brain!.config.schema_version,
@@ -151,7 +154,7 @@ export const statusCommand: Command = {
       old_text_in_notion: input.oldTextInNotion ?? [],
       new_texts: loaded.problems.length > 0 ? [] : await newTextsOf(brain!.root, brain!.config, notes, now),
       notion_token: input.notionToken,
-      backup: input.backup === null ? null : { ...input.backup, worst: worstBackup(attention.warnings) },
+      backup: input.backup === null ? null : { ...input.backup, copy: input.copy ?? null, worst: worstBackup(attention.warnings), line: backupLine(input.backup, input.copy ?? null, branch?.on_working !== false && branch?.working !== null, settings.push) },
       attention,
     };
     const said = statusTexts();

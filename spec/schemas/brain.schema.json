@@ -62,6 +62,10 @@
           ],
           "default": "ask"
         },
+        "notion_edits": {
+          "description": "Whether what the user changes in Notion comes in, listed with an undo (0.26.0, decision 0191 §7, spec/cli/sync-edits.md). Absent: not answered, so every edit is asked about.",
+          "type": "boolean"
+        },
         "push": {
           "enum": [
             "auto",
@@ -458,7 +462,7 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "token": { "description": "The name of the token the brain's program uses for its own Notion reads and property writes, in each computer's secure store (decision 0169, cli.md §5.57); never the token itself.", "const": "notion-token" },
+        "token": { "description": "The name of the token the brain's program uses for its own Notion reads and writes, in each computer's secure store (decision 0169, cli.md §5.57); never the token itself.", "const": "notion-token" },
         "language": {
           "description": "The language the Notion space was made in (decision 0181 §8, spec/language.md §1). Never changed while databases holds an id. Absent: English.",
           "enum": ["en", "es"],

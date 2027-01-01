@@ -180,7 +180,9 @@ test("the brief toggles: A9 to A12 rename what cli.md finds, and Prep says the n
   assert.match(design, /tabs block[^|]*Then the "Project brief" toggle heading/, "the design puts the Project brief below the Projects template's tabs");
   assert.match(migration, /Drag the \*\*Area brain brief\*\* toggle heading below the tabs block, outside it, last/);
   const gray = "The brain writes only inside its toggles: Project brief and Decision log, and Workflow or Repo tasks when you connect work or link a repo.";
-  for (const path of [MIGRATION, "docs/notion-space-design.md", "notion/prompts/06-templates.md", "notion/templates.md"]) assert.ok((await read(path)).includes(gray), `${path}: the gray line`);
+  assert.ok(migration.includes(gray));
+  const now = "The brain writes only inside its toggles: Project brief and Decision log, and Repo tasks when you link a repo.";
+  for (const path of ["docs/notion-space-design.md", "notion/prompts/06-templates.md", "notion/templates.md"]) assert.ok((await read(path)).includes(now), `${path}: the gray line`);
   assert.doesNotMatch(await read("notion/prompts/06-templates.md"), /toggle heading 2 "Brief"/);
   const assistant = await read("notion/brain-assistant.md");
   assert.doesNotMatch(assistant, /"Brief" and "Decision log" toggles|project's or area's "Brief"|page's Brief or Decision log|project's or area's Brief or Decision log|the Brief's "Open questions/);

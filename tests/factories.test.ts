@@ -8,6 +8,7 @@ import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
 import { blockOf, aroundBlock } from "./upgrade-0-12-fixture.ts";
+import { earlierWork } from "./earlier-work.ts";
 import { committedFixture, tempRepo } from "./fixture-templates.ts";
 import { brainOnPath, testPackageRoot } from "./helpers.ts";
 import { brain, ignoreRuns } from "./pull-fixture.ts";
@@ -791,7 +792,7 @@ test("brain link: no paragraph with the module off, for an ended workflow, for a
   const onProject = await folder(context);
   await c.ok(["factory", "add", "--path", onProject, "--name", "On a Project", "--area", AREA]);
   await c.commitBrain();
-  await c.ok(["workflow", "new", "--input", await c.file({ folder_path: onProject, opted_in: { statement: "Connect it" }, destination: { project: PROJECT }, settings: { work_type: "general", logging: "tasks_only", custom: [] }, status_map: STATUS_MAP })]);
+  await earlierWork(c.dir, { folder: onProject, destination: { project: PROJECT } });
   assert.equal((await link(c, onProject)).code, 0);
   assert.equal((await agents(onProject)).includes("is the Factory"), false);
   await c.ok(["modules", "off", "factories"]);

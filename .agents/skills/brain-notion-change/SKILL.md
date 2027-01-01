@@ -38,6 +38,8 @@ Pick the mode from the request:
 
 ## Migrate
 
+**After a `brain upgrade`, say each line of its `next`** and, when `work_to_move` isn't empty, each piece of work by its folder with the words in its `say`: work tied to a Project or an Area waits until the user says them.
+
 Migrations run once each, in number order (notion/migrations/README.md). The file lists its changes in tables, each with **who** does it: the **agent** through the API, or the user **by hand**. A migration from before 0.26.0 may say **Notion AI**: carry that step out yourself when the API can, else give it by hand.
 
 1. **Read the migration** in full, and check that the earlier ones were run (their Verify items hold). Find the databases from `brain config get notion.databases`. **Record every step before you write it,** and continue or undo one that stopped: [references/migration-record.md](references/migration-record.md). Before writing, read `.agents/write-path.md`.

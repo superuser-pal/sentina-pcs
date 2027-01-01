@@ -8,6 +8,7 @@ import { atomicWriteFile, ensureDirectory } from "./fs-safe.ts";
 import { isRecord } from "./input.ts";
 import { databaseId, modulesOf } from "./modules.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
+import type { PlannedCorrection } from "./notion-corrections.ts";
 import { withRecordsLock } from "./records-lock.ts";
 import { processAlive, RUNS_DIR } from "./run-log.ts";
 import { formatTimestamp, normalizeTimestamp } from "./time.ts";
@@ -19,7 +20,7 @@ export const PULL_PATH = `${RUNS_DIR}/sync.json`;
 export const PULL_LIMIT_MS = 3 * 3_600_000;
 
 export interface Outcome { result: string; reason?: string; proposal?: string }
-export interface ApplyOptions { record_only: boolean; skip_conflicted: boolean }
+export interface ApplyOptions { record_only: boolean; skip_conflicted: boolean; take_edits?: true }
 export interface Attempt { id: string; pid: number; host: string }
 export interface PlanRun {
   id: string;
@@ -267,6 +268,11 @@ export function baselineOf(workspace: Workspace, compared: readonly string[], pl
   return jsonHash({ notes: hashes(compared.map((id) => [id, byId.get(id)] as const)), pending: hashes(pending.map((note) => [note.id, note] as const)), plan: plans.at(-1)?.id ?? null });
 }
 
+export function notesTheApplyReads({ corrections }: { corrections: readonly PlannedCorrection[] }, compared: readonly string[]): string[] {
+  const withheld = corrections.filter((item) => item.before_withheld === true).map((item) => item.target);
+  return withheld.length === 0 ? [...compared] : [...new Set([...compared, ...withheld])].sort(compareCodePoints);
+}
+
 export function planId(plan: Record<string, unknown>): string {
   const { id: _id, ...binding } = isRecord(plan.binding) ? plan.binding : {};
   return jsonHash({ ...plan, binding });
@@ -302,20 +308,20 @@ export function fullyApplied(run: PlanRun): boolean {
   return run.finished !== null && Object.values(run.items).every((item) => item.result !== "failed");
 }
 
-export function requireApplicable(binding: Binding, pulled: PullState, options: ApplyOptions, workspace: Workspace): PlanRun | undefined {
+export function requireApplicable(binding: Binding, pulled: PullState, options: ApplyOptions, workspace: Workspace, reads: readonly string[] = binding.compared): PlanRun | undefined {
   if (pulled.state !== "read") throw new BrainError("PLAN_OTHER_SNAPSHOT", `This computer has no readable record of the pull this plan was made from: ${PULL_AGAIN}`);
   if (pulled.pull.snapshot.digest !== binding.snapshot) throw new BrainError("PLAN_OTHER_SNAPSHOT", "This plan was made from an older pull: run brain sync plan on the newest snapshot");
   const plans = pulled.pull.plans;
   const at = plans.findIndex((run) => run.id === binding.id);
   if (at === -1) {
-    if (baselineOf(workspace, binding.compared, plans) !== binding.baseline) throw new BrainError("PLAN_STALE", "The brain changed since this plan was made, or another plan of the same pull was started: run brain sync plan again on the same snapshot", { reason: "BASELINE_CHANGED" });
+    if (baselineOf(workspace, reads, plans) !== binding.baseline) throw new BrainError("PLAN_STALE", "The brain changed since this plan was made, or another plan of the same pull was started: run brain sync plan again on the same snapshot", { reason: "BASELINE_CHANGED" });
     return undefined;
   }
   const run = plans[at]!;
   if (fullyApplied(run)) throw new BrainError("PLAN_APPLIED", `This plan was fully applied at ${run.finished}: its outcomes stand, and a new edit needs a new pull`, { plan: run.id, finished: run.finished });
   if (at !== plans.length - 1) throw new BrainError("PLAN_STALE", "A later plan of the same pull was started: use that one", { reason: "OTHER_PLAN" });
   if (appliedElsewhere(run)) throw otherApply();
-  if (run.options.record_only !== options.record_only || run.options.skip_conflicted !== options.skip_conflicted) throw planInvalid("OTHER_OPTIONS", "This plan was started with other options: run it with the same --record-only and --skip-conflicted", { options: run.options });
+  if (run.options.record_only !== options.record_only || run.options.skip_conflicted !== options.skip_conflicted || (run.options.take_edits === true) !== (options.take_edits === true)) throw planInvalid("OTHER_OPTIONS", "This plan was started with other options: run it with the same --record-only, --skip-conflicted and --take-edits", { options: run.options });
   return run;
 }
 

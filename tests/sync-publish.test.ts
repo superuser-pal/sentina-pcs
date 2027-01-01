@@ -416,6 +416,14 @@ test("a value with expect is written only over exactly those pages, also on a pa
   }
 });
 
+test("a row that already holds what an expect item sends counts as written, and is recorded (#951, item 22)", async (context) => {
+  const notion = await standIn(context);
+  const { dir, home, run } = await brainCopy(context);
+  const item = { id: "mtg-8c4n2p7w", type: "meeting", database: "meetings", database_id: MEETINGS, page_id: MEETING, action: "update", body: null, sections: null, pending_relations: [], properties: { Project: { type: "relation", value: [OTHER], expect: [ACME] } }, published: { Project: [OTHER] } };
+  const { json } = await cli(dir, home, ["sync", "publish", "--render", await renderFile(run, [item])], { UB_TEST_NOTION_API: notion.base });
+  assert.deepEqual([json.data.items[0].result, json.data.items[0].how, json.data.items[0].kept, writes(notion).length], ["written", "held", [], 0]);
+});
+
 test("with no token, or the render's pull no longer in force, nothing is called and nothing written", async (context) => {
   const notion = await standIn(context);
   const { dir, home, run } = await brainCopy(context);
@@ -443,7 +451,7 @@ test("a refused token stops the run before any other call, and the pages written
   assert.equal(notion.calls.at(-1)!.path, "/pages");
 });
 
-test("a 429 on a write is waited out and the write sent again, and the token is in no result or record", async (context) => {
+test("a 429 on a change of a page is waited out, the page read again and the change sent, and the token is in no result or record", async (context) => {
   const notion = await standIn(context);
   const { dir } = await brainCopy(context);
   let limited = false;
@@ -462,6 +470,24 @@ test("a 429 on a write is waited out and the write sent again, and the token is 
   assert.ok(notion.calls.every((call) => call.authorization === `Bearer ${TOKEN}`));
   assert.doesNotMatch(JSON.stringify(results), new RegExp(TOKEN));
   assert.doesNotMatch(readFileSync(join(dir, WRITES_PATH), "utf8"), new RegExp(TOKEN));
+});
+
+test("a property you change while Notion asks the program to wait is kept, never written over", async (context) => {
+  const notion = await standIn(context);
+  const { dir } = await brainCopy(context);
+  let limited = false;
+  notion.answer = (call) => {
+    if (call.method === "PATCH") { limited = true; return { status: 429 }; }
+    if (limited && call.method === "GET" && call.path.startsWith("/pages/")) return { status: 200, body: { object: "page", id: call.path.split("/")[2], in_trash: false, last_edited_time: NOW, properties: { Summary: { type: "rich_text", rich_text: [{ type: "text", plain_text: "Mine, typed meanwhile" }] } } } };
+    return null;
+  };
+  const access = { path: "program" as const, token: TOKEN, base: notion.base };
+  const results: PublishResult[] = [];
+  const noWait: ReadTiming = { sleep: async () => {}, clock: () => 0, interval: 0, timeout: 5_000, backoff: [1, 2], patience: 10_000 };
+  const render = { rendered_at: NOW, snapshot: DIGEST, items: [update({ Summary: { type: "rich_text", value: "New" } }, { Summary: "New" }) as never] };
+  await publishItems((method, path, body) => notionCall(dir, access, method, path, body), { root: dir, render, readFrom: READ_FROM, baseline: () => ({ Summary: "Product lead at Acme." }), now: () => new Date(NOW) }, results, noWait);
+  assert.deepEqual([results[0]!.result, results[0]!.kept?.[0], writes(notion).length], ["kept", { property: "Summary", reason: "CHANGED_IN_NOTION" }, 1]);
+  assert.deepEqual(recordLines(dir).map((line) => line.event), ["sending", "refused"]);
 });
 
 test("a date with no time in the baseline doesn't match a date with a time in Notion: your added time is kept and named", async (context) => {

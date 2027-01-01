@@ -15,11 +15,14 @@ This skill orders the work; the other skills hold the steps: brain-sync (pull an
 
 **Example rows** (decisions 0084, 0087): nothing in the brain is ever made from a row whose title starts with `Example · ` (the Notion template's invented rows): [references/read-only-pass.md](references/read-only-pass.md), "Example rows".
 
+**No Notion token** (0199 §4). With `notion_token.path` `agent` in `brain status` and none of your Notion tools named `API-…`, this run reads and publishes nothing in Notion. Skip steps 1.2 to 1.4, 1.6 to 1.6c, 1.8, 1.9, 1.13, 1.14's connected Notion databases, the minutes and all of 4.1 but the tasks; the drop folder, the linked repos and the decisions waiting go on. Its report ends with the one line of brain-sync references/no-token.md, and never says "nothing waiting".
+
 **What to read, and when** (CC-264). Read each part at its step, once, and only when that step has work: it stays in the session, paid for on every later call.
 
 | Read | At | Only when |
 |---|---|---|
-| brain-sync "Pull" (with `notion_token.path` `agent`, its references/by-hand.md "Pull" too), "Accepted wording" steps 1–3, references/formats.md | step 1.2 | Notion is configured |
+| brain-sync references/no-token.md | step 1.1 | `notion_token.path` is `agent` and none of your Notion tools is named `API-…` ("No Notion token", below) |
+| brain-sync "Pull" (with `notion_token.path` `agent` and `API-…` tools, its references/by-hand.md "Pull" too), "Accepted wording" steps 1–3, references/formats.md | step 1.2 | Notion is configured |
 | brain-ingest steps 2–3, references/selection.md §1–§3 | step 1.3 | a meeting is Ready (Reviewed, its name before 0.16.2, counts as Ready: decision 0109), or a Ready Inbox row has subjects and ids or a For the brain toggle |
 | brain-ingest references/minutes.md | step 1.3b, Run step 1c | a New meeting has text on its page, or the drop folder holds a meeting file (its `meetings/` folder, a `.vtt` or `.srt` file) |
 | brain-ingest references/sources.md, the sections for the kinds waiting | steps 1.4–1.7 | an Inbox row is Ready, a file is in the drop folder, or a linked repo has changes |
@@ -54,7 +57,7 @@ Run every CLI command as `brain <command> --brain <brain> --json`. If `brain` is
 This step changes no knowledge: no note, proposal, `brain.json`, commit, Notion page or drop-folder file. Three writes are allowed: `brain index` may regenerate a stale `index.md`, the CLI keeps its own record of the pull and the run's inputs in `_runs/` (never in Git), and the working files go in a temporary folder outside the brain.
 
 1. **Status.** Run `brain status` and note what [references/read-only-pass.md](references/read-only-pass.md), "Step 1.1", lists. Each page in `old_text_in_notion` is waiting work: it may show excluded text, which step 4.1 replaces. Skip each Notion part whose database isn't configured. **Off its working branch** (`BRAIN_OFF_WORKING_BRANCH`): say its message in one line and offer "fix my backup" before the pass goes on. Never create a branch, a worktree or a pull request in the brain (decision 0086).
-2. **Pull plan.** `brain sync pull --catch-up` when `brain status`'s `notion_token.path` is `program`, else brain-sync's references/by-hand.md "Pull", with the snapshot and plan in the temporary folder: read [references/read-only-pass.md](references/read-only-pass.md), "Step 1.2", for what to read and what `plan.json` holds. Always run `brain sync plan --input <snapshot.json>`, also when the snapshot looks unchanged. A command the CLI refuses is corrected and run again, never left out.
+2. **Pull plan.** `brain sync pull --catch-up` when `brain status`'s `notion_token.path` is `program`, else with `API-…` tools brain-sync's references/by-hand.md "Pull", with the snapshot and plan in the temporary folder: read [references/read-only-pass.md](references/read-only-pass.md), "Step 1.2", for what to read and what `plan.json` holds. Always run `brain sync plan --input <snapshot.json>`, also when the snapshot looks unchanged. A command the CLI refuses is corrected and run again, never left out.
 3. **Meetings** *(Notion)*. Brain-ingest steps 2 and 3, up to the duplicate check: the Ready meetings, oldest first, and each one's pre-check blockers. For a selected summary, a meeting with minutes but no transcript, lean minutes and a re-read, read [references/read-only-pass.md](references/read-only-pass.md), "Step 1.3". Minutes files are ingested only when the user names them, never looked for.
 3b. **Meetings without minutes** *(Notion)*. The New meetings with a transcript and no minutes in the format, and those whose text may be a transcript: brain-ingest references/minutes.md §1, as [references/read-only-pass.md](references/read-only-pass.md), "Step 1.3b", says. They aren't inputs: writing their minutes takes nothing in.
 4. **Inbox.** The rows with Brain Status **Ready**, and only those (decision 0048): never a New or Done row, and you never set a row to Ready. Read [references/read-only-pass.md](references/read-only-pass.md), "Step 1.4", for checked rows, selected captures, re-reads, Only keep and Document asked, and repeats.
@@ -79,10 +82,11 @@ The pass is done when every input that is waiting has been found and each of its
 ## 2. One batch of questions
 
 **The batch's first line,** when `unattended.catch_up` in `brain status` isn't null, says what the scheduled runs did since the last attended one: `Since last time: <runs> scheduled runs, <inputs> inputs in, <skipped> skipped, <open> inputs left out, <waiting> decisions waiting, <failed> failed: <failures>.` (`1 scheduled run`, `1 input in`, `1 input left out`; a part at 0 left out). Then the other lines of [references/read-only-pass.md](references/read-only-pass.md), "The batch's opening line". Then ask once, in one message, numbered and grouped by input, each with the answer you will use if the user says "go" (the **default**):
-- sync conflicts (`BOTH_CHANGED`, `MISSING_REQUIRED`, `UNRESOLVED_RELATION`, …), as brain-sync step 5 shows them (your corrections and finished tasks are not here: they are decisions, asked in Run step 1);
+- sync conflicts (`MISSING_REQUIRED`, `UNRESOLVED_RELATION`, …), as brain-sync step 5 shows them (your corrections and finished tasks are not here: they are decisions, asked in Run step 1);
 - **a Notion filled before the brain:** when the plan's `first_list` isn't empty, the text of `brain sync list`, first of all and as it is (brain-sync references/first-list.md; default: it waits, and "go" isn't a yes to it);
 - each meeting's and input's pre-check blockers;
 - each accepted text to import and each row with no baseline (*Documents*, *Reports*), and *(Reports)* each Ask row, Report row to refresh and report What to fix, worded as [references/read-only-pass.md](references/read-only-pass.md), "The batch's questions on accepted text and reports", says;
+- *(Documents)* the text the user added to documents already in the brain, as `brain sync added` gives it (brain-sync references/added-text.md, "Ask"; default: it waits, and "go" isn't a yes to it);
 - the drop-folder list, all files selected, each with "keep as document? no / all / only …" (default **no**) when Documents is on;
 - each attachment, all selected, and each linked repo's files when there are more than 10;
 - each likely new version (default yes);
@@ -92,14 +96,14 @@ The pass is done when every input that is waiting has been found and each of its
 - the identities question (default: skip for now, ask again next catch-up). The user's answer is their approval of those aliases;
 - with `settings.publish: ask` and Notion configured: "Publish to Notion at the end?" (default yes). This is the run's only publish question. Without Notion there is nothing to publish: leave it out.
 
-When nothing blocks, don't ask: say what you will do in one line and start. The batch never holds a part or a decision: those are asked in the run, where their context is. When nothing waits (`old_text_in_notion` empty too, no `waits` in `new_texts`), give the report with `Done: nothing waiting` and stop.
+When nothing blocks, don't ask: say what you will do in one line and start. The batch never holds a part or a decision: those are asked in the run, where their context is. When nothing waits (`old_text_in_notion` empty too, no `waits` in `new_texts`), give the report with `Done: nothing waiting` and stop. With no Notion token that is `Done: no files waiting`, and the one line.
 
 ## 3. Run, in this order
 
 Every note, Document, report and question this run writes follows [the writing reference](../brain-query/references/writing.md) (decision 0081 §7); give its path to each sub-agent that analyses an input.
 
 0. **The backlog, once** (decision 0041): `brain proposal backlog` ([references/run-steps.md](references/run-steps.md), "Run step 0").
-1. **Pull and apply:** [references/run-steps.md](references/run-steps.md), "Run step 1": take in the list of a Notion filled before the brain when the user answered it, settle accepted wording, run `brain sync apply --input plan.json`, and ask the corrections and finished tasks before any input. Conflicts the user didn't answer stay conflicts.
+1. **Pull and apply:** [references/run-steps.md](references/run-steps.md), "Run step 1": take in the list of a Notion filled before the brain when the user answered it, settle accepted wording, run `brain sync apply --input plan.json --take-edits`, say what its `edits` lists, take in the added text the user said yes to, and ask the corrections and finished tasks before any input. Conflicts the user didn't answer stay conflicts.
 1b. **After the apply, for each accepted Document or report imported** *(Documents, Reports)*: [references/run-steps.md](references/run-steps.md), "Run step 1b".
 1c. **Meetings without minutes** *(Notion)*, after the apply and before any input: make each meeting file a Meetings row (brain-ingest references/minutes.md §5), then write the minutes of each meeting the user said yes to, one at a time (minutes.md §3: the check, the append, the `minutes-written` log line and its commit). They stay New: this run doesn't ingest them.
 1d. **Your ticks** in each Ready Weekly row: `brain cleanup ticks --attended`, the noted items applied as the batch answered, then `ticks` again, as [references/weekly-ticks.md](references/weekly-ticks.md), "Run step 1d", says.
@@ -137,6 +141,7 @@ Every note, Document, report and question this run writes follows [the writing r
 6. **The first meeting after setup** (decision 0078 §5), said once: when this run ingested a Ready meeting, read [references/publish.md](references/publish.md), "Step 4.6", for when to add its line and how to count it.
 
 7. **The decisions waiting** (decision 0096 §5). When `brain proposal list --waiting` or `brain sync sends` has any, ask the first round right after the report, as [references/publish.md](references/publish.md), "Step 4.7", says. When there are none, say nothing.
+8. **The offer, once.** When this run asked about the user's edits in Notion: brain-sync references/your-edits.md, "The offer, once".
 
 ## Unattended: "catch up unattended"
 

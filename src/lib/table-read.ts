@@ -91,7 +91,7 @@ export async function fieldsNamed(reader: Reader, entry: DatabaseEntry, names: r
 
 const PLACES: ReadonlyArray<readonly [string, string]> = [["page_id", "pages"], ["block_id", "blocks"], ["data_source_id", "data_sources"], ["database_id", "databases"]];
 
-export async function inSavedCopy(reader: Reader, entry: DatabaseEntry, brainDatabases: readonly string[]): Promise<boolean> {
+export async function inSavedCopy(reader: Reader, entry: DatabaseEntry, { databases, tasks }: { databases: readonly string[]; tasks: string | null }): Promise<boolean> {
   const over = new Map<string, { path: string; id: string } | null | "closed">();
   const above = async (path: string, id: string): Promise<{ path: string; id: string } | null | "closed"> => {
     if (!over.has(id)) {
@@ -115,7 +115,8 @@ export async function inSavedCopy(reader: Reader, entry: DatabaseEntry, brainDat
     return opened;
   };
   const mine = new Set(await climb(entry.id!));
-  for (const database of brainDatabases) {
+  if (tasks !== null && mine.has(plainId(tasks))) return true;
+  for (const database of databases) {
     const top = (await climb(database)).at(-1);
     if (top !== undefined && mine.has(top)) return true;
   }

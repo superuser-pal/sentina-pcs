@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
@@ -410,6 +410,69 @@ test("a take or an undo killed between any two writes is finished by the next co
     assert.ok(cuts >= 7, `${cuts} cuts`);
   }
   assert.equal((await attributes(w, map.id))[1].notion, undefined);
+});
+
+for (const [language, heading, project_line, goal_line] of [
+  ["en", "2 dates have a time of day. Your brain takes the day, and the times stay only in your Notion:", '  "Harbor Lane renovation" (project) · Dates: 10–12 Jan 2027', '  "Save six months of costs" (goal) · Deadline: 30 Jun 2027'],
+  ["es", "2 fechas tienen hora. Tu cerebro toma el día, y las horas se quedan solo en tu Notion:", "  «Harbor Lane renovation» (proyecto) · Dates: 10–12 ene 2027", "  «Save six months of costs» (objetivo) · Deadline: 30 jun 2027"],
+] as const) test(`a date with a time of day comes in as its day, and the list says so before the yes, ${language} (cli §5.14.23, #951 item 44)`, async (context) => {
+  const w = await firstListWorld(context, { language });
+  const Dates = { start: "2027-01-10T09:30:00.000-06:00", end: "2027-01-12T18:00:00.000-06:00" };
+  const rows = [area(1, "Clients"), project(1, "Harbor Lane renovation", [1], { Dates }), project(2, "New website", [1], { Dates: { start: "2027-02-01", end: null } }), goal(1, "Save six months of costs", "To sleep well", [1], { Deadline: { start: "2027-06-30T23:00:00.000+00:00", end: null } })];
+  const other = await w.list(await w.snapshot([...rows.slice(0, 1), project(1, "Harbor Lane renovation", [1], { Dates: { ...Dates, start: "2027-01-11T09:30:00.000-06:00" } }), ...rows.slice(2)]));
+  const taken = await w.snapshot(rows);
+  const list = await w.list(taken);
+  assert.ok(list.text.includes([heading, goal_line, project_line].join("\n")), list.text);
+  assert.doesNotMatch(list.text, /New website.*2027/);
+  assert.notEqual(other.list, list.list, "a yes is for the date that was shown");
+  await w.take(taken, { yes: true });
+  const files = await w.files();
+  const of = (title: string): Record<string, any> => parseFrontmatter(Object.values(files).find((text) => text.includes(`title: ${title}\n`) && !text.includes("type: view"))!).attributes;
+  assert.deepEqual(of("Harbor Lane renovation").notion_fields.dates, { start: "2027-01-10", end: "2027-01-12" });
+  assert.deepEqual(of("New website").notion_fields.dates, { start: "2027-02-01" });
+  assert.equal(of("Save six months of costs").facts.deadline, "2027-06-30");
+  assert.deepEqual(await w.lint(), []);
+  const later = [...rows.slice(0, 2), project(2, "New website", [1], { Dates: { start: "2027-02-03T08:00:00.000-06:00", end: null } }), ...rows.slice(3), project(3, "Typed later", [1], { Dates })];
+  await w.apply(await w.snapshot(later, at(10)), at(10));
+  const after = Object.values(await w.files()).filter((text) => text.includes("type: project\n")).map((text) => parseFrontmatter(text).attributes as Record<string, any>);
+  assert.deepEqual(after.map(({ title, notion_fields: fields }) => [title, fields.dates.start]).sort(), [["Harbor Lane renovation", "2027-01-10"], ["New website", "2027-02-03"], ["Typed later", "2027-01-10"]]);
+  const sent = await w.ok(["sync", "render", "--changed", "--preview"], at(11));
+  assert.equal(sent.items.some((item: any) => "Dates" in item.properties || "Deadline" in item.properties), false, JSON.stringify(sent.items));
+});
+
+for (const [language, joined, parted, left] of [
+  ["en", "Joined with what your brain had: \"—\".", "No longer joined with Notion: \"—\".", 'Stays only in Notion: "Hidden Money".'],
+  ["es", "Unido con lo que ya tenía tu cerebro: «—».", "Ya no está unido con Notion: «—».", "Se queda solo en Notion: «Hidden Money»."],
+] as const) test(`a list or its undo told after an exclusion names no note it hides, and keeps the rows as typed, ${language} (cli §5.14.23)`, async (context) => {
+  const w = await firstListWorld(context, { language });
+  const held = await w.note({ type: "area", title: "Hidden Clients", frontmatter: { summary: "s" } });
+  const home = await w.note({ type: "project", title: "Home", frontmatter: { summary: "s", area: held.id, status: "active" } });
+  const decision = await excludableDecision(w.dir, "src-ex1a3b4c", home.id);
+  await writeFile(join(w.dir, held.path), `${await readFile(join(w.dir, held.path), "utf8")}\n${SECRET} ${mark(2, SECRET)}\n`);
+  w.commit("start");
+  const taken = await w.snapshot([area(1, "Hidden Clients"), area(2, "Hidden Money"), area(3, "Health")]);
+  const answers = await w.answers(taken, { yes: true, rows: { [page("areas", 2)]: { do: "out" } } });
+  const take = ["sync", "take", "--input", taken, "--answers", answers];
+  const untold = async (from: FirstListWorld, command: readonly string[]): Promise<FirstListWorld> => {
+    for (let writes = 1; ; writes += 1) {
+      const copy = await from.clone();
+      assert.ok(copy.kill(command, writes), `${command[1]} ended before it was cut there`);
+      if (existsSync(join(copy.dir, "_assistant", "taken-in-unfinished.json"))) return copy;
+    }
+  };
+  const first = await untold(w, take);
+  await w.ok(take);
+  w.commit("taken");
+  const second = await untold(w, ["sync", "undo", "1"]);
+  await decision.exclude();
+  for (const copy of [first, second]) for (const path of ["_suppressions", join("sources", "notion")]) await cp(join(w.dir, path), join(copy.dir, path), { recursive: true });
+  const again = await first.run(take);
+  assert.equal(again.code, 0, again.stdout);
+  assert.ok(!again.stdout.includes("Hidden Clients"), again.stdout);
+  for (const line of [joined, left]) assert.ok(again.json.data.text.includes(line), again.json.data.text);
+  assert.equal(again.json.data.taken.length, 1);
+  const told = (await second.run(["status"])).json.warnings.find((warning: any) => warning.code === "TAKEN_IN_FINISHED").message;
+  assert.ok(told.includes(parted) && !told.includes("Hidden Clients"), told);
 });
 
 test("what someone changed between the cut and the finish is never overwritten", async (context) => {

@@ -11,7 +11,7 @@ import { findSecrets, SECRET_RULES, secretFingerprint } from "../src/lib/secret-
 import { openBrain } from "../src/lib/brain.ts";
 import { BrainError } from "../src/lib/errors.ts";
 import { commitJournaled } from "../src/lib/journal.ts";
-import { parseAddedLines, SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
+import { parseAddedLines, scanDiff, SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
 import { Workspace } from "../src/lib/workspace.ts";
 import { brain, brainOnPath, initCopy } from "./helpers.ts";
 import { FAKE, NEAR_MISSES } from "./secret-fixtures.ts";
@@ -125,6 +125,20 @@ test("the staged diff's added lines carry their path and new line number, quoted
     { path: "my note.md", line: 1, text: "spaced" },
     { path: "tab\there.md", line: 1, text: "quoted" },
   ]);
+});
+
+test("Git's output is read in pieces of any size, and a key in a very long line is found once, wherever it is cut (cli/secrets.md §5.45.2)", async () => {
+  const LONGEST = 10_000;
+  const key = FAKE["anthropic-key"]!;
+  const almost = `xAKIA${"Q7X2".repeat(4)}`;
+  const inPieces = function* (text: string, size: number) { for (let at = 0; at < text.length; at += size) yield text.slice(at, at + size); };
+  const diffOf = (line: string) => `diff --git a/a.md b/a.md\n--- a/a.md\n+++ b/a.md\n@@ -0,0 +1,3 @@\n+first\n+${line}\n+${key}\n-${"old ".repeat(6000)}${key}\n`;
+  for (let at = LONGEST - 4096 - 130; at < LONGEST + 40; at += 11) {
+    const scan = await scanDiff(inPieces(diffOf(`${" ".repeat(at)}${key} ${"word ".repeat(9000)}`), 7919), new Set(), LONGEST);
+    assert.deepEqual([scan.files, scan.findings.map(({ line, rule }) => [line, rule]), new Set(scan.findings.map(({ fingerprint }) => fingerprint))], [1, [[2, "anthropic-key"], [3, "anthropic-key"]], new Set([secretFingerprint("anthropic-key", "a.md", key)])], `the key at ${at}`);
+  }
+  for (let at = LONGEST - 4096 - 30; at < LONGEST + 10; at += 1) assert.deepEqual((await scanDiff([diffOf(`${" ".repeat(at)}${almost} ${" ".repeat(9000)}`)], new Set([secretFingerprint("anthropic-key", "a.md", key)]), LONGEST)).findings, [], `no key at ${at}`);
+  for (const size of [1, 2, 64, 100_000]) assert.equal((await scanDiff(inPieces(diffOf("second"), size), new Set())).findings.length, 1, `pieces of ${size}`);
 });
 
 test("a key in a staged note is refused, and its value is printed nowhere (cli.md §5.45.2)", async (context) => {

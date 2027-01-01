@@ -12,11 +12,12 @@ import { compareCodePoints, type Note } from "./notes.ts";
 import { namedTitle } from "./notion-corrections.ts";
 import { publishableNote, contextFor, requireSuppressions, titleWithheld } from "./suppressions.ts";
 import { propertyName, spaceLanguage } from "./space-names.ts";
-import { createFromRow, type Snapshot, type SnapshotRow } from "./sync.ts";
-import { noneTakenIn, readTakenIn, serializeTakenIn, TAKEN_IN_PATH, withPlanning, type LeftRow, type TakenEntry, type TakenIn } from "./taken-in.ts";
-import { commitOrFinish, LINK_KEYS } from "./unfinished-take.ts";
+import { createFromRow, datesWithTime, type WithTime, type Snapshot, type SnapshotRow } from "./sync.ts";
+import { nextNumber, noneTakenIn, readTakenIn, serializeTakenIn, TAKEN_IN_PATH, withPlanning, type LeftRow, type TakenEntry, type TakenIn } from "./taken-in.ts";
+import { commitOrFinish, LINK_KEYS, type Told } from "./unfinished-take.ts";
 import { idOfPage, LIST_TYPES, waitingRows } from "./waiting-rows.ts";
 import { Workspace } from "./workspace.ts";
+import { dayMonthYear, dayRange } from "../text/dates.ts";
 import { firstListTexts, PAIR_ANSWERS, type PairAnswer } from "../text/first-list.ts";
 import { staysEnglish } from "../text/language.ts";
 
@@ -34,13 +35,13 @@ const VIEWS_OF_ONE_NOTE: ReadonlySet<unknown> = new Set(["brief", "decision_log"
 export type Lack = "why" | "area";
 export type Do = "in" | "same" | "out" | "later";
 export type Kind = "same_name" | "near_name" | "lacks" | "name_too_long";
-export interface ListRow { row: SnapshotRow; page: string; type: string; title: string; tooLong: boolean; lacks: Lack[]; areaNamed: string | null; default: Do }
+export interface ListRow { row: SnapshotRow; page: string; type: string; title: string; tooLong: boolean; lacks: Lack[]; areaNamed: string | null; timed: WithTime[]; default: Do }
 interface SameName { n: number; kind: "same_name"; rows: ListRow[]; note: Note | null; joins: boolean }
 interface NearName { n: number; kind: "near_name"; rows: ListRow[]; note: Note | null }
 interface Lacking { n: number; kind: "lacks"; rows: ListRow[]; note: null }
 interface TooLong { n: number; kind: "name_too_long"; rows: ListRow[]; note: null }
 type Line = SameName | NearName | Lacking | TooLong;
-export interface FirstList { id: string; rows: ListRow[]; lines: Line[]; held: ReadonlySet<string>; takenIn: TakenIn; areaNamed: string | null; turnsPlanningOn: boolean; brainTitle(note: Note): string | null }
+export interface FirstList { id: string; rows: ListRow[]; lines: Line[]; held: ReadonlySet<string>; takenIn: TakenIn; areaNamed: string | null; turnsPlanningOn: boolean; brainTitle(note: Note): string | null; nameInSpace(database: string, property: string): string }
 
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 const pagesOf = (value: unknown): string[] => (Array.isArray(value) ? value.filter((page): page is string => typeof page === "string") : []);
@@ -74,7 +75,7 @@ const nearName = (a: Name, b: Name): boolean => !sameName(a, b) && (a.joined ===
 
 const noteNames = (note: Note): Name[] => [note.attributes.title, ...(Array.isArray(note.attributes.aliases) ? note.attributes.aliases : [])].filter((name): name is string => typeof name === "string").map(nameOf);
 
-function brainTitles(workspace: Workspace): (note: Note) => string | null {
+export function titleOrNull(workspace: Workspace): (note: Note) => string | null {
   const context: Context = contextFor(workspace.notes, requireSuppressions(workspace.root));
   return (note) => (titleWithheld(publishableNote(note, context)) ? null : namedTitle(note, context));
 }
@@ -90,7 +91,7 @@ export function firstList(workspace: Workspace, snapshot: Snapshot): FirstList {
     const type = LIST_TYPES[row.database]!;
     const title = String(row.properties.Name);
     const lacks: Lack[] = [...(type === "goal" && text(row.properties.Why) === "" ? ["why" as const] : []), ...(ASKS_AREA.has(type) && pagesOf(row.properties.Area).length === 0 ? ["area" as const] : [])];
-    return { row, page: row.page_id, type, title, tooLong: [...title].length > LONGEST_NAME, lacks, areaNamed: null, default: "in" };
+    return { row, page: row.page_id, type, title, tooLong: [...title].length > LONGEST_NAME, lacks, areaNamed: null, timed: datesWithTime(row.properties), default: "in" };
   });
   const order = (item: ListRow): number => TYPES.indexOf(item.type);
   rows.sort((a, b) => order(a) - order(b) || compareCodePoints(a.title, b.title) || compareCodePoints(a.page, b.page));
@@ -113,12 +114,12 @@ export function firstList(workspace: Workspace, snapshot: Snapshot): FirstList {
   for (const item of lacking) if (item.default === "in") item.default = "later";
   const lines = [...same, ...near, ...lacking.map((item) => ({ kind: "lacks" as const, rows: [item], note: null })), ...asked.filter((item) => item.tooLong).map((item) => ({ kind: "name_too_long" as const, rows: [item], note: null }))]
     .map((line, index): Line => ({ ...line, n: index + 1 }));
-  const brainTitle = brainTitles(workspace);
+  const brainTitle = titleOrNull(workspace);
   const known = workspace.notes.filter((note) => note.type === "area").map(brainTitle).find((title) => title !== null);
-  const shape = [rows.map((item) => [item.page, item.type, item.title, item.lacks, item.default]), lines.map((line) => [line.kind, line.rows.map((item) => item.page), line.note?.id ?? null])];
+  const shape = [rows.map((item) => [item.page, item.type, item.title, item.lacks, item.default, ...(item.timed.length === 0 ? [] : [item.timed])]), lines.map((line) => [line.kind, line.rows.map((item) => item.page), line.note?.id ?? null])];
   return {
     id: createHash("sha256").update(JSON.stringify(shape)).digest("hex").slice(0, 16), rows, lines, held, takenIn: readTakenIn(workspace.root) ?? noneTakenIn(),
-    areaNamed: rows.find((item) => item.type === "area" && item.default === "in")?.title ?? known ?? null, turnsPlanningOn: !modulesOf(workspace.config).planning, brainTitle,
+    areaNamed: rows.find((item) => item.type === "area" && item.default === "in")?.title ?? known ?? null, turnsPlanningOn: !modulesOf(workspace.config).planning, brainTitle, nameInSpace: (database, property) => propertyName(spaceLanguage(workspace.config), database, property),
   };
 }
 
@@ -149,12 +150,17 @@ function compareNames(rows: readonly ListRow[], notes: readonly Note[]): { same:
   return { same, near };
 }
 
-export function shownTitle(title: string): string {
+export function shownTitle(title: string, cap = TITLE_CAP): string {
   const line = [...title.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\s]+/gu, " ").trim()];
-  return line.length > TITLE_CAP ? `${line.slice(0, TITLE_CAP - 1).join("")}…` : line.join("");
+  return line.length > cap ? `${line.slice(0, cap - 1).join("")}…` : line.join("");
 }
 
-export function listText({ rows, lines, brainTitle, areaNamed, turnsPlanningOn }: FirstList, all: boolean): string {
+function daysOf(start: string, end: string | null): string {
+  const [from, to] = [start.slice(0, 10), (end ?? start).slice(0, 10)];
+  return from === to ? dayMonthYear(from) : dayRange(from, to);
+}
+
+export function listText({ rows, lines, brainTitle, areaNamed, turnsPlanningOn, nameInSpace }: FirstList, all: boolean): string {
   if (rows.length === 0) return "";
   const say = firstListTexts();
   const cap = <T>(items: readonly T[]): readonly T[] => (all ? items : items.slice(0, LIST_CAP));
@@ -166,6 +172,11 @@ export function listText({ rows, lines, brainTitle, areaNamed, turnsPlanningOn }
       const items = fresh.filter((item) => item.type === type);
       if (items.length > 0) out.push(say.of_type(say.types[type as keyof typeof say.types], cap(items).map((item) => say.quoted(shownTitle(item.title))).join(", "), items.length - cap(items).length));
     }
+  }
+  const timed = rows.filter((item) => item.default !== "out").flatMap((item) => item.timed.map((date) => ({ item, date })));
+  if (timed.length > 0) {
+    out.push(say.timed(timed.length), ...cap(timed).map(({ item, date: { property, start, end } }) => say.timed_row(quotedTitle(item), say.type[item.type as keyof typeof say.type], nameInSpace(item.row.database, property), daysOf(start, end))));
+    if (timed.length > cap(timed).length) out.push(say.more(timed.length - cap(timed).length));
   }
   const told: Record<Kind, (line: Line) => string> = {
     same_name: (line) => sameNameLine(line as SameName, all),
@@ -382,8 +393,9 @@ export async function takeIn(before: Workspace, snapshot: Snapshot, input: unkno
   const taken = entries.filter(({ item }) => creates.has(item.page)).map(({ item }) => ({ id: creates.get(item.page)!.id, type: item.type, title: item.title, page_id: item.page }));
   const left = entries.filter((entry) => entry.do === "out").map(({ item, repeated }) => ({ page_id: item.page, title: item.title, why: repeated ? "repeated" as const : "no" as const }));
   const waiting = entries.filter((entry) => entry.do === "later").map(({ item }) => ({ page_id: item.page, type: item.type, title: item.title, lacks: stillLacks.get(item.page) ?? [] }));
-  const n = taken.length + linked.length > 0 ? Math.max(0, ...list.takenIn.taken.map((entry) => entry.n)) + 1 : null;
+  const n = taken.length + linked.length > 0 ? nextNumber(list.takenIn) : null;
   const next: TakenIn = {
+    ...list.takenIn,
     waiting: [...list.takenIn.waiting.filter((page) => !decided.has(page)), ...waiting.map((row) => row.page_id), ...unread],
     left: [...list.takenIn.left, ...left.map((row): LeftRow => ({ page: row.page_id, why: row.why }))],
     taken: [...list.takenIn.taken, ...(n === null ? [] : [{ n, notes: taken.map((note) => ({ id: note.id, page: note.page_id, was: noteMark(byId.get(note.id)!) })), linked: linked.map((note) => { const { type, attributes } = byId.get(note.id)!; return { id: note.id, page: note.page_id, ...(type === "person" ? { lifecycle: String(attributes.lifecycle) } : {}) }; }), ...(turnsPlanningOn && taken.some((note) => note.type === "goal") ? { planning: true as const } : {}) }])],
@@ -462,6 +474,17 @@ function takenText(result: Omit<TakeResult, "text">): string {
   return `${lines.join("\n")}\n`;
 }
 
+export function takenAgain(workspace: Workspace, data: Told): Told {
+  const result = data as unknown as TakeResult;
+  const linked = withTitles(workspace, result.linked).map((note) => ({ ...note, title: note.title ?? staysEnglish("—") }));
+  return { ...data, linked, text: takenText({ ...result, linked }) };
+}
+
+function withTitles<T extends { id: string }>(workspace: Workspace, items: readonly T[]): Array<T & { title: string | null }> {
+  const title = titleOrNull(workspace);
+  return items.map((item) => { const note = workspace.get(item.id); return { ...item, title: note === undefined ? null : title(note) }; });
+}
+
 export function noteMark(note: Note): string {
   const own = Object.entries(note.attributes).filter(([key]) => !SYNCED_KEYS.has(key)).sort(([a], [b]) => compareCodePoints(a, b));
   return `sha256:${createHash("sha256").update(JSON.stringify([own, note.body])).digest("hex")}`;
@@ -522,7 +545,7 @@ export function planUndo(workspace: Workspace, n: number): UndoPlan {
   const nextEntry: TakenEntry = { ...(turnsPlanningOff ? withoutPlanning : rest), ...(stays.size === 0 ? { undone: true as const } : {}) };
   const leftPages = new Set(undonePages.map(({ page }) => page));
   const next: TakenIn = {
-    waiting: takenIn.waiting,
+    ...takenIn,
     left: [
       ...takenIn.left.filter((row) => !leftPages.has(row.page)),
       ...undonePages.map(({ page }): LeftRow => ({ page, why: "undone" })),
@@ -534,22 +557,21 @@ export function planUndo(workspace: Workspace, n: number): UndoPlan {
 
 export function askedFirst(workspace: Workspace, { entry, changed }: UndoPlan, agreed: ReadonlySet<string>): Record<string, unknown> | null {
   if (changed.every((note) => agreed.has(note.id))) return null;
-  const title = brainTitles(workspace);
+  const title = titleOrNull(workspace);
   const shown = changed.map((note) => ({ id: note.id, title: title(note) }));
   return { n: entry.n, asks: true, changed: shown, text: `${firstListTexts().ask_changed(named(shown.map((note) => note.title ?? staysEnglish("—"))), changed.length, entry.n)}\n` };
 }
 
-function lifecycleFromNotion({ id, attributes }: Note, entry: TakenEntry): boolean {
+function lifecycleIsAnother({ id, attributes }: Note, entry: TakenEntry): boolean {
   const was = entry.linked.find((note) => note.id === id)?.lifecycle;
-  const sent = isRecord(attributes.notion_published) ? attributes.notion_published.Lifecycle : undefined;
-  return was !== undefined && attributes.lifecycle !== was && String(sent).toLowerCase() === attributes.lifecycle;
+  return was !== undefined && attributes.lifecycle !== was;
 }
 
 export async function undoTaken(workspace: Workspace, plan: UndoPlan, now: Date): Promise<Record<string, unknown>> {
   const { entry, removed, unlinked, changed, kept, joined, paths, turnsPlanningOff, next } = plan;
-  const title = brainTitles(workspace);
+  const title = titleOrNull(workspace);
   const shown = (note: Note): { id: string; title: string | null } => ({ id: note.id, title: title(note) });
-  const told = { n: entry.n, removed: removed.map(shown), unlinked: unlinked.map(shown), changed: changed.map(shown), kept: kept.map(shown), joined: joined.map(shown), lifecycle: unlinked.filter((note) => lifecycleFromNotion(note, entry)).map(shown), planning: turnsPlanningOff };
+  const told = { n: entry.n, removed: removed.map(shown), unlinked: unlinked.map(shown), changed: changed.map(shown), kept: kept.map(shown), joined: joined.map(shown), lifecycle: [...unlinked, ...joined].filter((note) => lifecycleIsAnother(note, entry)).map(shown), planning: turnsPlanningOff };
   const data = { ...told, text: undoText(told, entry, propertyName(spaceLanguage(workspace.config), "people", "Lifecycle")) };
   if (removed.length + unlinked.length === 0 && !turnsPlanningOff) return data;
   const goes = new Set(paths);
@@ -583,7 +605,16 @@ function withoutTheGone(workspace: Workspace, note: Note, paths: ReadonlySet<str
   if (changed) workspace.save(note.path, document);
 }
 
-function undoText(data: { removed: Array<{ title: string | null }>; unlinked: Array<{ title: string | null }>; changed: Array<{ title: string | null }>; kept: Array<{ title: string | null }>; joined: Array<{ title: string | null }>; lifecycle: Array<{ title: string | null }>; planning: boolean }, entry: TakenEntry, property: string): string {
+const NAMED = ["removed", "unlinked", "changed", "kept", "joined", "lifecycle"] as const;
+type Undone = Record<(typeof NAMED)[number], Array<{ id: string; title: string | null }>> & { planning: boolean };
+
+export function undoneAgain(workspace: Workspace, entry: TakenEntry, data: Told): Told {
+  const undone = data as unknown as Undone;
+  const again = { ...undone, ...Object.fromEntries(NAMED.map((key) => [key, withTitles(workspace, undone[key])])) } as Undone;
+  return { ...data, ...again, text: undoText(again, entry, propertyName(spaceLanguage(workspace.config), "people", "Lifecycle")) };
+}
+
+function undoText(data: Undone, entry: TakenEntry, property: string): string {
   const say = firstListTexts();
   const names = (items: ReadonlyArray<{ title: string | null }>): string => named(items.map((item) => item.title ?? staysEnglish("—")));
   const lines: string[] = [];

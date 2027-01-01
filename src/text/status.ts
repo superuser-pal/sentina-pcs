@@ -21,7 +21,7 @@ export const attentionTexts = texts({
     "run-folder": "couldn't make its working folders on this computer, or ~/.ultimate-brain/weekly holds a .claude folder",
     "recovery-needed": "didn't run: a write was interrupted; say \"recover\"",
     "off-working-branch": "didn't run: the brain isn't on its working branch; say \"fix my backup\"",
-    "notion-token": "didn't start: a scheduled run in Codex reads Notion with your token. Without it, schedule with Claude Code, or say catch up yourself",
+    "notion-token": "didn't start: a scheduled run in Codex starts only with a Notion token, and none works on this computer; one in Claude Code starts without it, but may not read your Notion",
     "state-unreadable": "didn't start: it couldn't read the brain's state; check the brain in a session",
   },
   not_saved: {
@@ -48,7 +48,7 @@ export const attentionTexts = texts({
     return `reached the spending limit you set and stopped${reached === undefined ? "" : ` ${done[reached] ?? ""}`}${again}`;
   },
   not_published: (reached: string | undefined) => reached === "report"
-    ? `wrote this week's report in your brain, but the week's row isn't in Notion; the next catch-up publishes it, or say "${PHRASES.catch_up.en}" to do it now`
+    ? `wrote this week's report in your brain, but the week's row isn't in Notion; a catch-up publishes it once it can update your Notion: say "${PHRASES.catch_up.en}" to try now`
     : `ended without this week's ${reached === "nothing" ? "report" : "row in Notion"}; say "${PHRASES.weekly_review.en}" to do it now`,
   agent_not_found: (agent: string) => `didn't find ${agent}: say "schedule my brain"`,
   skill_not_allowed: (skill: string, named: string) => `didn't run: your version of ${skill} isn't allowed in scheduled runs yet; say "let my ${named} run on schedule"`,
@@ -63,6 +63,8 @@ export const attentionTexts = texts({
   claude_sign_in: "Scheduled runs can't sign in to Claude Code: in a terminal, in your brain's folder, run brain schedule sign-in.",
   saved_sign_in: "Scheduled runs can't read their saved sign-in on this computer: in a terminal, run brain schedule token set.",
   token_refused: "Notion stopped accepting the brain's token, so the brain's own program can't read or update your Notion. Your notes are safe on this computer. A personal access token runs out within a year, and then you need a new one. To fix it, say \"set up my Notion token\".",
+  sign_in_unreadable: "This computer's password store didn't answer, so it isn't known whether your scheduled runs' sign-in is there. Unlock the store or restart your computer and try again, before you run brain schedule token set.",
+  token_unreadable: "This computer's password store didn't answer, so it isn't known whether your Notion token is there, and the brain's own program can't read or update your Notion for now. Your notes are safe. Unlock the store or restart your computer and try again, before you set up a new token.",
   token_missing: "Your Notion token isn't saved on this computer, so here the brain's own program can't read or update your Notion. Your notes are safe. To add it, say \"set up my Notion token\".",
   push_failed: (reason: string) => `Not backed up: ${reason}. Say "fix my backup".`,
   backup_unreadable: 'Can\'t tell whether your brain is backed up: its history couldn\'t be read. Say "fix my backup".',
@@ -76,7 +78,7 @@ export const attentionTexts = texts({
   say: { "catch-up": "catch up", "weekly-review": "weekly review" },
   run_waiting: (job: string, says: string) => `The ${job} needs you: ${says}`,
   suppressions: (count: number) => `${count} suppression records can't be read, so restricted text stays hidden until they are fixed: brain lint names them.`,
-  old_text: (count: number) => `${count} page${count === 1 ? "" : "s"} in Notion may still show text you excluded: say "${PHRASES.publish_the_brain.en}" to put a notice in its place. Your ticks and notes stay.`,
+  old_text: (count: number) => `${count} page${count === 1 ? "" : "s"} in Notion may still show text you excluded: say "${PHRASES.publish_the_brain.en}" to put a notice in its place, or clear that text in Notion yourself if your agent says it can't. Your ticks and notes stay.`,
   skills_invalid: (state: string) => `The brain's skills are ${state}: run brain upgrade.`,
   not_installed: 'Your schedule isn\'t installed on this computer: say "schedule my brain".',
   mismatch: 'Your schedule on this computer doesn\'t match the brain\'s: say "schedule my brain".',
@@ -100,6 +102,7 @@ export const attentionTexts = texts({
   until_day: (day: string) => `until ${day}`,
   paused: (until: string) => `Scheduled runs: paused by you ${until}.`,
   github_cli: "The GitHub CLI: off by your choice.",
+  private_copy: "A private copy: off by your choice. Your brain is only on this computer.",
   markitdown: "MarkItDown: off by your choice.",
 }, {
   jobs: { "catch-up": "Ponte al día", "weekly-review": "La revisión semanal" },
@@ -115,7 +118,7 @@ export const attentionTexts = texts({
     "run-folder": "no pudo crear sus carpetas de trabajo en tu equipo, o ~/.ultimate-brain/weekly contiene una carpeta .claude",
     "recovery-needed": `no se ejecutó: se interrumpió una escritura; di «${PHRASES.recover.es}»`,
     "off-working-branch": `no se ejecutó: el cerebro no está en su rama de trabajo; di «${PHRASES.fix_my_backup.es}»`,
-    "notion-token": `no empezó: en Codex, una ejecución programada lee Notion con tu token. Sin él, programa con Claude Code o di tú «${PHRASES.catch_up.es}»`,
+    "notion-token": "no empezó: en Codex, una ejecución programada solo empieza con un token de Notion, y en tu equipo no hay ninguno que funcione; en Claude Code empieza sin él, pero puede que no lea tu Notion",
     "state-unreadable": "no empezó: no pudo leer el estado interno del cerebro; revisa el cerebro en una sesión",
   },
   not_saved: {
@@ -142,7 +145,7 @@ export const attentionTexts = texts({
     return `llegó al límite de gasto que pusiste y se detuvo${reached === undefined ? "" : ` ${hecho[reached] ?? ""}`}${otraVez}`;
   },
   not_published: (reached) => reached === "report"
-    ? `escribió el reporte de esta semana en tu cerebro, pero la fila de la semana no está en Notion; se publica la próxima vez que Ponte al día se ejecute, o di «${PHRASES.catch_up.es}» para hacerlo ahora`
+    ? `escribió el reporte de esta semana en tu cerebro, pero la fila de la semana no está en Notion; Ponte al día la publica en cuanto pueda actualizar tu Notion: di «${PHRASES.catch_up.es}» para intentarlo ahora`
     : `terminó sin ${reached === "nothing" ? "el reporte de esta semana" : "la fila de esta semana en Notion"}; di «${PHRASES.weekly_review.es}» para hacerla ahora`,
   agent_not_found: (agent) => `no encontró ${agent}: di «${PHRASES.schedule_my_brain.es}»`,
   skill_not_allowed: (skill, named) => `no se ejecutó: tu versión de ${skill} aún no tiene permiso en las ejecuciones programadas; di «${PHRASES.let_skill_run(named).es}»`,
@@ -157,6 +160,8 @@ export const attentionTexts = texts({
   claude_sign_in: "Las ejecuciones programadas no pueden iniciar sesión en Claude Code: en una terminal, en la carpeta de tu cerebro, ejecuta brain schedule sign-in.",
   saved_sign_in: "Las ejecuciones programadas no pueden leer en tu equipo el inicio de sesión guardado: en una terminal, ejecuta brain schedule token set.",
   token_refused: `Notion ya no acepta el token del cerebro, así que el propio programa del cerebro no puede leer ni actualizar tu Notion. Tus notas están a salvo en tu equipo. Un token de acceso personal caduca como mucho al año, y entonces hace falta uno nuevo. Para arreglarlo, di «${PHRASES.set_up_token.es}».`,
+  sign_in_unreadable: "El almacén de contraseñas de tu equipo no respondió, así que no se sabe si ahí está el inicio de sesión de tus ejecuciones programadas. Desbloquéalo o reinicia tu equipo y vuelve a intentarlo, antes de ejecutar brain schedule token set.",
+  token_unreadable: "El almacén de contraseñas de tu equipo no respondió, así que no se sabe si ahí está tu token de Notion, y por ahora el propio programa del cerebro no puede leer ni actualizar tu Notion. Tus notas están a salvo. Desbloquéalo o reinicia tu equipo y vuelve a intentarlo, antes de configurar un token nuevo.",
   token_missing: `Tu token de Notion no está guardado en tu equipo, así que aquí el propio programa del cerebro no puede leer ni actualizar tu Notion. Tus notas están a salvo. Para añadirlo, di «${PHRASES.set_up_token.es}».`,
   push_failed: (reason) => `Sin copia de seguridad: ${reason}. Di «${PHRASES.fix_my_backup.es}».`,
   backup_unreadable: `No se sabe si tu cerebro tiene copia de seguridad: no se pudo leer su historial. Di «${PHRASES.fix_my_backup.es}».`,
@@ -170,7 +175,7 @@ export const attentionTexts = texts({
   say: { "catch-up": PHRASES.catch_up.es, "weekly-review": PHRASES.weekly_review.es },
   run_waiting: (job, says) => `${job} te necesita: ${says}`,
   suppressions: (count) => `${counted(count, "registro del texto que excluiste no se puede leer", "registros del texto que excluiste no se pueden leer")}, así que ese texto sigue oculto hasta que se ${count === 1 ? "arregle" : "arreglen"}: brain lint dice cuáles son.`,
-  old_text: (count) => `${counted(count, "página de Notion aún puede mostrar", "páginas de Notion aún pueden mostrar")} texto que excluiste: di «${PHRASES.publish_the_brain.es}» para poner un aviso en su lugar. Tus marcas y tus notas se quedan.`,
+  old_text: (count) => `${counted(count, "página de Notion aún puede mostrar", "páginas de Notion aún pueden mostrar")} texto que excluiste: di «${PHRASES.publish_the_brain.es}» para poner un aviso en su lugar, o borra tú ese texto en Notion si tu agente te dice que no puede. Tus marcas y tus notas se quedan.`,
   skills_invalid: (state) => `Las skills del cerebro ${state}: ejecuta brain upgrade.`,
   not_installed: `Tu horario no está instalado en tu equipo: di «${PHRASES.schedule_my_brain.es}».`,
   mismatch: `El horario de tu equipo no coincide con el del cerebro: di «${PHRASES.schedule_my_brain.es}».`,
@@ -194,6 +199,7 @@ export const attentionTexts = texts({
   until_day: (day) => `hasta el ${day}`,
   paused: (until) => `Ejecuciones programadas: en pausa, como elegiste, ${until}.`,
   github_cli: "La CLI de GitHub: sin activar, como elegiste.",
+  private_copy: "Copia privada: sin activar, como elegiste. Tu cerebro está solo en este equipo.",
   markitdown: "MarkItDown: sin activar, como elegiste.",
 });
 
@@ -202,8 +208,15 @@ export function signInStep(agent: string | null): string {
 }
 
 export const backupTexts = texts({
+  remind: (ahead: number) => `${ahead} change${ahead === 1 ? "" : "s"} not backed up yet (Back up after each run: remind me).`,
   reasons: {
     no_backup: "no backup is set up",
+    by_choice: "your brain is only on this computer, as you chose",
+    anyone_opens_it: "anyone can open your copy on GitHub right now",
+    not_github: "only a private copy on GitHub counts, and I can't tell that yours is one",
+    check_failed: "the last time I checked your copy, it didn't work",
+    not_sent: "nothing has reached your copy on GitHub yet",
+    unread: "I couldn't read your brain's history, so I can't tell",
     off_branch: "the brain is not on its working branch",
     unknown: "the push failed",
     behind: "your backup has changes this copy doesn't have",
@@ -211,8 +224,15 @@ export const backupTexts = texts({
     unreachable: "GitHub can't be reached; check your connection",
   },
 }, {
+  remind: (ahead) => `${counted(ahead, "cambio", "cambios")} todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).`,
   reasons: {
     no_backup: "no hay ninguna copia de seguridad configurada",
+    by_choice: "tu cerebro está solo en este equipo, como elegiste",
+    anyone_opens_it: "ahora mismo cualquiera puede abrir tu copia en GitHub",
+    not_github: "solo cuenta una copia privada en GitHub, y no puedo saber si la tuya lo es",
+    check_failed: "la última vez que comprobé tu copia, no funcionaba",
+    not_sent: "todavía no ha llegado nada a tu copia en GitHub",
+    unread: "no pude leer el historial de tu cerebro, así que no puedo saberlo",
     off_branch: "el cerebro no está en su rama de trabajo",
     unknown: "no se pudo enviar la copia",
     behind: "tu copia de seguridad tiene cambios que no están en tu equipo",

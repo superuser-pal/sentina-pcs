@@ -3,8 +3,9 @@ import { parseArgs, type OptionSpec, type ParsedArgs } from "./args.ts";
 import { brainWasChosen } from "./brain-path.ts";
 import { openBrain, type Brain } from "./brain.ts";
 import { BrainError, exitCodeFor } from "./errors.ts";
+import { inAJob } from "./inputs-key.ts";
 import { refuseInterruptedWrite } from "./journal.ts";
-import { finishedWarning, finishTakenIn, type Finished } from "./unfinished-take.ts";
+import { finishedWarnings, finishTakenIn, forgetOnceTold, type Finished } from "./unfinished-take.ts";
 import { guardPin, PIN_EXEMPT } from "./skills-pin.ts";
 import { installedProduct } from "./skills.ts";
 import type { ReadTiming } from "./notion-read.ts";
@@ -47,7 +48,6 @@ export interface CommandResult {
   warnings?: Warning[];
   exitCode?: 0 | 1;
   human?: string;
-  saysFinished?: true;
 }
 
 export interface Command {
@@ -93,6 +93,8 @@ export interface SchedulerProcess {
   powershell(script: string): Promise<string>;
 }
 
+const written = ({ stdout }: CliIo): Promise<void> => new Promise((done) => { if (stdout === process.stdout) process.stdout.write("", () => done()); else done(); });
+
 export async function runCommand(
   command: Command,
   argv: readonly string[],
@@ -102,6 +104,12 @@ export async function runCommand(
   const separator = argv.indexOf("--");
   const json = (separator === -1 ? argv : argv.slice(0, separator)).includes("--json");
   let brainRoot: string | null = null;
+  let finished: Finished | null = null;
+  const nobodyThere = inAJob(environment.env ?? process.env);
+  let said = "";
+  const tell = (value: string, where: OutputWriter = io.stdout): void => { said += value; where.write(value); };
+  const untold = (output: string): Warning[] => (nobodyThere ? [] : finishedWarnings(finished, output));
+  const told = async (): Promise<void> => { if (brainRoot !== null && !nobodyThere && !JOURNAL_EXEMPT.has(command.name)) await forgetOnceTold(brainRoot, said, () => written(io)).catch(() => undefined); };
 
   try {
     const args = parseArgs(argv, command.options);
@@ -134,16 +142,19 @@ export async function runCommand(
         if (!PIN_EXEMPT.has(command.name)) guardPin(brain.root, () => installedProduct().version);
       }
 
-      const finished = brain === null || JOURNAL_EXEMPT.has(command.name) ? null : await finishTakenIn(brain.root);
+      finished = brain === null || JOURNAL_EXEMPT.has(command.name) ? null : await finishTakenIn(brain.root);
       const opened = finished === null ? brain : await openBrain(resolution, command.allowInvalidBrainConfig);
+      if (finished !== null) finished = await (await import("./told-again.ts")).toldAgain(opened!, finished);
       const result = await command.run({ args, brain: opened, now, environment, finished });
-      const warnings = [...(result.warnings ?? []), ...(finished === null || result.saysFinished === true ? [] : [finishedWarning(finished)])];
+      const shown = json ? JSON.stringify(result.data) : result.human ?? `${JSON.stringify(result.data, null, 2)}\n`;
+      const warnings = [...(result.warnings ?? []), ...untold(shown)];
       if (json) {
-        writeJson(io, { ok: true, command: command.name, brain: result.resolvedBrain ?? brainRoot, data: result.data, warnings });
+        tellJson({ ok: true, command: command.name, brain: result.resolvedBrain ?? brainRoot, data: result.data, warnings });
       } else {
-        io.stdout.write(result.human ?? `${JSON.stringify(result.data, null, 2)}\n`);
-        for (const warning of warnings) io.stderr.write(`warning: ${warning.message}\n`);
+        tell(shown);
+        for (const warning of warnings) tell(`warning: ${warning.message}\n`, io.stderr);
       }
+      await told();
       return result.exitCode ?? 0;
     }
   } catch (error) {
@@ -153,15 +164,15 @@ export async function runCommand(
     if (json) {
       const body: Record<string, unknown> = { code, message };
       if (known && error.details !== undefined) body.details = error.details;
-      writeJson(io, { ok: false, command: command.name, brain: brainRoot, error: body, warnings: [] });
+      tellJson({ ok: false, command: command.name, brain: brainRoot, error: body, warnings: untold("") });
     } else {
-      io.stderr.write(`error: ${known && error.human !== undefined ? error.human : message}\n`);
+      tell(`error: ${known && error.human !== undefined ? error.human : message}\n`, io.stderr);
+      for (const warning of untold("")) tell(`warning: ${warning.message}\n`, io.stderr);
     }
+    await told();
     if (!known && error instanceof Error && error.stack !== undefined) io.stderr.write(`${error.stack}\n`);
     return exitCodeFor(code);
   }
-}
 
-function writeJson(io: CliIo, value: unknown): void {
-  io.stdout.write(`${JSON.stringify(value)}\n`);
+  function tellJson(value: unknown): void { tell(`${JSON.stringify(value)}\n`); }
 }

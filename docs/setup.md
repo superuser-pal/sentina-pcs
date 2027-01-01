@@ -242,7 +242,7 @@ It checks the token with Notion before it saves it, so a wrong one never replace
 **Later.**
 - **A token that stopped working:** your agent says "Notion stopped accepting the brain's token". Until you fix it, the brain reads and writes Notion through your agent and says so, and the refused token isn't sent again. In Notion, make a new secret for your integration, then run `brain notion token set` again in your brain's folder and paste it.
 - **Another computer:** "Your Notion token isn't saved on this computer" means the brain expects one there. Run `brain notion token set` on that computer, in your brain's folder. Until then, your agent does the work there.
-- **To take it away:** `brain notion token remove`, in your brain's folder. Your agent then reads and writes Notion for the brain again, on every computer. To stop the integration too, remove it from your brain's top page in Notion.
+- **To take it away:** `brain notion token remove`, in your brain's folder. Your agent then reads and writes Notion for the brain again, on every computer. A table of yours that the brain read when you asked is turned off: ask about it, and your agent asks you again first. To stop the integration too, remove it from your brain's top page in Notion.
 
 ## When something goes wrong
 

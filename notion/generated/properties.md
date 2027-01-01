@@ -44,10 +44,10 @@ Module: core.
 | Archive | `archive` | Button | You | you |  |
 | People via projects | `people_via_projects` | Rollup | You | Notion |  |
 | Clients via projects | `clients_via_projects` | Rollup | You | Notion | Orgs |
-| Workflow | `workflow` | Select: Standard, Connected | You | you, the brain |  |
-| Work type | `work_type` | Select: Software, General | You | you, the brain |  |
-| Logging level | `logging_level` | Select: Tasks only, Tasks + final outputs, Full durable record, Custom | You | you, the brain |  |
-| Log artifacts | `log_artifacts` | Multi-select: Briefs, Plans, Specifications, Decisions, Final deliverables | You | you, the brain |  |
+| Workflow (retired in 0.26.0) | `workflow` | Select: Standard, Connected | You | you, the brain |  |
+| Work type (retired in 0.26.0) | `work_type` | Select: Software, General | You | you, the brain |  |
+| Logging level (retired in 0.26.0) | `logging_level` | Select: Tasks only, Tasks + final outputs, Full durable record, Custom | You | you, the brain |  |
+| Log artifacts (retired in 0.26.0) | `log_artifacts` | Multi-select: Briefs, Plans, Specifications, Decisions, Final deliverables | You | you, the brain |  |
 
 ## Goals (`goals`)
 
@@ -117,10 +117,10 @@ Module: core.
 | Countdown | `countdown` | Formula | You | Notion |  |
 | Alert | `alert` | Formula | You | Notion |  |
 | Task Progress | `task_progress` | Formula | You | Notion | Tasks |
-| Workflow | `workflow` | Select: Standard, Connected | You | you, the brain |  |
-| Work type | `work_type` | Select: Software, General | You | you, the brain |  |
-| Logging level | `logging_level` | Select: Tasks only, Tasks + final outputs, Full durable record, Custom | You | you, the brain |  |
-| Log artifacts | `log_artifacts` | Multi-select: Briefs, Plans, Specifications, Decisions, Final deliverables | You | you, the brain |  |
+| Workflow (retired in 0.26.0) | `workflow` | Select: Standard, Connected | You | you, the brain |  |
+| Work type (retired in 0.26.0) | `work_type` | Select: Software, General | You | you, the brain |  |
+| Logging level (retired in 0.26.0) | `logging_level` | Select: Tasks only, Tasks + final outputs, Full durable record, Custom | You | you, the brain |  |
+| Log artifacts (retired in 0.26.0) | `log_artifacts` | Multi-select: Briefs, Plans, Specifications, Decisions, Final deliverables | You | you, the brain |  |
 | Last edited time | `last_edited_time` | Last edited time | System | Notion |  |
 | Domain | `domain` | Rollup | Notion | Notion | Domains |
 

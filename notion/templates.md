@@ -46,7 +46,7 @@ tabs: Inbox ▦ Inbox · Tasks ▦ Tasks (Open · Waiting On · Done) · Meeting
       · People ▦ People · Documents ▦ Documents                                            Project is this page
 ## ▸ Project brief   brain-written (0026; "Brief" before 0.19.0)
 ## ▸ Decision log    brain-written (0026)
-gray italic: "The brain writes only inside its toggles: Project brief and Decision log, and Workflow or Repo tasks when you connect work or link a repo."
+gray italic: "The brain writes only inside its toggles: Project brief and Decision log, and Repo tasks when you link a repo."
 ```
 
 Before 0.19.0 (last pulled 2026-10-21): the gray line first, then the two toggles, "What's on my plate here?", "Which meetings?", "Who's involved?" and "My notes".

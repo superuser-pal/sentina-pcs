@@ -1,5 +1,5 @@
 import { isRecord } from "./input.ts";
-import { databaseId } from "./modules.ts";
+import { databaseId, publishesByItself } from "./modules.ts";
 import { compareCodePoints } from "./notes.ts";
 import { ok, type Reader } from "./notion-read.ts";
 import type { OpenWrite, PublishItem } from "./notion-write.ts";
@@ -26,7 +26,7 @@ const tagsNamed = (names: string): RegExp => new RegExp(`</?(?:${names})(?:\\s+[
 const HTML_TAG = tagsNamed(HTML);
 const NOTION_TAG = tagsNamed(NOTION_TAGS);
 const MARK = "\u0000";
-const CODE = /(^[\t >]*(?:`{3,}|~{3,})[^\n]*\n[\s\S]*?^[\t >]*(?:`{3,}|~{3,})[ \t]*$|(?<![\\`])`[^`\n]+`(?!`))/m;
+const CODE = /^[\t >]*(?:`{3,}|~{3,})[^`\n]*\n[\s\S]*?^[\t >]*(?:`{3,}|~{3,})[ \t]*$|(?<![\\`])(`+)(?!`)[^\n]*?(?<!`)\1(?!`)/gm;
 const LINE_NUMBER = /^\s*(\d+)[.)](?=\s|$)/;
 const LATIN_1 = staysEnglish("nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml");
 const ENTITIES: ReadonlyMap<string, string> = new Map([
@@ -52,7 +52,7 @@ function withLinksResolved(text: string): string {
     .replace(LINK_BY_LABEL, (all, shown: string, label: string) => used.has(label.toLowerCase()) ? `[${shown}]` : all);
 }
 
-function linesOf(text: string): string[] {
+export function linesOf(text: string): string[] {
   return withLinksResolved(text.replace(COMMENT, MARK))
     .replace(NOTION_PAGE, "notionpage$1")
     .replace(ENTITY, (all, number: string | undefined, hex: string | undefined, name: string | undefined) => name === undefined ? character(number === undefined ? Number.parseInt(hex!, 16) : Number(number)) : ENTITIES.get(name) ?? all)
@@ -61,9 +61,14 @@ function linesOf(text: string): string[] {
 }
 
 const withoutNotionTags = (text: string): string => text.replace(PAGE_MENTION, "$1").replace(NOTION_TAG, MARK);
-const linesOfPage = (page: string): string[] => linesOf(page.split(CODE).map((part, at) => at % 2 === 1 ? part : withoutNotionTags(part)).join(""));
+const linesOfPage = (page: string): string[] => {
+  let out = "";
+  let at = 0;
+  for (const code of page.matchAll(CODE)) { out += withoutNotionTags(page.slice(at, code.index)) + code[0]; at = code.index + code[0].length; }
+  return linesOf(out + withoutNotionTags(page.slice(at)));
+};
 
-function lettersOf(line: string): string {
+export function lettersOf(line: string): string {
   if (FENCE_OPENS.test(line)) return "";
   return line.replace(LIST_AND_QUOTE_SIGNS, "").replace(HTML_TAG, MARK).replace(LINK_ADDRESS, "]").normalize("NFC").replace(/[^\p{L}\p{N}]/gu, "");
 }
@@ -135,16 +140,15 @@ function textRenderedNow(workspace: Workspace, item: PublishItem, now: Date): Pa
 export function textsToSend(workspace: Workspace, items: readonly PublishItem[], job: string | undefined, now: Date): TextsToSend {
   const texts = new Map<string, PageText>();
   const held = new Map<string, HeldBecause>();
-  const publishes = isRecord(workspace.config.settings) && workspace.config.settings.publish === "auto";
-  const newestWeek = workspace.notes.filter(isWeekly).sort((a, b) => String(a.attributes.week).localeCompare(String(b.attributes.week))).at(-1)?.id;
+  const publishes = publishesByItself(workspace.config);
   for (const item of items) {
     if (item.action !== "create" || typeof item.body !== "string" || item.template !== undefined) continue;
-    const document = item.database === "documents";
-    if (!document && !(item.id === newestWeek && job === "weekly-review" && publishes)) continue;
+    const note = workspace.get(item.id);
+    if (item.database !== "documents" && !(item.database === "inbox" && note !== undefined && isWeekly(note))) continue;
     const text = textRenderedNow(workspace, item, now);
-    if (document && viewWithheld(workspace, item.id)) held.set(item.id, "WITHHELD");
-    else if (text === null) { if (document) held.set(item.id, "RENDER_AGAIN"); }
-    else if (document && job !== undefined && job !== "" && !publishes) held.set(item.id, "PUBLISH_ASK");
+    if (viewWithheld(workspace, item.id)) held.set(item.id, "WITHHELD");
+    else if (text === null) held.set(item.id, "RENDER_AGAIN");
+    else if (job !== undefined && job !== "" && !publishes) held.set(item.id, "PUBLISH_ASK");
     else texts.set(item.id, text);
   }
   return { texts, held };

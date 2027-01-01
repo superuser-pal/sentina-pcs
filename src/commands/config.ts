@@ -1,10 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import type { Brain } from "../lib/brain.ts";
 import type { Command, Warning } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { atomicWriteFile } from "../lib/fs-safe.ts";
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
+import { sharedOf } from "../lib/edits-switch.ts";
+import { firstPlanAsksAgain } from "../lib/taken-edits.ts";
 import { assertPlainPath } from "../lib/skills.ts";
 import { styleLines, withStyleBlock } from "../lib/style.ts";
 import { storedSwitches } from "../lib/switches.ts";
@@ -34,7 +37,7 @@ export const configSetCommand: Command = {
   options: {},
   maxPositionals: 2,
   needsBrain: true,
-  async run({ args, brain }) {
+  async run({ args, brain, now }) {
     const [path, rawValue] = args.positionals;
     if (path === undefined || rawValue === undefined) {
       throw new BrainError("USAGE", "brain config set needs <dot.path> and <json-value>");
@@ -62,13 +65,14 @@ export const configSetCommand: Command = {
     }
     const style = reachesStyleBlock(segments);
     if (style) await assertPlainPath(brain!.root, "AGENTS.md");
+    const asksAgain = await sharingChanged(brain!, next, now);
     await atomicWriteFile(brain!.root, "brain.json", `${JSON.stringify(next, null, 2)}\n`);
     const warnings: Warning[] = path === WEEKLY_LIMIT ? limitWarnings(next) : [];
-    const files = style ? [{ path: "AGENTS.md", action: await writeStyleBlock(brain!.root, next, warnings) }] : undefined;
+    const files = style || asksAgain.length > 0 ? [...(style ? [{ path: "AGENTS.md", action: await writeStyleBlock(brain!.root, next, warnings) }] : []), ...asksAgain] : undefined;
     return {
       data: { path, previous: previous ?? null, value, ...(files === undefined ? {} : { files }) },
       warnings,
-      human: settingsTexts().set(path, JSON.stringify(previous), JSON.stringify(value), files?.[0]!.action),
+      human: settingsTexts().set(path, JSON.stringify(previous), JSON.stringify(value), style ? files![0]!.action : undefined),
     };
   },
 };
@@ -83,6 +87,9 @@ function refuseSwitchChange(before: Record<string, unknown>, after: Record<strin
   if (sorted(before) === sorted(after)) return;
   throw new BrainError("INPUT_INVALID", "settings.switches is written only by brain switch on and off: a switch is turned on only by the user's yes");
 }
+
+const sharingChanged = ({ root, config }: Brain, next: Record<string, unknown>, now: Date): ReturnType<typeof firstPlanAsksAgain> =>
+  firstPlanAsksAgain({ root, config: next }, sharedOf({ config }) === false, sharedOf({ config: next }) === false, now);
 
 function reachesStyleBlock([first, second]: readonly string[]): boolean {
   return first === "settings" && (second === undefined || second === "style" || second === "language");
@@ -122,7 +129,7 @@ export const configUnsetCommand: Command = {
   options: {},
   maxPositionals: 1,
   needsBrain: true,
-  async run({ args, brain }) {
+  async run({ args, brain, now }) {
     const [path] = args.positionals;
     if (path === undefined) throw new BrainError("USAGE", "brain config unset needs <dot.path>");
     const segments = parsePath(path);
@@ -145,13 +152,14 @@ export const configUnsetCommand: Command = {
     }
     const style = reachesStyleBlock(segments);
     if (style) await assertPlainPath(brain!.root, "AGENTS.md");
+    const asksAgain = await sharingChanged(brain!, next, now);
     await atomicWriteFile(brain!.root, "brain.json", `${JSON.stringify(next, null, 2)}\n`);
     const warnings: Warning[] = [];
-    const files = style ? [{ path: "AGENTS.md", action: await writeStyleBlock(brain!.root, next, warnings) }] : undefined;
+    const files = style || asksAgain.length > 0 ? [...(style ? [{ path: "AGENTS.md", action: await writeStyleBlock(brain!.root, next, warnings) }] : []), ...asksAgain] : undefined;
     return {
       data: { path, previous: previous ?? null, ...(files === undefined ? {} : { files }) },
       warnings,
-      human: settingsTexts().removed(path, JSON.stringify(previous), files?.[0]!.action),
+      human: settingsTexts().removed(path, JSON.stringify(previous), style ? files![0]!.action : undefined),
     };
   },
 };

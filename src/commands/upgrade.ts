@@ -40,11 +40,13 @@ import {
 import { listFiles, pruneEmpty, readOptionalBuffer, writeChanges, type Change } from "../lib/tree-files.ts";
 import { needsError, needsLines, uncheckedWarning, upgradeNeeds, yourVersionLines, yourVersions, type Needs } from "../lib/upgrade-needs.ts";
 import { waitForIndex } from "../lib/workflow-store.ts";
+import { workToMove, workToMoveLines } from "../lib/work-to-move.ts";
 import { RUNS_IGNORE } from "../lib/run-log.ts";
-import { backUp, clearFailedPush, recordFailedPush } from "../lib/backup.ts";
+import { backUp, clearFailedPush, copyNow, recordFailedPush } from "../lib/backup.ts";
 import { hookLine, hookWarnings, installSecretScanHook, scanStoppedMessage } from "../lib/secret-scan.ts";
 import { staysEnglish } from "../text/language.ts";
 import { IDENTITY_COMMANDS } from "./init.ts";
+import { attentionTexts } from "../text/status.ts";
 import { backTexts, identityTexts, projectTexts, recoveryTexts, upgradeTexts } from "../text/upgrade.ts";
 
 const exec = promisify(execFile);
@@ -436,16 +438,19 @@ export const upgradeCommand: Command = {
       }
       commit = (await exec("git", ["rev-parse", "--short", "HEAD"], { cwd: root })).stdout.trim();
       if (commit !== null) {
-        try {
-          await exec("git", ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], { cwd: root });
-        } catch {
-          warnings.push({ code: "PUSH_SKIPPED", message: say.no_upstream });
-        }
+        const notCounted = async (): Promise<string | null> => {
+          const reason = (await copyNow(root))?.reason ?? null;
+          return reason === null ? null : attentionTexts().push_failed(reason);
+        };
+        const upstream = await exec("git", ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], { cwd: root }).then(() => true, () => false);
+        if (!upstream || (await copyNow(root))?.send === false) warnings.push({ code: "PUSH_SKIPPED", message: await notCounted() ?? say.no_upstream });
         if (!warnings.some((warning) => warning.code === "PUSH_SKIPPED")) {
           try {
             await exec("git", ["push"], { cwd: root });
             pushed = true;
             await clearFailedPush(root).catch(() => undefined);
+            const message = await notCounted();
+            if (message !== null) warnings.push({ code: "BACKUP_NOT_COUNTED", message });
           } catch (error) {
             warnings.push({ code: "PUSH_FAILED", message: String(error) });
             await recordFailedPush(root, now, error).catch(() => undefined);
@@ -478,6 +483,7 @@ export const upgradeCommand: Command = {
     const asks = memoryOpen && memory === undefined ? [{ kind: "claude-memory", question: say.claude_memory.question, answers: say.claude_memory.answers }] : [];
     const asked = asks.map(({ question, answers }) => [question, ...answers].join(" "));
     const yours = yourVersions(root, manifest!);
+    const work = workToMove(root, notes);
     const wouldAsk = wouldRefuse === "UPGRADE_NEEDS_YOU";
     warnings.push(...projectWarnings(reports));
     return {
@@ -487,7 +493,7 @@ export const upgradeCommand: Command = {
         skills: { from, to: { name: manifest!.name, version: manifest!.version }, retired, previous_cli: previousCli, competing, yours }, needs_you: needs.items,
         lint: { errors: lint.filter((x) => x.severity === "error").length, warnings: lint.filter((x) => x.severity === "warning").length }, notion_migrations: migrations, commit, pushed, secret_scan: secretScan,
         uncommitted, would_refuse: dryRun ? wouldRefuse : undefined,
-        projects: reports, asks, next: [...asked, ...nextLines(reports)] },
+        projects: reports, work_to_move: work, asks, next: [...asked, ...workToMoveLines(work).map((line) => line.trim()), ...nextLines(reports)] },
       human: [
         say.files(written.length, dryRun, unchanged),
         ...(wouldRefuse !== null ? [say.would_stop(wouldAsk ? needsError(needs).human! : refusalText(wouldRefuse, operation, uncommitted, agreedRefusal))] : []),
@@ -495,6 +501,7 @@ export const upgradeCommand: Command = {
         ...yourVersionLines(yours),
         ...(wouldRefuse === null && uncommitted !== null && uncommitted.unrelated.length > 0 ? [leftAsTheyWere(uncommitted.unrelated.length)] : []),
         ...(hookLine(secretScan) === null ? [] : [hookLine(secretScan)!]),
+        ...workToMoveLines(work),
         `${notionMigrationsLine(product.root, migrations)}\n${projectsHuman(reports, asked)}`,
       ].join("\n"),
     };

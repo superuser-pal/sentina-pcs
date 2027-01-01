@@ -1,4 +1,5 @@
 import type { Command, CommandContext } from "../lib/command.ts";
+import { databasesOf, type DatabaseEntry } from "../lib/databases.ts";
 import { BrainError } from "../lib/errors.ts";
 import { atomicWriteFile } from "../lib/fs-safe.ts";
 import { isRecord, readJsonInput } from "../lib/input.ts";
@@ -7,6 +8,7 @@ import { checkAgainstNotion, clearRefusal, databaseIds, NOTION_API, NOTION_SECRE
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
 import { platformOf, type Platform } from "../lib/schedule.ts";
 import { checkedItem, copyLeftMessage, shapeProblem, SignInUnconfirmed, type Confirm, type PromptResult, type SecureStore, type StoreItem } from "../lib/secure-store.ts";
+import { switchState, withSwitch } from "../lib/switches.ts";
 import { passwordWindow, type PasswordWindow, type WindowEnded } from "../lib/token-window.ts";
 import { notionTokenTexts, tokenWindowTexts } from "../text/access.ts";
 
@@ -33,13 +35,18 @@ function refusedMessage(pasted: PromptResult): string {
 
 const envOf = (context: CommandContext) => context.environment.env ?? process.env;
 
-async function writeNotionToken(context: CommandContext, saved: boolean): Promise<void> {
+const switchOf = (table: DatabaseEntry): string => `database:${table.name}`;
+
+async function forgetNotionToken(context: CommandContext): Promise<DatabaseEntry[]> {
   const config = context.brain!.config;
-  const notion = isRecord(config.notion) ? { ...config.notion } : {};
-  if (saved) notion.token = NOTION_TOKEN_NAME;
-  else if (notion.token === undefined) return;
-  else delete notion.token;
-  const next = { ...config, notion };
+  if (!isRecord(config.notion) || config.notion.token === undefined) return [];
+  const { token: _token, ...notion } = config.notion;
+  const tables = databasesOf(config).filter((table) => table.app === "notion" && table.state === "reference" && switchState(config, switchOf(table)) === "on");
+  await writeConfig(context, tables.reduce((next, table) => withSwitch(next, switchOf(table), "off"), { ...config, notion } as Record<string, unknown>));
+  return tables;
+}
+
+async function writeConfig(context: CommandContext, next: Record<string, unknown>): Promise<void> {
   const schemas = loadSchemas();
   if (!schemas.brain(next)) throw new BrainError("BRAIN_CONFIG_INVALID", `notion.token would make brain.json invalid: ${describeErrors(schemas.brain.errors).join("; ")}`);
   await atomicWriteFile(context.brain!.root, "brain.json", `${JSON.stringify(next, null, 2)}\n`);
@@ -118,7 +125,8 @@ const tokenSetCommand: Command = {
       const message = refusedMessage(pasted);
       throw new BrainError("INPUT_INVALID", copyLeft === null ? message : `${message} ${copyLeft}`, { reason: pasted.problem, ...(pasted.problem === "top-page-not-shared" ? { unreached: pasted.details?.unreached ?? [] } : {}) });
     }
-    await writeNotionToken(context, true);
+    const { config } = context.brain!;
+    await writeConfig(context, { ...config, notion: { ...(isRecord(config.notion) ? config.notion : {}), token: NOTION_TOKEN_NAME } });
     await clearRefusal(root);
     return {
       data: { name: NOTION_TOKEN_NAME, state: "saved", databases: read },
@@ -140,9 +148,14 @@ const tokenRemoveCommand: Command = {
     const store = storeFor(envOf(context), context.environment.secureStore);
     const result = store.available ? await store.remove(notionTokenItem(root)) : { removed: false as const, message: "" };
     if (result.removed === "refused") throw new BrainError("SECRET_STORE_UNAVAILABLE", notionTokenTexts().notDeleted(result.message));
-    await writeNotionToken(context, false);
+    const tables = await forgetNotionToken(context);
     await clearRefusal(root);
-    return { data: { name: NOTION_TOKEN_NAME, removed: result.removed }, human: result.removed ? notionTokenTexts().removed : notionTokenTexts().noneSaved };
+    const told = notionTokenTexts();
+    const says = tables.length === 0 ? null : told.tablesOff(tables.map((table) => table.title).join(", "));
+    return {
+      data: { name: NOTION_TOKEN_NAME, removed: result.removed, ...(says === null ? {} : { tables_off: tables.map((table) => table.name), says }) },
+      human: `${result.removed ? told.removed : told.noneSaved}${says === null ? "" : `${says}\n`}`,
+    };
   },
 };
 

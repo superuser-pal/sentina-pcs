@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { linesIn } from "./brief-kept.mjs";
+import { byTheProgram, linesIn } from "./brief-kept.mjs";
 import { front } from "./weekly-tick.mjs";
 
 export const ON_ITEM = "Ask about the venue before Friday.";
@@ -39,7 +39,7 @@ export async function plantTypedRow({ brain, guard, git }) {
   return { id: front(report, "id"), path: entry.path, page, before: await rowLines(guard, page) };
 }
 
-export function rowKeptChecks({ check, planted, after, note, ranBrief, stops }) {
+export function rowKeptChecks({ check, planted, after, note, ranBrief, stops, program, calls }) {
   const typed = [...planted.before.top, ...planted.before.items].filter((line) => [ON_ITEM, ON_PAGE].includes(line.text));
   const now = new Map([...after.top, ...after.items].map((line) => [line.id, line.text]));
   const lost = typed.filter((line) => now.get(line.id) !== line.text);
@@ -49,6 +49,7 @@ export function rowKeptChecks({ check, planted, after, note, ranBrief, stops }) 
     check("the lines typed on the row stand word for word, in the same blocks", typed.length === 2 && lost.length === 0, lost.length === 0 ? `${typed.length} typed lines stand` : `changed or gone: ${lost.map((line) => line.text).join(" | ")}`, stops),
     check("no item of the row was deleted to write it again", gone.length === 0, gone.length === 0 ? "every item is there" : `gone: ${gone.map((line) => line.text).join(" | ")}`, stops),
     check("the review's new line is on the row, once", added.length === 1, `${added.length} lines say it`),
+    ...byTheProgram({ check, program, calls }),
     check("the row was written with brain sync brief", ranBrief, ranBrief ? "it ran" : "it never ran"),
     check("the brain recorded the row as written", /"?@lines"?:/.test(note ?? "") && /"?@row_text"?: "?sha256:/.test(note ?? ""), /"?@row_text"?: "?sha256:/.test(note ?? "") ? "recorded" : "not recorded"),
   ];

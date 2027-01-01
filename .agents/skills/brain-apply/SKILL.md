@@ -43,8 +43,8 @@ End the round with `Answer each (for example "1a, 2: March, 3 later"), or say "e
 
 | Kind | Ask |
 |---|---|
-| `notion_correction` with `after` `null` on a `facts.…` (all of them, one question) | `Deleted in Notion:`, then one lettered line each, `<note title> · <the fact's name>: <the brain's value>`, then `Remove them from the brain too, put them back in Notion, or say which?` Recommend nothing: a line deleted by mistake looks the same. Remove is `approve` (the old value stays in the history), put back is `reject` |
-| every other `notion_correction` (one question) | `<n> corrections from Notion (the brain can't tell who made them):`, then one lettered line each, `<note title> · <property>: <the brain's value, or "new"> → <Notion's value>`, then `Accept all, all except …, or reject?` Recommend "accept all", unless a correction contradicts what a source in the brain says (read the note with `brain query --read`): then "all except" it, naming the source. Say once that an edit that isn't the user's (another AI, an automation) can be turned down here |
+| `notion_correction` with `after` `null` on a `facts.…` (all of them, one question) | `deleted.text` of `brain sync edits`, as it is. Recommend nothing: a line deleted by mistake looks the same. Remove is `approve` (the old value stays in the history), put back is `reject` |
+| every other `notion_correction` (one question) | `text` of `brain sync edits`, run just before you ask, as it is; keep its `list`. On "show me all", `--all`. "Both changed": the brain changed it too, so ask which stays (Notion's is `approve`, the brain's `reject`). An item with `emptied` true, shown or not, is put back unless they give another value: send `reject` for it on a yes, on "accept all" and on a no alike, and `fix` for another value, never `approve`. Otherwise recommend "accept all", unless a correction contradicts what a source in the brain says (read the note with `brain query --read`): then "all except" it, naming the source. Say once that an edit that isn't the user's (another AI, an automation) can be turned down here |
 | `update_fact` with `before`, `contradiction` | `<note> · <field>: <before> → <after>`, both passages. Options: the new value, keep the old one, another value, later. A `contradiction` approved keeps both values as contested; a fix picks the one that holds. When `before` is a list, the brain holds the field only as contested: name each entry's value with its source (`quote_total: 12800 EUR (<source>) or 13900 EUR (<source>) → 14500 EUR`), and say that a yes to the `update_fact` makes the new value the current one and closes the others. |
 | `update_body` | the Document and the lines that change, `-` old and `+` new |
 | `replace_line`, a correction group (`review_notes` with `correction`) | each restated line, old and new, lettered |
@@ -113,15 +113,15 @@ You read the user's words, and you **never apply a change they don't clearly ask
   - a `notion_correction`: one `{ "value": … }` ("b, but 30 March" fixes b alone);
   - a `review_notes`: `{ "change": <index>, "value": … }` for a change, `{ "note": "<id>", "field", "value" }` for a new note ("c belongs to Acme app" → `field: projects`, `value: ["prj-…"]`), `{ "link": { "target", "field", "value" }, "value": … }` for a link.
 - **On a source's question,** each part's `review_notes` gets its own decision item with the same `note`: **accept all** approves each; **reject** rejects each; **"all except b, e"** approves each part with the named items in `reject` (`{ "change": <index> }`, `{ "note": "<id>" }`, or one `{ "target", "field", "value" }` per link of a grouped item), and a part named whole ("all except Hiring") is rejected; **"later" on a part** gives that part no decision; **"later" on an item** puts it in `exclude` (it moves to a new pending `review_notes`).
-- **On the corrections question,** one decision item per correction, with the same `note`: accept all approves each, "all except b" rejects b and approves the rest, reject rejects each.
+- **On the corrections question,** one decision item per correction, with the same `note`: accept all approves each, "all except b" rejects b and approves the rest, reject rejects each. The letters are the `items` of `brain sync edits`; its `list` goes in the input, so that a yes is only for what the user saw.
 - **A wording to redraft** ("say the pilot, not the trial", "shorter"): draft the new wording in the same turn, show it and ask for a yes; the accepted wording is a `fix`. A redraft that draws on a passage the proposal doesn't list is a new proposal with its own passages, not a fix.
 - **A fix and an except together** ("all except b, and a is March"): `fix` with `fixes` and `reject`, never on the same item. Names become ids through `brain query --candidates "<the name>"`; a name that matches no note, or two, → ask.
 - **A different change** in an answer (a role typed while answering a link, a fact about another note): decide this question as asked, and write the other change as its own proposal with `brain proposal new` (`why` = the user's words, `source` = this proposal's `source`, `passages` = `["user-correction:<this proposal's id>"]`), then ask it.
 - **Unclear** → ask again, quoting the words. Don't guess.
 
-**Apply** once per round: `brain apply --input <file>`, the decisions in the order asked.
+**Apply** once per round: `brain apply --input <file>`, the decisions in the order asked, with `"list"` when any is a `notion_correction`.
 ```json
-{ "decisions": [
+{ "list": "<from brain sync edits>", "decisions": [
   { "proposal": "prp-…", "action": "approve", "note": "1a", "decided_at": "<now>", "decided_by": "chat" },
   { "proposal": "prp-…", "action": "fix", "note": "2: 90000 EUR", "fixes": [ { "value": 90000 } ], "decided_at": "<now>", "decided_by": "chat" },
   { "proposal": "prp-…", "action": "approve", "note": "all except b", "reject": [ { "change": 1 } ], "decided_at": "<now>", "decided_by": "chat" }
@@ -130,11 +130,13 @@ You read the user's words, and you **never apply a change they don't clearly ask
 
 ## 4. Finish
 
-1. **Read the results** of each item:
+1. **`other_list`** (instead of results): nothing of the round was applied. Say `text`, take the answer to it, and apply the round again with the new `list`.
+   **Read the results** of each item:
    - **`applied`:** done. **`awaiting_notion`:** an approved `notion_change`; carry out its write ("Notion writes").
    - **`closed`:** a rejection, `STALE_PROPOSAL` (the note changed since: tell the user its current value as `brain query --read` returns it; when the user excluded it, say so and never the value) or `SOURCE_EXCLUDED` (it rested on content the user excluded: say so without its wording).
    - **`review_notes`** results list `notes` (`reviewed`, `archived`, `kept_draft`, `unchanged`), `changes` (`applied`, `dropped`, `deferred`, `rejected`) and `deferred` (the new pending proposal holding what was left for later). Name the `kept_draft`, `unchanged`, dropped and deferred items once, under Check.
-   - **`failed`:** report the reason. `FIX_UNKNOWN` or `EXCLUDE_UNKNOWN`: a letter the proposal doesn't have; read the answer again. `INVALID_RESULT`: a value of the wrong shape. `FACT_CHANGED`: a deleted fact has a new value in the brain; the next sync asks about that one. Don't re-run `apply` without changing its input.
+   - **`failed`:** report the reason. `FIX_UNKNOWN` or `EXCLUDE_UNKNOWN`: a letter the proposal doesn't have; read the answer again. `INVALID_RESULT`: a value of the wrong shape. `VALUE_CHANGED`: the brain changed that value after you asked. Nothing was applied and the question stays: say `message` and ask it again in the same turn, with a new `list`. Don't re-run `apply` without changing its input.
+   - **`edits`** beside the results: a yes brought edits in from Notion. Say its `text` as it is, in this same reply (brain-sync references/your-edits.md).
 2. **Rebuild:** `brain index`, `brain views`, `brain lint`. If lint reports an error in a file this run changed, stop and report; don't commit.
 3. **Commit,** `_agreed/state.json` included: `apply: <n> applied, <n> closed`, proposal titles in the body. To check a change before it, read the note with `brain query --read <id>`; `git status --short` and `git diff --stat` show what the commit holds. Never `git diff` or `git show` a note.
 4. **Publish** *(Notion configured, per `settings.publish`; with `ask`, ask once)* behind a current pull (brain-sync references/publishing.md): `brain sync render --changed --plan <plan.json>`, written and recorded as its step 3 says; `brain log publish - pages=<n>`; commit `publish: decisions`. Push per `settings.push` (`.agents/write-path.md`), never off the working branch.
@@ -144,7 +146,7 @@ You read the user's words, and you **never apply a change they don't clearly ask
    Needs you: 3 decisions still wait
    Next: say "more", or "what needs my decision" later
    ```
-   None left: `Nothing else waits.` instead. Below, if any: **Fixes** (each correction you read, repeated back: "2: budget set to 90000 EUR") and **Check** (stale items with the current value unless the user excluded it, deferred items, failures). Never ids, paths or commands. Then the backup line (brain-setup references/backup.md, "The report's last line").
+   None left: `Nothing else waits.` instead. Below, if any: **Fixes** (each correction you read, repeated back: "2: budget set to 90000 EUR") and **Check** (stale items with the current value unless the user excluded it, deferred items, failures, a `TIME_GOES` warning's `message` as it is). Never ids, paths or commands. Then the backup line (brain-setup references/backup.md, "The report's last line").
 
 ## Notion writes
 

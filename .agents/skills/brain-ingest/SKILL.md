@@ -156,7 +156,7 @@ A meeting's Tasks are created once, by its ingest, from the meeting's own items 
 
     Then commit again: `publish: <meeting title> <date>`.
 
-    **Push** after the run's last commit, per `settings.push` (`.agents/write-path.md`), never off the working branch. The report then ends with the backup line (brain-setup references/backup.md, "The report's last line"): none after a push that succeeded; `<n> changes not backed up yet (Back up after each run: remind me).` with `remind`; `Not backed up: <reason>. Say "fix my backup".` when the push failed or wasn't made.
+    **Push** after the run's last commit, per `settings.push` (`.agents/write-path.md`), never off the working branch. The report then ends with the backup line (brain-setup references/backup.md, "The report's last line").
 
 13. **Report** in three lines (decision 0037), once per run however many inputs it took. **First, the gate: `brain inputs finish --run <run>`** (references/ledger.md; inside a catch-up, the catch-up runs it). **The run ends only when it answers `complete: true`, or only `failed_places` are left.** Until then, the next thing you do is a command, never a closing message: one that says what is left, or asks the user to run it again, ends the run with that work undone.
     - **`complete: false`:** go back for each input in `open` now, as references/ledger.md section 3 says; publish what that wrote, then finish again.

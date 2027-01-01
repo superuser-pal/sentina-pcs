@@ -1,13 +1,17 @@
 import type { Command, Warning } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { LEDGER_MISSING, ledgerToLog, markLogged, unattendedPairs } from "../lib/inputs-log.ts";
+import { copyNow } from "../lib/backup.ts";
+import { firstPlanAsksAgain } from "../lib/taken-edits.ts";
 import { appendLog, formatLogLine } from "../lib/log.ts";
 import { findLogLines } from "../lib/log-find.ts";
 import { withRunSlot } from "../lib/run-slot.ts";
 import { scanNotes } from "../lib/notes.ts";
 import { waitingProposals } from "../lib/proposals.ts";
+import { checkedAddress } from "../lib/private-copy.ts";
 import { Workspace } from "../lib/workspace.ts";
 
+const copyWorks = async (root: string): Promise<boolean> => (await copyNow(root))?.works === true;
 const OP = /^[a-z][a-z0-9-]*$/;
 const KEY = /^[a-z][a-z0-9_]*$/;
 
@@ -56,11 +60,18 @@ export const logCommand: Command = {
       if (ledger === undefined) warnings.push(LEDGER_MISSING);
     }
 
+    if (op === "setup" && pairs.some(([key, value]) => key === "step" && value === "backup") && pairs.some(([key, value]) => key === "result" && value === "done")) {
+      pairs.splice(0, pairs.length, ...pairs.filter(([key]) => key !== "address"), ...await checkedAddress(brain!.root));
+    }
+
     const entry = { op, id, title: title ?? "", pairs: withRunSlot(op, pairs, env) };
+    const ofTheCopy = op === "setup" && pairs.some(([key, value]) => key === "step" && value === "backup");
+    const worked = ofTheCopy && await copyWorks(brain!.root);
     const path = await appendLog(brain!.root, now, [entry]);
+    const files = ofTheCopy ? await firstPlanAsksAgain(brain!, worked, await copyWorks(brain!.root), now) : [];
     if (ledger !== undefined) warnings.push(...await markLogged(brain!.root, ledger.id));
     const line = formatLogLine(now, entry);
-    return { data: { path, line }, warnings, human: `${line}\n` };
+    return { data: { path, line, ...(files.length === 0 ? {} : { files }) }, warnings, human: `${line}\n` };
   },
 };
 

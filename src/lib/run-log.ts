@@ -33,6 +33,7 @@ export interface Run {
   paths?: string[];
   open?: number;
   places?: string[];
+  notion?: "no-token";
   skill?: string;
   check?: "passed" | "outside" | "unknown";
   saved?: { commit: string; count: number };

@@ -118,7 +118,7 @@ test("linking the workflow skills writes all three, lists them in .brain and add
   for (const tree of [".agents/skills", ".claude/skills"]) assert.deepEqual((await readdir(join(repo, tree))).sort(), names);
   assert.ok(link.json.data.files.some((file: { path: string; action: string }) => file.path === ".claude/skills/brain-workflow-adopt/SKILL.md" && file.action === "created"));
   assert.equal(await readFile(join(repo, "AGENTS.md"), "utf8"), `${BLOCK_START}`
-    + "To track this repo's work, the standard way or connected to a Notion Project or Area, use the `brain-workflow` skill; to take over its existing plans and tasks, use `brain-workflow-adopt`.\n\n"
+    + "To track this repo's work, the standard way or connected to Notion as a Factory, use the `brain-workflow` skill; to take over its existing plans and tasks, use `brain-workflow-adopt`.\n\n"
     + "Where things go: this folder's work is tracked as the `brain-workflow` skill says, on its Factory when it has one. Any other to-do or commitment goes to Notion's Tasks; anything else for the brain becomes an Inbox row. Plans stay here. Write a clear request at once; offer what was settled in one question at the close, as that skill's where-things-go reference says.\n\n"
     + "The brain is read-only from this repo. Never edit its files from here. A connected workflow's records change only through `brain workflow` commands.\n<!-- ultimate-brain:end -->\n");
 });
@@ -126,7 +126,7 @@ test("linking the workflow skills writes all three, lists them in .brain and add
 test("the block's workflow lines follow the linked skills: brain-workflow alone, adopt alone, and A's brain-query only as before", async (context) => {
   const home = await temp(context);
   const cases: Array<[string[] | null, string]> = [
-    [["brain-query", "brain-workflow"], `${BLOCK_START}To track this repo's work, the standard way or connected to a Notion Project or Area, use the \`brain-workflow\` skill.\n\n`
+    [["brain-query", "brain-workflow"], `${BLOCK_START}To track this repo's work, the standard way or connected to Notion as a Factory, use the \`brain-workflow\` skill.\n\n`
       + "Where things go: this folder's work is tracked as the `brain-workflow` skill says, on its Factory when it has one. Any other to-do or commitment goes to Notion's Tasks; anything else for the brain becomes an Inbox row. Plans stay here. Write a clear request at once; offer what was settled in one question at the close, as that skill's where-things-go reference says.\n\n"
       + "The brain is read-only from this repo. Never edit its files from here. A connected workflow's records change only through `brain workflow` commands.\n<!-- ultimate-brain:end -->\n"],
     [["brain-query", "brain-workflow-adopt"], BLOCK_BEFORE],

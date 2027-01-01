@@ -7,6 +7,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
 import { area, areaRow, findings, meeting, note, project, projectRow, snapshot, STATUSES, task, world, type NoteSpec } from "./assistant-world.ts";
+import { asBefore026 } from "./earlier-work.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { fixtureCopy } from "./helpers.ts";
 import { brain } from "./pull-fixture.ts";
@@ -376,23 +377,24 @@ test("a factory and a workflow name the space's headings, and a workflow reads t
   const commit = () => exec("git", ["-C", dir, "commit", "-qam", "saved"]);
   await commit();
   const STATUS_MAP = { todo: "Por hacer", in_progress: "En curso", waiting: "En espera", review: "En curso", done: "Completado", dropped: "Descartada" };
-  const work = await mkdtemp(join(tmpdir(), "brain-space-work-"));
-  context.after(() => rm(work, { recursive: true, force: true }));
-  const wf = (await ok(["workflow", "new", "--input", await file({ folder_path: work, opted_in: { statement: "Connect it" }, destination: { project: ACME }, settings: { work_type: "general", logging: "tasks_only", custom: [] }, status_map: STATUS_MAP })])).id;
+  const wf = (await ok(["workflow", "new", "--input", await file({ folder_path: folder, opted_in: { statement: "Connect it" }, destination: { factory }, settings: { work_type: "general", logging: "tasks_only", custom: [] }, status_map: STATUS_MAP })])).id;
   await ok(["workflow", "item", "put", wf, "--input", await file({ title: "Print the cards", scope: "One set", acceptance: [], approve: true })]);
   const [item] = (await ok(["workflow", "show", wf])).items;
   const overview = await file({ by: "session", plan: null, building_now: [], done: [] });
+  await asBefore026(dir, wf, { destination: { project: ACME } });
   const heads = async () => [(await ok(["factory", "overview", factory, "--input", overview])).heading, (await ok(["workflow", "summary", wf])).heading, (await ok(["workflow", "render", wf, "--item", item.id])).toggle.heading];
   assert.deepEqual(await heads(), ["Overview", "Workflow", "Work record"]);
   await spanishSpace(dir);
   await commit();
   assert.deepEqual(await heads(), ["Vista general", "Flujo de trabajo", "Registro de trabajo"]);
 
-  const destination = { page: "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1aff", workflow: "Conectado", work_type: "Software", logging_level: "Personalizado", log_artifacts: ["Planes", "Resultados finales"] };
-  await ok(["workflow", "reconcile", wf, "--input", await file({ read_at: LATER, destination, tasks: [] })]);
-  const shown = await ok(["workflow", "show", wf]);
-  const { state, settings } = shown.workflow ?? shown;
-  assert.deepEqual([state, settings.work_type, settings.logging, settings.custom], ["connected", "software", "custom", ["plan", "final"]]);
+  const { workflow } = await ok(["workflow", "show", wf]);
+  await ok(["workflow", "set", wf, "--rev", String(workflow.rev), "--input", await file({ destination: { factory } })]);
+  const state = async (named: string) => {
+    await ok(["workflow", "reconcile", wf, "--input", await file({ read_at: LATER, destination: { page: "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1aff", workflow: named }, tasks: [] })]);
+    return (await ok(["workflow", "show", wf])).workflow.state;
+  };
+  assert.deepEqual([await state("Estándar"), await state("Conectado")], ["paused", "connected"]);
 });
 
 test("a brief and a context pack of a Spanish space show its words, whatever language you are spoken to in", async (context) => {
@@ -429,7 +431,7 @@ test("the texts that left the code are the words and headings of the space", () 
 const INPUT_ROOT = new URL("../src/", import.meta.url);
 const TURNED = /readSnapshot\(|(?:row|rows|plan|render|records)InEnglish\(|requireCurrentSnapshot\(|planOfPull\(|buildSnapshot\(|closedConfig\(|planPlaces\(/;
 const TAKES_ROWS: Record<string, string> = {
-  "assistant findings": "src/commands/assistant.ts", "area read": "src/commands/area.ts", "weekly plan": "src/commands/weekly.ts", "sync closed": "src/commands/sync-closed.ts", "sync places": "src/commands/sync-places.ts", "sync list": "src/commands/sync-list.ts",
+  "assistant findings": "src/commands/assistant.ts", "area read": "src/commands/area.ts", "weekly plan": "src/commands/weekly.ts", "sync closed": "src/commands/sync-closed.ts", "sync places": "src/commands/sync-places.ts", "sync list": "src/commands/sync-list.ts", "sync added": "src/commands/sync-added.ts",
   "inputs list": "src/commands/inputs.ts", "sync snapshot": "src/commands/sync.ts", "sync publish": "src/commands/sync.ts", "sync plan": "src/commands/sync.ts", "sync waiting": "src/commands/sync.ts", "sync render": "src/commands/sync.ts",
   "sync record": "src/commands/sync.ts", "workflow reconcile": "src/commands/workflow.ts",
 };
@@ -437,7 +439,7 @@ const OTHER_NAMES: Record<string, string> = {
   status: "the names of the Tasks options, compared as they are", ack: "the names of the Tasks options, compared as they are", "notion compare": "a saved file, compared with the space as Notion names it", "notion check": "a snapshot of the space's design, read by the manifest",
   "sync sends": "titles, ids and creation times", "sync apply": "a page id and the text read back, or a plan of the brain", "sync tasks": "tasks to make",
   "sync closed-question": "a plan of the brain and judgements", "sync closed-record": "a plan of the brain and answers", "sync take": "page ids and the user's answers", "sync places-question": "a plan of the brain and suggestions", "sync places-record": "a plan of the brain and answers", "inputs close": "a plan of the brain", "cleanup ticks": "labels, ticks and notes",
-  "proposal settle": "proposal ids", "pull plan": "ids and times of another app", "database connect": "properties of a database you keep", "migration record": "page ids",
+  "proposal settle": "proposal ids", "pull plan": "ids and times of another app", "database connect": "properties of a database you keep", "migration record": "page ids", process: "one page's replies, whose title is found by its type and whose Description by both its names",
 };
 const NO_ROWS = new Set(["apply", "area brief", "assistant dismiss", "audit questions write", "factory", "factory overview", "note new", "proposal new", "pull record", "pull rule", "question drop", "repo health", "repo tasks",
   "report new", "source check", "sync brief", "weekly select", "weekly record", "weekly snapshot", "weekly corrections done", "weekly mark-checked", "workflow adopt preview", "workflow adopt apply", "workflow new", "workflow set", "workflow resolve", "workflow item put", "workflow artifact put"]);
@@ -462,7 +464,8 @@ test("the skills name the Spanish toggles and lines as the program does", async 
   const skill = (path: string) => readFile(new URL(`../brain/${path}`, import.meta.url), "utf8");
   const es = { notion: { language: "es" } };
   const [workflow, overview, factory, tasks, wording] = await Promise.all(["brain-workflow/references/notion.md", "brain-workflow/references/overview.md", "brain-workflow/references/factory.md", "ultimate-assistant/references/tasks-for-the-brain.md", "brain-sync/references/accepted-wording.md"].map(skill));
-  for (const name of [sectionName(es, "tasks", "Work record"), sectionName(es, "projects", "Workflow"), sectionName(es, "projects", "Project brief"), sectionName(es, "projects", "Decision log")]) assert.ok(workflow!.includes(name), name);
+  const record = sectionName(es, "tasks", "Work record");
+  assert.ok(workflow!.includes(record), record);
   assert.ok(overview!.includes(sectionName(es, "factories", "Overview")) && factory!.includes(sectionName(es, "projects", "Workflow")));
   for (const line of [`${NOTION_TEXT.done_by_the_brain.en}, <YYYY-MM-DD>`, `${NOTION_TEXT.done_by_the_brain.es}, <YYYY-MM-DD>`, TASK_STATUS.Doing!, TASK_STATUS.Done!]) assert.ok(tasks!.includes(line), line);
   for (const { en, es: spanish } of [NOTION_TEXT.proposed_revision, NOTION_TEXT.proposed_refresh]) assert.ok(wording!.includes(`"${en}" or "${spanish}"`), spanish);

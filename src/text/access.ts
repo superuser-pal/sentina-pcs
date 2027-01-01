@@ -26,6 +26,8 @@ export const secretScanTexts = texts({
   scanStopped: "The brain's secret scan couldn't run, so it stopped this commit:",
   keys: (count: number) => count === 1 ? "1 key or token" : `${count} keys or tokens`,
   found: (keys: string) => `The brain's secret scan stopped this commit: ${keys} in what you're committing.`,
+  foundInHistory: (keys: string) => `${keys} in your brain's history.`,
+  changeIt: "Taking it out of the file now leaves it in the history. Change that key where it was made, so that the old one stops working; then allow it here.",
   takeItOut: "Take the key out of the file, then commit again. A source the brain wrote can't be edited: delete it and capture the message again without the key. If a brain command was making this commit, it has put its files back as they were, so nothing is left to delete: run it again once the key is out of what it read.",
   allowIt: "If it isn't a key, allow it: brain secrets allow <fingerprint> --reason \"<why>\"",
   allowed: (fingerprint: string) => `Allowed ${fingerprint}\n`,
@@ -51,6 +53,8 @@ export const secretScanTexts = texts({
   scanStopped: "La revisión de secretos del cerebro no se pudo ejecutar, así que detuvo este commit:",
   keys: (count) => (count === 1 ? "1 clave o token" : `${count} claves o tokens`),
   found: (keys) => `La revisión de secretos del cerebro detuvo este commit: hay ${keys} en lo que vas a guardar.`,
+  foundInHistory: (keys) => `${keys} en el historial de tu cerebro.`,
+  changeIt: "Quitarla ahora del archivo la deja en el historial. Cambia esa clave donde se creó, para que la vieja deje de funcionar; después, permítela aquí.",
   takeItOut: "Quita la clave del archivo y repite el commit. Una fuente que escribió el cerebro no se puede editar: bórrala y vuelve a capturar el mensaje sin la clave. Si el commit lo estaba haciendo un comando de brain, ya dejó sus archivos como estaban y no queda nada que borrar: ejecútalo otra vez cuando la clave ya no esté en lo que leyó.",
   allowIt: "Si no es una clave, permítela: brain secrets allow <fingerprint> --reason \"<por qué>\"",
   allowed: (fingerprint) => `Permitido: ${fingerprint}\n`,
@@ -141,10 +145,11 @@ export const notionTokenTexts = texts({
   noStore: "This system has no secure store the brain uses (the Keychain on macOS, the Credential Manager on Windows), so the brain can't keep a Notion token here",
   ownTerminal: "Run brain notion token set in a terminal of your own, not through an agent: you paste the token there, and it never passes through the session. An agent runs it with --window, which asks you in a password window",
   notSaved: (why: string) => `The token wasn't saved: ${why}`,
-  saved: "Saved. On this computer, the brain's own program now reads your Notion with it. It also updates your pages' properties and writes new documents and reports whole. Your agent still writes the briefs.\n",
+  saved: "Saved. On this computer, the brain's own program now reads your Notion with it. It also updates your pages' properties, and writes your briefs, your weekly review and new documents and reports.\n",
   notDeleted: (why: string) => `The secure store refused to delete the token: ${why}. Nothing changed: the token stays saved and in use`,
   removed: "Removed the saved Notion token. The brain's own program no longer reads or updates your Notion.\n",
   noneSaved: "No Notion token was saved on this computer.\n",
+  tablesOff: (titles: string) => `Tables I no longer read when you ask: ${titles}. Your yes was for the brain's own program. To have one read another way, ask me about it, and I ask you first.`,
 }, {
   through: (reason) => `Esta vez el programa del cerebro no pudo usar Notion: ${reason}.`,
   reasons: {
@@ -170,10 +175,11 @@ export const notionTokenTexts = texts({
   noStore: "Este sistema no tiene un almacén seguro que el cerebro use (el Llavero en macOS, el Administrador de credenciales en Windows), así que el cerebro no puede guardar aquí un token de Notion",
   ownTerminal: "Ejecuta brain notion token set en una terminal tuya, no a través de un agente: ahí pegas el token, y nunca pasa por la sesión. Un agente lo ejecuta con --window, que te lo pide en una ventana de contraseña",
   notSaved: (why) => `El token no se guardó: ${why}`,
-  saved: "Guardado. En tu equipo, el propio programa del cerebro ya lee tu Notion con él. También actualiza las propiedades de tus páginas y escribe completos los documentos y los informes nuevos. Tu agente sigue escribiendo los resúmenes.\n",
+  saved: "Guardado. En tu equipo, el propio programa del cerebro ya lee tu Notion con él. También actualiza las propiedades de tus páginas y escribe tus resúmenes, tu revisión semanal y los documentos e informes nuevos.\n",
   notDeleted: (why) => `El almacén seguro no dejó borrar el token: ${why}. No cambió nada: el token sigue guardado y en uso`,
   removed: "Se quitó el token de Notion guardado. El propio programa del cerebro ya no lee ni actualiza tu Notion.\n",
   noneSaved: "No había ningún token de Notion guardado en tu equipo.\n",
+  tablesOff: (titles) => `Tablas que ya no leo cuando me preguntas: ${titles}. Tu sí era para el propio programa del cerebro. Para que lea una de otra forma, pregúntame por ella y antes te pido permiso.`,
 });
 
 export const tokenWindowTexts = texts({

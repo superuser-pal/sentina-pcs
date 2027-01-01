@@ -32,7 +32,7 @@ export const SHOWN_KEYS: ReadonlyMap<string, Form> = new Map([
   ...keysOf("slot", (value) => TIMESTAMP.test(value)),
   ...keysOf("week", (value) => WEEK.test(value)),
   ...keysOf(staysEnglish("step result reason mode kind status state by tidy coverage published outcome action refused credits meetings notion_ai custom_agents agent mentions tidy_capture write_up refresh_report report organised cited used asked answer tasks complete"), isCodeOrCount),
-  ...keysOf(staysEnglish("items passing pages created proposals notes documents examples inputs left skipped waiting failed notes_read seconds actions doubtful cleaned targets queued changes applied declined open stale undone restored finished clusters findings shown drafted converted dropped files listed taken duplicate passed left_out repeated untagged"), isCount),
+  ...keysOf(staysEnglish("items passing pages created proposals notes documents examples inputs left skipped waiting failed notes_read seconds actions doubtful cleaned targets queued changes applied declined open stale undone restored finished clusters findings shown drafted converted dropped files listed taken duplicate passed left_out repeated untagged n count"), isCount),
 ]);
 
 export interface FoundLine {

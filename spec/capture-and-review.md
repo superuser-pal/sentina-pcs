@@ -115,7 +115,7 @@ The word and line limits are the generator's rules: the CLI counts neither words
 - **Then the user's review.** The user reads the minutes, corrects any line, marks Meeting only, ticks the quick follow-ups already done, and sets the meeting Ready. The next read ingests it as §4 says, exactly as minutes from any tool.
 
 **3.4.3 A transcript file in the drop folder (0.17.0, 0101 §8.1; the author's answer of 2026-11-18).** A transcript file in the drop folder becomes a Meetings row, which then follows §3.4.2.
-- **Which files.** A file at the top level of the drop folder's `meetings/` subfolder, and a `.vtt` or `.srt` file at the drop folder's top level. In an attended run, the drop-folder listing's one question also lets the user mark any other listed file "meeting" (brain-ingest's sources.md). Every other file is a document, as before. `meetings/` is never read as a document folder.
+- **Which files.** A file at the top level of the drop folder's `meetings/` subfolder, and a `.vtt` or `.srt` file at the drop folder's top level. In an attended run, the drop-folder listing's one question also lets the user mark any other listed file "meeting" (brain-ingest's sources.md). Every other file is a document, as before. `meetings/` is never read as a document folder. From 0.26.0, with no Notion token on the hosted connection (cli/notion-token.md §5.57.7), nobody can make the row or its minutes: in a session the listing offers the file as a document, taken in only when the user chooses it, and a scheduled run leaves it where it is.
 - **The row.** The skill gets the file's text (`.txt`, `.md`, `.vtt` and `.srt` as they are; another type converted as "Get the text" says) and runs `brain minutes row` (cli.md §5.37), which renders the row: Name and Date from the file name (or Date from the file's modified date), Brain Status New, and a body that is one toggle `Transcript` holding the text (a caption file's timestamps, cue numbers and header dropped, each speaker's turn one paragraph). The skill creates the row through the MCP, logs `brain log meeting-file - page=<page id> hash=sha256:<hex>`, and moves the file to the drop folder's `processed/`, as for any drop-folder file (from 0.21.0 with `brain inputs move`, cli.md §5.50.8). A file whose hash an earlier `meeting-file` line holds is refused (`FILE_ALREADY_A_ROW`) and moved to `processed/` without a second row.
 - **Attended and scheduled alike** the row is made, since it takes nothing in; it isn't an input and doesn't count in the budget (cli.md §6.1). A scheduled run makes it only with `settings.publish: auto`: with `ask` it writes nothing to Notion, so the file stays in the queue and is named under Needs you. In the same run, §3.4.2 offers (attended) or writes (scheduled) its minutes. Attendees, Project and Area stay empty for the user, or are filled from the minutes' Attendees and Projects lines at the ingest, as today.
 
@@ -255,7 +255,7 @@ The words `solo la reunión` in the middle of a sentence are prose, as in Englis
 
 **4.7 Shared context.** An item may carry `(depends on [s1])`. If an item is effectively selected and what it depends on is effectively excluded, the item is **not imported** and is listed "depends on excluded context", **unless it has an explicit `use` token**: then only its own passages are imported, and every claim written from it carries `context_excluded: true` (shown in Review, so the user sees it stands alone). There is no judgment step: the CLI checks ids only and reports `DEPENDS_ON_EXCLUDED`. **The chain is followed:** an item that depends on an item which itself depends (however far back) on excluded context is excluded context too, and is not imported unless it has its own explicit `use` token.
 
-**4.8 Selection changes after ingestion are explicit (decision 0062).** The catch-up does **not** read an ingested page again to look for changes: Notion's page time does not move on a deletion (T4), and reading every page costs tokens and still misses cases. A selection changes only when the user says so: they edit the tokens and set the meeting or the Inbox row back to Ready, as for any corrected input (0045), or they ask the assistant. The next run then reads the page as a new version of the input, runs `brain source extract-plan --previous <latest extract>` (cli §5.22) and compares **passages**, which is all the stored extract needs to hold:
+**4.8 Selection changes after ingestion are explicit (decision 0062).** (Text **added** to a page of Documents is noticed since 0.26.0 and asked about once: cli [sync-added-text.md](cli/sync-added-text.md) §5.14.25. This section is for meetings and Inbox rows, which aren't watched.) The catch-up does **not** read an ingested page again to look for changes: Notion's page time does not move on a deletion (T4), and reading every page costs tokens and still misses cases. A selection changes only when the user says so: they edit the tokens and set the meeting or the Inbox row back to Ready, as for any corrected input (0045), or they ask the assistant. The next run then reads the page as a new version of the input, runs `brain source extract-plan --previous <latest extract>` (cli §5.22) and compares **passages**, which is all the stored extract needs to hold:
 1. `transcript_hash` differs, also when the transcript is tried in the form cli.md §5.14.7 "A page read before" gives → no passage identity carries over: the new version holds the new mapping and **all** paragraphs of the old version are suppressed (fail closed). Attended: the §4.4 preview first. Unattended: skipped and named under Needs you, because it suppresses everything.
 2. Same `transcript_hash` and **`write_required`** (cli §5.22: a paragraph is `suppressed` or `added`, or the item ids or their passages differ from the stored `selection`/`passages`) → `suppressed` = paragraphs in the old version and not in the new plan, `added` = paragraphs only in the new one. Attended: the preview of §4.4, then a new version. Unattended: only when the page's `last_edited_time` is at least 2 minutes older than the run (the edit-minute limit of decision 0058 is stated in the report); then the new version is written (an addition) and the restriction of §5 applies at once, with the regenerated views, in one operation; otherwise it waits (`TOO_FRESH`). `selection_changes` (item ids whose effective selection moved, from the stored `selection`) are shown in the preview and are not needed for the comparison.
 3. Same `transcript_hash` and **not** `write_required` (no paragraph differs and the item ids and passages per item match the stored ones) → no new extract version (`UNCHANGED`). A mapping-only difference (a regenerated summary gave an item a new id, paragraphs unchanged) is covered by step 2: a **new version is written** with the same body, the current `selection`, `passages` and item mapping, and **no** suppression record (nothing is suppressed).
@@ -477,17 +477,18 @@ The user answers Q1 "a", Q2 "a", part 1 "yes", and part 2 "later". The ingest th
 **7.5 The session's questions (0096 §5, 0098 §3).**
 - **When.** An attended catch-up asks its own run's questions first, part by part (§7.3). Then it asks the first round of waiting ones. "What needs my decision" asks them at any time, in Claude Code or Codex.
 - **What waits, and in what order.** `brain proposal list --waiting` returns the pending proposals that can be decided (from 0.17.0, not a weekly row's items, which wait for their ticks, weekly-review.md §15.6), in four groups whose order is defined there (cli §5.6): changes to what the brain holds come first. A source's notes, additions, links and new facts that wait (from a run without the user, or a part left for later) are **one question per source**, whatever number of parts' `review_notes` hold them: the question lists each part with its subject's short view (§7.3, step 1) and its counts ("From the Acme kickoff: Pilot rollout (4 notes, 1 addition), Hiring (3 notes): accept all, all except …, or reject?"), and its items are lettered on across the parts (schema §11.3). A proposal withheld by the excluded-evidence rule (cli §5.7) is not a question: it is listed under `held`, the skill names how many there are, and on the user's yes it rejects them together, since none of them can ever be applied.
-- **Your corrections from Notion (0101 §4)** are **one question**, the first of a round (`--waiting` lists every pending `notion_correction` first, together), the facts deleted in Notion apart (below): each correction lettered on one line, `<note title> · <property>: <the brain's value> → <Notion's value>`, then the three answers. It says that the brain can't tell who made an edit, so an edit that isn't the user's can be turned down here. It counts as one question and shows no subject view: each line names its note.
+- **Your corrections from Notion (0101 §4)** are **one question**, the first of a round (`--waiting` lists every pending `notion_correction` first, together), the facts deleted in Notion apart (below): each correction lettered on one line, `<note title> · <property>: <the brain's value> → <Notion's value>`, then the three answers. It says that the brain can't tell who made an edit, so an edit that isn't the user's can be turned down here. It counts as one question and shows no subject view: each line names its note. **From 0.26.0 (CC-808)** `brain sync edits` writes both questions, this one and the next, and a value the brain changed too shows both values ([cli/sync-edits.md](cli/sync-edits.md) §5.14.24). The answer goes to `brain apply` with that question's `list`, so it holds only for what was shown; a value the brain changed after it was asked about is asked again, never closed.
 
   ```
   3 corrections from Notion (the brain can't tell who made them):
     a) Maria López · Role: Designer → Product lead
     b) Pilot rollout · Key Facts, Deadline: 2027-03-15 → 2027-03-31
     c) Pilot rollout · Summary: "Pilot in 3 regions" → "Pilot in 4 regions"
-    Accept all, all except …, or reject?
+  Accept all, all except some, or reject? What you accept goes into your brain; what you reject goes back, in your Notion, to what your brain has.
   ```
 
   The recommended answer is "accept all", unless a correction contradicts what a source in the brain says: then "all except" it, naming the source. Each correction gets its own decision item with the same `note`: **accept all** approves each; **"all except b"** rejects b and approves the rest; **reject** rejects each; a value given instead ("b, but 30 March") is that correction's `fix` with the value, attributed as §7.7 says; **"later"** records nothing. An accepted correction is applied as decision 0027 says, and a rejected one is put back in Notion by the next publish (cli §5.7, §5.14.4).
+- **With your edits counting (0.26.0, 0191, cli [sync-edits.md](cli/sync-edits.md) §5.14.24),** up to five new edits come in without this question and are listed in the same reply, with an undo. The question stays for everything else: six or more at once, a shared space, no working backup, both sides changed, something taken away, an edit already asked about. `brain sync edits` gives its words and the id that the yes is for. With the switch off, or not answered yet, the words are those above.
 - **Facts deleted in Notion (0.26.0, 0191 §3)**, the pending `notion_correction`s on a `facts.<key>` whose `after` is `null`, are **one question of their own**, right after the corrections. It is asked whatever any setting says. An added fact is one of the corrections, `<note title> · <property>: (new) → <Notion's value>`.
 
   ```
@@ -609,7 +610,8 @@ What an unattended run does in each of these cases is in [cli.md](cli.md) §6.1,
 | New notes, additions, links and new facts of the input | shown by subject, taken in with their part's yes, notes `reviewed` (§7.3) |
 | A change that replaces what the brain holds, an answer, a merge, a flagged item | asked in its part, before the part's yes (§7.2, §7.3) |
 | Proposals waiting from earlier runs | asked in rounds of at most five (§7.5) |
-| An edit to a brain-owned value made in Notion | written by sync as a pending correction, never applied by sync; asked with the others as one question (§7.5) |
+| An edit to a brain-owned value made in Notion | written by sync as a pending correction and asked with the others as one question (§7.5); with your edits counting, up to five new ones taken in and listed with an undo (0.26.0, cli §5.14.24) |
+| Text added to a Document the brain already took in (0.26.0) | asked once, for all of them (cli §5.14.25); nothing in before the yes |
 | A tracked question's task Done, Won't Do, in the trash or unreadable in Notion | written by sync as a pending `tracked_task`; asked once (§7.5) |
 | A page deleted in Notion whose note is in Git, or a note deleted in Git whose page is in Notion | written by sync as a pending `orphan`; asked once, nothing deleted or made without your answer (§7.5) |
 | Exclusion cleanup | proposed, then asked (§7.5) |
@@ -1147,7 +1149,7 @@ After "it helps", the agent asks for the table's link and **looks at the table's
 Then it asks one question, which names the table, **each field it will read**, the Area, and that nothing is written to the table and no row is kept. The question also says, only when it is so:
 - **a named field is a formula:** its value is worked out from other fields, which may be in another table;
 - **a named field is a relation or a rollup:** it gives a number or a date from another table, never its texts (§14.11.5);
-- **the table is on a page of the brain's space,** which `brain notion save` copies (cli/notion-save.md §5.61.1): one sentence, that a saved copy of your Notion holds this table whole, the fields you didn't name too. It is said there and never again.  The row's name is one of the fields and is always named. The yes covers that list and nothing else: another field needs another yes.
+- **the table is on a page of the brain's space, or inside one of your tasks,** which `brain notion save` copies (cli/notion-save.md §5.61.1): one sentence, that a saved copy of your Notion holds this table whole, the fields you didn't name too. It is said there and never again.  The row's name is one of the fields and is always named. The yes covers that list and nothing else: another field needs another yes.
 
 Then, in this order: `database add` (state `known`, `write: no`), `database connect --mode reference`, `switch on`, and the first live answer. Stopped after any of them, the table isn't read: only the last one opens it. A field that isn't there under that name stops `look` and `connect`, which list the table's field names. No row is read to find that out.
 
@@ -1162,7 +1164,7 @@ Then, in this order: `database add` (state `known`, `write: no`), `database conn
 | That computer has | The live read there |
 |---|---|
 | the token, in use | the program's, as above |
-| no token in use, the local connection | when the brain has a token's name (`notion_token.name`), your yes was for the program. So the agent says once in that chat that here it reads itself and that its connection could open more, and waits for a yes. With no token's name, your yes was for this way already |
+| no token in use, the local connection | when the brain has a token's name (`notion_token.name`), your yes was for the program. So the agent says once in that chat that here it reads itself and that its connection could open more, and waits for a yes. With no token's name, your yes was for this way: taking the token away turned off each table that was on (cli/notion-token.md §5.57.3), so one still on got its yes since |
 | no token in use, only the hosted connection or none | none. The agent says that this computer can't read it live, and offers the token here or pasted rows |
 
 With the token too, the agent may have a Notion connection of its own that can open more. The rule for it is the same: the table is read with `brain database read`, and with nothing else. **Another connected app** (Claude or ChatGPT with Notion) has all your Notion permissions, and these fields don't limit it (0196 §3).
@@ -1444,6 +1446,7 @@ Code finds the tasks (cli/sync-closed.md); the agent reads the text and asks one
 - **Nothing:** an empty block, and a heading with nothing written under it before the next heading (the For the brain template's `What I want` and `Done when`, or any template's), are no text at all. A page with only these, or no blocks, has only a title.
 - **An agent's text:** a block that a connected integration wrote (its `created_by` is a bot: the brain's own Notion connection, or another app's), and a paragraph that starts `Done by the brain, ` or, from 0.24.0, `Hecho por el cerebro, ` (also `Completado por el cerebro, `) (spec/assistant.md §15.2), whoever wrote it.
 - **Your text:** every other block. An app's edits may show as yours, since Notion records the person who asked for them; the brain can't tell them apart.
+- **A task given to an AI** (Who does it is AI, 0.26.0, [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1) has no text of yours for this: all its text is an agent's, whoever Notion says wrote it, since a chat app writes its result there in your name. What you typed on it yourself counts once you confirm it in the part's yes.
 
 An agent's text becomes a fact only when it names a source the brain can check (a link to a page, a file or a message the brain holds), or when you confirm that line in the part's yes. Marking the task Done is not that confirmation. Its other statements go in with `stance: conclusion` (§15.2, as a document you didn't write), worded as the agent's ("the agent that did *Draft the FAQ* reports that…"). These two texts are for the judgement only; the source's body is still §13.3's.
 
@@ -1554,3 +1557,78 @@ A scheduled catch-up writes the sure places only, and lists them. It asks nothin
 
 ### 20.5 In both languages
 The question, the report and the phrases are in Spanish in a Spanish brain. In a Spanish space the rows are found and written by its names.
+
+## 21. Processes you approve (0.26.0, decision [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §2; CC-780)
+
+A process is a page of Skills that says how a kind of work is done. A task that follows one links to it, in **Process**. Approve it once, and the next task that names it starts with no plan to agree. The command is cli.md §5.62; the task's side is assistant.md §15.2 and connected-workflows.md §8.4.
+
+### 21.1 Who approves, and where it is kept
+- **Only the person's words in an attended session approve,** after the text was shown to them there. A tick, a field, a comment or a line on the page never does, and neither does a text that says it is approved, whoever wrote it: Notion can't show who did. A run with nobody there approves nothing (`NOT_IN_A_JOB`).
+- **The approval is for what was shown.** `process read` gives the text and its print; `process approve` reads the page again, and refuses when the print is another.
+- **The approved copy is in the brain,** in Git: `_assistant/processes/<page id>.json`, with the page's name, its Description in the same Markdown, its text as Notion gave it, the time and the person's words. Nothing in Notion says that a page is approved, so nothing there can be taken for it.
+- **The AI follows the approved copy,** never the page.
+- "I no longer approve Monthly report" («ya no apruebo el proceso Informe mensual») takes the copy away.
+
+### 21.2 What is read
+The page's name, its Description and its body, whole: the product's own skill pages keep their text in Description. With a token the program reads them. Without one the agent gives the two replies as they came.
+
+**What isn't in the text is named, and isn't approved:** an image or a file (its address is compared, its content isn't read), and a page, a database or a web address it links. A step that says "do what that page says" is a step the person agrees on each time.
+
+**What can't be read whole can't be approved or followed:** a page cut short, one with a block Notion doesn't give or a form this list doesn't know, one in the trash, one that can't be opened, a Description with 25 mentions or more. The AI says so and agrees the plan, as for a task with no process. With Notion out of reach it is the same: the copy alone doesn't say that the page is still as it was.
+
+**A page the person excluded isn't a process** (§5). It isn't read or shown, its approved copy isn't followed while it is excluded, and a task that names it says so in one plain sentence, without the page's name, and its plan is agreed as for any task.
+
+### 21.3 What counts as changed
+Two texts are the same when what they say is the same, line by line and in order. The same list holds in both languages.
+
+| Left out of the comparison: layout | Compared: anything else, such as |
+|---|---|
+| bold, italic, underline, code marks, colour, highlight | every letter, digit, sign and emoji, with upper and lower case |
+| the size of a heading, or a line being a heading, a bullet, a numbered step or an open check box | the order of the lines, and what a line is under; a quote; a `+` or `>` at the start of a line, and a `-` before a number, so `2 pages` turned into a bullet asks too |
+| a step's number, when it is the next one | a number that isn't the next one |
+| empty lines, dividers, columns, a callout's box, a table of contents | a callout's emoji; a table's cells, each in its row and column |
+| the widths, colours and header of a table; the language of a code block | the text of a code block, with its spaces |
+| several spaces together, a space that doesn't break, invisible characters with no width, the form an accent or an emoji is stored in | a crossed-out word, and a box that is ticked |
+| what Notion rewrites on its own: the name of a page or a person that is mentioned, and the signature of one of Notion's own files, which changes by the hour | the address of a link, a file or an image, with its query, and the block or the view a Notion link opens; the page or the person mentioned; a date |
+
+**When in doubt it asks again.** So a few changes that are only of form ask too: a line moved into a toggle, a line split in two, a straight quote made curly. Going back to the approved words needs no new yes.
+
+Any character that could hide something (one with no shape of its own, one that breaks or returns a line by itself, or one that turns the direction of the text) is shown by its code.
+
+### 21.4 When it changed
+The AI uses nothing of the new text, says so, and shows **the whole new text, with each change marked at the left, where it is**:
+
+```text
+"Monthly report" changed since you approved it on 3 Mar 2027. I follow nothing of the change until you approve it. This is its text now, with what changed marked at the left:
+
+            Always do this:
+              - tell the team
+added         - call them
+            Never do this:
+was           - send it to the client
+now           - send it to the client by mail
+
+Do you approve it as it is now? (yes / no)
+```
+
+- **Each line is under the lines it belongs to,** and no line is left out, in a long process too: a yes is to all of it. A line with no mark is as it was.
+- **The marks:** `added`; `taken out`, shown where it was; `was` and `now`, for lines reworded in place; `moved away` and `moved here`. A line that kept its place while the line or heading over it became another one of the process is marked as moved: it means something else now. Each line of a code block has the mark.
+- **Two different new texts never give the same question.** A literal sign that would read as a bullet, a step, a heading, a box or a table has a `\` before it, and so has typed text that would read as a mention or as a break in a cell. A page or a person mentioned, an image and a file have an `@` before their name, and a link has none. With a Description, its lines are under `Description:` and the page's under `Text:`. A new name is under `Name:`.
+- What isn't part of it (§21.2) is named here too, as in the first question.
+
+- **Yes** approves the whole text as it is now.
+- **No** approves nothing, and the copy stays as it was. This task's plan is agreed as for any task.
+
+### 21.5 An approved process opens nothing that is off
+It replaces one thing, agreeing the plan. Everything that asks still asks, at its moment, whatever the text says: a switch, a send outside the brain, a deletion, a payment, a change to what the brain knows, access for someone. Done is still only the person's. No other command reads the approval: a switch that is off stays off. What can't be done without a yes is asked when the work reaches it, and the rest goes on.
+
+What the task's own page asks beyond its process is agreed as for any task.
+
+### 21.6 Your edits in Notion count, but not as an approval
+The pull doesn't read Skills, so a process's text is in no list of what came in and has no undo, whether the brain takes in edits by itself, as a new brain does, or asks (cli [sync-edits.md](cli/sync-edits.md)). `sync added` reads only pages of Documents that the brain published (cli [sync-added-text.md](cli/sync-added-text.md)), never one of Skills. Editing the page changes what the page says. It never changes what is approved.
+
+### 21.7 An app with no brain
+The Claude or ChatGPT app can't see the copy, so it shows its plan and waits for a yes, also for a task with a process. The guide for any AI says so, in both languages.
+
+### 21.8 In both languages
+The question, the changes and the phrases are in Spanish in a Spanish brain. In a Spanish space the fields are Proceso and Descripción.

@@ -1,12 +1,13 @@
 import type { CommandResult } from "../lib/command.ts";
 import type { Brain } from "../lib/brain.ts";
-import { knownFrom, nothingHanded, planSection, type Block } from "../lib/brief-lines.ts";
-import { bodiesInGit, readWhole, saveText, type Children, type PageRead, type ToRead } from "../lib/brief-page.ts";
+import { flatLines, knownFrom, nothingHanded, onceSays, planSection, type Block } from "../lib/brief-lines.ts";
+import { blocksOnRecord, bodiesInGit, readWhole, saveText, type Children, type PageRead, type ToRead } from "../lib/brief-page.ts";
 import { BrainError } from "../lib/errors.ts";
+import { isRecord } from "../lib/input.ts";
 import type { Note } from "../lib/notes.ts";
 import { rowsFirst, rowTexts, rowToWrite, type MovedItem, type RowToWrite } from "../lib/sync.ts";
 import { formatTimestamp } from "../lib/time.ts";
-import { asItStands, FORM_PRINTS, inPageOrder, ROW, typedOn, weekLines, withEarlier, wordsOf, type FromEarlier, type Layout } from "../lib/week-lines.ts";
+import { asItStands, FORM_PRINTS, inPageOrder, ROW, typedOn, weekLines, withEarlier, type FromEarlier, type Layout } from "../lib/week-lines.ts";
 import { writtenIn } from "../lib/weekly-record.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { inLanguage } from "../text/language.ts";
@@ -40,16 +41,18 @@ function toWriteByLine(workspace: Workspace, note: Note): RowToWrite {
 
 async function whoseLines(brain: Brain, workspace: Workspace, note: Note, lines: string | undefined): Promise<{ known: ReturnType<typeof knownFrom>; record: Run["record"] }> {
   const record = await recordNow(brain, { page: String(note.attributes.notion) }, linesBySection(publishedOf(note)[LINES]));
-  const once = lines !== undefined ? [] : rowTexts(workspace, note, await bodiesInGit(brain.root, note)).flatMap((text) => wordsOf(weekLines(text)).split(" "));
+  const once = lines !== undefined ? [] : rowTexts(workspace, note, [note.body, ...await bodiesInGit(brain.root, note)]).flatMap((text) => flatLines(weekLines(text)).flatMap(onceSays));
   return { record, known: knownFrom(lines ?? "", { record: record.sections[ROW] ?? null, names: record.names, turn: record.turn, once: new Set(once), asks: false, form: FORM_PRINTS }) };
 }
 
 async function open(brain: Brain, workspace: Workspace, note: Note, read: ReadOf, now: Date): Promise<Opened | ToRead[]> {
   const row = toWriteByLine(workspace, note);
-  const page = await readWhole(await read(row.page), row.page);
+  const children = await read(row.page);
+  const page = await readWhole(children, row.page);
   if (page.missing.length > 0) return page.missing;
   const recorded = linesBySection(publishedOf(note)[LINES]);
   const { record, known } = await whoseLines(brain, workspace, note, recorded[ROW]);
+  await children.missedNone?.(blocksOnRecord(record));
   const sections: PageRead = { sections: { [ROW]: { heading: row.page, blocks: page.blocks } }, toggles: 0, missing: [] };
   const run: Run = { brain, workspace, note, brief: { database: "inbox", page: row.page, sections: { [ROW]: row.body }, hash: row.hash }, page: sections, target: { [ROW]: weekLines(row.body) }, record, recorded, now };
   return { run, row, blocks: page.blocks, known };
@@ -93,7 +96,7 @@ async function writeOne(brain: Brain, workspace: Workspace, note: Note, read: Re
 async function fromEarlier(brain: Brain, workspace: Workspace, moved: readonly MovedItem[], read: ReadOf): Promise<{ typed: FromEarlier[]; missing: ToRead[] }> {
   const pages = new Map<string, { blocks: Block[]; missing: ToRead[] }>();
   for (const { from } of moved) if (!pages.has(from.report)) pages.set(from.report, await readWhole(await read(from.page), from.page).catch((error: unknown) => {
-    if (error instanceof BrainError && error.code === "NOTION_READ_INCOMPLETE" && (error.details as { status?: unknown } | undefined)?.status === 404) return { blocks: [], missing: [] };
+    if (error instanceof BrainError && error.code === "NOTION_READ_INCOMPLETE" && isRecord(error.details) && error.details.status === 404 && error.details.block === from.page) return { blocks: [], missing: [] };
     throw error;
   }));
   const missing = [...pages.values()].flatMap((page) => page.missing);
@@ -103,7 +106,8 @@ async function fromEarlier(brain: Brain, workspace: Workspace, moved: readonly M
     const report = workspace.get(from.report)!;
     const { blocks } = pages.get(from.report)!;
     const lines = linesBySection(publishedOf(report)[LINES])[ROW];
-    const { known } = await whoseLines(brain, workspace, report, lines);
+    const { known, record } = await whoseLines(brain, workspace, report, lines);
+    if (blocks.length > 0) await (await read(from.page)).missedNone?.(blocksOnRecord(record));
     const own = planSection(from.page, blocks, [], known);
     typed.push({ label, from: from.name, ...typedOn(blocks, own, from.label) });
   }

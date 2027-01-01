@@ -389,6 +389,28 @@ test("the look before the yes gives each field's type, reads no row, saves nothi
   assert.equal(git(it.dir, "status", "--short"), "");
 });
 
+test("a table inside a task's page is in a saved copy, with Tasks outside the brain's top page (#951 item 33)", async (context) => {
+  const it = await setUp(context);
+  const data = it.notion.titled({ workspace: true }, "Brain Data");
+  const areas = it.notion.database(data.id, "Areas", { Name: { title: {} } });
+  const elsewhere = it.notion.titled({ workspace: true }, "Work");
+  const tasks = it.notion.database(elsewhere.id, "My tasks", { Name: { title: {} } });
+  const task = it.notion.row(it.notion.sourcesOf(tasks)[0].id, { Name: { title: rich("Call them") } });
+  const inside = it.notion.database(task.id, "Calls", { Client: { title: {} } });
+  it.notion.row(it.notion.sourcesOf(inside)[0].id, { Client: { title: rich(ODD_HIDDEN) } });
+  const beside = it.notion.database(elsewhere.id, "Beside", { Client: { title: {} } });
+  const config = await it.config();
+  config.notion.databases = { areas: areas.id };
+  config.notion.tasks = { ...config.notion.tasks, database: tasks.id };
+  await writeFile(it.file, `${JSON.stringify(config, null, 2)}\n`);
+  for (const [table, held] of [[inside, true], [beside, false]]) assert.equal((await it.run(["database", "look", table.id, "--field", "Client"])).json.data?.in_saved_copy, held);
+  it.server.change = null;
+  const output = join(it.home, "copy.json");
+  const saved = await it.run(["notion", "save", "--output", output]);
+  assert.equal(saved.code, 0, saved.text);
+  assert.ok((await readFile(output, "utf8")).includes(ODD_HIDDEN));
+});
+
 test("the look says that a saved copy would hold the table exactly when brain notion save does", async (context) => {
   for (const inside of [true, false]) {
     const it = await setUp(context);

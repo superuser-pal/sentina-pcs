@@ -60,7 +60,7 @@ The first message of a new chat, once the map is agreed and until setup is finis
 |---|---|---|
 | your map is saved in your brain; `<n>` things were taken in (`brought`) | `brain status` answered | say that you couldn't read the brain, and stop there |
 | your map is in Notion | you found the map's own pages in Notion now | "I couldn't check Notion." |
-| your private copy is up to date | [references/private-copy.md](references/private-copy.md), "The check" | "I couldn't check your private copy." |
+| your private copy is up to date | [references/private-copy.md](references/private-copy.md), "The check" | "I couldn't check your private copy." Left out when `backup.copy.declined` is `true` |
 | the last step they finished, with its day | its `at` in `steps`, said as a record: "On Tuesday you agreed your map." | leave it out |
 
 ```text
@@ -75,10 +75,10 @@ Next: choose the project that matters this week, about 15 minutes. Shall we?
 
 ## Nothing more goes in before the private copy
 
-Until setup is finished, taking in anything besides the map (a file, a meeting, an Inbox row, a pasted text, a note to keep, something from a connected app) waits for the private copy. Correcting the map, showing it and answering from the brain never wait. Before the first thing taken in in each chat, read `setup.loading` and make "The check" of [references/private-copy.md](references/private-copy.md), even when `held` is `false`. What holds it back is said in one sentence, with the one step that frees it:
+Until setup is finished, taking in anything besides the map (a file, a meeting, an Inbox row, a pasted text, a note to keep, something from a connected app) waits for the private copy, **or for the user's no to it** ([references/private-copy.md](references/private-copy.md), part 1). With `backup.copy.declined` `true` nothing waits and there is no check, also when a copy is there and doesn't count. Correcting the map, showing it and answering from the brain never wait. Before the first thing taken in in each chat, read `setup.loading` and make "The check" of [references/private-copy.md](references/private-copy.md), even when `held` is `false`. What holds it back is said in one sentence, with the one step that frees it:
 
 - **`no-map`:** "I can't take that in yet: I don't know your work. Let's agree your map first, about 10 minutes, and then I go straight to it."
-- **`no-private-copy`, `not-checked` or `not-sent`, and the check doesn't pass:** "I can't take that in yet: your brain is on this computer only. Let's make your private copy first, about 5 minutes, and then I go straight to it."
+- **`no-private-copy`, `not-checked` or `not-sent`, and the check doesn't pass:** "I can't take that in yet: your brain is on this computer only. Let's make your private copy first, about 5 minutes, and then I go straight to it. Or say "go on without it"."
 - **Anyone can open the copy** (the check, or `in_private_copy: null`): say the check's words, never "private" or "on this computer only".
 - **The check couldn't be made:** "I couldn't check your private copy, so I haven't taken anything in. Look at your internet connection and say "try again"."
 
@@ -105,7 +105,7 @@ Record a read made later than the publication with `brain log notion-read <id>` 
 brain log setup - step=<step> result=<done|failed|declined> [<key>=<value>…] --brain <brain> --json
 ```
 
-- `<step>` in these steps: `started`, `prerequisites`, `map` (with `from=<told,pasted,document> areas=<n> projects=<n> domains=<n>`), `identities`, `notion-mcp`, `connect` (with `examples=<n>`), `map-shown`, `backup`, `project` (with `taken=<n> left_out=<n> unsure=<n>`), `answer` (with `cited=pass used=<draft|said>` and the quiet checks), and `finished`. Outside the steps: `schedule`, and `notion-token` (a "later" is `result=failed reason=later`). A line `minutes-prompt` or `brain-assistant`, from before 0.26.0, is a record.
+- `<step>` in these steps: `started`, `prerequisites`, `map` (with `from=<told,pasted,document> areas=<n> projects=<n> domains=<n>`), `identities`, `notion-mcp`, `connect` (with `examples=<n>`), `map-shown`, `backup`, `project` (with `taken=<n> left_out=<n> unsure=<n>`), `answer` (with `cited=pass used=<draft|said>` and the quiet checks), and `finished`. Outside the steps: `schedule`, and `notion-token` (a "later" is `result=failed reason=later`). `declined` is for `backup`, `schedule` and `notion-token`. A line `minutes-prompt` or `brain-assistant`, from before 0.26.0, is a record.
 - `result=failed` adds `reason=<code>` from [references/report.md](references/report.md), "Reason codes". A part can be logged several times: its latest line is its state.
 - **Values never carry names, paths, ids or the user's words.** Only codes and counts.
 
@@ -115,6 +115,7 @@ Read the lines back with `brain log find setup --brain <brain> --json`. `LOG_UNR
 
 - **"Show my settings"**, or a change to one: [references/settings.md](references/settings.md). So are **"talk to me in Spanish"**, **"answer in English"**, **"talk to me more simply"**, **"shorter answers"**, **"go back to normal"**, **"change my drop folder"**, **"move my drop folder"**, **"show my brain in the status line"**, **"turn off the status line"** and, said of that line, **"remove it"** («quítala»).
 - **"Where am I in setup?":** "Coming back", without the greeting.
+- **"Make my private copy"**, on any day: [references/private-copy.md](references/private-copy.md), parts 2 and 3.
 - **"Fix my backup"**, **"save my changes"**, **"show my brain's warnings"**, **"I know"**, **"skip it"**: [references/backup.md](references/backup.md).
 - **"Check the minutes prompt again"**, **"check Notion Brain Assistant again"**, **"how do I delete my Notion Brain Assistant?"**, **"check the mentions in my Skills pages":** [references/notion.md](references/notion.md), each under its own heading, whatever was recorded.
 - **"Set up my Notion token":** [references/notion-token.md](references/notion-token.md).

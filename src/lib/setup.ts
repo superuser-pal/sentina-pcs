@@ -10,6 +10,7 @@ import type { ParsedLogLine } from "./log.ts";
 import { readMyRules } from "./my-rules.ts";
 import type { Note } from "./notes.ts";
 import { slugify } from "./paths.ts";
+import { wentOnWithoutCopy } from "./private-copy.ts";
 import { scheduledBrains } from "./schedule.ts";
 import { expandPath, workTreeTop } from "./repos.ts";
 import type { LogRead } from "./runs.ts";
@@ -101,7 +102,8 @@ export async function setupStatus({ root, config, notes, log, backup, home, env,
     return [step, line.pairs.result === "done" || line.pairs.result === "declined" ? line.timestamp : null];
   })) as SetupStatus["recorded"];
   const readings = readingsOf(lines, (pairs) => firstValueReading(pairs, tasksOff));
-  const steps = stepsOf(checks, readings);
+  const noCopy = wentOnWithoutCopy(log.afterUnreadable);
+  const steps = stepsOf(checks, readings, noCopy);
   const finished = setupFinished(config, log, notes);
   const sources = finished ? [] : broughtSources(log.lines, notes);
 
@@ -115,7 +117,7 @@ export async function setupStatus({ root, config, notes, log, backup, home, env,
     required: { done: steps.filter(({ done }) => done).length, total: steps.length },
     next: finished ? null : steps.find(({ done }) => !done)?.step ?? null,
     finished,
-    loading: loadingOf(finished, steps, checks, readings, backup),
+    loading: loadingOf(finished, steps, checks, readings, backup, noCopy),
     map: readings.get("map")?.done === true ? mapParts(notes, ownerPerson(config, notes), await readMyRules(root)) : [],
     brought: sources.length === 0 ? [] : broughtOf(sources, await pathsSent(root, backup?.upstream ?? null), log.afterUnreadable),
     report: reportAnswer(setupLines(log.lines).filter((line) => line.pairs.step === "finished").at(-1)?.pairs.report),
@@ -129,7 +131,12 @@ export function setupFinished(config: Record<string, unknown>, log: LogRead, not
   const lines = setupLines(log.lines);
   if (lines.some((line) => line.pairs.step === "finished")) return true;
   if (log.unreadable.length > 0 || !databasesConnected(config)) return false;
-  return usedBeforeSetup(log.lines) || (lines.length === 0 && ownerPerson(config, notes) !== null);
+  return usedBeforeSetup(log.lines) || (lines.every(({ pairs }) => pairs.step === "backup") && ownerPerson(config, notes) !== null);
+}
+
+export function mapUnderWay(config: Record<string, unknown>, log: LogRead, notes: readonly Note[]): boolean {
+  const readings = readingsOf(setupLines(log.lines), () => "unresolved");
+  return log.unreadable.length === 0 && readings.get("map")?.done === true && readings.get("map-shown")?.done !== true && !setupFinished(config, log, notes);
 }
 
 function usedBeforeSetup(lines: readonly ParsedLogLine[]): boolean {

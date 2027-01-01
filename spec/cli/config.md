@@ -33,6 +33,8 @@ brain config set settings.style '{ "preset": "simple" }' --json
             "files": [ { "path": "AGENTS.md", "action": "created" } ] } }
 ```
 
+**`notion.shared`** (0.26.0, CC-810): while `settings.notion_edits` is `true`, a `set` or `unset` that makes it `false`, or no longer `false`, also marks `_assistant/taken-in.json`, before `brain.json` is written, so the next plan asks about every edit ([sync-edits.md](sync-edits.md), "The first plan asks"). `files` then has `{ "path": "_assistant/taken-in.json", "action": "updated" }`, and the skill commits both.
+
 **`unset`** (0.16.0, 0096, 0099) removes the key at the path. It is plumbing for the 0.16.0 Notion migration, which removes `notion.databases.review`, `notion.databases.decisions` and `notion.databases.questions` (run with a 0.16.x CLI from 0.22.0, §5.15), and for going back to an earlier version, which removes the keys that version can't read ([skills-delivery.md](../skills-delivery.md) §8.1, CC-663, CC-687); it is not a user setting. The result is validated against brain.schema.json, then written, and `data` = `{ "path", "previous" }`, where `previous` is the removed value. **Idempotent**: a path that does not exist (a key, or an object on the way to it, already absent) is success with `"previous": null` and writes nothing, so a migration step that stopped partway can be run again. `schema_version` cannot be unset (`INPUT_INVALID`). A `settings.style` path rewrites the style block as `set` does.
 
 ```sh

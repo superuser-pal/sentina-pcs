@@ -51,7 +51,7 @@ A no is never asked about again, and nothing offers the token after it.
 
 After the token's answer, before step 4, whether or not part 4 of [notion.md](notion.md) found other things there. ChatGPT, Claude or the user may have filled Notion before setup.
 
-- **The token is saved:** `brain sync pull --output <a new folder>/snapshot.json`, then the list, by brain-sync references/first-list.md. Nothing to show: go on in silence. Apply nothing else of that pull: the first catch-up does. "Later" or no answer: go on, and the first catch-up shows the list.
+- **The token is saved:** `brain sync pull --output <a new folder>/snapshot.json`, then the list, by brain-sync references/first-list.md. Nothing to show: go on in silence. Apply nothing else of that pull: the first catch-up does. "Later" or no answer: go on, and the first catch-up shows the list. When `notion.shared` is `false` and `settings.notion_edits` is `true` in `brain.json`, also say the line under *Only they can edit it* in brain-sync references/your-edits.md, unless you said it already.
 - **No token, and your Notion tools are the local connection's:** the same list, from a read by hand (brain-sync references/by-hand.md, "Pull").
 - **No token, on the hosted connection:** take in nothing, and never read the rows one by one yourself. When notion.md part 4 found other things there, say once:
   - after "later": "The <n> other things in your Notion are still only there, not in your brain. Once your token is saved, I'll show you one list of them the next time we catch up."
@@ -118,7 +118,7 @@ Only once they say that they copied it: the window waits a minute and a half, th
 
 | The command answers | Then |
 |---|---|
-| `state` `saved` | log `step=notion-token result=done`, commit, and say "Saved. From now on your brain's own program reads your Notion, updates your pages' properties, and writes new documents and reports. I still write the briefs." |
+| `state` `saved` | log `step=notion-token result=done`, commit, and say "Saved. From now on your brain's own program reads your Notion, updates your pages' properties, and writes your briefs, your weekly review and new documents and reports." |
 | `not-saved`, `reason` `closed` | it is "later" (part 1) |
 | `not-saved`, `reason` `stopped`, or the app cut it | ask once "The app stopped this before I could see it saved. Shall I open the window again?" |
 | `not-saved`, `reason` `no-answer` | ask once "The window closed before you answered, so nothing was saved. Shall I open it again?" On Windows ask first whether a window appeared at all: if not, the line they have is the way |
@@ -139,6 +139,12 @@ Only once they say that they copied it: the window waits a minute and a half, th
 **In a sandbox, once it is saved,** say once: "In this app, each later command that reads or updates your Notion needs that same permission, so the app may ask you again."
 
 ## A new token in place of the old one
+
+**`state` `unreadable`:** the token may still be there, so ask for no new one yet. Say this and stop. Only when it is still `unreadable` after they tried, or they want to change it, go on below.
+
+```text
+This computer's password store didn't answer, so I can't tell whether your Notion token is still there. Unlock it or restart your computer, then say "set up my Notion token" again. You may not need a new one.
+```
 
 `notion_token.refused` set, or `state` `missing`, or they want to change it. Say which it is, give the steps, then part 3. The one in use stays until the new one is accepted.
 

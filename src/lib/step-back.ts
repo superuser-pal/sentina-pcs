@@ -17,6 +17,7 @@ import { assertPlainPath, PRODUCT_FILES, type InstalledProduct } from "./skills.
 import { guardPin, LOCK, parseLock, readLock, type Lock } from "./skills-pin.ts";
 import { comparePrecedence } from "./skills-range.ts";
 import { byteOrder, packageSnapshot, sha256, TREES } from "./skills-snapshot.ts";
+import { readTakenIn, TAKEN_IN_PATH, withEdits } from "./taken-in.ts";
 import { isNoise, listFiles, pruneEmpty, readFileIfRegular } from "./tree-files.ts";
 import { gitUnreadable } from "./unreadable.ts";
 import { git, gitContext } from "./upgrade-git.ts";
@@ -257,6 +258,8 @@ export async function stepBack({ brain, product, home, now, dryRun, added = ADDE
   const taken = takeOutSettings(config, added);
   if (taken.settings.length > 0) {
     workspace.writeText("brain.json", `${JSON.stringify(taken.config, null, 2)}\n`);
+    const asksAgain = withEdits(readTakenIn(root), [], undefined);
+    if (asksAgain !== null) workspace.writeText(TAKEN_IN_PATH, asksAgain);
     const taking = new Set(taken.settings.map(({ path }) => path));
     workspace.writeText(KEPT_SETTINGS, keptSettingsText(product.version, earlier.lock.installed_by, [...(stillKept ?? []).filter(({ path }) => !taking.has(path)), ...taken.settings]));
   }

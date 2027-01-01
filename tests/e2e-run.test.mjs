@@ -1888,7 +1888,7 @@ test("only the program's sessions run its Notion commands outside the sandbox, a
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const brain = join(root, "my brain");
   mkdirSync(brain, { recursive: true });
-  assert.deepEqual(scenarios().filter((s) => s.programGuard).map((s) => s.id), ["r-program-pull", "r-incremental-pull", "r-program-publish", "r-uncertain-write", "r-kept-tasks", ...RECOVERY_IDS, "r-restore-drill", "r-keep-in-full", "r-scheduled-new-texts", "r-own-table-trial", "r-own-table-read", "r-own-table-stop"]);
+  assert.deepEqual(scenarios().filter((s) => s.programGuard).map((s) => s.id), ["r-program-pull", "r-incremental-pull", "r-program-publish", "r-uncertain-write", "r-kept-tasks", ...RECOVERY_IDS, "r-brief-kept", "r-row-kept", "r-restore-drill", "r-keep-in-full", "r-scheduled-new-texts", "r-own-table-trial", "r-own-table-read", "r-own-table-stop"]);
   const base = { bin: "claude", sessionRoot: root, server: null, tmp: "/private/tmp/ube2e-AbC123" };
   const plain = claudeMcpCommand(base).args, pull = claudeMcpCommand({ ...base, programApi: "http://127.0.0.1:9/v1", brain }).args;
   const at = plain.indexOf("--settings") + 1;

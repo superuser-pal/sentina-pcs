@@ -35,9 +35,9 @@ In "turn on domains", and after the publish of setup's map, once the module is o
 
 ## The Factories module
 
-Off in a new space, and never in the module checklist of step 0 or in setup: linking a repo (brain-repos) or connecting a folder (brain-workflow) offers it once. "Turn on factories" does the same without a link.
+Off in a new space, and never in the module checklist of step 0 or in setup: linking a repo (brain-repos) or connecting a folder (brain-workflow) turns it on, with the yes to the connection. "Turn on factories" does the same without a link.
 
-1. **Say what it does, and ask** (a link's or a connection's message is that yes): "Turn on Factories in Notion: each linked folder gets a row with your tasks for it and an overview of what is being built. A repo's Repo tasks list on its Project or Area page goes: the overview holds its counts. Yes or no?" A no from a link's or a connection's message is recorded as those skills say.
+1. **Say what it does, and ask** (a link's or a connection's message is that yes): "Turn on Factories in Notion: each linked folder gets a row with your tasks for it and an overview of what is being built. A repo's Repo tasks list on its Project or Area page goes: the overview holds its counts. Yes or no?" A no from a link's or a connection's message writes nothing.
 2. `brain modules on factories`, committed (`modules: factories on`). Every linked repo gets its Factory (`data.factories`); run again, only the missing ones.
 3. **Its Notion steps:** `<product.path>/notion/modules/factories.md`, from its first step that isn't done, each by whom it says (agent, by hand). A space duplicated from a template that has them needs none. Then `brain config set notion.databases.factories '"<id>"'` and "Factory on Tasks", and `brain modules` (its `factories` item's `missing` is empty). Commit (`connect: Factories`).
 4. **The rows,** behind a current pull (brain-sync references/publishing.md): `brain sync render --ids <fac id>,… --plan <plan.json>` gives each Factory its `create`; write them as brain-sync's references/writes.md says (Brain ID looked up first, the trash too), `brain sync record`, commit (`publish: factories`). With a page of the row's Area or Project not in Notion yet, publish that first (`pending_relations`).

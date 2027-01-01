@@ -50,6 +50,7 @@ const DIFFERENCES: readonly Declared[] = [
   { at: "/properties/databases/items/properties/fields", now: { type: "array", minItems: 1, maxItems: 20, items: { $ref: "#/$defs/notionRole" } }, path: "databases[].fields", example: (config) => {
     config.databases = [{ name: "clients", title: "Clients", app: "notion", id: "0".repeat(32), area: "area-2m7c4h8n", purpose: "Who to call", write: "no", state: "reference", map: { title: { name: "Client", id: "title" } }, fields: [{ name: "Stage", id: "stg1" }] }];
   } },
+  { at: "/properties/settings/properties/notion_edits", now: { type: "boolean" }, path: "settings.notion_edits", example: (config) => { config.settings = { ...config.settings, notion_edits: true }; } },
 ];
 
 const accepts = (schema: Schema) => { const validate = new Ajv2020({ allErrors: true, strict: false }).compile(schema); return (config: unknown): boolean => validate(config); };
@@ -81,9 +82,10 @@ const STORED_AT_0_25_0: Readonly<Record<string, string>> = {
   "workflow": "4aa32d979e0a61d0986db59a2b634d1adc184cfc6eff91f6e09fee10c26849e0",
 };
 const CHANGED_SINCE: Readonly<Record<string, string>> = {
-  "assistant": "545afb621ad19896d4d5d5a8b3e4c535ee8d2ec4331388acb8f80fdcc9952117",
+  "assistant": "3f7723bba6729eb00f38dcaedfe38864662b6d829f4bd93e41f0193fc24d6dea",
   "migration-record": "5345b0cd327fa65b604f81e24aca61c337367ae031bfe7b6936934de7749d72e",
   "weekly": "4f8b70b29b6f4205c29aef237b1a4a0c7db19dce81768c23bb390f13ef2ae0ea",
+  "workflow": "8b6e8fce9104ec459e6ccc8930549b7e08d5713b2926de40b3fce8fdd865df71",
 };
 
 test("the vendored 0.25.0 schema is the published one", async (context) => {
@@ -234,7 +236,7 @@ async function world(context: TestContext, realHook = false) {
   await writeFile(template, (await readFile(template, "utf8")).replace("<!-- ultimate-brain:rules:end -->", "A rule only 0.26.0 has.\n\n<!-- ultimate-brain:rules:end -->"));
   if (!realHook) await writeFile(join(newer, "templates/brain/.agents/write-path.md"), "# Only 0.26.0's\n");
   const brain = await initBrain(context, older, home);
-  await setConfig(brain, (config) => { config.notion.tasks.properties.agent = "Agent"; });
+  await setConfig(brain, (config) => { config.notion.tasks.properties.agent = "Agent"; delete config.settings.notion_edits; });
   await run(["upgrade", "--brain", brain, "--now", "2027-01-09T09:00:00Z", "--json"], { product: older, home });
   await saveAll(brain, "on 0.25.0");
   const cli = (product: string) => (...args: string[]) => run([...args, "--brain", brain, "--json"], { product, home });
@@ -483,6 +485,38 @@ test("what you left without a place is declared, and stays as it is through a st
   assert.equal((await w.old("lint")).code, 0);
   await forward(w);
   assert.equal(await readFile(file, "utf8"), kept);
+});
+
+test("the processes you approved are declared, and stay as they are through a step back and the next upgrade", async (context) => {
+  assert.match((await part84()).split("\n").find((line) => line.startsWith("| CC-780 |"))!, /`_assistant\/processes\/`.*all stay/);
+  const w = await world(context);
+  await forward(w);
+  const page = "7b000000000040008000000000000001";
+  const file = join(w.brain, "_assistant", "processes", `${page}.json`);
+  const kept = `${JSON.stringify({ version: 1, page, title: "Monthly report", description: "", markdown: "Use the template", approved: { at: "2027-03-03T10:00:00Z", statement: "Yes" } }, null, 2)}\n`;
+  await mkdir(join(w.brain, "_assistant", "processes"), { recursive: true });
+  await writeFile(file, kept);
+  await saveAll(w.brain);
+  await stepBack(await w.input());
+  assert.equal(await readFile(file, "utf8"), kept);
+  assert.equal((await w.old("lint")).code, 0);
+  await forward(w);
+  assert.equal(await readFile(file, "utf8"), kept);
+});
+
+test("the step takes out what an edit in Notion needs to come in, so after the next upgrade the first plan asks again", async (context) => {
+  const w = await world(context);
+  await forward(w);
+  await setConfig(w.brain, (config) => { config.settings.notion_edits = true; });
+  const file = join(w.brain, "_assistant", "taken-in.json");
+  const kept = { version: 1, waiting: [], left: [], taken: [{ n: 1, notes: [], linked: [], edits: ["prp-2a3b4c5d"] }] };
+  await mkdir(join(w.brain, "_assistant"), { recursive: true });
+  await writeFile(file, `${JSON.stringify({ ...kept, queued: ["prp-3a3b4c5d"], edits_from: { on: "2027-01-10T09:00:00Z", asked: true } }, null, 2)}\n`);
+  await saveAll(w.brain);
+  await stepBack(await w.input());
+  assert.deepEqual(JSON.parse(await readFile(file, "utf8")), kept);
+  await forward(w);
+  assert.equal((await readJson(w.brain, "brain.json")).settings.notion_edits, true);
 });
 
 test("a declared setting is taken out, 0.25.0's schema accepts the file, and the next upgrade puts it back", async (context) => {

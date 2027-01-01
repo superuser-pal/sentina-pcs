@@ -1,12 +1,13 @@
 # 0036 · 0.26.0: The status To review, who does a task, a few fields first, seven pages, a new Home, and Notion AI leaves
 
-**Design change:** decision [0193](../../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2 to §5 decision [0192](../../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1 decision [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1 and decision [0196](../../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §3, CC-773, CC-774, CC-775, CC-776 and CC-777 (release 0.26.0; docs/notion-space-design.md §3.11, §3.12, §3.15 to §3.17, §3.21, §5, §10). It is 0.26.0's one Notion migration: later tasks of the release add their parts to it, and each part stands alone. **Applies to:** every space built or migrated before 0.26.0, in English or Spanish. Needs migration 0034; without 0035's optional menu it works the same. A step already done changes nothing, so running this again is safe.
+**Design change:** decision [0193](../../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2 to §5 decision [0192](../../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1 and §3 decision [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1 and decision [0196](../../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §3, CC-773, CC-774, CC-775, CC-776, CC-777 and CC-781 (release 0.26.0; docs/notion-space-design.md §3.11, §3.12, §3.15 to §3.17, §3.21, §5, §10). It is 0.26.0's one Notion migration: later tasks of the release add their parts to it, and each part stands alone. **Applies to:** every space built or migrated before 0.26.0, in English or Spanish. Needs migration 0034; without 0035's optional menu it works the same. A step already done changes nothing, so running this again is safe.
 
 **What changes:**
 - **Tasks gain the status To review:** the work is finished and waits for you to look at it. It shows in Today, and in the tab Open of its area and project, until you mark it Done.
 - **Agent becomes Who does it, and its option Brain becomes AI.** They are renamed in place, so every task keeps its value.
 - **Two new fields, empty:** Process on Tasks, and Date on the Inbox.
 - **Each page shows a few fields first,** and folds the rest in a group you can open.
+- **Four fields leave the pages of your areas and projects:** Workflow, Work type, Logging level and Log artifacts. Connected folders are Factories now, so nothing reads them but the move of work that is still tied to one of those pages. They keep their values.
 - **Fewer tabs, and no page to sort things in:** seven pages, with 17 tabs between them. Sort leaves the menu; it isn't deleted.
 - **"Today", "prep my meeting" and "write the minutes" work with the AI you already use,** from three pages in Skills. Notion Brain Assistant, its buttons and the Accept step are no longer part of Sentina PCS. **A document that waits on Accept is settled first,** and nothing else runs until it is.
 - **Two pages say how an AI works with your brain:** Guide for any AI, which the AI reads, and Guide, which is for you. They can't make an AI follow them, and they say so.
@@ -33,6 +34,7 @@
 | Tasks · Process | Tareas · Proceso |
 | Inbox · Date | Bandeja de entrada · Fecha |
 | More, the folded group | Más |
+| Areas and Projects · Workflow, Work type, Logging level, Log artifacts | Áreas y Proyectos · Flujo de trabajo, Tipo de trabajo, Nivel de registro, Qué registrar |
 | Documents · Accepted, Accepted at; the buttons Accept, Write, Update | Documentos · Aceptado, Aceptado el; Aceptar, Redactar, Actualizar |
 | Inbox · the button Tidy | Bandeja de entrada · Refinar |
 | Skills · Today, Prep, Write minutes | Skills · Hoy, Preparar reunión, Escribir notas |
@@ -41,7 +43,7 @@
 
 Parts D and H have their own tables, with the pages, their tabs and their views.
 
-Run it after `brain upgrade` has put 0.26.0 in place, in an attended session (never from a schedule), in this order: **F1 alone, until it is settled**, then A1 to A5, B1 to B3, part C, D1 to D8, E1 to E4, G1 and G2, H1 to H5, then the last steps. There is no part F: F1 is the first step. **The test space** (decision 0118 §4) gets it from the releasing agent, before the end-to-end run (docs/releasing.md).
+Run it after `brain upgrade` has put 0.26.0 in place, in an attended session (never from a schedule), in this order: **F1 alone, until it is settled**, then A1 to A5, B1 to B3, C1 and C2, D1 to D8, E1 to E4, G1 and G2, H1 to H5, then the last steps. There is no part F: F1 is the first step. **The test space** (decision 0118 §4) gets it from the releasing agent, before the end-to-end run (docs/releasing.md).
 
 **Why the status comes before the view here.** Decision 0193 §5 changes views before a status, so that no task drops out of sight. A Notion filter can't name an option that doesn't exist yet. So A2 adds To review with no task in it, A3 and A4 make Today and the tab Open of your area and project pages show it, and only then does A5 let anything set it. At no point is a task in a status that Today doesn't show. Part D changes no status and no option, so it can come after.
 
@@ -164,16 +166,16 @@ The tab **Tasks** of an area and a project page has the views Open, Waiting On a
 
 ### A5 · Folders you connected (agent; with a brain)
 
-Only after A2 to A4. **Already done?** No connected folder's `status_map` has `review` on Doing. Then change nothing.
+Only after A2 to A4. **Already done?** No connected folder's `status_map` has `review` on Doing, apart from work that isn't moved (1). Then change nothing.
 
-1. Each folder of `_workflows/` in the brain is a workflow (`wf-…`). For each connected or paused one whose `status_map.review` is the same option as its `in_progress`, on the default Tasks database, read it just before the write (`brain workflow show <wf>`), and send its whole `status_map`, each value as read, with `review` as To review: `brain workflow set <wf> --rev <its rev> --input -` ([spec/connected-workflows.md](../../spec/connected-workflows.md) §12).
+1. Each folder of `_workflows/` in the brain is a workflow (`wf-…`). **Pass over one whose `destination` is a Project or an Area:** its work isn't moved yet, and the command refuses it (`WORK_NOT_MOVED`). Name its folder, and say that its tasks say To review once it moves, with the words that `brain upgrade` gives ("move acme-api's work to its Factory"). The move sets its map. For each other connected or paused one whose `status_map.review` is the same option as its `in_progress`, on the default Tasks database, read it just before the write (`brain workflow show <wf>`), and send its whole `status_map`, each value as read, with `review` as To review: `brain workflow set <wf> --rev <its rev> --input -` ([spec/connected-workflows.md](../../spec/connected-workflows.md) §12).
 2. An item in review now has its task moved from Doing to To review at the next catch-up or session there. A map whose `review` you chose yourself, on another option, stays.
 
-**Undo:** the same, reading the map again first, with `review` on the option it had.
+**Undo:** the same, reading the map again first, with `review` on the option it had. A folder whose work moved since has its map from the move: give it back too, with `review` on the option of `in_progress`. Work that isn't moved had nothing changed here.
 
-**Back to 0.25.0:** undone, before the tasks of A2 move: 0.25.0 would set To review on a task of a connected folder.
+**Back to 0.25.0:** undone, before the tasks of A2 move: 0.25.0 would set To review on a task of a connected folder. The same for a map that a move set; work that isn't moved still has its own.
 
-**Read back:** each workflow named shows `review` on To review, and the rest of its map as it was.
+**Read back:** each workflow changed shows `review` on To review, and the rest of its map as it was. Each one passed over shows its map as it was, and was named.
 
 ## Part B · The fields
 
@@ -253,7 +255,7 @@ One layout per database, and it holds for every page of it, old and new. **Alrea
 For each database: open any page of it → **•••** → **Customize layout**. Then:
 1. Keep the title, **Alert** and the buttons in the heading, where they are. Unpin every other field.
 2. In the first group, put the fields of the second column, in that order.
-3. Put every other field in a second group named **More** (**Más**), and set it closed.
+3. Put every other field in a second group named **More** (**Más**), and set it closed. On Areas and Projects, C2 then hides four of them.
 4. For a field of the third column: its **•••** → **Hide when empty**.
 5. A field or a group you added yourself: leave it where it is, or put it where you like. **Delete nothing.** Then **Apply to all pages**.
 
@@ -280,6 +282,24 @@ An agent that writes layouts reads the layout first and sends back every group, 
 **Back to 0.25.0:** stays: 0.25.0 reads the fields wherever the page shows them.
 
 **Read back** (you): open one page of each: the fields of its row, then More, closed; opening it shows every other field.
+
+### C2 · Four fields leave the page of an area and of a project (by hand, or an agent that can write layouts)
+
+**Already done?** A page of Areas and one of Projects show no **Workflow**, **Work type**, **Logging level** or **Log artifacts**, in More either. A space made with 0.26.0 has none of the eight. Then change nothing.
+
+1. Open any page of **Areas** → **•••** → **Customize layout**: hide **Workflow**, **Work type**, **Logging level** and **Log artifacts** (**Flujo de trabajo**, **Tipo de trabajo**, **Nivel de registro**, **Qué registrar**). **Apply to all pages.**
+2. The same on a page of **Projects**.
+3. **Factories keeps its Workflow,** pinned as it is: it pauses a folder's work.
+
+**Hide, never delete.** Nothing reads them any more but the move of work still tied to that page, and every value stays. An agent reads, before and after, which of the four each database has, by id, and how many areas and projects have each one filled in: both are the same.
+
+**One you renamed** is hidden under your name for it, if you no longer use it; kept in sight if you do. **One you removed** stays removed: add none.
+
+**Undo:** **Customize layout** again: show them.
+
+**Back to 0.25.0:** undone: 0.25.0 reads from them how work connected to a project or an area is kept.
+
+**Read back** (agent where it reads layouts; otherwise you): one page of each shows none of the four. *(API)* Areas and Projects still have those of the four they had before this step, by id, with the values they had.
 
 ## Part D · Seven pages, 17 tabs
 
@@ -816,6 +836,7 @@ Part B:
 
 Part C:
 - [ ] *(you)* One page of each database shows the fields of C1's table first, and More closed below them. A field you added is still there.
+- [ ] *(you)* An area and a project show no Workflow, Work type, Logging level or Log artifacts, and a Factory shows its Workflow. *(API)* As many areas and projects have each of the four filled in as before.
 
 Part D:
 - [ ] *(API)* Tasks, Projects, Meetings, Plan and Knowledge have the tabs of part D's table, in that order, and any tab of yours; in English and in Spanish.

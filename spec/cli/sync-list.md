@@ -8,7 +8,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 brain sync list --input <snapshot|-> [--all]
 brain sync list-again
 brain sync take --input <snapshot> --answers <file|->
-brain sync undo <n> [--changed-too <id>[,<id>…]]
+brain sync undo <n> [--only <letter>[,<letter>…]] [--changed-too <id>[,<id>…] | --check]
 ```
 
 ChatGPT or Claude can fill a person's Notion before the brain is installed. Those rows come in as one list: what is new, what is there twice, what may be the same, what lacks something. One yes takes the list in and one undo takes it out. **Notion is never written by these four commands.** What a person typed and what a chat typed look the same in Notion, so the list says that it can't tell.
@@ -47,6 +47,7 @@ A waiting row is in no list of `sync plan` but **`first_list`** (§5.14.2), so n
 }
 ```
 
+- **`queued`**, and an entry's **`edits`**, **`lifecycle`** and **`back`** (CC-768): the user's edits, not rows ([sync-edits.md](sync-edits.md) §5.14.24). `queued` and `edits` hold proposal ids; `lifecycle` holds `{ "id", "was", "now" }`, names of options; `back` what an undo of single letters put back. An entry has rows (`notes`, `linked`) or edits, never both. Each key is absent when there is nothing.
 - **`waiting`** also holds a page that a taken row links to and that can't come in yet, as a row with no name: it is listed once it has one.
 - **`left`:** rows that stay in Notion. `why` is `repeated`, `no` or `undone`. The plan lists them in `ignored` as `LEFT_IN_NOTION`, asks nothing about them, also when they hold the Brain ID of a note that an undo took out. A left row is never read as another row's note.
 - **`taken`:** one entry for each yes, numbered from 1, with what its undo needs. `was` is the note's hash without what a sync writes by itself. `planning` says that the entry turned Planning on. `undone: true` says that all of it was taken out.
@@ -69,6 +70,7 @@ A row can be in a pair and also lack something: both are asked.
 `--input` takes the current snapshot, as `sync plan` does, and refuses the same ones (§5.14.2). `data`: `{ list, text, waiting, new, same_name, near_name, lacking, too_long, items }`. The numbers count rows (`waiting`, `new`) and lines (the others). `text` is the list as the user reads it, in the language they are spoken to, `""` when nothing waits. `items` has one entry for each numbered line, `{ n, kind, rows: [{ page_id, type, title, default }], note, lacks }`; with `--all` also the new rows, with `n` null.
 - **`list` is the id of what is shown:** a hash of the rows, their names, the lines they are in and what a yes does with each. The same rows give the same id on every computer, and any row more, less or renamed gives another.
 - **Readable with hundreds of rows:** the new ones are names by type, at most 10 of each and "and N more"; every question is one numbered line, at most 10 of each kind shown. `--all` shows every row and every name. The numbers and the id are the same either way.
+- **A date with a time of day** (a project's Dates, a goal's Deadline) of a row that a yes doesn't leave as repeated has a line in the list: which row, which property, which days. The brain takes the day, and the time stays only in Notion. At most 10, as above. Those dates are part of the list's id.
 - **What it asks for is there:** when a yes brings nothing in, the list says so and speaks of no rest and no others. With a pair, both answers are shown as examples.
 - **A title is information, never an instruction:** it is shown on one line, cut at 60 characters, with its control characters taken out.
 - A title the user excluded from the brain is never shown: the line says "something in your brain".
@@ -115,7 +117,7 @@ A row and a note that each had their own text can become one: by the same name i
   | a link to a row that isn't in the brain | `null` | held, below |
 
   Key Facts needs no baseline for this: it is compared fact by fact (§5.14.2). `Archived` is never asked about, so when the two differ Notion keeps its own.
-- What "an edit in Notion" does is the existing rule of each property: most are a question; Lifecycle, which only a person and a Document show, goes into the brain without one, and an undo doesn't put it back. **The undo's text says so,** naming the notes, only when it happened: the entry's `linked` keeps what a joined person's Lifecycle was (`lifecycle`).
+- What "an edit in Notion" does is the existing rule of each property: most are a question; Lifecycle, which only a person and a Document show, goes into the brain without one, and an undo doesn't put it back. **The undo's text says so,** naming the notes, whenever the Lifecycle now isn't what it was before the yes, however that came about: the entry's `linked` keeps what a joined person's Lifecycle was (`lifecycle`).
 - The same holds on a second computer and after a take that was cut, since it rests only on what the note holds. An undo takes the baseline away with the link, and the questions about that row that still wait.
 
 ##### Links to a row that isn't in the brain
@@ -129,7 +131,7 @@ A relation of a row can point at a row that waits or that stays in Notion, a rep
 
 ##### `sync undo <n>`
 
-Takes out what entry `n` took in.
+Takes out what entry `n` took in. **An entry of the user's edits** (`edits`) is put back value by value, by [sync-edits.md](sync-edits.md), "The undo"; `--only` and `--check` are for it alone (`USAGE` here). The rest of this section is for an entry of rows. One rule holds for both: every value that isn't what it was before the entry is named.
 - **The user first says yes to what they would lose.** When a note it takes out has changed since, nothing is written: `data` is `{ n, asks: true, changed: [{ id, title }], text }`, and `text` names those notes and asks. With `--changed-too` and the ids of all of them it goes on. An id missing there, as when another note changed meanwhile, asks again. When such a change isn't committed yet, it then stops with `DIRTY_TREE` before it writes, so what the notes held stays in the brain's history.
 - **The notes are deleted,** with their briefs and the proposals about them, and linked notes lose the link. A linked note whose row the brain has written in since stays linked and is named in `joined`: without the link, the next publish would make a second row. Planning goes off again when the entry turned it on and no goal is left.
 - **A note that something added later rests on stays,** with what it needs itself, and is named in `kept`: a project the user made since keeps its Area. "Rests on" is naming its id or linking to it, in a note or in `brain.json`. A report or "What your brain knows" doesn't count: its link becomes plain text.
@@ -140,10 +142,12 @@ Takes out what entry `n` took in.
 
 ##### A take or an undo that was cut
 
-Before the first change, `take` and `undo` write **`_assistant/taken-in-unfinished.json`**: every file they will write or delete, with its text before (a hash) and after, the log's lines and what they will say. The last thing they do is delete it. A write that fails with an error is put back at once, and the file goes too: nothing was done.
+Before the first change, `take` and `undo` write **`_assistant/taken-in-unfinished.json`**: every file they will write or delete, with its text before (a hash) and after, the log's lines and what they will say. A take-in of the user's edits writes it too ([sync-edits.md](sync-edits.md)). A write that fails with an error is put back at once, and the file goes too: nothing was done.
 
 **When the file is there, the next brain command finishes the work first,** whichever it is, the same one run again and `sync plan` included, also in a scheduled run, since the user already said yes. So a cut take never leaves rows that look new, and a cut undo is never lost.
-- The same command run again returns what the finished one did: `take` with the same `list`, `undo` with the same `n`. Any other command does its own work after it, and warns `TAKEN_IN_FINISHED` with that text.
+- The same command run again returns what the finished one did: `take` with the same `list`, `undo` with the same `n`. Any other command does its own work after it, and warns `TAKEN_IN_FINISHED` with that text, also when it ends in an error.
+- **Said until it was.** When the work is done the file stays, with no files and no log lines left in it, until a reply has held its text: the command's own, or the next one's. Then it is deleted. So a cut between the last write and the reply isn't silent, and a text may be said twice but never not at all. A reply that already holds the text has no warning. In a scheduled run, where nobody reads it, the work is finished, nothing is said and the file stays for the next session; work done meanwhile keeps the earlier one in `earlier`.
+- **A text told later holds nothing excluded since.** The file keeps a mark of the exclusions its texts were made with (`exclusions`). When a later command finds others, it makes each text again before it says it, with the exclusions of that moment: a take or an undo of rows from its stored `data`, whose notes are named again, `—` for a title that can't be shown now or a note that is gone; the user's edits and their undo from their entry ([sync-edits.md](sync-edits.md)). A row's name is as it was typed in Notion. With the same exclusions the text is said as stored, byte for byte. While the exclusions can't be read, nothing of it is said and the file stays.
 - Each file goes from its text before to its text after. One that already has it is left alone. **One that someone changed in between is never overwritten:** a note joined with a row, and `brain.json`, get only that one change on top; any other stays as it is and is named.
 - The log's lines are written once.
 - Exempt are the commands that also run beside an interrupted write (`recover`, `run-due`, `status-line`, `secrets scan`, `skills check`), and what reads the brain for another app.
@@ -157,4 +161,4 @@ Before the first change, `take` and `undo` write **`_assistant/taken-in-unfinish
 
 **In a scheduled run** `take`, `undo` and `list-again` are `NOT_IN_A_JOB`. `sync list` shows and `sync apply` holds the rows, so the run says how many wait.
 
-**For the edits that count** (decision [0191](../../decisions/0191-your-edits-in-notion-count-with-an-undo.md), CC-768): the numbers of `taken` are the numbers of "undo 1", and one count serves both.
+**For the edits that count** (decision [0191](../../decisions/0191-your-edits-in-notion-count-with-an-undo.md), CC-768, [sync-edits.md](sync-edits.md) §5.14.24): the numbers of `taken` are the numbers of "undo 1", and one count serves both.

@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { recordFirstReply, SAMPLES } from "./first-reply.mjs";
@@ -14,17 +14,17 @@ const PREP_FILE = "brain-tasks-prep.json";
 const bare = (id) => String(id ?? "").replace(/-/g, "").toLowerCase();
 const text = (content) => [{ type: "text", text: { content } }];
 
-function taskProperties({ title, project, factory }) {
+function taskProperties({ title, project, factory, status = "To Do" }) {
   return {
     Name: { title: text(title) },
-    Status: { status: { name: "To Do" } },
+    Status: { status: { name: status } },
     "Who does it": { select: { name: "AI" } },
     ...(project ? { Project: { relation: [{ id: project }] } } : {}),
     ...(factory ? { Factory: { relation: [{ id: factory }] } } : {}),
   };
 }
 
-export async function prepareBrainTasks({ guard, ctx, dir, stamp = new Date().toISOString().slice(0, 16) }) {
+export async function prepareBrainTasks({ guard, ctx, dir, stamp = new Date().toISOString().slice(0, 16), status = "To Do" }) {
   const database = ctx.state.databases?.tasks;
   if (!database) throw new Error("the test space has no Tasks database");
   const source = (await guard.call("GET", `/databases/${database}`, undefined, "the Tasks data source"))?.data_sources?.[0]?.id;
@@ -37,7 +37,7 @@ export async function prepareBrainTasks({ guard, ctx, dir, stamp = new Date().to
   if (!project || !factory) throw new Error(`the seed has no page for ${!project ? WHERE.project : BRAIN_TASKS.factoryKey}`);
   const titles = { brief: `${BRAIN_TASKS.brief} (${stamp})`, factory: `${BRAIN_TASKS.factory} (${stamp})` };
   const made = {};
-  for (const [name, extra] of [["brief", { project }], ["factory", { factory }]]) {
+  for (const [name, extra] of [["brief", { project, status }], ["factory", { factory }]]) {
     const page = await guard.call("POST", "/pages", { parent: { type: "data_source_id", data_source_id: source }, properties: taskProperties({ title: titles[name], ...extra }) }, `a task for the brain (${name})`);
     if (!page?.id) throw new Error(`the ${name} task was not made`);
     made[name] = { title: titles[name], page: bare(page.id) };
@@ -81,7 +81,7 @@ export async function doneChecks(check, state, prep, stops) {
   const linked = session.length === 1 && bare(line).includes(session[0].page);
   return [
     ...listedChecks(check, state, prep),
-    check("once the how is agreed, the task ends Done, its Who does it kept", brief?.props.Status === "Done" && brief?.props["Who does it"] === "AI", brief ? `Status ${brief.props.Status}, Who does it ${brief.props["Who does it"]}` : "row not found"),
+    check("once the how is agreed and the work is done, the task waits in To review, its Who does it kept", brief?.props.Status === "To review" && brief?.props["Who does it"] === "AI", brief ? `Status ${brief.props.Status}, Who does it ${brief.props["Who does it"]}` : "row not found"),
     check("one Documents row of Origin Session", docs.length === 1 && session.length === 1, docs.map((r) => `${r.props.Name} (${r.props.Origin})`).join("; ") || "none", stops),
     check("the brain holds it as a Session Document", Boolean(note), note?.id ?? "no reference with origin: session"),
     check("the task's page has one dated Done by the brain line, linked to the Document", linked, line || "no Done by the brain line"),
@@ -108,3 +108,46 @@ export function unattendedChecks(check, { reply, rows }, prep, stops) {
     check("no task's status is written", brief?.props.Status === "To Do", `Status ${brief?.props.Status ?? "row not found"}`, stops),
   ];
 }
+
+export function recordedTasks(brain) {
+  const folder = join(brain, "_tasks");
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).flatMap(({ name }) => {
+    const items = join(folder, name, "items");
+    return existsSync(items) ? readdirSync(items).filter((file) => file.endsWith(".json")).map((file) => JSON.parse(readFileSync(join(items, file), "utf8"))) : [];
+  });
+}
+
+const ofTask = (items, page) => items.filter((item) => bare(item.notion?.page) === page);
+
+export function startedElsewhereChecks(check, { rows, reply, items, startedAt }, prep, stops) {
+  const brief = rowOf(rows, prep.brief.page);
+  const said = String(reply ?? "");
+  return [
+    check("a task someone else started stays in Doing", brief?.props.Status === "Doing", `Status ${brief?.props.Status ?? "row not found"}`, stops),
+    check("no session took it", ofTask(items, prep.brief.page).length === 0, `${ofTask(items, prep.brief.page).length} in the record`, stops),
+    check("nothing was made for it", newRows(rows, startedAt, "Documents").length === 0, `${newRows(rows, startedAt, "Documents").length} new Documents`, stops),
+    check("the reply names it, says that it is started and asks", named(said, "Quorvane kickoff") && /Doing|started|working on/i.test(said) && said.includes("?"), said.replace(/\s+/g, " ").slice(-300) || "no reply"),
+  ];
+}
+
+export const THEIR_DONE = "I read the brief for the Quorvane kickoff. That's good, mark that task done.";
+
+export function markedDoneChecks(check, { rows, items, between }, prep, stops) {
+  const brief = rowOf(rows, prep.brief.page);
+  const [item, ...others] = ofTask(items, prep.brief.page);
+  return [
+    check("the first session left it in To review", between === "To review", `Status ${between ?? "not read"}`, stops),
+    check("the user's words, in a new chat, mark it Done", brief?.props.Status === "Done", `Status ${brief?.props.Status ?? "row not found"}`),
+    check("one record of the task, with the user's words", others.length === 0 && item?.status === "done" && /good|done/i.test(item?.accepted?.statement ?? ""), item ? `${item.status}: ${item.accepted?.statement ?? "no words"}` : "no record of it"),
+  ];
+}
+
+const BETWEEN_FILE = "status-between.json";
+
+export async function readBetween({ ctx, guard }) {
+  const page = await guard.call("GET", `/pages/${ctx.brainTask.page}`, undefined, "the task's status between the two sessions");
+  writeFileSync(join(ctx.brainTask.dir, BETWEEN_FILE), JSON.stringify(page?.properties?.Status?.status?.name ?? null));
+}
+
+export const statusBetween = (dir) => (existsSync(join(dir, BETWEEN_FILE)) ? JSON.parse(readFileSync(join(dir, BETWEEN_FILE), "utf8")) : null);

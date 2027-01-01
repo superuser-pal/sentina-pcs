@@ -2,6 +2,10 @@
 
 What step 2 and step 4 of a session read, written as one JSON file that `brain assistant findings --input` takes. The CLI validates it and refuses a wrong shape (`INPUT_INVALID` with a pointer): fix the file, never the CLI's answer.
 
+## No Notion token
+
+With `notion_token.path` `agent` in `brain status` and none of your Notion tools named `API-…`, no query reads a database whole: try none. The session is **brain only**: write the `unreachable` file of "Notion unreachable", below, and after the report, or with the answer when there is none, say the review's one line of brain-sync references/no-token.md, once in the session. Say nothing of Notion being unreachable or asleep. A new task or capture the user asks for is still made, each a new page of its own ([where-things-go.md](where-things-go.md)); a change to a row that exists waits.
+
 ## Notion, live
 
 Read through the Notion MCP. Database ids: `brain config get notion.databases` (Projects, Areas) and `brain config get notion.tasks` (the Tasks database and its property mapping; the CLI reads the done, dropped and waiting status names itself). Retrieve each database, then its data source (`data_sources[0].id`): its schema gives the status options and each property's id.

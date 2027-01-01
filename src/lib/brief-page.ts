@@ -6,7 +6,7 @@ import { inLanguage, LANGUAGES, staysEnglish } from "../text/language.ts";
 import { spaceTexts } from "../text/space.ts";
 import { pageTexts } from "../text/weekly.ts";
 import { areaReadPath } from "./area-read.ts";
-import { blockOf, flatBlocks, flatLines, isWithdrawn, linesOf, nameOf, printOf, richOf, savedLine, textOf, type Block, type Line, type Names, type SectionRecord } from "./brief-lines.ts";
+import { blockOf, flatBlocks, flatLines, isWithdrawn, linesOf, nameOf, onceSays, printOf, richOf, savedLine, saysOf, textOf, type Block, type Line, type Names, type SectionRecord } from "./brief-lines.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord, readJsonInput } from "./input.ts";
 import { ok, statusOf, type Reader } from "./notion-read.ts";
@@ -17,7 +17,7 @@ import { areaBriefPath, projectViewPath } from "./views.ts";
 
 export type Raw = Record<string, unknown>;
 export interface ToRead { block: string; start_cursor?: string }
-export type Children = (block: string) => Promise<Raw[] | ToRead>;
+export interface Children { (block: string): Promise<Raw[] | ToRead>; missedNone?: (known: readonly string[]) => Promise<void> }
 export interface Section { heading: string | null; blocks: Block[] }
 export interface PageRead { sections: Record<string, Section>; toggles: number; missing: ToRead[] }
 
@@ -28,7 +28,7 @@ const IN_NAME = /[0-9a-f]{8}-?(?:[0-9a-f]{4}-?){3}[0-9a-f]{12}/i;
 const EARLIER_NAME = "Brief";
 const EARLIER_CALLED: ReadonlySet<string> = new Set(["Project brief", "Area brain brief"]);
 
-const compact = (id: string): string => id.replaceAll("-", "").toLowerCase();
+export const compact = (id: string): string => id.replaceAll("-", "").toLowerCase();
 const inOrder = new Intl.Collator("en", { numeric: true });
 
 export function childrenByToken(reader: Reader): Children {
@@ -127,11 +127,13 @@ export interface PageNow { brief: readonly Line[]; page: readonly Block[]; yours
 
 export function toRestore(was: readonly SavedBlock[], brains: ReadonlySet<string>, { brief, page, yours, names, savedNames }: PageNow): Restored {
   let leftOut = 0;
-  const there = new Map(flatBlocks(page).filter((block) => yours.has(block.id)).map((block) => [nameOf(names, block.id), block.key]));
+  const there = new Map(flatBlocks(page).filter((block) => yours.has(block.id)).map((block) => [nameOf(names, block.id), saysOf(block)]));
   const given = new Set<string>();
   const yoursNow = (line: Line, id: string): Line => {
-    let name = nameOf(savedNames, id);
-    while (given.has(name) || (there.has(name) && there.get(name) !== line.key)) name += "'";
+    const own = nameOf(savedNames, id);
+    const writtenBack = [...there].filter(([name, key]) => name.startsWith(own) && /^'*$/.test(name.slice(own.length)) && key === saysOf(line) && !given.has(name)).map(([name]) => name);
+    let name = writtenBack.sort((a, b) => a.length - b.length)[0] ?? own;
+    while (given.has(name) || (there.has(name) && there.get(name) !== saysOf(line))) name += "'";
     given.add(name);
     return there.has(name) ? { ...line, name, links: [], yours: "there" } : { ...line, name, yours: "gone" };
   };
@@ -189,8 +191,13 @@ export function notText(was: readonly SavedBlock[], page: readonly Block[]): str
 export const forgetSaved = (root: string, path: string): Promise<void> => rm(join(root, path), { force: true });
 
 export type Prints = Record<string, string[]>;
+export interface Unsure { block: string; lines: string[]; there: string[] }
 export interface AnswerInHand { question: string; words: Prints }
-export interface PageRecord { at: string; turn: number; lines: string; names: Names; sections: Record<string, SectionRecord>; answer: AnswerInHand | null }
+export interface PageRecord { at: string; turn: number; lines: string; names: Names; sections: Record<string, SectionRecord>; answer: AnswerInHand | null; unsure?: Unsure & { at: string } }
+export const blocksOnRecord = (record: Pick<PageRecord, "sections">): string[] => {
+  const all = Object.values(record.sections).flatMap(({ mine, others, handed }) => [...mine.map(([id]) => id), ...others, ...Object.keys(handed.into)].filter((id) => !handed.deleted.includes(id)));
+  return [...new Set(all)];
+};
 const recordName = (page: string): string => `${compact(page)}.record.json`;
 
 export async function readPageRecord(root: string, page: string): Promise<PageRecord | null> {
@@ -205,8 +212,10 @@ export async function writePageRecord(root: string, page: string, now: Date, nex
   await writeWhole(root, recordName(page), { ...next, at: now.toISOString() });
 }
 
+export const briefPaths = (note: Note): string[] => note.type === "area" ? [areaBriefPath(note), areaReadPath(note)] : [projectViewPath(note, "brief"), projectViewPath(note, "decision_log")];
+
 export async function onceInGit(root: string, note: Note): Promise<ReadonlySet<string>> {
-  const paths = note.type === "area" ? [areaBriefPath(note), areaReadPath(note)] : [projectViewPath(note, "brief"), projectViewPath(note, "decision_log")];
+  const paths = briefPaths(note);
   const log = await git(root, ["log", "--format=", "-p", "--unified=0", "--no-color", "--no-ext-diff", "--", ...paths], { literal: true }).then(({ stdout }) => stdout.toString("utf8"), () => "");
   const texts = LANGUAGES.map((language) => inLanguage(language, pageTexts));
   const prints = new Set<string>(texts.flatMap((said) => [said.withheld, said.out_of_date]).map((text) => printOf(linesOf(text)[0]!.key)));
@@ -214,7 +223,7 @@ export async function onceInGit(root: string, note: Note): Promise<ReadonlySet<s
     if (!row.startsWith("+") || row.startsWith("+++")) continue;
     for (const said of texts) {
       const [line] = linesOf(row.slice(1).replace(/\^\[inferred\]/g, said.inferred).replace(/\^\[ambiguous\]/g, said.ambiguous));
-      if (line !== undefined) prints.add(printOf(line.key));
+      if (line !== undefined) for (const print of onceSays(line)) prints.add(print);
     }
   }
   return prints;

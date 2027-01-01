@@ -103,14 +103,8 @@ One request per property, with the complete list: every option by its id, in tod
 
 | Database | Property | English | Spanish |
 |---|---|---|---|
-| Áreas | Flujo de trabajo | Standard · Connected | Estándar · Conectado |
-| Áreas | Nivel de registro | Tasks only · Tasks + final outputs · Full durable record · Custom | Solo tareas · Tareas + resultados finales · Registro completo · Personalizado |
-| Áreas | Qué registrar | Plans · Specifications · Decisions · Final deliverables | Planes · Especificaciones · Decisiones · Resultados finales |
 | Resultados clave | Tipo | Number · Milestone | Número · Hito |
 | Proyectos | Prioridad | High · Medium · Low | Alta · Media · Baja |
-| Proyectos | Flujo de trabajo | Standard · Connected | Estándar · Conectado |
-| Proyectos | Nivel de registro | Tasks only · Tasks + final outputs · Full durable record · Custom | Solo tareas · Tareas + resultados finales · Registro completo · Personalizado |
-| Proyectos | Qué registrar | Plans · Specifications · Decisions · Final deliverables | Planes · Especificaciones · Decisiones · Resultados finales |
 | Personas | Ciclo de vida | Draft · Reviewed | Borrador · Revisado |
 | Organizaciones | Relación | Prospect · Partner · Supplier · Employer · Other | Prospecto · Socio · Proveedor · Empleador · Otro |
 | Documentos | Ciclo de vida | Draft · Reviewed · Disputed | Borrador · Revisado · En duda |
@@ -265,7 +259,7 @@ Every description starts with its owner: `Dueño: tú`, `Dueño: cerebro`, `Due�
 | Dueño: Notion. Sale del Dominio del Área; tú nunca lo editas. | **Objetivos:** Dominio · **Proyectos:** Dominio · **Documentos:** Dominio · **Bandeja de entrada:** Dominio · **Tareas:** Dominio · **Reuniones:** Dominio · **Fábricas:** Dominio |
 | Dueño: sistema. No lo edites. | **Dominios:** ID del cerebro, Última sincronización · **Áreas:** ID del cerebro, Última sincronización · **Objetivos:** ID del cerebro, Última sincronización · **Proyectos:** ID del cerebro, Última sincronización, Última edición · **Personas:** ID del cerebro, Última sincronización · **Organizaciones:** ID del cerebro, Última sincronización · **Documentos:** ID del cerebro, Última sincronización, Fecha de creación, Última edición · **Bandeja de entrada:** ID del cerebro, Última sincronización, Fecha de creación · **Tareas:** ID del cerebro, Última edición · **Reuniones:** Procesado el, ID del cerebro · **Fábricas:** ID del cerebro, Última sincronización |
 | Dueño: tú. Ya no se usa desde la 0.26.0: el cerebro solo lo vacía. | **Documentos:** Aceptado, Aceptado el |
-| Dueño: tú. El cerebro lo cambia solo cuando conectas un trabajo con Notion, o terminas esa conexión, después de tu sí. | **Áreas:** Flujo de trabajo, Tipo de trabajo, Nivel de registro, Qué registrar · **Proyectos:** Flujo de trabajo, Tipo de trabajo, Nivel de registro, Qué registrar · **Fábricas:** Flujo de trabajo |
+| Dueño: tú. El cerebro lo cambia solo cuando conectas un trabajo con Notion, o terminas esa conexión, después de tu sí. | **Fábricas:** Flujo de trabajo |
 | Dueño: cerebro. Lo que cambies aquí no se lee: para cambiarlo, cambia el enlace de la carpeta en una sesión allí. | **Áreas:** Fábricas · **Proyectos:** Fábricas · **Fábricas:** Nombre, Área, Proyectos |
 | Dueño: cerebro. Cuándo se escribió por última vez la Vista general de la página. | **Fábricas:** Fecha de la vista general |
 | Dueño: cerebro. Se marca cuando el repo se desenlaza o termina la conexión de la carpeta. Lo que cambies aquí no se lee. | **Fábricas:** Archivado |
@@ -326,7 +320,7 @@ The headings that sit above a view (Objetivos, Personas, Organizaciones, Fábric
 | Commitments | Compromisos | Nota de voz |
 | Ideas to explore | Ideas por explorar | Nota de voz |
 | Transcript | Transcripción | Nota de voz |
-| The brain writes only inside its toggles: Project brief and Decision log, and Workflow or Repo tasks when you connect work or link a repo. | El cerebro escribe solo dentro de sus desplegables: Resumen del proyecto y Registro de decisiones, y Flujo de trabajo o Tareas del repo cuando conectas un trabajo o enlazas un repo. | Proyecto |
+| The brain writes only inside its toggles: Project brief and Decision log, and Repo tasks when you link a repo. | El cerebro escribe solo dentro de sus desplegables: Resumen del proyecto y Registro de decisiones, y Tareas del repo cuando enlazas un repo. | Proyecto |
 | Write here. | Escribe aquí. | Espacio nuevo |
 
 The published template's Nota de voz holds a meeting notes block and has no `[s1] Voice note` and no `Selection: Use in brain`: skip those two rows and add nothing. A brain reads a missing Selection line as «Usar en el cerebro». The Dominio template has no Mis notas: add nothing there either.

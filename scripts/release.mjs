@@ -7,7 +7,7 @@ import { verdictGate } from "./release-verdict.mjs";
 import { READMES, withoutNotice } from "./readme-notice.mjs";
 import { ghIo, prepareSkills, publishSkills, readRecord, recordDir } from "./skills-release.mjs";
 import { replaceCopy } from "./skills-snapshot.mjs";
-import { ciWorkflowState, command, donePrNumbers, fail, isPrerelease, ROOT, sleep, taskEntries, tryCommand } from "./common.mjs";
+import { ciWorkflowProblem, ciWorkflowState, command, donePrNumbers, fail, isPrerelease, ROOT, sleep, taskEntries, tryCommand } from "./common.mjs";
 
 const CI_POLL_MS = Number(process.env.UB_CI_POLL_MS ?? 20000);
 const CI_POLLS = Number(process.env.UB_CI_POLLS ?? 30);
@@ -52,18 +52,18 @@ else {
   failures.push(...verdict.problems);
   const repo = tryCommand("gh", ["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]);
   const head = command("git", ["rev-parse", "HEAD"]);
-  const ciState = () => {
-    const runs = repo.ok ? tryCommand("gh", ["api", `repos/${repo.stdout}/actions/runs?head_sha=${head}&per_page=100`, "--jq", ".workflow_runs[] | [.name,.event,.head_branch,.status,.conclusion] | @tsv"]) : repo;
-    return runs.ok ? ciWorkflowState(runs.stdout) : "unreadable";
+  const readCi = () => {
+    const runs = repo.ok ? tryCommand("gh", ["api", `repos/${repo.stdout}/actions/runs?head_sha=${head}&per_page=100`, "--jq", ".workflow_runs[] | [.name,.event,.head_branch,.status,.conclusion,.id] | @tsv"]) : repo;
+    return runs.ok ? { state: ciWorkflowState(runs.stdout), problem: ciWorkflowProblem(runs.stdout) } : { state: "unreadable", problem: "CI is not green on HEAD (unreadable)" };
   };
-  let ci = ciState();
-  const waiting = () => ci === "pending" || ci === "missing" || (ci === "unreadable" && repo.ok);
+  let ci = readCi();
+  const waiting = () => ["pending", "missing"].includes(ci.state) || (ci.state === "unreadable" && repo.ok);
   for (let poll = 0; poll < CI_POLLS && failures.length === 0 && waiting(); poll++) {
     if (poll === 0) process.stderr.write("Waiting for CI on HEAD…\n");
     sleep(CI_POLL_MS);
-    ci = ciState();
+    ci = readCi();
   }
-  if (ci !== "success") failures.push(`CI is not green on HEAD (${ci})`);
+  if (ci.problem !== undefined) failures.push(ci.problem);
   for (const [program, args] of [["npm", ["test"]], ["npm", ["run", "typecheck"]], ["npm", ["run", "test:package"]]]) {
     const result = tryCommand(program, args, { stdio: "inherit" });
     if (!result.ok) failures.push(`${program} ${args.join(" ")} failed`);

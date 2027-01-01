@@ -434,7 +434,7 @@ test("a scheduled run publishes the week from the plan the program saved: no red
   assert.equal(await weeklyReached(root, started), "report", "a render writes nothing");
   const renderFile = join(run.files, "pull", "render-1.json");
   const kept = await inRun("sync", "render", "--ids", report, "--plan", planFile, "--output", renderFile);
-  assert.deepEqual(kept.json.data, { output: renderFile, counts: { items: 1, errors: 0, skipped: 0 }, errors: [], skipped: [] });
+  assert.deepEqual(kept.json.data, { output: renderFile, counts: { items: 1, errors: 0, skipped: 0, held: 0 }, errors: [], skipped: [], held: [] });
   assert.deepEqual(JSON.parse(await readFile(renderFile, "utf8")).items, rendered.json.data.items);
   assert.equal((await inRun("sync", "render", "--pending", renderFile)).code, 0, "the next command takes the file as it is");
   const records = join(run.files, "records.json");
