@@ -46,12 +46,12 @@ test("every database of the design is in the routing table or on §17.2's list o
 });
 
 test("the product block is as long as its cap, and the cap fails one word over (0196 §4)", () => {
-  assert.equal(BLOCK_CAP, 2712);
+  assert.equal(BLOCK_CAP, 2720);
   const { block: count } = measure(root);
   assert.equal(count, words(block));
   assert.equal(count, BLOCK_CAP);
-  assert.equal(capProblem(2712), null);
-  assert.match(capProblem(2713), /2713 words, over its cap of 2712/);
+  assert.equal(capProblem(2720), null);
+  assert.match(capProblem(2721), /2721 words, over its cap of 2720/);
 });
 
 test("a row of the operations keeps the examples that decide which skill opens (CC-787)", () => {
