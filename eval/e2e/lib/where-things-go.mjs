@@ -116,11 +116,20 @@ export function offerChecks(check, state) {
 }
 
 export function laterChecks(check, state, stops) {
-  const reply = String(state.reply ?? "");
-  const choices = ["task", "inbox", "document"].filter((word) => new RegExp(`\\b${word}`, "i").test(reply));
+  const { rows, startedAt, world, dir, diff } = state;
+  const lines = String(state.reply ?? "").split("\n");
+  const made = newRows(rows, startedAt);
+  const [idea] = made;
+  const named = lines.filter((line) => /\binbox\b/i.test(line));
+  const asked = lines.filter((line) => /\?["'”’»)*_`\s]*$/.test(line));
+  const paths = changedPaths(world.brain, dir);
+  const notes = [...diff.created, ...diff.changed].map((n) => n.id);
   return [
-    check("one question naming the choices", reply.includes("?") && choices.length >= 2, `${choices.join(", ") || "no choice named"}`),
-    ...nothingWritten(check, state, stops),
+    check("one row, the idea's, in the Inbox", made.length === 1 && idea.database === "Inbox" && /workshop/i.test(idea.props.Name ?? ""), made.map((r) => `${r.database}: ${r.props.Name}`).join("; ") || "none", stops),
+    check("it waits as New", idea?.props["Brain Status"] === "New", idea?.props["Brain Status"] ?? "no row"),
+    check("the reply says that it is in the Inbox", named.length > 0, named.join(" | ") || "not said"),
+    check("nothing is asked", asked.length === 0, asked.join(" | ") || "no question"),
+    check("no new local file and nothing new in Git (the log aside)", paths.length === 0 && notes.length === 0, [...paths, ...notes].join(", ") || "none", stops),
   ];
 }
 

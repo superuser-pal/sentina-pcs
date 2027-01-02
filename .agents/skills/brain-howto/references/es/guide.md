@@ -448,6 +448,8 @@ Responde con «sí 1, 2b», un cambio («1: vence el viernes»), «salta 4 porqu
 
 **Cuéntale lo que tienes en la cabeza.** Di varias cosas a la vez («el presupuesto de Acme ya está, tengo que llamar a Lucía por el contrato antes del 13, y quizá una serie de artículos sobre la bienvenida a clientes») y te enseña dónde va cada una: un cambio en una tarea o un proyecto que ya existe, una tarea nueva en Tareas (con su proyecto y su fecha límite), un proyecto nuevo con tu plantilla o una captura en la bandeja de entrada para el próximo Ponte al día. No se escribe nada hasta que dices «sí a todo», o sí a las que quieras; «más tarde 17» conserva esa como captura en Nuevo.
 
+**«Guarda esto para después».** Di solo eso sobre una cosa y se guarda al momento, sin preguntarte: si es algo que hacer, va a Tareas; cualquier otra cosa, o lo que tu agente no tenga claro, va a la bandeja de entrada en **Nuevo**. Una línea te dice dónde quedó. Pon la captura en **Listo** cuando quieras que entre en tu cerebro.
+
 Si no se puede conectar con Notion, revisa solo el cerebro, lo dice en la segunda línea del reporte y no ofrece cambiar ninguna propiedad de Notion hasta la próxima vez.
 
 ---

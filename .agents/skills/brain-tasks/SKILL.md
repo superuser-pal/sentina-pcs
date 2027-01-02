@@ -11,10 +11,11 @@ Read the request's file, and only what it sends you to.
 |---|---|
 | a review of the work, or an answer to one | [review.md](references/review.md) (with [answers](references/answers.md), [skips](references/skips.md), [snapshot](references/snapshot.md)) |
 | one thing to put in its place, or settled in conversation; a plan to save | [where-things-go.md](references/where-things-go.md) |
-| two or more things in one message, a maybe or an idea included, or their work talked through | [where-things-go.md](references/where-things-go.md) and [ramble.md](references/ramble.md), before you answer |
+| two or more things in one message, a maybe or an idea included | [where-things-go.md](references/where-things-go.md) and [ramble.md](references/ramble.md), before you answer |
+| their work talked through | [review.md](references/review.md), steps 1-5, no report, then [ramble.md](references/ramble.md) |
 | "what has no place?", "place them" («dales un lugar») | brain-catch-up's [places.md](../brain-catch-up/references/places.md), "In a session" |
 | the tasks they gave you (after your first reply, or asked), "mark it done", a process | [tasks-for-the-brain.md](references/tasks-for-the-brain.md), never in a sub-agent or an unattended run |
-| a daily skill by its name, in English or Spanish ("prep my 3pm", «Hoy») | [brain-assistant-skills.md](references/brain-assistant-skills.md) |
+| a daily skill by its name ("prep my 3pm", «Hoy») | [brain-assistant-skills.md](references/brain-assistant-skills.md) |
 
 | In any other folder, or about one | Read |
 |---|---|

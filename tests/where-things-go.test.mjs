@@ -46,12 +46,12 @@ test("every database of the design is in the routing table or on §17.2's list o
 });
 
 test("the product block is as long as its cap, and the cap fails one word over (0196 §4)", () => {
-  assert.equal(BLOCK_CAP, 2720);
+  assert.equal(BLOCK_CAP, 2742);
   const { block: count } = measure(root);
   assert.equal(count, words(block));
   assert.equal(count, BLOCK_CAP);
-  assert.equal(capProblem(2720), null);
-  assert.match(capProblem(2721), /2721 words, over its cap of 2720/);
+  assert.equal(capProblem(2742), null);
+  assert.match(capProblem(2743), /2743 words, over its cap of 2742/);
 });
 
 test("a row of the operations keeps the examples that decide which skill opens (CC-787)", () => {
@@ -73,6 +73,27 @@ test("several things in one message are one list, a maybe beside them included, 
   for (const text of [block, place, assistant]) assert.match(text, /rainstorming, a maybe on its own/);
   const row = skill("SKILL.md").split("\n").find((line) => line.startsWith("| two or more things in one message"));
   assert.ok(row.includes("(references/where-things-go.md)") && row.includes("(references/ramble.md)") && !row.includes("review.md"));
+});
+
+test("save this for later is saved at once, in the block, the skills and the specs, and nothing still says to ask (CC-794, 0133 §4)", () => {
+  const place = read("brain/brain-tasks/references/where-things-go.md");
+  const assistant = read("spec/assistant.md");
+  assert.ok(block.includes("\"Save this for later\" alone isn't asked about: a to-do goes to Tasks, anything else, or unclear, to the Inbox as New."));
+  for (const text of [place, assistant]) {
+    assert.match(text, /\*\*"Save this for later" with nothing more said is a clear request/);
+    assert.match(text, /something to do goes to Tasks; anything else goes to the Inbox/);
+    assert.doesNotMatch(text, /A task to do later, an Inbox capture to read later/);
+  }
+  assert.match(read("brain/brain-tasks/references/folder-places.md"), /"Save this for later" with nothing more said\*\* is saved at once, with no question/);
+  assert.match(place, /A message that holds only maybes settles nothing: no list and no offer, unless they ask to save them\./);
+  assert.match(read("brain/brain-howto/references/guide.md"), /\*\*"Save this for later"\.\*\*/);
+  assert.match(read("brain/brain-howto/references/es/guide.md"), /\*\*«Guarda esto para después»\.\*\*/);
+});
+
+test("their work talked through reads the work before the ramble places it (CC-794)", () => {
+  const row = read("brain/brain-tasks/SKILL.md").split("\n").find((line) => line.startsWith("| their work talked through"));
+  assert.ok(row.indexOf("(references/review.md)") > 0 && row.indexOf("(references/review.md)") < row.indexOf("(references/ramble.md)"), row);
+  assert.match(read("brain/brain-tasks/references/review.md"), /opens with a ramble and no request for a review still runs steps 1 to 5.*but shows no report/);
 });
 
 test("the absorbed lines are gone, so the block says each thing once (0133 §1)", () => {
