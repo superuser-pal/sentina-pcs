@@ -16,7 +16,7 @@ import { leaveVersionInHistory, pinSkills } from "./lib/own-skill.mjs";
 import { finishSetup } from "./lib/reply-lines.mjs";
 import { PLANTED_KEY, scenarios } from "./lib/scenarios.mjs";
 import { carryForward, laterCandidate, parseTouched, readPrevious } from "./lib/candidates.mjs";
-import { CORE, cutByLimit, expectedText, expectedTime, minutesOf, NO_AGENT, sessionsIn, timeLimit } from "./lib/core.mjs";
+import { CORE, cutByLimit, expectedText, expectedTime, KNOWN_SESSIONS, minutesOf, NO_AGENT, sessionsIn, timeLimit } from "./lib/core.mjs";
 import { checkLogins } from "./lib/login.mjs";
 import { countForReader } from "./lib/reader.mjs";
 import { uncommitted } from "./lib/scenario-parts.mjs";
@@ -436,9 +436,9 @@ export function contextOf({ world, anchor, records, expected, state, spaceVersio
 }
 
 const RULES_SESSIONS = ["r-write-path", "r-where-task", "r-where-keep", "r-where-save", "r-where-offer", "r-where-later", "r-where-nothing", "r-where-maybe", "r-where-mixed"];
-const AFTER_SETUP = new Set([...CORE.sessions.map(({ scenario }) => scenario), ...RULES_SESSIONS]);
+const AFTER_SETUP = new Set([...KNOWN_SESSIONS.map(({ scenario }) => scenario), ...RULES_SESSIONS]);
 
-export async function prepareSession({ s, w, out, dir, folder, ctx, records, guard, newGuard }) {
+export async function prepareSession({ s, w, out, dir, folder, ctx, records, guard, newGuard, conditions = null }) {
   const { cli, serve } = sessionCli({ out, home: w.home, dir, newGuard });
   const commitAll = (message, ...more) => { git(w.brain, ["add", "-A"]); git(w.brain, ["commit", "-q", ...more, "-m", message]); };
   if (AFTER_SETUP.has(s.id) && !s.newBrain) { finishSetup(cli); commitAll("eval: setup finished"); }
@@ -463,7 +463,7 @@ export async function prepareSession({ s, w, out, dir, folder, ctx, records, gua
   }
   if (s.prep === "pinned-skills") pinSkills(cli);
   if (s.prep === "planted-key") git(w.brain, ["commit", "-q", "-am", prepPlantedKey(w.brain)]);
-  if (s.scheduled) git(w.brain, ["commit", "-q", "-am", prepScheduled({ job: s.scheduled, brain: w.brain, home: w.home, now: new Date() })]);
+  if (s.scheduled) git(w.brain, ["commit", "-q", "-am", prepScheduled({ job: s.scheduled, brain: w.brain, home: w.home, now: new Date(), model: conditions?.models.claude })]);
   if (s.before) await s.before({ brain: w.brain, cli, guard, ctx, dir, serve, git: (args) => git(w.brain, args) });
   if (s.scheduled === "catch-up") leaveYourChange(w.brain);
   let connected = null;
@@ -672,7 +672,7 @@ export async function stages({ a, out, token, say, identity, pkg, tarball, lates
     const folder = progress.folders?.[s.id] ?? s.id;
     const dir = join(out, agent, folder, `run-${n}`);
     const w = copyWorld(out, dir, { keychain: agent === "claude" });
-    const { cli, connected, prompt } = await prepareSession({ s, w, out, dir, folder: join(out, "connectors", agent, folder, `run-${n}`), ctx, records, guard, newGuard });
+    const { cli, connected, prompt } = await prepareSession({ s, w, out, dir, folder: join(out, "connectors", agent, folder, `run-${n}`), ctx, records, guard, newGuard, conditions: a.conditions });
     if (s.before) lastWrite = Date.now();
     const before = git(w.brain, ["rev-parse", "HEAD"]);
     if (unattendedPrompt(prompt)) {

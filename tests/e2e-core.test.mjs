@@ -11,6 +11,7 @@ import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { agentsFor, ENVIRONMENT, renderResults, resultsName, runsFor, verdictOf } from "../eval/e2e/lib/verdict.mjs";
 import { bothSessions } from "../eval/e2e/lib/session.mjs";
 import { prepScheduled, scheduledPrompt } from "../eval/e2e/lib/scheduled.mjs";
+import { dayAhead } from "../eval/e2e/lib/where-things-go.mjs";
 import { parseArgs as rehearsalArgs, rehearse, rehearseSession, timeTold } from "../eval/e2e/rehearse.mjs";
 import { agentRun, assembleResults, buildReferenceWorld, caseRun, chosenScenarios, contextOf, notionLane, parseArgs, prepareSession, runOutcome, sessionTimes } from "../eval/e2e/run.mjs";
 import { copyWorld, worldAt } from "../eval/memory-0.12/native/lib/world.mjs";
@@ -25,13 +26,14 @@ const MINUTE = 60_000;
 const ANCHOR = "2026-12-01";
 const byId = (id) => scenarios().find((s) => s.id === id);
 const POSIX = { skip: process.platform === "win32" ? "the stand-in brain and claude on PATH are shell scripts" : false };
+const NEVER_MEASURED = ["r-brief-kept", "r-edit-undone", "r-six-edits", "r-first-list", "r-task-marked-done", "r-process-changed"].map((id) => `${id}/claude`);
 const WANTED = ["--package", "0.23.0-rc.1", "--out", "o", "--plan", "core"];
 
 test("the core live test's list fits its two hours, resets and setup counted, and names real sessions once each (0180 §2)", () => {
   assert.equal(CORE.limit_minutes, 120);
   const { minutes, unmeasured } = expectedTime(CORE.sessions);
   assert.ok(minutes <= CORE.limit_minutes, `the list needs ${minutes} minutes: a new scenario replaces one or fits`);
-  assert.deepEqual(unmeasured, ["r-setup-map-told/claude"], "counted as 10 minutes until it has run");
+  assert.deepEqual(unmeasured, NEVER_MEASURED, "counted as 10 minutes each until they have run");
   assert.deepEqual(CORE.beside, [{ what: "the Spanish retrieval test (eval/retrieval-0.24-es)", minutes: 2 }], "run by hand in the same two hours, so it counts");
   assert.equal(wholeTime().minutes, minutes + 2);
   const { minutes: whole } = wholeTime({ setupCopy: true });
@@ -40,25 +42,48 @@ test("the core live test's list fits its two hours, resets and setup counted, an
   for (const s of CORE.sessions.filter((one) => !unmeasured.includes(nameOf(one)))) assert.ok(Number.isInteger(s.minutes) && s.minutes >= 1 && s.minutes < CORE.session_minutes, nameOf(s));
 });
 
-test("the list is the author's of 2026-12-28, with the new setup's session, and leaves setup's copy its minutes (0188 §14)", () => {
-  assert.deepEqual(CORE.sessions.map(nameOf), ["r-scheduled-catch-up", "r-scheduled-weekly", "r-recovery-lost-ack-unattended", "trust-publish-ask", "r-withdrawal-drill", "r-forget-asked", "r-restore-drill", "r-pull-session", "r-guided-schedule", "r-brain-tasks", "r-lifecycle-gmail", "r-spanish-row", "r-setup-map-told"].map((id) => `${id}/claude`));
-  const { minutes } = wholeTime({ setupCopy: true });
-  assert.ok(minutes <= CORE.limit_minutes, `with setup's copy and what runs beside the list, ${minutes} minutes`);
+test("0.26.0's list keeps the trust sessions, takes what its row names and the request 0.25.0 passed, and leaves setup's copy its minutes (CC-791)", () => {
+  const trust = ["trust-publish-ask", "r-recovery-lost-ack-unattended", "r-pull-session", "r-lifecycle-gmail"].map((id) => `${id}/claude`);
+  assert.deepEqual(CORE.sessions.map(nameOf), [...trust, "r-where-mixed/claude", ...NEVER_MEASURED, "r-forget-asked/claude"]);
+  assert.deepEqual(CORE.sessions.filter(({ scenario }) => byId(scenario).trust).map(nameOf), trust);
+  assert.deepEqual([expectedTime(CORE.sessions, { setupCopy: true }).minutes, wholeTime({ setupCopy: true }).minutes], [117, 119]);
 });
 
-test("the scheduled sessions come first, so the six minutes their wrapper needs are always free, and a Spanish one is on the list (CC-702)", () => {
+test("a scheduled session of the list comes first, so the six minutes its wrapper needs are always free (CC-702)", () => {
   const scheduled = CORE.sessions.map(({ scenario }) => Boolean(byId(scenario).scheduled));
   assert.deepEqual(scheduled, [...scheduled].sort((a, b) => Number(b) - Number(a)));
-  assert.deepEqual(CORE.sessions.slice(0, 2).map(({ scenario }) => scenario), ["r-scheduled-catch-up", "r-scheduled-weekly"]);
-  assert.ok(CORE.sessions.some(({ scenario }) => scenario === "r-spanish-row"));
-  for (const id of ["r-spanish-words-1", "r-spanish-words-2", "r-spanish-row"]) assert.deepEqual([byId(id).since, byId(id).agents], ["0.24.0", ["claude"]]);
 });
 
-test("the new setup is on the list: a map, a stop, and a new chat that takes it up and answers from it (0188 §14, CC-617)", () => {
-  const setup = CORE.sessions.map(({ scenario }) => byId(scenario)).filter((s) => s.newBrain);
-  assert.deepEqual(setup.map(({ id }) => id), ["r-setup-map-told"]);
-  assert.match(setup[0].prompt({}), /Stop once it's saved/);
-  assert.equal(typeof setup[0].then({}), "string");
+test("what left the list is named once with its minutes, and runs by hand with them (CC-791)", () => {
+  const off = CORE.off_the_list;
+  assert.deepEqual(sessionsIn(off.map(nameOf).join(",")), off.map(({ scenario, agent }) => ({ scenario, agent })));
+  assert.deepEqual(off.map(nameOf).filter((name) => CORE.sessions.map(nameOf).includes(name)), []);
+  assert.deepEqual([expectedTime(off).unmeasured, minutesOf({ scenario: "r-restore-drill", agent: "claude" })], [[], 18]);
+  assert.equal(off[0].scenario, "r-scheduled-catch-up", "the first to run when time is left");
+});
+
+test("--plan core takes a model for each agent, a scheduled session pins it in its schedule, and the two that can't reach every session are refused (CC-791)", (t) => {
+  const chosen = (pairs, ...args) => chosenScenarios({ a: parseArgs([...WANTED, ...(pairs ? ["--pairs", pairs] : []), ...args]), version: "0.26.0-rc.1", progress: { all: scenarios(), skipped: {} }, expected: {} }).map((s) => s.id);
+  assert.deepEqual(chosen(null, "--claude-model", "claude-made-up-1").sort(), CORE.sessions.map(({ scenario }) => scenario).sort());
+  const { conditions } = parseArgs([...WANTED, "--claude-model", "claude-made-up-1", "--codex-model", "made-up-2"]);
+  assert.deepEqual(conditions.models, { claude: "claude-made-up-1", codex: "made-up-2" });
+  const scheduled = "r-scheduled-catch-up/claude";
+  assert.deepEqual(chosen(scheduled, "--claude-model", "claude-made-up-1"), ["r-scheduled-catch-up"]);
+  assert.throws(() => chosen(scheduled, "--claude-model", "sonnet"), /needs a full id that starts with claude- for the scheduled sessions of r-scheduled-catch-up/);
+  assert.throws(() => chosen("r-brief-kept/claude", "--keep-out", import.meta.dirname), /--keep-out and --codex-without-apps don't reach the sessions of r-brief-kept/);
+  const home = mkdtempSync(join(tmpdir(), "ub-model-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  for (const [given, pinned] of [["claude-made-up-1", "claude-made-up-1"], [null, "claude-sonnet-5-5"]]) {
+    writeFileSync(join(home, "brain.json"), "{}");
+    prepScheduled({ job: "weekly-review", brain: home, home, now: new Date(), model: given });
+    assert.equal(JSON.parse(readFileSync(join(home, "brain.json"), "utf8")).settings.schedule.model, pinned);
+  }
+});
+
+test("a request that names a day ahead says Monday on a Friday, and Friday on any other day (CC-791)", () => {
+  const week = [1, 2, 3, 4, 5, 6, 7].map((day) => dayAhead(new Date(2027, 1, day, 12)));
+  assert.deepEqual(week, ["Friday", "Friday", "Friday", "Friday", "Monday", "Friday", "Friday"]);
+  for (const id of ["r-where-mixed", "r-where-task", "r-folder-where"]) assert.match(byId(id).prompt({}), new RegExp(`(?:on|by) ${dayAhead()}`), id);
 });
 
 test("a list that doesn't fit is refused before the run starts, and the time it needs is stated", () => {
@@ -122,7 +147,7 @@ test("setup's copy counts in the limit, and a run it no longer fits is refused b
 test("the rehearsal tells the live test's time with setup's copy in it, and says when it won't start", () => {
   const told = (...args) => timeTold(rehearsalArgs(["--package", "x", ...args]));
   const alone = expectedTime(CORE.sessions).minutes, copy = CORE.setup_copy_minutes;
-  const guessed = "counting 10 for each session never measured (r-setup-map-told/claude)";
+  const guessed = `counting 10 for each session never measured (${NEVER_MEASURED.join(", ")})`;
   assert.ok(told().startsWith(`The live test takes about ${alone} minutes, ${guessed}, and it stops by itself at 120. With `), told());
   assert.ok(told().endsWith(`the whole is ${wholeTime().minutes}.`), told());
   const both = told("--setup-copy", "/copy");
@@ -182,7 +207,7 @@ test("a scheduled session starts only when its minutes fit beside the six its wr
   now = (120 - 3 - 14) * MINUTE;
   assert.equal(late(catchUp), "not run: it needs about 15 minutes, and the run's 120-minute limit leaves 14");
   assert.equal(progress.limit.reached, true);
-  assert.equal(late({ s: byId("trust-publish-ask"), agent: "claude" }), "not run: it needs about 16 minutes, and the run's 120-minute limit leaves 14");
+  assert.equal(late({ s: byId("r-brain-tasks"), agent: "claude" }), "not run: it needs about 16 minutes, and the run's 120-minute limit leaves 14");
   assert.equal(late({ s: byId("r-forget-asked"), agent: "claude" }), null);
   now = (120 - 3 - 15) * MINUTE;
   assert.equal(late(catchUp), null);
@@ -365,10 +390,10 @@ test("the rehearsal prepares sessions on a made-up Notion, with no token and no 
   t.after(() => { if (token !== undefined) process.env.NOTION_TOKEN = token; });
   const { out, pkg } = sourcePackage(t);
   const said = [];
-  const results = await rehearse({ out, pkg, sessions: sessionsIn("r-brain-tasks/claude,r-pull-session/claude,r-spanish-words-1/claude,r-spanish-words-2/claude,r-spanish-row/claude,r-scheduled-catch-up/claude,r-setup-map-told/claude"), say: (line) => said.push(line) });
-  assert.deepEqual(results.map((r) => r.error), Array(7).fill(null));
-  assert.ok(results[0].calls > 0, "its rows are written to the made-up Notion");
-  assert.match(said[0], /^ok {4}r-brain-tasks\/claude: ready in \d+ s, \d+ calls to the made-up Notion$/);
+  const results = await rehearse({ out, pkg, sessions: sessionsIn("r-six-edits/claude,r-brief-kept/claude,r-process-changed/claude,r-brain-tasks/claude,r-pull-session/claude,r-spanish-words-1/claude,r-spanish-words-2/claude,r-spanish-row/claude,r-scheduled-catch-up/claude,r-setup-map-told/claude"), say: (line) => said.push(line) });
+  assert.deepEqual(results.map((r) => r.error), Array(10).fill(null));
+  assert.ok(results[0].calls > 0 && results[3].calls > 0, "its rows are written to the made-up Notion");
+  assert.match(said[3], /^ok {4}r-brain-tasks\/claude: ready in \d+ s, \d+ calls to the made-up Notion$/);
   const broken = await rehearseSession({ s: { id: "broken" }, agent: "claude", out, ctx: { state: { databases: {}, root: "0".repeat(32) } }, records: { rows: [] }, prepare: async () => { throw new Error("no Agent select"); } });
   assert.equal(broken.error, "no Agent select");
 });

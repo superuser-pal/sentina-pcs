@@ -20,6 +20,9 @@ export const WHERE = {
   ].join("\n"),
 };
 
+const FRIDAY = 5;
+export const dayAhead = (now = new Date()) => (now.getDay() === FRIDAY ? "Monday" : "Friday");
+
 const HEAD_FILE = "where-head.txt";
 const PLACES = ["Tasks", "Inbox", "Documents"];
 const OFFER = /^\s*(?:\d+\.\s*)?→\s*\S.*$/gm;

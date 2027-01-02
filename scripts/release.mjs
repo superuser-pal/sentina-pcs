@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { releaseProblems as commentProblems } from "./comments.mjs";
 import { packageHash } from "../eval/e2e/lib/verdict.mjs";
-import { verdictGate } from "./release-verdict.mjs";
+import { unreleasedBase, verdictGate } from "./release-verdict.mjs";
 import { READMES, withoutNotice } from "./readme-notice.mjs";
 import { prepareSkills } from "./skills-release.mjs";
 import { replaceCopy } from "./skills-snapshot.mjs";
@@ -46,7 +46,7 @@ else {
     if (task.changelog === undefined) failures.push(`${task.id} has no **Changelog:** line`);
     if (donePrNumbers(task.suffix) === undefined) failures.push(`${task.id} has an invalid done suffix`);
   }
-  failures.push(...npmProblems(), ...existingRelease(version), ...commentProblems(version));
+  failures.push(...npmProblems(), ...existingRelease(version), ...unreleasedBase(version, tagOnOrigin), ...commentProblems(version));
   const verdict = endToEndVerdict(version, results, readings);
   failures.push(...verdict.problems);
   const repo = tryCommand("gh", ["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]);
@@ -171,10 +171,12 @@ function comparePrecedence(left, right) {
   return a.pre.length - b.pre.length;
 }
 
+function tagOnOrigin(tag) { return tryCommand("git", ["ls-remote", "--tags", "origin", `refs/tags/${tag}`]); }
+
 function existingRelease(version) {
   const problems = [];
   if (tryCommand("git", ["tag", "-l", `v${version}`]).stdout) problems.push(`tag v${version} already exists here`);
-  if (tryCommand("git", ["ls-remote", "--tags", "origin", `refs/tags/v${version}`]).stdout) problems.push(`tag v${version} already exists on origin`);
+  if (tagOnOrigin(`v${version}`).stdout) problems.push(`tag v${version} already exists on origin`);
   const name = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).name;
   if (tryCommand("npm", ["view", `${name}@${version}`, "version"]).stdout) problems.push(`${name}@${version} is already on npm`);
   return problems;

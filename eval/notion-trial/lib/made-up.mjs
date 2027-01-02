@@ -1,6 +1,7 @@
 import { DATABASES } from "../../reference-brain/schema.mjs";
 import { bodyOf, databaseKey, pageObject } from "../../reference-brain/link.mjs";
 import { placeholderPage } from "../../reference-brain/ids.mjs";
+import { hasSections, seedSections } from "../../reference-brain/sections.mjs";
 
 const bare = (id) => String(id ?? "").replace(/-/g, "").toLowerCase();
 const textOf = (p) => (p?.[p.type] ?? []).map?.((t) => t.plain_text ?? t.text?.content ?? "").join("") ?? "";
@@ -17,6 +18,7 @@ function schemaOf(prop, p) {
   const type = p.type.split(":")[0] === "text" ? "rich_text" : p.type.split(":")[0];
   const out = { id: `id-${prop.replace(/\W/g, "")}`, name: prop, type };
   if (type === "select") out.select = { options: (p.options ?? []).map((o, i) => ({ id: `o${i}`, name: o })) };
+  if (type === "relation") out.relation = { data_source_id: placeholderPage(`source:${databaseKey(p.type.split(":")[1] ?? "")}`) };
   if (type === "status") {
     const options = (p.options ?? []).map((o, i) => ({ id: `o${i}`, name: o }));
     out.status = { options, groups: ["To-do", "In progress", "Complete"].map((g) => ({ name: g, option_ids: options.filter((o) => (GROUP[o.name] ?? "To-do") === g).map((o) => o.id) })) };
@@ -24,21 +26,36 @@ function schemaOf(prop, p) {
   return out;
 }
 
-export function madeUpNotion({ records, databases, edited, root = placeholderPage("root"), dropReplyOnce = null, added = {} }) {
+const richText = (text) => [{ type: "text", plain_text: text, text: { content: text } }];
+const briefBlocks = (record) => Object.entries(seedSections(record)).map(([name, lines]) => ({
+  type: "heading_2", heading_2: { rich_text: richText(name), is_toggleable: true },
+  children: lines.map(({ type, markdown }) => ({ type, [type]: { rich_text: richText(markdown) } })),
+}));
+
+export function madeUpNotion({ records, databases, edited, root = placeholderPage("root"), dropReplyOnce = null, added = {}, more = {} }) {
   const objects = new Map();
   const put = (id, o) => objects.set(bare(id), o);
   put(root, { object: "page", id: root, parent: { type: "workspace", workspace: true }, properties: {} });
   const sourceOf = {};
-  for (const name of Object.keys(DATABASES)) {
+  const tables = { ...DATABASES, ...more };
+  for (const name of Object.keys(tables)) {
     const key = databaseKey(name);
-    const database = databases[key];
+    const database = databases[key] ?? (more[name] && placeholderPage(`database:${key}`));
     if (!database) continue;
     const source = placeholderPage(`source:${key}`);
     sourceOf[key] = source;
     put(database, { object: "database", id: database, parent: { type: "page_id", page_id: root }, data_sources: [{ id: source, name }], title: [{ plain_text: name }] });
-    const properties = Object.fromEntries(Object.entries({ ...DATABASES[name].properties, ...added[key] }).map(([prop, p]) => [prop, schemaOf(prop, p)]));
+    const properties = Object.fromEntries(Object.entries({ ...tables[name].properties, ...added[key] }).map(([prop, p]) => [prop, schemaOf(prop, p)]));
     put(source, { object: "data_source", id: source, parent: { type: "database_id", database_id: database }, properties, database: key });
   }
+  const addBlocks = (to, parent, blocks) => blocks.map(({ children = [], ...block }) => {
+    const id = placeholderPage(`block:${objects.size}`);
+    const made = { object: "block", id, parent, has_children: children.length > 0, ...block, children: [] };
+    put(id, made);
+    (to.children ??= []).push(bare(id));
+    addBlocks(made, { type: "block_id", block_id: id }, children);
+    return made;
+  });
   let tick = 0;
   const stamp = () => new Date(Date.parse(edited) + 60_000 * ++tick).toISOString();
   const order = [];
@@ -50,6 +67,7 @@ export function madeUpNotion({ records, databases, edited, root = placeholderPag
     page.body = bodyOf(r, placeholderPage);
     put(page.id, page);
     order.push(bare(page.id));
+    if (hasSections(r.database)) addBlocks(page, { type: "page_id", page_id: page.id }, briefBlocks(r));
   }
   const sent = [];
   let dropped = false;
@@ -63,7 +81,7 @@ export function madeUpNotion({ records, databases, edited, root = placeholderPag
     throw new Error(`the made-up Notion takes no filter ${JSON.stringify(filter)}`);
   };
   const shown = (page, only = null) => {
-    const { body, ...rest } = page;
+    const { body, children, ...rest } = page;
     if (!only) return rest;
     return { ...rest, properties: Object.fromEntries(Object.entries(page.properties).filter(([name]) => only.includes(`id-${name.replace(/\W/g, "")}`))) };
   };
@@ -87,6 +105,11 @@ export function madeUpNotion({ records, databases, edited, root = placeholderPag
     }
     const o = objects.get(bare(id));
     if (!o) return reply(404, { code: "object_not_found", message: "not found" });
+    if (kind === "blocks" && tail === "children") {
+      const made = method === "PATCH" ? addBlocks(o, { type: o.object === "page" ? "page_id" : "block_id", [o.object === "page" ? "page_id" : "block_id"]: o.id }, input.children) : (o.children ?? []).map((child) => objects.get(child));
+      if (method === "PATCH") o.has_children = true;
+      return reply(200, { object: "list", results: made.map((block) => shown(block)), has_more: false, next_cursor: null });
+    }
     if (kind === "pages" && tail === "markdown") return reply(200, { object: "page_markdown", id: o.id, markdown: o.body ?? "", truncated: false, unknown_block_ids: [] });
     if (kind === "pages" && method === "PATCH") {
       for (const [name, v] of Object.entries(input.properties ?? {})) o.properties[name] = stored(v, o.properties[name]?.type ?? Object.keys(v)[0]);

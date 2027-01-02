@@ -47,7 +47,7 @@ async function prepared(t, change) {
   git(["init", "-q", "-b", "main"]);
   const cli = (args, input) => {
     const stdout = execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", CLI, ...args, "--brain", brain, "--json"], { input, encoding: "utf8" });
-    return { code: 0, stdout, json: JSON.parse(stdout) };
+    return { status: 0, stdout, json: JSON.parse(stdout) };
   };
   const guard = standIn();
   await prepareProcess({ guard, ctx, dir, cli, git, change });
