@@ -23,7 +23,7 @@ A note is long over 1,500 words or 10 KB. Length alone is no reason to split: wh
    `passages` holds every passage reference in the texts, or the note's own sources when it has none. `INPUT_INVALID` names what doesn't fit, a link that wouldn't resolve included: fix that and send it again.
    - **yes:** `brain apply` with `approve`, `decided_by: chat`, `note` = the user's words. Then `brain proposal backlog`, so the new drafts wait for their review ("what needs my decision").
    - **later:** no decision; it waits. **no:** write nothing.
-   - `closed` as stale or `SOURCE_EXCLUDED`: the note changed or part of it was excluded since. Nothing was split; offer to draft it again.
+   - `closed` as stale or `SOURCE_EXCLUDED`: the note changed, part of it was excluded, or a draft's Area was archived since (the `message` says which). Nothing was split; offer to draft it again.
 6. `brain index`, `brain views`, `brain lint`, commit `split: <note title>`, publish and push as SKILL.md's "Done".
 
 ## A citation to an earlier version of a source

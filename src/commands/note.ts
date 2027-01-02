@@ -1,6 +1,7 @@
 import type { Command } from "../lib/command.ts";
-import { assertNoProblems, isRecord, readJsonInput, unknownKeys } from "../lib/input.ts";
-import { assertQuotesInPassages, assertStagedValid, checkNoteInput, stageNotes, type NoteInput, type SkippedNote } from "../lib/note-new.ts";
+import { assertNoProblems, isRecord, readJsonInput, unknownKeys, type InputProblem } from "../lib/input.ts";
+import { assertQuotesInPassages, assertStagedValid, checkNoteInput, stageNotes, type NoteInput, type SkippedNote, type StagedNotes } from "../lib/note-new.ts";
+import { refusedArea } from "../lib/task-areas.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { lintWarnings } from "../lib/warnings.ts";
 import { writePrintedTexts } from "../text/findings.ts";
@@ -24,6 +25,7 @@ export const noteNewCommand: Command = {
     const dryRun = args.options["dry-run"] === true;
     const workspace = await Workspace.open(brain!);
     const staged = stageNotes(workspace, record.notes as NoteInput[], (index) => `/notes/${index}`, { now, withheldMatch: true, lifecycle: args.options["user-stated"] === true ? "reviewed" : undefined });
+    assertNoProblems(placedInArchivedArea(workspace, staged));
     assertStagedValid(workspace, staged.pointers, "/notes");
     assertQuotesInPassages(workspace, staged.pointers);
     workspace.refuseUnreadableAgreed();
@@ -37,6 +39,13 @@ export const noteNewCommand: Command = {
     return { data: { created: staged.created, skipped: staged.skipped, dry_run: dryRun }, warnings, human: human || writePrintedTexts().nothing };
   },
 };
+
+function placedInArchivedArea(workspace: Workspace, { created, pointers }: StagedNotes): InputProblem[] {
+  return created.flatMap(({ id, type, path }) => {
+    const message = refusedArea(workspace, type, workspace.get(id)?.attributes.area);
+    return message === undefined ? [] : [{ pointer: `${pointers.get(path)}/frontmatter/area`, message }];
+  });
+}
 
 function skipReason(skip: SkippedNote): string {
   if (skip.reason !== "WITHHELD_MATCH") return writePrintedTexts().same_content(skip.existing);

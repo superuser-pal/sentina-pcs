@@ -4,6 +4,7 @@ import { compareCodePoints, type Note } from "./notes.ts";
 import { taskProperty } from "./notion-change.ts";
 import { taskState, type TaskRow } from "./tracked-tasks.ts";
 import type { Workspace } from "./workspace.ts";
+import { staysEnglish } from "../text/language.ts";
 
 export interface TaskArea {
   page_id: string;
@@ -22,10 +23,26 @@ export interface TaskAreaUnset {
 
 const distinct = (areas: ReadonlyArray<unknown>): string[] => [...new Set(areas.filter((area): area is string => typeof area === "string"))];
 
-export function newTaskArea(workspace: Workspace, projects: readonly string[], own?: unknown, factories: readonly Factory[] = []): { area?: string; differ: boolean } {
+export interface NewTaskArea { area?: string; unset?: "DIFFERENT_AREAS" | "ARCHIVED_AREA" }
+
+export function areaInUse(workspace: Workspace, area: string): NewTaskArea {
+  const note = workspace.get(area);
+  return note !== undefined && archivedInBrain(note, undefined) ? { unset: "ARCHIVED_AREA" } : { area };
+}
+
+const PLACED = new Set(["meeting", "reference", "source", "project", "goal"]);
+
+export function refusedArea(workspace: Workspace, type: string, area: unknown): string | undefined {
+  if (!PLACED.has(type) || typeof area !== "string" || workspace.get(area)?.type !== "area" || areaInUse(workspace, area).area !== undefined) return undefined;
+  const other = type === "project" || type === "goal" ? staysEnglish("ask the user for another Area") : staysEnglish("leave area out, and ask the user for another one");
+  return staysEnglish(`is archived, so nothing new goes there: ${other}`);
+}
+
+export function newTaskArea(workspace: Workspace, projects: readonly string[], own?: unknown, factories: readonly Factory[] = []): NewTaskArea {
   const areas = projects.length > 0 ? distinct(projects.map((id) => workspace.get(id)?.attributes.area))
     : typeof own === "string" ? [own] : distinct(factories.map((factory) => factoryArea(workspace.config, factory)));
-  return { ...(areas.length === 1 ? { area: areas[0]! } : {}), differ: projects.length > 0 && areas.length > 1 };
+  if (areas.length === 1) return areaInUse(workspace, areas[0]!);
+  return projects.length > 0 && areas.length > 1 ? { unset: "DIFFERENT_AREAS" } : {};
 }
 
 export interface PlannedCreate { type: string; id?: string; title?: string; frontmatter: Record<string, unknown> }

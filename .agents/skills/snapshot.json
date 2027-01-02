@@ -20,8 +20,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "39d6461da9a58a49f678ce70af7d6ba0c0feeecfa03ace1950c70bbb9b79bbdb",
-          "bytes": 22701
+          "sha256": "383fbeac6ba734323f5a8a4a8a66fc8bacb4526d03bab85119554bf7955b28d7",
+          "bytes": 22880
         },
         {
           "path": "references/checked-drafts.md",
@@ -108,13 +108,13 @@
         },
         {
           "path": "references/unattended.md",
-          "sha256": "8e9efa5b8dc50893846ea5880dbc3bca3d00dadb7a3b09928f473c2e0765273d",
-          "bytes": 32240
+          "sha256": "95fdc030b582189cab13eede8587eed809b56ce941c3ab1e169d627ae84e3c95",
+          "bytes": 32293
         },
         {
           "path": "references/weekly-ticks.md",
-          "sha256": "554b54b27d3900f18958d4f398d4075c6198c14e6c919cc2934790adc5243278",
-          "bytes": 13634
+          "sha256": "d1133d1a9cde5476defc1eefeb55ec86b017ec9c86aed8fbd6fc376b8dfabfed",
+          "bytes": 14279
         }
       ]
     },
@@ -252,8 +252,8 @@
         },
         {
           "path": "references/cli-inputs.md",
-          "sha256": "e3a8a8a97e33d74b9f24f1e299ab04d389d7428d4d85b0287dae7c0a93206cd7",
-          "bytes": 32296
+          "sha256": "7156e599dc781407ea5a15028785b0b1cb6ca8197a81849a472f6bc8f999c891",
+          "bytes": 32441
         },
         {
           "path": "references/example-batch.json",
@@ -277,8 +277,8 @@
         },
         {
           "path": "references/notion.md",
-          "sha256": "903efb2619da0caee9f4b2fc31a34962b77a6371f4e675c16295e05b4846924b",
-          "bytes": 23589
+          "sha256": "509371fbe442a77e96e19165073d7f24a0b5821fb75bbe63d71716179a1c6f7c",
+          "bytes": 23640
         },
         {
           "path": "references/parts.md",
@@ -297,8 +297,8 @@
         },
         {
           "path": "references/report.md",
-          "sha256": "2a3d4f33052e43cf352a83bc9b3f22a34a08f91c31980af5ab773343855cb727",
-          "bytes": 2455
+          "sha256": "abaf4a7fb8e6bb8755c0565c116d302edb631537ac93688355f8f721fda50b36",
+          "bytes": 2503
         },
         {
           "path": "references/selection.md",
@@ -424,8 +424,8 @@
         },
         {
           "path": "references/upkeep.md",
-          "sha256": "eea46e7e13a07627ed59938c3c05f171970b30e30a42c32b6a94f8e0f3ded6f4",
-          "bytes": 4173
+          "sha256": "97c3ab957c2724dc2d97da3b33f324bbae7c5a868b3708c417319db865635c70",
+          "bytes": 4230
         }
       ]
     },
@@ -647,8 +647,8 @@
         },
         {
           "path": "references/folder-places.md",
-          "sha256": "cb3fdab77066de82b0203f59339350d47ebdcc9e769f07a4c0939027d36a4303",
-          "bytes": 5542
+          "sha256": "bd7e3bf3d5cf89a0b515647827c50890b8b87449b23398badfcee00884814b26",
+          "bytes": 5563
         },
         {
           "path": "references/folder-work.md",
@@ -667,8 +667,8 @@
         },
         {
           "path": "references/ramble.md",
-          "sha256": "7b44fb92bfc37f2a2c63884c8537e033b6c6daf7089752c50e3783e960b52df7",
-          "bytes": 14085
+          "sha256": "aa86f97d98f1514ef855a606e00991e6aa5ece3e8dcce0a2d13f4922da508a8d",
+          "bytes": 14200
         },
         {
           "path": "references/review.md",
@@ -702,8 +702,8 @@
         },
         {
           "path": "references/where-things-go.md",
-          "sha256": "f1741402e98fcac281595bec1b32c0540216d8cc66b754a5323b76ee9d71063f",
-          "bytes": 6305
+          "sha256": "5912eec06113e4fb7a4d84f9d810dcfe040c6e44425d0dc7c236578a37c36d95",
+          "bytes": 6346
         }
       ]
     },
@@ -740,8 +740,8 @@
         },
         {
           "path": "references/proposals.md",
-          "sha256": "5831d87a3ef4976efddbf33225ff2f4d78d6edf82acb4bd8ed76f2d197aef13a",
-          "bytes": 6386
+          "sha256": "a9dcc919f01acd1c7a40ba4e956390b08c016281eac65c53a8a1e30cb3afb1ae",
+          "bytes": 6514
         },
         {
           "path": "references/publish-calls.md",

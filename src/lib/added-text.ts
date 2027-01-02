@@ -15,6 +15,7 @@ import { compareExactly, compareLines, newIn, saidBy, unitsOf, withLines, wordOf
 import { textOfReply } from "./page-text.ts";
 import { publishedContentHash, renderedContent, wordingDocument, type Snapshot } from "./sync.ts";
 import { contextFor, nothingRestricted, publishableNote, requireSuppressions } from "./suppressions.ts";
+import { refusedArea } from "./task-areas.ts";
 import { formatDate, formatTimestamp, normalizeTimestamp } from "./time.ts";
 import { marksBeforeWriting, toRead, watchedDocuments, type Watched } from "./wording-candidates.ts";
 import { compact, pagesToRead } from "./added-read.ts";
@@ -272,7 +273,7 @@ function takeAsInput(workspace: Workspace, note: Note, item: Offered, now: Date)
     type: "source", title: addedTexts().source_title(item.title), body,
     frontmatter: {
       source_key: `agent:brain-catch-up/${formatDate(now)}-added-${keyOf(item)}`, kind: "note", summary: cut2(addedTexts().source_summary(item.title)),
-      ...(area === undefined ? {} : { area }), ...(projects === undefined ? {} : { projects }),
+      ...(area === undefined || refusedArea(workspace, "source", area) !== undefined ? {} : { area }), ...(projects === undefined ? {} : { projects }),
     },
   }], pointer, { now });
   assertStagedValid(workspace, staged.pointers);

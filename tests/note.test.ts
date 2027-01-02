@@ -342,3 +342,29 @@ test("note new refuses a batch that breaks an existing note", async (context) =>
   assert.ok(run.json.error.details.some((detail: { pointer: string; message: string }) =>
     detail.pointer === "/notes" && detail.message.startsWith("knowledge/questions/who-owns-the-acme-mobile-app.md: meeting-backref")));
 });
+
+test("a new meeting, Document, source, project or goal is refused in an archived Area, and nothing is written (#951 item 21)", async (context) => {
+  for (const [now, archived] of [["lifecycle: reviewed", "lifecycle: archived"], ["  archived: false", "  archived: true"]] as const) {
+    const dir = await fixtureCopy(context);
+    const path = join(dir, "areas/clients.md");
+    await writeFile(path, (await readFile(path, "utf8")).replace(now, archived));
+    const before = (await readdir(dir, { recursive: true })).sort();
+    const area = "area-2m7c4h8n";
+    const notes = [
+      { type: "source", title: "Minutes", file_date: "2026-12-09", frontmatter: { source_key: "notion:11111111-2222-4333-8444-555555555555", area }, body: MINUTES },
+      { type: "reference", title: "Kickoff plan", frontmatter: { origin: "session", summary: "The plan.", area }, body: "One page.\n" },
+      { type: "project", title: "Second site", frontmatter: { summary: "A second site.", area }, body: "" },
+      { type: "goal", title: "Two retainers", frontmatter: { summary: "Two retainers.", area }, body: "" },
+    ];
+    for (const extra of [["--dry-run"], []]) {
+      const run = await noteNew(dir, { notes }, ...extra);
+      assert.equal(run.json.error.code, "INPUT_INVALID", run.stdout);
+      assert.deepEqual(run.json.error.details.map(({ pointer }: { pointer: string }) => pointer), notes.map((_, index) => `/notes/${index}/frontmatter/area`));
+      assert.match(run.json.error.details[0].message, /is archived.*leave area out, and ask the user/);
+      assert.match(run.json.error.details[2].message, /is archived.*ask the user for another Area/);
+    }
+    assert.deepEqual((await readdir(dir, { recursive: true })).sort(), before);
+    const { area: _left, ...rest } = notes[1]!.frontmatter;
+    assert.equal((await noteNew(dir, { notes: [{ ...notes[1], frontmatter: { ...rest, projects: ["prj-9x4t1b7e"] } }] })).code, 0);
+  }
+});

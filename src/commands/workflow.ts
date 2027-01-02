@@ -17,7 +17,7 @@ import { loadSchemas } from "../lib/schemas.ts";
 import { adoptApply, adoptPreview, assertAdoptionRev, checkAdoptionInput } from "../lib/workflow-adopt.ts";
 import { approveArtifact, assertDoneAllowed, decidePublication, itemCounts, isFree, markDone, moveOp, openTasks, ownsItsTasks, progress, publishHistory, reconcile, resolve, sentOption, setStatus, sharedDoneProblems, summaryOf, ts, unsettledPages, workRecord, type OpError } from "../lib/workflow-model.ts";
 import { generateId } from "../lib/ids.ts";
-import { newTaskArea } from "../lib/task-areas.ts";
+import { areaInUse, newTaskArea } from "../lib/task-areas.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { compare, isNotMoved, isOpen, listWorkflows, recordIds, Records, serialize, taskHolder, type Json } from "../lib/workflow-store.ts";
 import { rowInEnglish, sectionName } from "../lib/space-names.ts";
@@ -589,7 +589,8 @@ export const workflowRenderCommand: Command = {
       relate("area", area, pageOf(area), mode);
     } else if (!taken) {
       relate("project", destination.project, pageOf(destination.project));
-      const area = destination.area ?? (destination.project === undefined ? undefined : notes.get(destination.project)?.attributes.area as string | undefined);
+      const placed = destination.area ?? (destination.project === undefined ? undefined : notes.get(destination.project)?.attributes.area as string | undefined);
+      const area = placed === undefined ? undefined : areaInUse(workspace, placed).area;
       relate("area", area, pageOf(area));
     }
     put("brain_id", "rich_text", item.id, taken ? "if_empty" : undefined);

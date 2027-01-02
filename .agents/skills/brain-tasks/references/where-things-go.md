@@ -14,7 +14,7 @@ Saved to Documents: Kickoff plan · Session · Kessel proposal
 ```
 
 Ask first, in one question that names the choices, and write nothing before the answer, when:
-- **the place is unclear:** two projects could hold it (`Harbor booking platform or Orbit patient app?`), a row needs an Area and has none, or a Document has no project or Area;
+- **the place is unclear:** two projects could hold it (`Harbor booking platform or Orbit patient app?`), a row needs an Area and has none, its Area (or its project's) is archived, or a Document has no project or Area;
 - **it reads two ways:** a task or a note, a task or a capture. "Save this for later" with nothing more is `A task to do later, an Inbox capture to read later, or a Document to keep?`;
 - **a value is vague:** a date like "next week" (ramble.md, `Due: ?`).
 

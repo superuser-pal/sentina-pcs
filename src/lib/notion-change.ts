@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 
+import { archivedInBrain } from "./assistant-findings.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { databaseId, modulesOf } from "./modules.ts";
@@ -65,7 +66,8 @@ export function createTaskWrite(workspace: Workspace, id: string, title: string,
   const name = taskProperty(workspace, "title") || "Name";
   const project = taskProperty(workspace, "project") || "Project";
   const area = taskProperty(workspace, "area");
-  const areaPage = workspace.get(String(projectNote.attributes.area))?.attributes.notion;
+  const areaNote = workspace.get(String(projectNote.attributes.area));
+  const areaPage = areaNote === undefined || archivedInBrain(areaNote, undefined) ? undefined : areaNote.attributes.notion;
   return {
     proposal: id, database: "tasks", action: "create", page_id: null, property: name, payload: { type: "title", value: title }, expect: null, value: title,
     properties: { [name]: { type: "title", value: title }, [project]: { type: "relation", value: [projectNote.attributes.notion] }, ...(area !== "" && typeof areaPage === "string" ? { [area]: { type: "relation", value: [areaPage] } } : {}) },
