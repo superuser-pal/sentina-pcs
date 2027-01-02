@@ -445,13 +445,13 @@ Each page of Skills takes its Spanish title and text from [brain-assistant.md](b
 | Questions for someone | Preguntas para alguien |
 | Research | Investigar |
 
-**Read back:** the six pages, saved outside the repository, through `node scripts/skills-pages-check.mjs <pages.json>`: 6 same, 0 earlier, 0 retired, 0 yours, 0 missing.
+**Read back:** the six pages, saved outside the repository, through `node scripts/skills-pages-check.mjs <pages.json>`: 6 same, 0 earlier, 0 retired, 0 yours, 0 missing. The check compares words alone: look too for a file name, such as `minutes-format.md`, that Notion turned into a link, and put it back as plain text or inline code ([the agent notes](../migrations/README.md#notes-for-the-agent-every-migration)).
 
 ### A15 · The guides
 
 Cómo funciona and Guía diaria take what [guide-pages.md](../guide-pages.md#the-two-long-guides) says, the one place for it, from the Spanish guides of the release the template is for. Guía and Guía para cualquier IA take the two texts of [es/guide-pages.md](guide-pages.md), whole, each link a mention of the copy's own page. A duplicate's user who goes without the lines on tasks has them taken out later ([TEMPLATE.md](../TEMPLATE.md), step 4).
 
-**Read back:** each page holds that text, its headings in order, and no English heading is left. Each link opens the copy's own page.
+**Read back:** each page holds that text, its headings in order, and no English heading is left. Each link opens the copy's own page. No file name, such as `AGENTS.md`, became a link: one that did is put back as plain text or inline code.
 
 ### A16 · The section names of the page layouts
 

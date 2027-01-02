@@ -576,9 +576,9 @@ test("part E hides and never deletes, its texts are the ones the design and the 
   assert.equal(buttons.length, 4);
   for (const button of buttons) for (const name of names(button)) assert.ok(e2.includes(`**${name}**`), name);
   const [design, spanish] = await Promise.all(["docs/notion-space-design.md", "notion/es/template.md"].map(read));
-  const places = `${design}\n${spanish}\n${await read("notion/prompts/06-templates.md")}`.replaceAll("**", "");
+  const places = `${design}\n${spanish}\n${await read("notion/prompts/06-templates.md")}\n${await read("notion/prompts/05-ownership.md")}`.replaceAll("**", "");
   const texts = tableRows(between(part, "### E3 · ", "**First things first**")).filter((row) => row.After !== "nothing" && !row.After!.startsWith("nothing:"));
-  assert.equal(texts.length, 6);
+  assert.equal(texts.length, 10);
   for (const row of texts) {
     assert.ok(places.includes(row.After!), row.After!);
     assert.ok(!places.includes(row.Before!), row.Before!);

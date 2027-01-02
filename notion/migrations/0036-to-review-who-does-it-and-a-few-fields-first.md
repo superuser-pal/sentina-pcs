@@ -606,7 +606,7 @@ Three phrases stay, and work in any AI you already use: "Today", "prep my meetin
 
 **Back to 0.25.0:** undone, so the earlier pages have the text they had and every page of Skills shows in the view again. Of the pages this step made, each with its text untouched goes to the trash; one you changed since stays yours, and the agent names it. With no earlier text in a record, the pages stay as they are.
 
-**Read back** (agent): the check again. The six say `same`, or are named as yours, and every page it called `yours` or `retired` has the text it had.
+**Read back** (agent): the check again. The six say `same`, or are named as yours, and every page it called `yours` or `retired` has the text it had. No file name became a link ([the agent notes](README.md#notes-for-the-agent-every-migration)). The check compares words alone, so the agent looks at the links itself.
 
 ### E2 · The buttons and Accept leave your pages (by hand, or an agent that can write layouts)
 
@@ -639,6 +639,12 @@ Each only where the page still says the text under **Before**, word for word, an
 | Sistema, y la misma línea en cualquier otro lugar de la página principal o de Inicio | Guía diaria · Acciones del día, botones y prompts de Notion AI. | Guía diaria · Acciones del día y qué decirle a tu agente. |
 | The Inbox template Voice note | then ask Notion Brain Assistant: Voice summary. | then ask your agent: Voice summary. |
 | Nota de voz | pídele a Notion Brain Assistant: Resumen de voz. | pídele a tu agente: Resumen de voz. |
+| The default template of Projects, its gray line | The brain writes only inside its toggles: Project brief and Decision log, and Workflow or Repo tasks when you connect work or link a repo. | The brain writes only inside its toggles: Project brief and Decision log, and Repo tasks when you link a repo. |
+| La plantilla predeterminada de Proyectos, su línea gris | El cerebro escribe solo dentro de sus desplegables: Resumen del proyecto y Registro de decisiones, y Flujo de trabajo o Tareas del repo cuando conectas un trabajo o enlazas un repo. | El cerebro escribe solo dentro de sus desplegables: Resumen del proyecto y Registro de decisiones, y Tareas del repo cuando enlazas un repo. |
+| Documents, the descriptions of Accepted and Accepted at | Owner: you, through the Accept button. The brain clears it once it has taken the accepted text in. | Owner: you. Not used since 0.26.0: the brain only clears it. |
+| Documentos, las descripciones de Aceptado y Aceptado el | Dueño: tú, con el botón Aceptar. El cerebro lo vacía cuando ya ha procesado el texto aceptado. | Dueño: tú. Ya no se usa desde la 0.26.0: el cerebro solo lo vacía. |
+
+**A description** is written beside its field's type (`"checkbox": {}` for Accepted, `"date": {}` for Accepted at), by the field's id. Notion refuses it: leave it, since both fields are hidden. **Other texts that changed have their own step:** the descriptions of Who does it, Process and Date in B1 to B3, and the line of Quick access on New Home in H2. On the Home you have, "Put shortcuts to your Domains or Areas here: type @ and pick the page." stays, since it is still true there. On a project's page that you already have, the gray line stays too: a brief from before may still have its Workflow toggle.
 
 **First things first** (**Primeros pasos**). Its opening lines and eight items become the three of [notion-space-design.md](../../docs/notion-space-design.md) §10.1, or of [es/template.md](../es/template.md) A12 in Spanish:
 1. The agent shows you the whole page as it is, beside the new text, and asks once. It can't know which words are yours, so you say which items stay.
@@ -651,7 +657,7 @@ Each only where the page still says the text under **Before**, word for word, an
 
 **Back to 0.25.0:** undone, since the guides would describe 0.26.0. In First things first, each item you wrote and each tick made since stays.
 
-**Read back** (agent): the top page and Home hold no Before any more, but in words you kept; each place says its After once, its other text and links are the ones it had, and First things first has your items and ticks.
+**Read back** (agent): the top page and Home hold no Before any more, but in words you kept; each place says its After once, its other text and links are the ones it had, and First things first has your items and ticks. In the two guides too, no file name became a link ([the agent notes](README.md#notes-for-the-agent-every-migration)).
 
 ### E4 · Your own Notion Brain Assistant (you)
 
@@ -690,7 +696,7 @@ The text of both pages is in [guide-pages.md](../guide-pages.md), and in Spanish
 
 **Back to 0.25.0:** instead: the page and its link stay, and its text becomes the one under "Back on 0.25.0" in guide-pages.md, in your space's language. The guide sends finished tasks to To review and reads Who does it, which 0.25.0 doesn't know, and an app you gave the text to would go on following it. So this comes before the tasks of A2 move. Record one new step: what changes is "Replace the guide's text", `before` is "the text of Guide for any AI in 0.26.0's guide-pages.md", and its undo writes it again. **A guide you changed, or you say no:** it stays as it is, and the agent names it and says that an app may still follow it. **In each app where you pasted the text:** take it out now. No program can. Once 0.25.0 is installed, "give me the text for ChatGPT" gives its own, which needs no guide. No guide there: nothing to do.
 
-**Read back** (agent): the page's text is the block, with none of the lines your space goes without, its parent is Guide or the top page, and each mention has the id of this space's own page.
+**Read back** (agent): the page's text is the block, with none of the lines your space goes without, its parent is Guide or the top page, and each mention has the id of this space's own page. No file name became a link ([the agent notes](README.md#notes-for-the-agent-every-migration)).
 
 ### G2 · What the page Guide says (agent; or by hand)
 
