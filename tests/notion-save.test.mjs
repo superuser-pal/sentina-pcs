@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -7,6 +8,7 @@ import { test } from "node:test";
 
 import { runCli } from "../src/cli.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
+import { computeIntegrity } from "../src/lib/skills-snapshot.ts";
 import { idIn, withoutSignatures } from "../src/lib/space-read.ts";
 import { fixtureCopy, testPackageRoot } from "./helpers.ts";
 import { madeUpNotion, rich, served } from "./made-up-notion.mjs";
@@ -453,6 +455,32 @@ test("without the token there is no other path, and a refused token stops the re
   const refused = await it.save();
   assert.deepEqual([refused.code, refused.json.error.code, refused.file], [3, "NOTION_TOKEN_REFUSED", null]);
   assert.ok(![without.text, refused.text].some((text) => text.includes(TOKEN)));
+});
+
+async function everyFile(root) {
+  const entries = (await readdir(root, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile());
+  return Object.fromEntries(await Promise.all(entries.map(async (entry) => [join(entry.parentPath, entry.name), createHash("sha256").update(await readFile(join(entry.parentPath, entry.name))).digest("hex")])));
+}
+
+test("a brain of another version is saved and compared, and no file of it changes, also with a refused token or a taking in that was cut (CC-794)", async (context) => {
+  const it = await setUp(context);
+  const shipped = JSON.parse(await readFile(join(await testPackageRoot(), ".agents/skills/snapshot.json"), "utf8"));
+  await writeFile(join(it.dir, "skills.lock.json"), JSON.stringify({ format: 1, installed_by: "0.1.0", snapshot: { ...shipped, cli: ">=0.1.0 <0.2.0", integrity: computeIntegrity(shipped.skills) } }));
+  await mkdir(join(it.dir, "_assistant"), { recursive: true });
+  const cut = { version: 1, command: "take", n: 1, exclusions: "none", at: NOW, steps: [{ path: "knowledge/left.md", was: null, after: "Left\n" }], log: [], data: { text: "Taken in" } };
+  await writeFile(join(it.dir, "_assistant", "taken-in-unfinished.json"), JSON.stringify(cut));
+  assert.equal((await it.run(["query", "--candidates", "x"])).json.error.code, "SKILLS_INCOMPATIBLE");
+  const before = await everyFile(it.dir);
+  const saved = await it.save();
+  assert.equal(saved.code, 0, saved.text);
+  assert.equal(saved.json.data.complete, true);
+  const compared = await it.compare(saved.output);
+  assert.equal(compared.json.data.same, true, compared.text);
+  assert.deepEqual(await everyFile(it.dir), before);
+  it.served.change = () => ({ status: 401, body: { code: "unauthorized" } });
+  assert.equal((await it.save()).json.error.code, "NOTION_TOKEN_REFUSED");
+  assert.equal((await it.compare(saved.output)).json.error.code, "NOTION_TOKEN_REFUSED");
+  assert.deepEqual(await everyFile(it.dir), before, "a refused token is noted by the next command, not here");
 });
 
 const broken = (saved) => [

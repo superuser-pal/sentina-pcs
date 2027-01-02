@@ -135,7 +135,7 @@ type NotionAccess =
 
 #### 5.57.5 A token that stopped working, and `brain status`
 
-**The refusal record** is `_runs/notion-token.json`, this computer's (gitignored, `_runs/` added to `.gitignore` as §5.15 step 1c): `{ "refused": "<UTC>", "status": 401 }`. It holds no token, no part of one and no Notion id. It is written by `notionCall` on a `401`, and deleted by a `set` that passes and by `remove`. While it stands, `notionAccess` gives `agent` with `refused`, so each run takes today's path until the user fixes the token, and none sends the refused token again.
+**The refusal record** is `_runs/notion-token.json`, this computer's (gitignored, `_runs/` added to `.gitignore` as §5.15 step 1c): `{ "refused": "<UTC>", "status": 401 }`. It holds no token, no part of one and no Notion id. It is written by `notionCall` on a `401`, except for `brain notion save` and `compare`, which change no file of the brain (§5.61), and deleted by a `set` that passes and by `remove`. While it stands, `notionAccess` gives `agent` with `refused`, so each run takes today's path until the user fixes the token, and none sends the refused token again.
 
 **`brain status`** gains `notion_token` (always present), offline and without reading the value:
 

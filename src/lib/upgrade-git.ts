@@ -1,8 +1,10 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { lstat, readdir, readFile } from "node:fs/promises";
-import { isAbsolute, join } from "node:path";
+import { lstat, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { delimiter, isAbsolute, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { AGREED_PATH } from "./agreed.ts";
 import { NOTE_FOLDERS } from "./notes.ts";
@@ -19,9 +21,9 @@ export interface UncommittedReport { conflicts: Conflict[]; unrelated: string[] 
 
 export interface GitRun { stdout: Buffer; stderr: string }
 
-export function git(cwd: string, args: readonly string[], options: { input?: Buffer | string; literal?: boolean } = {}): Promise<GitRun> {
+export function git(cwd: string, args: readonly string[], options: { input?: Buffer | string; literal?: boolean; path?: string } = {}): Promise<GitRun> {
   return new Promise((resolve, reject) => {
-    const env = options.literal === true ? { ...process.env, GIT_LITERAL_PATHSPECS: "1" } : process.env;
+    const env = { ...(options.path === undefined ? process.env : withPathFirst(options.path)), ...(options.literal === true ? { GIT_LITERAL_PATHSPECS: "1" } : {}) };
     const child = spawn("git", args, { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
     const out: Buffer[] = [];
     const err: Buffer[] = [];
@@ -38,20 +40,33 @@ export function git(cwd: string, args: readonly string[], options: { input?: Buf
   });
 }
 
+function withPathFirst(folder: string): NodeJS.ProcessEnv {
+  const named = Object.keys(process.env).find((name) => name.toUpperCase() === "PATH") ?? "PATH";
+  return { ...process.env, [named]: [folder, process.env[named]].filter(Boolean).join(delimiter) };
+}
+
+const REASON_LINES = 12;
+
 export class GitFailure extends Error {
   readonly stderr: string;
   readonly exitCode: number | null;
+  readonly reason: string;
   constructor(command: string, stderr: string, stdout: string, exitCode: number | null) {
     const reason = firstLine(stderr) ?? firstLine(stdout) ?? gitTexts().command_failed(command);
     super(reason);
     this.name = "GitFailure";
     this.stderr = stderr;
     this.exitCode = exitCode;
+    this.reason = [stderr, stdout].map(linesIn).find((lines) => lines.length > 0)?.slice(-REASON_LINES).join(" ") ?? reason;
   }
 }
 
 function firstLine(text: string): string | undefined {
-  return text.split(/\r?\n/).map((line) => line.trim()).find((line) => line !== "");
+  return linesIn(text)[0];
+}
+
+function linesIn(text: string): string[] {
+  return text.split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== "");
 }
 
 export interface GitContext {
@@ -247,8 +262,22 @@ export async function isCommitOn(root: string, parent: string | null, subject: s
   return (await git(root, ["log", "-1", "--no-show-signature", "--format=%P%n%s"])).stdout.toString("utf8").trimEnd() === `${parent ?? ""}\n${subject}`;
 }
 
-export async function commitOnly(root: string, paths: readonly string[], message: string): Promise<void> {
-  await git(root, ["commit", "--only", "--quiet", "-m", message, "--pathspec-from-file=-", "--pathspec-file-nul"], { input: nul(paths), literal: true });
+export async function commitOnly(root: string, paths: readonly string[], message: string, path?: string): Promise<void> {
+  await git(root, ["commit", "--only", "--quiet", "-m", message, "--pathspec-from-file=-", "--pathspec-file-nul"], { input: nul(paths), literal: true, path });
+}
+
+const FROM_SOURCE = import.meta.url.endsWith(".ts");
+const PROGRAM = fileURLToPath(new URL(FROM_SOURCE ? "../cli.ts" : "../../bin/brain.js", import.meta.url));
+
+export async function withThisProgramAsBrain<T>(work: (folder: string) => Promise<T>): Promise<T> {
+  const folder = await mkdtemp(join(tmpdir(), "brain-program-"));
+  const quoted = (path: string): string => `'${path.replaceAll("\\", "/").replaceAll("'", "'\\''")}'`;
+  try {
+    await writeFile(join(folder, "brain"), `#!/bin/sh\nexec ${quoted(process.execPath)} ${FROM_SOURCE ? "--experimental-strip-types --no-warnings " : ""}${quoted(PROGRAM)} "$@"\n`, { mode: 0o755 });
+    return await work(folder);
+  } finally {
+    await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
 }
 
 function nul(paths: readonly string[]): string {

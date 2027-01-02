@@ -16,6 +16,7 @@ import { inLanguage, languageOf } from "../text/language.ts";
 import { refuseWhileJobRuns } from "./unattended-guard.ts";
 import { guardWrongBrain, otherBrainAround } from "./wrong-brain.ts";
 
+const LEAVES_THE_BRAIN_AS_IT_IS = new Set(["notion save", "notion compare"]);
 const JOURNAL_EXEMPT = new Set(["recover", "run-due", "status-line", "secrets scan", "skills check"]);
 
 export interface OutputWriter {
@@ -106,10 +107,11 @@ export async function runCommand(
   let brainRoot: string | null = null;
   let finished: Finished | null = null;
   const nobodyThere = inAJob(environment.env ?? process.env);
+  const finishes = !JOURNAL_EXEMPT.has(command.name) && !LEAVES_THE_BRAIN_AS_IT_IS.has(command.name);
   let said = "";
   const tell = (value: string, where: OutputWriter = io.stdout): void => { said += value; where.write(value); };
   const untold = (output: string): Warning[] => (nobodyThere ? [] : finishedWarnings(finished, output));
-  const told = async (): Promise<void> => { if (brainRoot !== null && !nobodyThere && !JOURNAL_EXEMPT.has(command.name)) await forgetOnceTold(brainRoot, said, () => written(io)).catch(() => undefined); };
+  const told = async (): Promise<void> => { if (brainRoot !== null && !nobodyThere && finishes) await forgetOnceTold(brainRoot, said, () => written(io)).catch(() => undefined); };
 
   try {
     const args = parseArgs(argv, command.options);
@@ -142,7 +144,7 @@ export async function runCommand(
         if (!PIN_EXEMPT.has(command.name)) guardPin(brain.root, () => installedProduct().version);
       }
 
-      finished = brain === null || JOURNAL_EXEMPT.has(command.name) ? null : await finishTakenIn(brain.root);
+      finished = brain === null || !finishes ? null : await finishTakenIn(brain.root);
       const opened = finished === null ? brain : await openBrain(resolution, command.allowInvalidBrainConfig);
       if (finished !== null) finished = await (await import("./told-again.ts")).toldAgain(opened!, finished);
       const result = await command.run({ args, brain: opened, now, environment, finished });

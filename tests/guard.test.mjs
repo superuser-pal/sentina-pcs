@@ -68,6 +68,14 @@ test("a read outside the space is refused, and the page's content is never fetch
   assert.ok(!w.sent.some((s) => s.endsWith("/query")));
 });
 
+test("a page is proven inside with no more than its own read, and one outside is refused (CC-794)", async () => {
+  const w = world();
+  await w.guard.requireInside(`/pages/${ROW}`);
+  assert.equal(w.guard.inside(ROW), true);
+  assert.equal(w.sent.filter((s) => s === `GET /pages/${ROW}`).length, 1);
+  await refused(w.guard.requireInside(`/pages/${OTHER}`));
+});
+
 test("a write outside the space is refused before it is sent", async () => {
   const w = world();
   await refused(w.guard.call("PATCH", `/pages/${OTHER_ROW}`, { in_trash: true }));

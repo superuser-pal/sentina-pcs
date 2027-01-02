@@ -442,11 +442,31 @@ test("an upgrade whose own commit the hook stops keeps nothing, and its error ho
   await git(target, ["commit", "-q", "-m", "older rules"], await brainOnPath(root));
   const saved = process.env.PATH;
   context.after(() => { process.env.PATH = saved; });
-  process.env.PATH = (await failingBrainOnPath(root)).PATH;
+  const failing = (await failingBrainOnPath(root)).PATH;
+  const hook = join(target, ".git", "hooks", "pre-commit");
+  await writeFile(join(target, ".git", "hooks", "the-scan"), await readFile(hook));
+  await writeFile(hook, `#!/bin/sh\nPATH="$(cd '${join(root, "failing-bin").replaceAll("\\", "/")}' && pwd):$PATH"\nexport PATH\nexec sh .git/hooks/the-scan\n`);
+  process.env.PATH = failing;
   const run = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
   assert.equal(run.json.error?.code, "UPGRADE_NOT_COMMITTED", run.stdout);
   for (const part of ["brain secrets scan failed with exit 2", "Fix it: say 'upgrade my brain'", "git config brain.secretScan pass-once"]) assert.ok(run.json.error.message.includes(part), run.json.error.message);
   assert.equal(await readFile(agents, "utf8"), older);
+});
+
+test("an upgrade's own commit is scanned by the program that upgrades, not by another brain on PATH (CC-794)", async (context) => {
+  const { root, target } = await gitBrain(context);
+  await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
+  const agents = join(target, "AGENTS.md");
+  await writeFile(agents, (await readFile(agents, "utf8")).replace(/(<!-- ultimate-brain:rules:start[^\n]*-->\n)/, "$1An older line.\n"));
+  await git(target, ["add", "."]);
+  await git(target, ["commit", "-q", "-m", "older rules"], await brainOnPath(root));
+  const saved = process.env.PATH;
+  context.after(() => { process.env.PATH = saved; });
+  process.env.PATH = (await failingBrainOnPath(root)).PATH;
+  const run = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
+  assert.equal(run.code, 0, run.stdout);
+  assert.match((await git(target, ["log", "-1", "--format=%s"])).stdout, /upgrade/i);
+  assert.equal((await git(target, ["status", "--porcelain"])).stdout, "");
 });
 
 test("a pass never lets a finding through, is used up by a commit the scan checked, and isn't given when it can't be recorded (cli.md §5.45.3)", async (context) => {

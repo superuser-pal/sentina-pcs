@@ -183,7 +183,11 @@ export function createGuard({ root, token, log = () => {}, fetchImpl = globalThi
     return reply;
   }
 
-  return { call, inside: (id) => proven.has(bare(id)), calls: () => calls, root: ROOT };
+  async function requireInside(path) {
+    for (const target of targets("GET", path)) await prove(target);
+  }
+
+  return { call, requireInside, inside: (id) => proven.has(bare(id)), calls: () => calls, root: ROOT };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

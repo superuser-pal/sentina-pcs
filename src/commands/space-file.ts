@@ -28,7 +28,7 @@ async function readerOf({ brain, environment }: CommandContext): Promise<Reader>
   const access = await notionAccess(brain!.root, brain!.config, environment.secureStore, environment.env ?? process.env);
   const say = spaceFileTexts();
   if (access.path !== "program") throw new BrainError("NOTION_TOKEN_NOT_IN_USE", access.reason === "not-set" ? say.no_token : say.token_not_used(access.says), { reason: access.reason });
-  return new Reader(async (method, path, body) => notionCall(brain!.root, access, method, path, body), environment.notionPace ?? NOTION_PACE);
+  return new Reader(async (method, path, body) => notionCall(null, access, method, path, body), environment.notionPace ?? NOTION_PACE);
 }
 
 function lines<T>(all: readonly T[], line: (each: T) => string): string {

@@ -115,7 +115,7 @@ function sandboxLeftover(path: string): boolean {
   return name === ".claude" && entries.length === 1 && entries[0] === ".cc-writes" && folderEntries(join(path, ".cc-writes"))?.length === 0;
 }
 
-export const PIN_EXEMPT = new Set(["status", "lint", "upgrade", "recover", "run-due", "status-line", "secrets scan", "skills own", "skills changes", "skills looked", "skills product", "skills check"]);
+export const PIN_EXEMPT = new Set(["status", "lint", "upgrade", "recover", "run-due", "status-line", "secrets scan", "skills own", "skills changes", "skills looked", "skills product", "skills check", "notion save", "notion compare"]);
 
 export function incompatibleMessage(lock: Lock, running: string): string {
   const { name, version, cli } = lock.snapshot;

@@ -11,6 +11,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { connect, requireOnlyTheCopy, requireTheCopy } from "../scripts/brain-copy/connection.mjs";
 import { environmentOf, makeCopy, runInCopy } from "../scripts/brain-copy.mjs";
 import { idAnyhow, pathAnyhow, pathsOf, shown } from "../scripts/brain-copy/text.mjs";
 import { agreeAllNotes, initCopy } from "./helpers.ts";
@@ -285,6 +286,18 @@ test("a connection that can see the original, or isn't shown not to, is refused"
   await refuses(it, /can't open the copy's top page/, { copyPage: STRANGE });
   await refuses(it, /it is the original/, { copyPage: it.original.home.id });
   await refuses(it, /NOTION_TOKEN isn't set/, { token: "" });
+});
+
+test("each thing the search gives is shown to be inside the copy, and asked for once (CC-794)", async (context) => {
+  const it = await world(context);
+  const connection = connect({ token: FOR_COPY, copyRoot: bare(it.copy.home.id), notion: { base: it.service.base, pace: PACE } });
+  const top = await requireTheCopy(connection, bare(it.copy.home.id));
+  it.service.calls.length = 0;
+  await requireOnlyTheCopy(connection, { top, originals: [] });
+  const asked = it.service.calls.filter(({ method, path }) => method === "GET").map(({ path }) => path);
+  const found = Object.values(it.copy).flat().filter(({ object }) => ["page", "data_source"].includes(object)).map(({ id }) => bare(id)).filter((id) => id !== bare(it.copy.home.id));
+  assert.ok(found.length > 3);
+  for (const id of found) assert.equal(asked.filter((path) => bare(path).endsWith(id)).length, 1, `${id} in ${asked.join(" ")}`);
 });
 
 test("a copy in Notion that still leads to the original is refused", async (context) => {

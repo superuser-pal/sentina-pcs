@@ -36,7 +36,7 @@ import { planProjects, projectsHuman, projectWarnings, nextLines, skillsDiffer, 
 import {
   commitOnly, compare, compareUncommitted, conflictLines, fingerprint, firstChange, gitContext, gitOperation, gitOperationMessage, GitFailure, lastUpgradeVersion,
   hasIdentity, headBytes, headCommit, ignoredPaths, indexEntries, isCommitOn, leftAsTheyWere, readStatus, restoreIndex, stageOnly, unstageCommand, type Footprint, type GitContext, type StatusRead,
-  type UncommittedReport,
+  type UncommittedReport, withThisProgramAsBrain,
 } from "../lib/upgrade-git.ts";
 import { listFiles, pruneEmpty, readOptionalBuffer, writeChanges, type Change } from "../lib/tree-files.ts";
 import { needsError, needsLines, oldNameLines, uncheckedWarning, upgradeNeeds, yourVersionLines, yourVersions, type Needs } from "../lib/upgrade-needs.ts";
@@ -391,11 +391,11 @@ const forward = {
         if ((await headCommit(root)) !== context.head) throw new Error(say.head_moved);
         await waitForIndex(root);
         staged = await stageOnly(root, context, paths);
-        await commitOnly(root, committing, subject);
+        await withThisProgramAsBrain((folder) => commitOnly(root, committing, subject, folder));
       } catch (error) {
         const stands = await isCommitOn(root, context.head, subject).catch(() => null);
         if (stands !== true) {
-          const reason = (error instanceof GitFailure ? scanStoppedMessage(error.stderr) : null) ?? (error instanceof Error ? error.message : String(error));
+          const reason = (error instanceof GitFailure ? scanStoppedMessage(error.stderr) ?? error.reason : null) ?? (error instanceof Error ? error.message : String(error));
           const unread = (path: string): GitLeft => ({ outcome: "unknown", paths: [{ path, reason: "unreadable" }] });
           const left = await restoreIndex(root, context, paths, entriesBefore, staged)
             .then((entries): GitLeft => ({ outcome: entries.length === 0 ? "restored" : "not-restored", paths: entries }), () => unread(recoveryTexts().place.staging));
