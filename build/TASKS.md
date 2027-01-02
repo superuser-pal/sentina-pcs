@@ -1211,7 +1211,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] `brain status` and a `config get` that gives a database's id name the calls that reach its rows; `brain.json` and its ids stay as they are.
 - [ ] Each item of #951 marked for before the first candidate is closed with its proof, or named as left with its reason.
 
-### CC-842 · The installer takes the repaired pillow · `in progress`
+### CC-842 · The installer takes the repaired pillow · `done` (#1004)
 **Release:** 0.26.0
 **Changelog:** The installer brings pillow 13.1.0, the version that repairs a known fault in how it handles images.
 **Output:** `scripts/install/locks/` pins pillow 13.1.0 instead of 13.0.0 on the four systems, each with the hash of its file on PyPI, and `scripts/install/accepted.tsv` no longer accepts GHSA-rr9w-vmjp-9cg9, whose repair is out (`spec/install.md` §7). `installer-pins.mjs locks` wasn't used: it writes every package again, and the pins that are only `old` stay as they are.
