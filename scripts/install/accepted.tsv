@@ -1,8 +1,4 @@
 advisory	package	version	system	reason	read
-GHSA-rr9w-vmjp-9cg9	pillow	13.0.0	macos-arm64	Needs an ImageMath division or modulo; nothing the script installs calls ImageMath	2026-12-27
-GHSA-rr9w-vmjp-9cg9	pillow	13.0.0	macos-x64	Needs an ImageMath division or modulo; nothing the script installs calls ImageMath	2026-12-27
-GHSA-rr9w-vmjp-9cg9	pillow	13.0.0	windows-x64	Needs an ImageMath division or modulo; nothing the script installs calls ImageMath	2026-12-27
-GHSA-rr9w-vmjp-9cg9	pillow	13.0.0	windows-arm64	Needs an ImageMath division or modulo; nothing the script installs calls ImageMath	2026-12-27
 GHSA-g6cj-pr64-35w5	cryptography	48.0.1	macos-x64	Needs pkcs7_decrypt on an attacker's messages; only pdfminer uses the package for a file, for AES in encrypted PDFs	2026-12-27
 GHSA-jwv3-5hgf-82ww	cryptography	48.0.1	macos-x64	Needs a certificate chain verified with this package; nothing the script installs does that	2026-12-27
 GHSA-m2h6-j472-rp4c	cryptography	48.0.1	macos-x64	Needs a certificate chain verified with this package; nothing the script installs does that	2026-12-27
