@@ -254,6 +254,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-820 | Migration 0036, corrected by its first live run | `notion/migrations/0036-*.md` and its README, `spec/cli/migration.md` §5.53, `spec/capture-and-review.md` §9.4, `spec/setup.md` §6.2.5, `brain/brain-connect-notion/`, tests | after CC-819; before the first candidate |
 | CC-821 | The reviews' small findings, before the first candidate | `scripts/{brain-copy/sandbox,macos-tests,common}.mjs`, `src/lib/{taken-edits,table-read}.ts`, `src/text/table.ts`, `brain/brain-query/`, `spec/skills-delivery.md` §9.15, `spec/cli/{upgrade,database,schedule}.md`, `notion/migrations/0036-*.md`, tests | after CC-820; before the first candidate |
 | CC-822 | The findings due before the first candidate (#951, items 21 and 73) | `src/lib/{task-areas,sync,notion-change,database-ids}.ts`, `src/commands/{note,config,status,workflow}.ts`, `brain/{brain-ingest,brain-tasks}/references/`, `spec/capture-and-review.md` §20.1, `spec/cli/` | beside CC-787, which has the rules block and `write-path.md`; before CC-793 |
+| CC-842 | The installer takes the repaired pillow | `scripts/install/{accepted.tsv,locks/}` | now; before the first candidate |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -1209,6 +1210,15 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] Areas archived and taken back, projects moved and tasks made in any order give the same, and a planted fault is caught.
 - [ ] `brain status` and a `config get` that gives a database's id name the calls that reach its rows; `brain.json` and its ids stay as they are.
 - [ ] Each item of #951 marked for before the first candidate is closed with its proof, or named as left with its reason.
+
+### CC-842 · The installer takes the repaired pillow · `done` (#1004)
+**Release:** 0.26.0
+**Changelog:** The installer brings pillow 13.1.0, the version that repairs a known fault in how it handles images.
+**Output:** `scripts/install/locks/` pins pillow 13.1.0 instead of 13.0.0 on the four systems, each with the hash of its file on PyPI, and `scripts/install/accepted.tsv` no longer accepts GHSA-rr9w-vmjp-9cg9, whose repair is out (`spec/install.md` §7). `installer-pins.mjs locks` wasn't used: it writes every package again, and the pins that are only `old` stay as they are.
+**Acceptance:**
+- [ ] `node --experimental-strip-types scripts/installer-pins.mjs check` exits 0, and no line of pillow fails.
+- [ ] Each pillow hash is the one of the PyPI file for its system, and the packages that need pillow accept 13.1.0.
+- [ ] No other pin changes.
 
 ## 0.26.x — The clean-up
 
