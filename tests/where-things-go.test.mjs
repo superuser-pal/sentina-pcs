@@ -46,12 +46,12 @@ test("every database of the design is in the routing table or on §17.2's list o
 });
 
 test("the product block is as long as its cap, and the cap fails one word over (0196 §4)", () => {
-  assert.equal(BLOCK_CAP, 2673);
+  assert.equal(BLOCK_CAP, 2712);
   const { block: count } = measure(root);
   assert.equal(count, words(block));
   assert.equal(count, BLOCK_CAP);
-  assert.equal(capProblem(2673), null);
-  assert.match(capProblem(2674), /2674 words, over its cap of 2673/);
+  assert.equal(capProblem(2712), null);
+  assert.match(capProblem(2713), /2713 words, over its cap of 2712/);
 });
 
 test("a row of the operations keeps the examples that decide which skill opens (CC-787)", () => {
@@ -61,6 +61,18 @@ test("a row of the operations keeps the examples that decide which skill opens (
     ["(databases, properties, views)", "brain-connect-notion"],
     ['research on the web ("research this")', "brain-query"],
   ]) assert.ok(rows.some((row) => row.includes(example) && row.includes(`\`${skill}\``)), example);
+});
+
+test("several things in one message are one list, a maybe beside them included, and a maybe alone is offered nothing, in the block, the skill and the spec (CC-787)", () => {
+  const skill = (path) => read(`brain/brain-tasks/${path}`);
+  const place = skill("references/where-things-go.md");
+  const assistant = read("spec/assistant.md");
+  assert.match(block, /^- \*\*Several things in one message,\*\* asked for or only mentioned: one numbered list, each with its place, and one yes \(`brain-tasks`\)\. A maybe or an idea beside something to place is on it too, as an Inbox capture; a remark isn't\.$/m);
+  assert.match(place, /\*\*A maybe or an idea beside something to place is an item:\*\* an Inbox capture/);
+  assert.match(assistant, /\*\*A maybe or an idea beside something to place is an item,\*\* as an Inbox capture/);
+  for (const text of [block, place, assistant]) assert.match(text, /rainstorming, a maybe on its own/);
+  const row = skill("SKILL.md").split("\n").find((line) => line.startsWith("| two or more things in one message"));
+  assert.ok(row.includes("(references/where-things-go.md)") && row.includes("(references/ramble.md)") && !row.includes("review.md"));
 });
 
 test("the absorbed lines are gone, so the block says each thing once (0133 §1)", () => {

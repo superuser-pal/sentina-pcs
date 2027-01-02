@@ -1,5 +1,5 @@
 {
-  "block": 2673,
+  "block": 2712,
   "operations": [
     {
       "operation": "set up the brain, or go on with it (\"set up my brain\"), and its settings",
@@ -54,17 +54,17 @@
     {
       "operation": "track and run the work in a folder, standard or connected to Notion as a Factory: set it up, run a session, pause or end it, take in its plans, issues or Notion tasks",
       "skill": "brain-tasks",
-      "words": 381
+      "words": 394
     },
     {
       "operation": "put what they ask for or settle where it goes (below): a to-do, a project, a goal, an idea, a plan to save, several at once; list and do their tasks for the brain",
       "skill": "brain-tasks",
-      "words": 381
+      "words": 394
     },
     {
       "operation": "review the structure of your work: what's overdue, stalled, missing a next step or misplaced",
       "skill": "brain-tasks",
-      "words": 381
+      "words": 394
     },
     {
       "operation": "tidy the brain: contradictions, duplicates, stale facts and recurring themes in your notes",

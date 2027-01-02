@@ -420,11 +420,11 @@ Where each thing goes is capture-and-review §17; this section is how the agent 
 - **Thanks, an acknowledgement or a remark** is not a request: nothing is written and nothing is offered.
 
 ### 14.2 Several items: one numbered list, one yes (0133 §4)
-A message that holds more than one thing to place (a to-do, an idea, a project) is §7's ramble: one numbered list, each item with where it goes, and one answer. A remark in the same message ("this week has been long") is not an item and is not on the list.
+A message that holds more than one thing to place (a to-do, an idea, a project), asked for or only mentioned, is §7's ramble: one numbered list, each item with where it goes, and one answer. **A maybe or an idea beside something to place is an item,** as an Inbox capture (0.26.0, CC-787): it is never left out, and never offered apart. A message of maybes only is §14.3's "not settled". A remark in the same message ("this week has been long") is not an item and is not on the list.
 
 ### 14.3 Offering a place when something is settled (0133 §5)
 - **Settled** means the user agreed to it ("yes, let's do that"), or stated it as theirs or someone else's ("I'll send the invoice Friday", "Rafael owes us the figures"): a to-do, a commitment, an agreed plan or brief, a new project, a decision taken, a new fact about something the brain holds.
-- **Not settled:** brainstorming, a maybe ("maybe we should…", "we could…"), a question, and the agent's own suggestion until the user takes it up.
+- **Not settled:** brainstorming, a maybe on its own ("maybe we should…", "we could…"; beside something to place, §14.2), a question, and the agent's own suggestion until the user takes it up.
 - **The offer** is one line at the end of the reply, naming the place as §14.1's confirmation would: `→ Tasks: Send the invoice · Fri 4 Dec · Acme website. Add it?`. Several settled in one topic are one numbered list (§7's form) with one question. A Git destination counts too: `→ a decision note: Harbor goes live in April. Add it?`, `→ a proposal: Kessel's deadline is 30 Jan. Add it?`.
 - **Once.** An item is offered once per session; a no, or an answer that passes it over, is never followed by a second offer of it. A yes writes it as §14.1 does.
 - **Never unattended.** An unattended run never offers, parks or saves (capture-and-review §17.6).

@@ -617,8 +617,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "2c5d79648f7e0c06aa8503c6d2df5e8f4aaeb0b9d4a41459304b218bf3f2a74d",
-          "bytes": 2763
+          "sha256": "565be997b0c2260e417bf6552d16985e83d3083d2f8e2aa864253ab01dc55c72",
+          "bytes": 2845
         },
         {
           "path": "references/adopt-input.md",
@@ -652,8 +652,8 @@
         },
         {
           "path": "references/folder-work.md",
-          "sha256": "4e37e255ab160a9a068e0daf3779c41800557de3511a5ad6a36f538d298fd6b4",
-          "bytes": 12387
+          "sha256": "ac7b6a520355333864df9e90127716eefb507b13ec164cf3c0c9b9348af65eb4",
+          "bytes": 12270
         },
         {
           "path": "references/notion.md",
@@ -702,8 +702,8 @@
         },
         {
           "path": "references/where-things-go.md",
-          "sha256": "e40f6d4914834ac54c46f4d90db0e5c3bfb6a1c88c7bb088410cdcd163f3b341",
-          "bytes": 5926
+          "sha256": "f1741402e98fcac281595bec1b32c0540216d8cc66b754a5323b76ee9d71063f",
+          "bytes": 6305
         }
       ]
     },
