@@ -15,12 +15,13 @@ import { scenarios } from "./lib/scenarios.mjs";
 import { latestMigration } from "./lib/space.mjs";
 import { buildReferenceWorld, contextOf, prepareSession } from "./run.mjs";
 
-const FROM_MIGRATIONS = { tasks: { "Who does it": { type: "select", options: ["AI"] } } };
+const FROM_MIGRATIONS = { tasks: { "Who does it": { type: "select", options: ["AI"] }, Process: { type: "relation:Skills" } } };
+const NOT_SEEDED = { Skills: { properties: { Name: { type: "title" }, Description: { type: "text" } } } };
 
 export async function rehearseSession({ s, agent, out, ctx, records, prepare = prepareSession }) {
   const dir = join(out, agent, s.id, "run-1");
   const started = Date.now();
-  const notion = madeUpNotion({ records, databases: ctx.state.databases, edited: new Date(started - 86_400_000).toISOString(), root: ctx.state.root, added: FROM_MIGRATIONS });
+  const notion = madeUpNotion({ records, databases: ctx.state.databases, edited: new Date(started - 86_400_000).toISOString(), root: ctx.state.root, added: FROM_MIGRATIONS, more: NOT_SEEDED });
   const newGuard = () => createGuard({ root: ctx.state.root, token: "made-up", fetchImpl: notion.fetchImpl, base: "https://notion.test/v1", pause: 0 });
   let error = null;
   try { await prepare({ s, w: copyWorld(out, dir), out, dir, folder: join(dir, "connectors"), ctx, records, guard: newGuard(), newGuard }); }

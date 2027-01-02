@@ -309,7 +309,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-738 · The whole journey, run by people who start from nothing, before the beta · `todo`
 **Release:** 0.26.0
 **Changelog:** development only: people who had never seen the product went through the whole start on their own Mac and Windows computers, before the beta.
-**Moved on 2026-12-30** to 0.26.0, by the author's answer of that day; on 2026-12-29 it had moved from 0.25.0 to a 0.25.1 that isn't made. Here, "the candidate" is 0.26.0's, and so is what this row says of 0.25.0. It also shows each Live-only point of 0.25.0's rows, now in [HISTORY.md](HISTORY.md), that names 0.25.1's candidate. **The release's gate:** `release.mjs` refuses 0.26.0 until `CHECKS` in `scripts/release-verdict.mjs` names its check: CC-791's work.
+**Moved on 2026-12-30** to 0.26.0, by the author's answer of that day; on 2026-12-29 it had moved from 0.25.0 to a 0.25.1 that isn't made. Here, "the candidate" is 0.26.0's, and so is what this row says of 0.25.0. It also shows each Live-only point of 0.25.0's rows, now in [HISTORY.md](HISTORY.md), that names 0.25.1's candidate. **The release's gate:** `CHECKS` in `scripts/release-verdict.mjs` names 0.26.0's check (CC-791), so `release.mjs` refuses 0.26.0 without its live test's record, `setup-copy` included.
 **Since CC-762's plan:** it also shows the Live-only points of CC-782 and CC-783, and since 2026-12-31 those of CC-803: the Notion token and its window. The way in is now the chat ([0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §1), and the path without Notion AI is everyone's ([0194](../decisions/0194-what-leaves-in-0-26-0.md) §1).
 **Who runs it (the author, 2026-12-30):** people who start from nothing, on their own computers and with their own accounts, at least one Mac and one Windows PC ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4; U-63). Agents were to run it in new accounts on the author's computers. The author makes no accounts.
 **First, our own checks:** CI's `installer` job passes on macOS and on Windows for the candidate's commit. Nobody is asked before that.
@@ -843,10 +843,12 @@ They were found by their wording, so the guides are read once more for others.
 - [ ] No guide says that a brain with no token takes in or sends what it can't, in either language.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-791 · The list and the gate of 0.26.0's live test · `todo`
+### CC-791 · The list and the gate of 0.26.0's live test · `done` (#961)
 **Release:** 0.26.0
 **Changelog:** development only: 0.26.0's live test has its list, in at most two hours.
 **Output:** `CHECKS` names 0.26.0 as `core` with `setupCopy`, since it changes setup. The list keeps the trust sessions and takes in, for this release: a brief written by hand, an edit with its undo, six edits, a task to To review, a changed process, a first fill taken in. What leaves the list is named.
+**The list** ([README](../eval/e2e/README.md#the-list-of-a-live-test)): 12 sessions in Claude Code, 117 minutes with `setup-copy`, 119 with the Spanish retrieval test. `r-six-edits` is new, since no scenario had six edits; `r-where-mixed` joins because a first text of CC-787's rules failed it. What left is in `core.json`, `off_the_list`, with its minutes. `--claude-model` now reaches every session, the scheduled ones too.
+**What the list doesn't show:** a scheduled run. `r-scheduled-catch-up` is the first to run by hand when time is left. The PR says, for each **Live-only:** line of 0.26.0, whether this list, a person's run or nobody covers it.
 **Acceptance:**
 - [ ] The rehearsal shows at most 120 minutes.
 - [ ] `release.mjs` refuses 0.26.0 without the record of its candidate.
@@ -1209,6 +1211,7 @@ At least 30 days after 0.26.0 is published ([0190](../decisions/0190-work-in-not
 **Changelog:** Fields and pages you no longer use are deleted from your Notion, after your yes to the list.
 **Output:** the hidden fields, Sort, and the old skill pages identical to the product's text, each listed first. The earlier Home only where it is a page of its own: where it is the top page, everything else lives under it, and its text, buttons and views stay unless the user takes them away (CC-775). Before the yes, the list says that the program can't bring a deleted field back: only the user can, by hand, in Notion's settings. The step back to 0.25.0 leaves the program. The rehearsal's copies are deleted.
 **Its check** (`docs/releasing.md`, "0.26.x, the clean-up"): a step with no way back needs its proof before it. `release.mjs` treats this version as a patch and wants a scenario that names it.
+**Also settled here:** that check takes any scenario that names the version, not `r-clean-up` itself, though `docs/releasing.md` says that the version is refused without `r-clean-up`. Make the check ask for it, or correct the text (the review of #961).
 **Acceptance:**
 - [ ] Before anything is deleted, a restore is proven on a copy: the brain from its backup, and the Notion from CC-770's file.
 - [ ] Before anything is deleted, the user is asked for an export of their Notion made by hand, with its files: CC-770's file has only their names. Without their word that it is made, nothing is deleted.

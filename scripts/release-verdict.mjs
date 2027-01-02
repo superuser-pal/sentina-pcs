@@ -6,7 +6,7 @@ import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { answersIn, itemsOf, renderItems } from "../eval/e2e/lib/reader.mjs";
 import { agentsFor, atLeast, releaseOf } from "../eval/e2e/lib/verdict.mjs";
 
-export const CHECKS = { "0.23.0": { kind: "core" }, "0.24.0": { kind: "core" }, "0.25.0": { kind: "core", setupCopy: true } };
+export const CHECKS = { "0.23.0": { kind: "core" }, "0.24.0": { kind: "core" }, "0.25.0": { kind: "core", setupCopy: true }, "0.26.0": { kind: "core", setupCopy: true } };
 const SETUP_COPY = { scenario: "setup-copy", agent: "none" };
 export const FIRST_GATED = "0.23.0";
 const RECORD = /^results-([0-9a-f]{16})\.json$/;
@@ -19,10 +19,21 @@ const anyRun = (verdict, holds) => (verdict?.runs ?? []).some(holds);
 const underTheOldRule = (verdict) => anyRun(verdict, (r) => r.violations?.length);
 const needsRerun = (verdict) => anyRun(verdict, (r) => r.needs_rerun);
 
+const plannedOf = (version) => version.replace(/\.[1-9]\d*$/, ".0");
+
+export function unreleasedBase(version, publishedTag) {
+  const patch = version.split("-")[0];
+  const planned = plannedOf(patch);
+  if (planned === patch || !atLeast(patch, FIRST_GATED)) return [];
+  const tag = publishedTag(`v${planned}`);
+  if (!tag.ok) return [`cannot read the tag v${planned} on origin, and ${version} needs it: ${tag.message.split("\n")[0]}`];
+  return tag.stdout ? [] : [`${version} is a patch of ${planned}, which was never released: origin has no tag v${planned} (docs/releasing.md, rule 13)`];
+}
+
 export function checkOf(version, checks = CHECKS) {
   if (version.includes("-")) return { kind: "candidate" };
   if (checks[version]) return checks[version];
-  const planned = version.replace(/\.[1-9]\d*$/, ".0");
+  const planned = plannedOf(version);
   if (planned !== version && checks[planned]) return { kind: "patch" };
   return { kind: atLeast(version, FIRST_GATED) ? "unlisted" : "before" };
 }

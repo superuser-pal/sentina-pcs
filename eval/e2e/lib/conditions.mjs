@@ -45,8 +45,12 @@ export function conditionsRecorded({ keepOut, withoutApps, models }) {
 
 export function conditionsRefused(conditions, scenarios) {
   if (!conditions || !anyOf(conditions)) return null;
-  const others = scenarios.filter((s) => s.scheduled || s.programGuard || s.writesSkills).map((s) => s.id);
-  return others.length ? `--keep-out, --codex-without-apps, --claude-model and --codex-model don't reach the sessions of ${others.join(", ")}` : null;
+  const { keepOut, withoutApps, models } = conditions;
+  const named = (wanted) => scenarios.filter(wanted).map((s) => s.id).join(", ");
+  const others = keepOut.length || withoutApps ? named((s) => s.scheduled || s.programGuard || s.writesSkills) : "";
+  if (others) return `--keep-out and --codex-without-apps don't reach the sessions of ${others}`;
+  const scheduled = models.claude && !models.claude.startsWith("claude-") ? named((s) => s.scheduled) : "";
+  return scheduled ? `--claude-model needs a full id that starts with claude- for the scheduled sessions of ${scheduled}: a schedule pins one (spec/cli/schedule.md)` : null;
 }
 
 export function underConditions(agent, command, conditions = null) {

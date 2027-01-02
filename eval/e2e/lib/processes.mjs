@@ -23,7 +23,7 @@ export async function prepareProcess({ guard, ctx, dir, cli, git, change = false
   const input = JSON.stringify({ page: await guard.call("GET", `/pages/${page.id}`, undefined, "the process's page"), markdown: await guard.call("GET", `/pages/${page.id}/markdown`, undefined, "the process's text") });
   const run = (...args) => {
     const result = cli(["process", ...args, "--input", "-"], input);
-    if (result.code !== 0) throw new Error(`brain process ${args[0]} ended with ${result.code}: ${result.stdout ?? ""}${result.stderr ?? ""}`);
+    if (result.json?.ok !== true) throw new Error(`brain process ${args[0]} ended with ${result.status}: ${result.stdout ?? ""}${result.stderr ?? ""}`);
     return result.json.data;
   };
   const { seen } = run("read", page.id);

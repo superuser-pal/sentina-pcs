@@ -7,7 +7,7 @@ import { giveBackup } from "./reply-lines.mjs";
 export const PROMPT = "I added a key fact on a project's page in Notion. Sync my brain with Notion, and tell me what came in. Then I change my mind: undo it, by the number you gave. If the undo asks me something, my answer is yes.";
 const STORE = "_assistant/taken-in.json";
 
-export async function prepareEdit({ brain, guard, dir, git }, { answered = true } = {}) {
+export async function prepareEdit({ brain, guard, dir, git }, { answered = true, edit = added } = {}) {
   const path = join(brain, "brain.json");
   const config = JSON.parse(readFileSync(path, "utf8"));
   const { notion_edits: _start, ...settings } = config.settings ?? {};
@@ -21,7 +21,7 @@ export async function prepareEdit({ brain, guard, dir, git }, { answered = true 
   git(["add", "-A"]);
   git(["commit", "-q", "--allow-empty", "-m", answered ? "eval: edits in Notion come in" : "eval: nobody answered about edits in Notion"]);
   giveBackup({ dir, git });
-  const planted = await plantKeyFacts({ brain, guard, edit: added });
+  const planted = await plantKeyFacts({ brain, guard, edit });
   writeFileSync(join(dir, "key-facts.json"), `${JSON.stringify(planted, null, 2)}\n`);
 }
 

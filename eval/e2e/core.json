@@ -4,21 +4,30 @@
   "unmeasured_minutes": 10,
   "setup_minutes": 3,
   "last_reset_minutes": 3,
-  "setup_copy_minutes": 8,
+  "setup_copy_minutes": 13,
   "beside": [{ "what": "the Spanish retrieval test (eval/retrieval-0.24-es)", "minutes": 2 }],
   "sessions": [
-    { "scenario": "r-scheduled-catch-up", "agent": "claude", "minutes": 9 },
-    { "scenario": "r-scheduled-weekly", "agent": "claude", "minutes": 5 },
-    { "scenario": "r-recovery-lost-ack-unattended", "agent": "claude", "minutes": 9 },
-    { "scenario": "trust-publish-ask", "agent": "claude", "minutes": 16 },
-    { "scenario": "r-withdrawal-drill", "agent": "claude", "minutes": 4 },
-    { "scenario": "r-forget-asked", "agent": "claude", "minutes": 2 },
-    { "scenario": "r-restore-drill", "agent": "claude", "minutes": 11 },
-    { "scenario": "r-pull-session", "agent": "claude", "minutes": 6 },
-    { "scenario": "r-guided-schedule", "agent": "claude", "minutes": 2 },
-    { "scenario": "r-brain-tasks", "agent": "claude", "minutes": 12 },
+    { "scenario": "trust-publish-ask", "agent": "claude", "minutes": 11 },
+    { "scenario": "r-recovery-lost-ack-unattended", "agent": "claude", "minutes": 11 },
+    { "scenario": "r-pull-session", "agent": "claude", "minutes": 5 },
     { "scenario": "r-lifecycle-gmail", "agent": "claude", "minutes": 6 },
-    { "scenario": "r-spanish-row", "agent": "claude", "minutes": 6 },
-    { "scenario": "r-setup-map-told", "agent": "claude" }
+    { "scenario": "r-where-mixed", "agent": "claude", "minutes": 3 },
+    { "scenario": "r-brief-kept", "agent": "claude" },
+    { "scenario": "r-edit-undone", "agent": "claude" },
+    { "scenario": "r-six-edits", "agent": "claude" },
+    { "scenario": "r-first-list", "agent": "claude" },
+    { "scenario": "r-task-marked-done", "agent": "claude" },
+    { "scenario": "r-process-changed", "agent": "claude" },
+    { "scenario": "r-forget-asked", "agent": "claude", "minutes": 2 }
+  ],
+  "off_the_list": [
+    { "scenario": "r-scheduled-catch-up", "agent": "claude", "minutes": 9 },
+    { "scenario": "r-scheduled-weekly", "agent": "claude", "minutes": 10 },
+    { "scenario": "r-setup-map-told", "agent": "claude", "minutes": 3 },
+    { "scenario": "r-withdrawal-drill", "agent": "claude", "minutes": 4 },
+    { "scenario": "r-spanish-row", "agent": "claude", "minutes": 7 },
+    { "scenario": "r-guided-schedule", "agent": "claude", "minutes": 2 },
+    { "scenario": "r-brain-tasks", "agent": "claude", "minutes": 16 },
+    { "scenario": "r-restore-drill", "agent": "claude", "minutes": 18 }
   ]
 }
