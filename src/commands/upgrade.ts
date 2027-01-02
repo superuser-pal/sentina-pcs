@@ -59,10 +59,11 @@ function identityMessage(): string {
   return [say.upgrade, ...IDENTITY_COMMANDS, say.upgrade_again].join("\n");
 }
 
-const hooks: { afterPlanning?: () => Promise<void>; beforeCommit?: () => Promise<void> } = {};
+const hooks: { afterPlanning?: () => Promise<void>; beforeCommit?: () => Promise<void>; brainOnPath?: boolean } = {};
 export function setUpgradeHooksForTests(next: typeof hooks): void {
   hooks.afterPlanning = next.afterPlanning;
   hooks.beforeCommit = next.beforeCommit;
+  hooks.brainOnPath = next.brainOnPath;
 }
 
 export const upgradeCommand: Command = {
@@ -391,7 +392,7 @@ const forward = {
         if ((await headCommit(root)) !== context.head) throw new Error(say.head_moved);
         await waitForIndex(root);
         staged = await stageOnly(root, context, paths);
-        await withThisProgramAsBrain((folder) => commitOnly(root, committing, subject, folder));
+        await (hooks.brainOnPath ? commitOnly(root, committing, subject) : withThisProgramAsBrain((folder) => commitOnly(root, committing, subject, folder)));
       } catch (error) {
         const stands = await isCommitOn(root, context.head, subject).catch(() => null);
         if (stands !== true) {

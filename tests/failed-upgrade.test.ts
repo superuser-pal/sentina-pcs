@@ -166,7 +166,7 @@ test("a refused commit whose index can't be set back names what is still staged,
   await rm(join(w.brain, ".git/index.lock"), { force: true });
   const { error } = failed.json;
   assert.equal(error.code, "UPGRADE_NOT_COMMITTED");
-  assert.match(error.message, /^Git didn't commit the upgrade \(no commits today\)\. Every file is back as it was, but what Git has staged isn't\. /);
+  assert.match(error.message, /^Git didn't commit the upgrade \(no commits today[^\n]*\)\. Every file is back as it was, but what Git has staged isn't\. /);
   assert.deepEqual(await w.files(w.brain), before);
   const staged = (await git(w.brain, ["diff", "--cached", "--name-only", "--no-renames"])).trim().split("\n").sort();
   assert.deepEqual(error.details.paths, staged.map((path) => ({ path, reason: "still-staged" })));

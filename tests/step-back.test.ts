@@ -8,6 +8,7 @@ import { test, type TestContext } from "node:test";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { parse } from "yaml";
 
+import { setUpgradeHooksForTests } from "../src/commands/upgrade.ts";
 import { ADDED_SINCE_0_25_0, KEPT_SETTINGS, putSettingsBack, takeOutSettings, type AddedSetting } from "../src/lib/added-settings.ts";
 import { stepBack } from "../src/lib/step-back.ts";
 import { rowToWrite, type RowToWrite } from "../src/lib/sync.ts";
@@ -239,7 +240,10 @@ async function hookRuns(context: TestContext, home: string, real: boolean) {
   const saved = process.env.PATH;
   context.after(() => { process.env.PATH = saved; });
   process.env.PATH = (await brainOnPath(home)).PATH;
-  if (!real) await writeFile(join(home, "bin", "brain"), "#!/bin/sh\nexit 0\n");
+  if (real) return;
+  await writeFile(join(home, "bin", "brain"), "#!/bin/sh\nexit 0\n");
+  context.after(() => setUpgradeHooksForTests({}));
+  setUpgradeHooksForTests({ brainOnPath: true });
 }
 
 async function world(context: TestContext, realHook = false) {

@@ -153,7 +153,7 @@ test("the agent notes are in the README, and 0033 points at them", async () => {
 test("the template has no Example rows; setup's search and the guard stay, for duplicates of older templates", async () => {
   const template = await read("notion/TEMPLATE.md");
   assert.match(template, /\*\*The databases on Brain Data are empty:\*\* from 0\.20\.0 it carries no Example rows/);
-  assert.match(template, /7\. \*\*No Example rows\*\* \(0\.20\.0,[^\n]*The twelve databases on Brain Data stay empty, as step 4 left them; Spaces keeps its eight rows and Skills its three\./);
+  assert.match(template, /7\. \*\*No Example rows\*\* \(0\.20\.0,[^\n]*The twelve databases on Brain Data stay empty, as step 4 left them; Spaces keeps its eight rows and Skills its six\./);
   assert.match(template, /^4\. \*\*Empty every database\.\*\* [^\n]*\*\*Never empty Spaces:\*\*/m);
   assert.doesNotMatch(template, /Leave every database empty/);
   assert.doesNotMatch(template, /These are examples\./);
