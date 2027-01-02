@@ -109,6 +109,7 @@ Future implementation tasks are decomposed by Claude Code after their opening sc
 > - **2026-12-30, CC-761 (planning):** 0.25.0 is released (`v0.25.0`, skills `ultimate-brain-skills 1.21.0`), the first version called Sentina PCS; its section is in [HISTORY.md](HISTORY.md). Its live test passed over rc.1 and rc.2. It was released with one known issue, by the author's exception to [0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §1 of that day (#941). **There is no 0.25.1,** by the author's answer of the same day: "we are not doing it until 0.26.0". CC-738, U-63, U-36, U-31, U-32, U-28 and the Live-only points that name 0.25.1's candidate wait for [0.26.0](#0260--work-in-notion-with-any-ai-and-then-the-beta-decisions-0190-to-0197), and the beta opens after it, once the journeys pass. Its runs are in [eval/e2e/history/0.25.0.json](../eval/e2e/history/0.25.0.json), and what is still unverified is in CC-761's row. U-67 can start now. Nothing is built by this task.
 > - **2026-12-30, CC-762 (planning):** the scope of 0.26.0, by the author's answers of that day: [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) to [0197](../decisions/0197-start-from-a-chat-and-github-optional.md), all accepted by the author that day, its rows (CC-763 to CC-794, and CC-614, which had no release), the clean-up after it (CC-795) and U-68 to U-75. Seven trials can change it (CC-763): part of four was run that day, and the rest is run by agents and then by one or two people who start from nothing. The full install near the end is theirs too, on their own computers: the author makes no new accounts. The new Home waits for the author's yes (U-69). Nothing is built by this task.
 > - **2026-12-30, CC-796 (planning):** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md), accepted by the author that day: name a place and the agent opens its brief first, and ten fixes to what a session knows. CC-797 to CC-800 are added; CC-777, CC-787 and CC-790 get lines. CC-797, CC-799 and CC-800 can start now. Nothing is built by this task.
+> - **2027-01-02, CC-823 (planning):** the scope of 0.27.0, by the author's answers of that day: the improvements after 0.26.0, Grok Build as a brain operator, and Grok Bot as a Notion app. [0204](../decisions/0204-0-27-0-after-0-26-0-with-grok-and-the-improvements.md) to [0206](../decisions/0206-grok-builds-this-repository-on-grok-branches.md) are Proposed and wait for U-76. Tests stay with the other agents. 0.26.0 is unchanged. This planning task may merge. No 0.27.0 product change merges while 0.26.0 is the release being cut. No open `dogfood` issue. Nothing is built by this task.
 > - **Untriaged `dogfood` issues:** 0 (#574 and #579 → CC-542, #575 → CC-543, 2026-12-10; #502 → CC-414, 2026-11-27; #466 → CC-367, 2026-11-20; #344 → CC-250, #345 → CC-251, 2026-11-13; #220 → CC-136, #221 → CC-135, 2026-11-05; #143–#146 → CC-68, 2026-10-29; #137 → CC-59).
 > - **Earlier:** v1 waves 1–4 and dogfood findings 1–24 (the Wave 4 table) are in [HISTORY.md](HISTORY.md).
 
@@ -1220,6 +1221,201 @@ At least 30 days after 0.26.0 is published ([0190](../decisions/0190-work-in-not
 - [ ] A release and an upgrade pass with the skills repository archived.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
+## 0.27.0 — Grok, Grok Bot, and the improvements after 0.26.0 (decisions 0204 to 0206)
+
+The next planned set after 0.26.0. By explicit roadmap change, once the author accepts [0204](../decisions/0204-0-27-0-after-0-26-0-with-grok-and-the-improvements.md) to [0206](../decisions/0206-grok-builds-this-repository-on-grok-branches.md) (U-76). **The beta still opens after 0.26.0.** This planning task may merge. No product change of this release merges while 0.26.0 is the release being cut. Tests stay with the other agents.
+
+**Every row:** its spec changes before its code, in the same PR or an earlier one. Skills are written in `brain/`, and every text in English and Spanish in the same PR ([0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md)). Its scenario is a file in `eval/e2e/lib/scenarios/` with `since: "0.27.0"`. **No row clears comments,** since none remain (`scripts/comments-baseline.json` is empty, [0132](../decisions/0132-every-release-lowers-the-comment-baseline.md)).
+
+**Left out:** CC-795 and U-75; the beta's invitations; 1.0.0; CC-817 and the other live tests, which the other agents own; Hermes, OpenClaw and any other agent framework besides Grok Build and Grok Bot.
+
+| Task | Work | Files | When |
+|---|---|---|---|
+| CC-823 | Plan 0.27.0: the decisions, the roadmap and these rows | this plan, 0204 to 0206, `docs/roadmap.md`, `docs/releasing.md` | now; the rows below wait for U-76 |
+| U-76 | Your yes to 0204, 0205 and 0206 | below, under Your tasks | before any 0.27.0 build row starts |
+| CC-824 | The contract for Grok Build as a third local operator | `spec/setup.md`, `spec/cli/schedule.md`, `spec/skills-delivery.md`, `spec/cli/lint.md`, `spec/cli/status-line.md` | after U-76 |
+| CC-825 | Setup, the README and the install name Grok | `README.md`, `docs/setup.md`, `docs/es/`, `brain/brain-setup/`, `spec/setup.md` | after CC-824 |
+| CC-826 | The schedule runs Grok | `src/lib/schedule.ts`, `src/commands/schedule.ts`, `spec/cli/schedule.md`, `spec/schema.md` | after CC-824 |
+| CC-827 | Lint warns of a competing copy in `~/.grok/skills` | `src/lib/skills-competing.ts`, `spec/cli/lint.md`, `spec/skills-delivery.md` | after CC-824 |
+| CC-828 | Folder trust, sub-agents, the status line and Notion MCP in Grok | `spec/setup.md`, `brain/brain-setup/`, `brain/brain-connect-notion/` | after CC-824 |
+| CC-829 | The guides, the weekly texts and the Notion texts name Grok | `brain/brain-howto/`, `src/text/`, `notion/`, `docs/` | after CC-825 |
+| CC-830 | Grok Bot uses the brain through Notion, like Claude and ChatGPT | `docs/chatgpt.md`, `docs/es/`, `brain/brain-connect-notion/`, `notion/` | after U-76 |
+| CC-831 | Grok builds this repository on `grok/` branches | `scripts/{task,pr-format,common}.mjs`, `AGENTS.md`, `docs/releasing.md` | after U-76 and after 0.26.0 is published |
+| CC-832 | The small findings still open after 0.26.0 | the issues they name | after 0.26.0 is published |
+| CC-833 | `build/TASKS.md` holds the open work, and the rest moves to HISTORY | `build/TASKS.md`, `build/HISTORY.md` | after 0.26.0 is published |
+| CC-834 | `src/lib/sync.ts` is split by the jobs it already has | `src/lib/sync.ts` and the new files, tests | after 0.26.0 is published |
+| CC-835 | GitHub Actions are pinned to commit SHAs | `.github/workflows/` | after 0.26.0 is published |
+| CC-836 | The merge check can see who wrote a review | `scripts/common.mjs`, `docs/releasing.md` | after 0.26.0 is published |
+| CC-837 | A worktree refuses a second builder | `scripts/task.mjs`, `.githooks/` | after 0.26.0 is published |
+| CC-838 | The leftover product bugs are each a task or closed with a reason | the issues they name | after 0.26.0 is published |
+| CC-839 | Two computers that both changed: the decision, then the merge | a new decision, `spec/cli/upgrade.md` | after U-76; the decision first |
+| CC-840 | Live proof that a brain can be set up, scheduled and caught up in Grok | `eval/` | the other agents, on 0.27.0's candidate |
+| CC-841 | The list and the gate of 0.27.0's live test | `eval/e2e/core.json`, `scripts/release-verdict.mjs`, `docs/releasing.md` | the other agents, after the Grok rows |
+
+### CC-823 · Plan the set after 0.26.0, with Grok and Grok Bot · `done` (#1002)
+**Release:** 0.27.0
+**Changelog:** development only: the plan of 0.27.0, with Grok Build as a brain operator, Grok Bot as a Notion app, and the improvements that aren't tests.
+**Output:** [0204](../decisions/0204-0-27-0-after-0-26-0-with-grok-and-the-improvements.md) to [0206](../decisions/0206-grok-builds-this-repository-on-grok-branches.md), Proposed; 0.27.0's line in the roadmap and in the table of checks, written so that they take effect when the author accepts; these rows; U-76. The author accepts the three decisions by U-76. After that yes, U-76's recording step marks them Accepted. Nothing of 0.26.0's product changes. Tests stay with the other agents. Design (0104): Grok Build reuses the brain folder, `AGENTS.md` and `.agents/skills/`; Grok Bot reuses Guide for any AI and the same guide text; no new Notion database; macOS and Windows.
+**Acceptance:**
+- [ ] 0204, 0205 and 0206 each record the author's answers of 2027-01-02, what they amend and what they keep, and stay Proposed until U-76.
+- [ ] 0.27.0's rows are in this section, each with `**Release:** 0.27.0` and a `**Changelog:**` line.
+- [ ] 0.26.0's section, CC-795 and 1.0.0's rows are unchanged.
+- [ ] No product code, skill or user-facing text of 0.26.0 changes.
+- [ ] The leak and PR format checks pass.
+
+### CC-824 · The contract for Grok Build as a third local operator · `todo`
+**Release:** 0.27.0
+**Changelog:** development only: the specs say how a brain is set up, scheduled and checked in Grok.
+**Output:** [0205](../decisions/0205-grok-build-operates-a-brain-and-grok-bot-uses-notion.md). Specs first, after a recheck of the installed Grok CLI: setup names Grok beside Claude Code and Codex; `settings.schedule.agent` takes `grok`; a scheduled run is `grok -p` in a trusted brain folder; sign-in failure names Grok; there is no spend ceiling on a Grok run, with the same warning Codex has; lint's competing-skills paths include `~/.grok/skills`; the status line, sub-agents and Notion MCP name Grok's own places. macOS and Windows.
+**Acceptance:**
+- [ ] Each spec change is in the same PR as no code, or before the code of the row that builds it.
+- [ ] The recheck of the installed CLI is in the PR, with the version and the flags it found.
+- [ ] The leak and PR format checks pass.
+
+### CC-825 · Setup, the README and the install name Grok · `todo`
+**Release:** 0.27.0
+**Changelog:** You can set up your brain in Grok, as well as in Claude Code or Codex.
+**Output:** after CC-824: the README, `docs/setup.md` and its Spanish, and brain-setup name Grok as an agent that can run setup. A person who already uses Claude Code or Codex sees the same path as today.
+**Acceptance:**
+- [ ] Setup in Grok is a path the texts name, on macOS and Windows.
+- [ ] The Spanish texts match the English.
+- [ ] The leak and PR format checks pass.
+
+### CC-826 · The schedule runs Grok · `todo`
+**Release:** 0.27.0
+**Changelog:** The daily catch-up and the weekly review can run in Grok, on a schedule.
+**Output:** after CC-824: `AGENTS` includes `grok`; `brain schedule install --agent grok` finds `grok`, writes the setting, and a due run starts `grok -p` in the brain folder. A missing sign-in, a missing executable and an untrusted folder each stop with a named error. `--max-budget-usd` with `grok` warns as it does with `codex`.
+**Acceptance:**
+- [ ] Tests on a synthetic brain: install, list, a due run's command, and each named error.
+- [ ] A Claude or Codex schedule is unchanged.
+- [ ] The leak and PR format checks pass.
+
+### CC-827 · Lint warns of a competing copy in ~/.grok/skills · `todo`
+**Release:** 0.27.0
+**Changelog:** The brain warns when another copy of its skills sits in Grok's own skills folder.
+**Output:** after CC-824: `skill-competing` also names `~/.grok/skills/N`.
+**Acceptance:**
+- [ ] A synthetic home with that path warns; without it, lint is as today.
+- [ ] The leak and PR format checks pass.
+
+### CC-828 · Folder trust, sub-agents, the status line and Notion MCP in Grok · `todo`
+**Release:** 0.27.0
+**Changelog:** Setup in Grok trusts the brain folder, connects Notion, and can show the brain in Grok's status line.
+**Output:** after CC-824: setup trusts the brain folder or tells the user how; Notion MCP is added with Grok's command; the brain's sub-agents are offered in `.grok/agents/` if Grok does not load `.claude/agents/`; the status line uses `[ui.status_line]` when the user asks for it.
+**Acceptance:**
+- [ ] Each step is in the setup spec and in brain-setup, in English and Spanish.
+- [ ] The leak and PR format checks pass.
+
+### CC-829 · The guides, the weekly texts and the Notion texts name Grok · `todo`
+**Release:** 0.27.0
+**Changelog:** The guides and the Notion texts say you can work in Grok, as well as in Claude Code or Codex.
+**Output:** after CC-825: every user-facing sentence that names the operator as Claude Code or Codex also names Grok, in English and Spanish. Sentences that name only the Claude or ChatGPT apps stay.
+**Acceptance:**
+- [ ] A search of the live texts finds no remaining "Claude Code or Codex" that should now include Grok, or the PR lists each leftover with its reason.
+- [ ] The leak and PR format checks pass.
+
+### CC-830 · Grok Bot uses the brain through Notion · `todo`
+**Release:** 0.27.0
+**Changelog:** You can use your brain from Grok Bot, in Notion, as you can from the Claude or ChatGPT app.
+**Output:** [0205](../decisions/0205-grok-build-operates-a-brain-and-grok-bot-uses-notion.md) §5 and §6. `docs/chatgpt.md` and its Spanish, and brain-connect-notion, offer Grok Bot as a Notion app: connect Notion, give it the same guide text in the place Grok Bot's docs name, read Guide for any AI. The page records those steps from the docs, with the date read. No text offers Grok Bot as the agent of setup or of a schedule.
+**Acceptance:**
+- [ ] The page says what Grok Bot can and can't do, from Grok Bot's docs, with the date read.
+- [ ] The Spanish matches the English.
+- [ ] The leak and PR format checks pass.
+
+### CC-831 · Grok builds this repository on grok/ branches · `todo`
+**Release:** 0.27.0
+**Changelog:** development only: Grok can build a task of this repository on a `grok/` branch, reviewed by a session that didn't build it.
+**Output:** [0206](../decisions/0206-grok-builds-this-repository-on-grok-branches.md). After 0.26.0 is published: `task.mjs start --grok`, the branch checks, `merge-ready`, and `AGENTS.md`. A `grok/` PR is reviewed by a fresh session that didn't build it. This row does not change 0.26.0's remaining work under 0201.
+**Acceptance:**
+- [ ] A `grok/CC-N-…` branch passes the format check; a `grok/` PR without an independent findings comment is not merge-ready.
+- [ ] `claude/` and `codex/` branches still work as today.
+- [ ] The leak and PR format checks pass.
+
+### CC-832 · The small findings still open after 0.26.0 · `todo`
+**Release:** 0.27.0
+**Changelog:** development only: the small findings left after 0.26.0 are fixed, or each stays open with its reason.
+**Output:** after 0.26.0 is published, triage the open "Small findings" issues. Each item is fixed in this row or a later one, or left with its reason. Tests of a fix stay with this row; the live tests stay with the other agents.
+**Acceptance:**
+- [ ] Each open small-finding issue is named, with what was done.
+- [ ] The leak and PR format checks pass.
+
+### CC-833 · The task list holds the open work · `todo`
+**Release:** 0.27.0
+**Changelog:** development only: the build plan's finished releases move to the history, so the open work is what the file holds.
+**Output:** move every done release section that is still in `build/TASKS.md` to `build/HISTORY.md`, verbatim but for links that must point at the moved heading. Open rows stay.
+**Acceptance:**
+- [ ] `node scripts/task.mjs check` passes.
+- [ ] No open task is lost.
+- [ ] The leak and PR format checks pass.
+
+### CC-834 · Split sync.ts by the jobs it already has · `todo`
+**Release:** 0.27.0
+**Changelog:** development only: the sync program is split into the jobs it already does, with the same behaviour.
+**Output:** split `src/lib/sync.ts` along its existing jobs, without changing a contract. Tests of the split stay with this row.
+**Acceptance:**
+- [ ] The specs of sync are unchanged, or a spec change is only a path.
+- [ ] The tests that import sync still pass.
+- [ ] The leak and PR format checks pass.
+
+### CC-835 · GitHub Actions are pinned to commit SHAs · `todo`
+**Release:** 0.27.0
+**Changelog:** development only: CI's actions are pinned to the commits they run.
+**Output:** each `uses:` in `.github/workflows/` names a full commit SHA, with the tag in a comment if the file already uses comments; this repository's code carries no comments, so the SHA stands alone and the PR names the tag.
+**Acceptance:**
+- [ ] No workflow uses a moving tag.
+- [ ] CI's required jobs still run.
+- [ ] The leak and PR format checks pass.
+
+### CC-836 · The merge check can see who wrote a review · `todo`
+**Release:** 0.27.0
+**Changelog:** development only: the merge check can tell which agent wrote a review, instead of trusting a convention.
+**Output:** `merge-ready` reads an identity the check can see, or the PR records why GitHub still cannot show it and what is kept instead. The author still merges.
+**Acceptance:**
+- [ ] The check's new rule, or the recorded limit, is in `docs/releasing.md`.
+- [ ] The leak and PR format checks pass.
+
+### CC-837 · A worktree refuses a second builder · `todo`
+**Release:** 0.27.0
+**Changelog:** development only: a task's worktree cannot be taken by a second builder while the first is in it.
+**Output:** `task.mjs start` or the worktree's hooks refuse a second session in the same `../ub-<id>` while a lock is held, and say who holds it. A stale lock can be cleared by the author.
+**Acceptance:**
+- [ ] A second start in a locked worktree fails with a named error.
+- [ ] The leak and PR format checks pass.
+
+### CC-838 · The leftover product bugs are triaged · `todo`
+**Release:** 0.27.0
+**Changelog:** development only: each leftover product bug is a 0.27.0 task or closed with its reason.
+**Output:** triage #643, #787, #650 and the other open product bugs that are not small-finding lists. #617 is a small finding and stays with CC-832. Close #886 and #887 if 0.25.0 already shipped what they asked. Each remaining bug gets a row or a close with its reason.
+**Acceptance:**
+- [ ] Each named issue is a task, closed, or left open with its reason.
+- [ ] The leak and PR format checks pass.
+
+### CC-839 · Two computers that both changed · `todo`
+**Release:** 0.27.0
+**Changelog:** When the same brain was changed on two computers, "fix my backup" can offer the merge, after your yes.
+**Output:** CC-793 left this for after 0.26.0: today "fix my backup" names the case and merges nothing ([0086](../decisions/0086-the-brain-works-on-main-and-early-access-requires-gh.md) §4). First a decision, its number from `node scripts/task.mjs next-id`. Then the spec, then the command. Nothing merges without the user's yes.
+**Acceptance:**
+- [ ] The decision is accepted before the code.
+- [ ] A synthetic pair of copies: a yes merges, a no leaves both as they were.
+- [ ] The leak and PR format checks pass.
+
+### CC-840 · Live proof in Grok · `todo`
+**Release:** 0.27.0
+**Changelog:** development only: a brain can be set up, scheduled and caught up in Grok, on the candidate.
+**Output:** the other agents run this. On 0.27.0's candidate, in Grok, on macOS and on Windows: setup, one attended catch-up, and one scheduled run. What failed is a finding of this release.
+**Acceptance:**
+- [ ] The record names the Grok version, the system, and what passed.
+- [ ] The leak check passes.
+
+### CC-841 · The list and the gate of 0.27.0's live test · `todo`
+**Release:** 0.27.0
+**Changelog:** development only: 0.27.0's live test has its list, in at most two hours.
+**Output:** the other agents own the live test. `CHECKS` names 0.27.0. The list keeps the trust sessions and adds the Grok sessions that fit in two hours. `release.mjs` refuses 0.27.0 without the record.
+**Acceptance:**
+- [ ] The list fits in two hours, or the PR says what runs beside it.
+- [ ] The leak and PR format checks pass.
+
 ## 1.0.0 — Productisation, translation, funnel, the beta and launch (decisions 0061, 0144)
 
 **What 0.26.0 holds is [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md)'s (accepted 2026-12-30).** 1.0.0 follows the beta's first fixes, with no new feature.
@@ -1505,3 +1701,4 @@ Carry forward CC-461's scheduled contract, run checks, write-list and recovery r
 | U-73 | The new template, in both languages (CC-792): the steps by hand of `notion/TEMPLATE.md`, your yes to emptying each copy, and publishing it with a new link. Leave the two of 0.25.0 published | After U-67, with CC-792, before the last candidate |
 | U-74 | The candidate in your brain and space, in three steps, each with your yes. **(1) The program:** then use it for a day, with one catch-up. **(2) Notion:** migration 0036, a few views and buttons by hand, delete your Notion Brain Assistant, then a day of use. **(3) Your edits count:** it has been off until now; switch it on, then at least 7 days, with three catch-ups, one weekly review, ten edits in Notion, two tasks an AI takes to the end, and one undo. Say so at once if something you typed is gone or a fact changed that wasn't listed. Then your yes to publish | After CC-793 passes; before 0.26.0 is published |
 | U-75 | The clean-up (CC-795): your yes to each list, then archive the skills repository in its settings | 30 days after 0.26.0 is published |
+| U-76 | Your yes to 0204, 0205 and 0206: 0.27.0 after 0.26.0; Grok Build operates a brain; Grok Bot uses Notion; Grok may build this repository on `grok/` branches after 0.26.0. After that yes, the agent marks the three decisions Accepted and writes the Amended-by lines on 0190, 0145, 0118, 0116, 0104, 0044, 0063 and 0182, in a small PR | Before any 0.27.0 build row starts |
