@@ -55,6 +55,7 @@ A plan, brief, write-up or draft the agent wrote in a session stays in the chat 
 
 ### 4. Acting on what the user asks for
 - **One clear request is the yes.** "Add a task to call Sam Friday" is written and confirmed in one line naming where (`Added to Tasks: Call Sam · Fri 4 Dec · Acme website`). The agent asks first only when the place is unclear (two candidate projects, or no Area for an open row, 0120) or the request reads two ways (a task or a note).
+  - **Note, 2027-01-02: "save this for later", with no more said, asks nothing** (the author; 0.26.0, CC-794). It is saved at once, and one line says where. Something to do goes to Tasks. Anything else goes to the Inbox, as New, and so does what isn't clear. A project, an Area or a date that is missing stays empty. When Tasks is off, a to-do goes to the Inbox too. When they name what it is (a plan, something to read), its row of the table decides, and several things are still one list with one yes. A maybe said alone still saves nothing (§5).
 - **Several items** keep today's capture: one numbered list, one yes.
 - The Operations table's row for the Ultimate Assistant is split: capturing (tasks, projects, captures, a ramble) runs in the main session; the review of your structure stays delegated to the sub-agent with `report only`.
 

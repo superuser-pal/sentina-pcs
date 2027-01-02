@@ -37,6 +37,8 @@ The user says what they want in the app. The AI asks for permission and runs the
 ### 5. Each version has its own template link
 0.26.0's template is a new one with a new link, in each language. The link of 0.25.0 stays as it is, so nobody on 0.25.0 copies a space their version doesn't know.
 
+**Note, 2027-01-02: how the new ones are made.** The author's answer of that day. Each new template starts as a duplicate of the published one of its language, English and Spanish, and is brought to migration 0036 there. It is published with a link of its own. For 0.26.0 nothing is written in the two published ones, and no new copy of the author's space is made ([0084](0084-the-notion-template-is-the-authors-emptied-space-with-example-rows.md)). The steps are in [notion/TEMPLATE.md](../notion/TEMPLATE.md#what-0260-changes-in-both-templates) (CC-792).
+
 ## Where each part is built
 CC-767 (§2), CC-782 (§1), CC-783 (§3), CC-784 (§4), CC-792 (§5).
 
