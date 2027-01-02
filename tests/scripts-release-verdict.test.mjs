@@ -83,6 +83,8 @@ test("a record from before 0180 is judged again first, and the judged file is re
 test("a record of another package, candidate, release or plan, a refused, stopped or planted-break run stops the release", () => {
   const file = `results-${HASH.slice(0, 16)}.json`;
   assert.deepEqual(judge([coreRecord()], { hash: OTHER }).problems, [`${file}'s package hash ${HASH} is not 0.23.0-rc.1's on npm, ${OTHER}`]);
+  const older = coreRecord({ hash: OTHER });
+  assert.deepEqual(judge([older, coreRecord({ sessions: [SESSIONS[1]] })]).problems, [`${older.file}'s package hash ${OTHER} is not 0.23.0-rc.1's on npm, ${HASH}`], "an older record of the same candidate, made with another package, doesn't count (CC-794)");
   assert.deepEqual(judge([coreRecord()], { candidate: "0.23.0-rc.2" }).problems, [`${file} is the run of 0.23.0-rc.1; HEAD is the candidate 0.23.0-rc.2`]);
   for (const [edit, message] of [
     [(r) => { r.identity.package.version = "0.22.0-rc.3"; }, /is the run of 0\.22\.0-rc\.3, not a candidate of 0\.23\.0/],

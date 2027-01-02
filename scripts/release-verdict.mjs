@@ -80,10 +80,11 @@ function recordProblems({ file, hashIn = file, results }, version) {
   return problems;
 }
 
-function samePackage(record, candidate, hash) {
-  const id = packageOf(record);
-  if (id.version !== candidate) return [`${record.file} is the run of ${id.version}; HEAD is the candidate ${candidate}`];
-  return id.hash === hash ? [] : [`${record.file}'s package hash ${id.hash} is not ${candidate}'s on npm, ${hash}`];
+function samePackage(ordered, candidate, hash) {
+  const newest = ordered.at(-1);
+  if (packageOf(newest).version !== candidate) return [`${newest.file} is the run of ${packageOf(newest).version}; HEAD is the candidate ${candidate}`];
+  return ordered.filter((record) => packageOf(record).version === candidate && packageOf(record).hash !== hash)
+    .map((record) => `${record.file}'s package hash ${packageOf(record).hash} is not ${candidate}'s on npm, ${hash}`);
 }
 
 function whyNot(verdict) {
@@ -116,7 +117,7 @@ function lastRunOf({ scenario, agent }, ordered) {
 
 export function judgeCore({ records, version, candidate, hash, sessions = CORE.sessions, readings = [] }) {
   const ordered = inOrder(records);
-  const problems = [...ordered.flatMap((r) => recordProblems(r, version)), ...samePackage(ordered.at(-1), candidate, hash)];
+  const problems = [...ordered.flatMap((r) => recordProblems(r, version)), ...samePackage(ordered, candidate, hash)];
   const lines = [`End-to-end verdict: the core live test, ${ordered.map((r) => `${r.file} (${packageOf(r).version})`).join(", ")}`];
   const warned = ordered.flatMap((r) => (r.results.scenarios ?? []).flatMap((s) => Object.entries(s.agents ?? {}).filter(([, v]) => (v.runs ?? []).some((run) => run.warnings?.length)).map(([agent]) => nameOf({ scenario: s.id, agent }))));
   const used = new Set();
