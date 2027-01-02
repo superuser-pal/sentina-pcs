@@ -1252,7 +1252,7 @@ The next planned set after 0.26.0. By explicit roadmap change, once the author a
 | CC-840 | Live proof that a brain can be set up, scheduled and caught up in Grok | `eval/` | the other agents, on 0.27.0's candidate |
 | CC-841 | The list and the gate of 0.27.0's live test | `eval/e2e/core.json`, `scripts/release-verdict.mjs`, `docs/releasing.md` | the other agents, after the Grok rows |
 
-### CC-823 · Plan the set after 0.26.0, with Grok and Grok Bot · `in progress`
+### CC-823 · Plan the set after 0.26.0, with Grok and Grok Bot · `done` (#1002)
 **Release:** 0.27.0
 **Changelog:** development only: the plan of 0.27.0, with Grok Build as a brain operator, Grok Bot as a Notion app, and the improvements that aren't tests.
 **Output:** [0204](../decisions/0204-0-27-0-after-0-26-0-with-grok-and-the-improvements.md) to [0206](../decisions/0206-grok-builds-this-repository-on-grok-branches.md), Proposed; 0.27.0's line in the roadmap and in the table of checks, written so that they take effect when the author accepts; these rows; U-76. The author accepts the three decisions by U-76. Nothing of 0.26.0's product changes. Tests stay with the other agents. Design (0104): Grok Build reuses the brain folder, `AGENTS.md` and `.agents/skills/`; Grok Bot reuses Guide for any AI and the Claude/ChatGPT paste text; no new Notion database; macOS and Windows.
