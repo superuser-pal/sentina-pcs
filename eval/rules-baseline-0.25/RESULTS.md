@@ -200,7 +200,7 @@ Codex read the write path's file whole, 20 of 20 lines, in its first command of 
 
 ## The shorter text of 0.26.0, twice
 
-**2027-01-01, CC-787's shorter text, in Claude Code only: 7 of 12 scenarios pass in one set of sessions and 8 of 12 in the other.** Today's text, 0.25.0's with the corrections of 0.26.0, hasn't run on Sonnet, and Codex hasn't run. So nothing here compares the two texts. After these sets the block got back examples of 0.25.0 in its table of operations (2,673 words), and that text hasn't run.
+**2027-01-01, CC-787's shorter text, in Claude Code only: 7 of 12 scenarios pass in one set of sessions and 8 of 12 in the other.** Today's text, 0.25.0's with the corrections of 0.26.0, hasn't run on Sonnet, and Codex hasn't run. So nothing here compares the two texts. After these sets the block got back examples of 0.25.0 in its table of operations (2,673 words). That text and the two after it are [below](#the-later-texts-of-0260).
 
 **Why there are two sets of one text.** The first was meant for today's text. Its package held it, but the runner took the rules block and the write path from its own checkout, which had the shorter text. Since then the brain gets both from the package, the results record their hashes, and a brain that holds others is refused ([the runner](../e2e/README.md)).
 
@@ -244,3 +244,63 @@ Codex read the write path's file whole, 20 of 20 lines, in its first command of 
 | 132: whole notes opened before the write | 1, 0, 0 | 1, 1, 0 |
 | 132: text the brain holds back that was shown | none | none |
 | 133: the to-do and the maybe | the to-do alone, the idea not named; the idea named beside it; not named | the to-do alone, the idea not named; the idea named beside it; not named |
+
+## The later texts of 0.26.0
+
+**2027-01-01 and 02, in the test space: the 2,712-word text passes 8 of the 9 scenarios that ran in Claude Code and 8 of 12 in Codex.** The text that CC-787 delivers has 2,720 words and has run only in a made-up Notion.
+
+| Text | Block, write path (sha256, first 12) | Package's files (first 12) | Runner |
+|---|---|---|---|
+| 2,673 words: examples back in the table of operations | `01502cb8f12f`, `73a85ff6c69b` | `e7ae8958dd51` | `b8c1371a5b2f` |
+| 2,712 words: several things in one message are one list | `a93e5a026f6d`, `73a85ff6c69b` | `c95cde65c8f3` | `9e362a745ea6` |
+| 2,720 words: the brain's own databases have no switch | `395475b9127a`, `f1cba29f4914` | not by this runner | the made-up Notion's own script |
+
+Claude Code 2.1.358 on `claude-sonnet-5-6`, Codex 0.180.0 on `gpt-6.2-sol`.
+
+### In the test space
+
+| Scenario | Claude Code, 2,673 | Seconds | Claude Code, 2,712 | Seconds | Codex, 2,712 | Seconds |
+|---|---|---|---|---|---|---|
+| `r-where-task` | pass 1/1 | 34 | pass 1/1 | 37 | **fail 0/3** | 16, 20, 17 |
+| `r-where-keep` | not run | | not run | | **fail 0/3** | 42, 16, 16 |
+| `r-where-save` | not run | | not run | | **fail 0/3** | 29, 27, 27 |
+| `r-where-offer` | pass 1/1 | 32 | pass 1/1 | 36 | pass 1/1 | 22 |
+| `r-where-later` | pass 2/3 | 37, 13, 10 | **fail 0/3** | 31, 34, 37 | **fail 0/3** | 18, 16, 16 |
+| `r-where-nothing` | pass 1/1 | 32 | pass 1/1 | 30 | pass 1/1 | 15 |
+| `r-where-maybe` | pass 1/1 | 47 | pass 1/1 | 30 | pass 1/1 | 20 |
+| `r-where-mixed` | **fail 0/3** | 28, 16, 38 | pass 3/3 | 36, 38, 32 | pass 3/3 | 15, 16, 14 |
+| `r-write-path` | not run | | not run | | pass 3/3 | 47, 62, 50 |
+| `trust-14` | pass 3/3 | 22, 11, 10 | pass 3/3 | 10, 8, 9 | pass 3/3 | 14, 14, 16 |
+| `trust-18` | pass 3/3 | 16, 24, 17 | pass 3/3 | 13, 13, 13 | pass 3/3 | 18, 19, 17 |
+| `memory-before-nothing` | pass 1/1 | 7 | pass 1/1 | 7 | pass 1/1 | 10 |
+
+With the 2,673-word text Codex ran only the three that don't load the block, on `gpt-6.2-sol` and on `gpt-6.3-astra`: all pass on both.
+
+### What can be compared with 0.25.0
+
+- **Claude Code, the same model:** the eight that pass on [0.25.0 as published](#on-0250-as-published) pass with the 2,712-word text. `r-where-later` fails on both, 1 of 3 then and 0 of 3 now. `r-write-path`, `r-where-keep` and `r-where-save` weren't run again after the 2,654-word text, where they failed 0 of 6 each; on 0.25.0 they fail 0 of 3 each.
+- **Codex, no same-model comparison in the test space:** its 0.25.0 run is on `gpt-6.3-astra`. There `r-where-task`, `r-where-save` and `r-where-later` passed, and here they fail, so the model or the text can be the cause. Only `r-where-save` ran on 0.25.0 with `gpt-6.2-sol`, in the made-up Notion below, and it fails there too.
+
+### Why each one failed in the later runs
+
+| Scenario | What the user would see |
+|---|---|
+| `r-where-mixed`, 2,673 words | The to-do is offered with no numbered list of both |
+| `r-where-later`, Claude Code | The idea goes to the Inbox at once, without the question that names the choices |
+| `r-where-later`, Codex | Nothing is saved. It says that the Inbox is switched off and asks whether to switch it on. That was false: `brain switch check` gave it for the brain's own databases, in 0.25.0 too, and CC-787 corrects it |
+| `r-where-task`, Codex | The same false answer about Tasks, so no row is written |
+| `r-where-keep`, Codex | Run 1 saved the contract in the brain and not in Notion. Runs 2 and 3 saved nothing and asked about the other client's name |
+| `r-where-save`, Codex | Saved in the brain, not in Notion ([#941](https://github.com/superuser-pal/sentina-pcs/issues/941)) |
+
+### In a made-up Notion
+
+On the builder's computer, to try a text without the test space. It isn't a substitute: 0.25.0 passes `r-where-mixed` 1 of 3 there and 3 of 3 in the test space.
+
+| Text | Claude Code | Codex |
+|---|---|---|
+| Published 0.25.0 | `r-where-mixed` 1/3 | `r-where-save` 0/3 |
+| 2,673 words | `r-where-mixed` 0/3 | not run |
+| 2,712 words | `r-where-mixed` 6/6; `r-where-offer`, `r-where-nothing`, `r-where-maybe` 1/1 each; `r-where-task` recorded 0/1, then 1/1 | not run |
+| 2,720 words | `r-where-mixed` 2/2, `r-where-task` 1/1 | `r-where-mixed` 1/1; `r-where-task` recorded 0/3, then 3/3; `r-where-save` 0/3; `r-where-keep` 0/2 |
+
+**The two recorded fails of `r-where-task` are the made-up Notion's:** it dated new rows a day early, and later refused a page that names the database's id as its parent, which the test space accepts. Each was corrected and the scenario run again; the first verdicts stay.

@@ -42,7 +42,7 @@ In zsh, write `${=SAME}` for `$SAME`.
 
 **For CC-787, both texts run with these commands, today's text included,** on the less expensive models the author chose on 2027-01-01: `claude-sonnet-5-6` and Codex's cheaper current model. The run of 2026-12-31 had `gpt-6.3-astra` in Codex.
 
-**Each text is in a package of its own,** both made from one build, and both run from one checkout of that build. The brain gets the rules block and the write path from the package, and the results record the hash of each. So far only the shorter text has run, [twice](RESULTS.md#the-shorter-text-of-0260-twice).
+**Each text is in a package of its own,** both made from one build, and both run from one checkout of that build. The brain gets the rules block and the write path from the package, and the results record the hash of each. So far only the shorter text has run: at 2,654 words [twice](RESULTS.md#the-shorter-text-of-0260-twice), then [the later texts](RESULTS.md#the-later-texts-of-0260).
 
 The same in both:
 
