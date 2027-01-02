@@ -4,6 +4,7 @@ import { compareCodePoints, type Note } from "./notes.ts";
 import { taskProperty } from "./notion-change.ts";
 import { taskState, type TaskRow } from "./tracked-tasks.ts";
 import type { Workspace } from "./workspace.ts";
+import { staysEnglish } from "../text/language.ts";
 
 export interface TaskArea {
   page_id: string;
@@ -27,6 +28,14 @@ export interface NewTaskArea { area?: string; unset?: "DIFFERENT_AREAS" | "ARCHI
 export function areaInUse(workspace: Workspace, area: string): NewTaskArea {
   const note = workspace.get(area);
   return note !== undefined && archivedInBrain(note, undefined) ? { unset: "ARCHIVED_AREA" } : { area };
+}
+
+const PLACED = new Set(["meeting", "reference", "source", "project", "goal"]);
+
+export function refusedArea(workspace: Workspace, type: string, area: unknown): string | undefined {
+  if (!PLACED.has(type) || typeof area !== "string" || workspace.get(area)?.type !== "area" || areaInUse(workspace, area).area !== undefined) return undefined;
+  const other = type === "project" || type === "goal" ? staysEnglish("ask the user for another Area") : staysEnglish("leave area out, and ask the user for another one");
+  return staysEnglish(`is archived, so nothing new goes there: ${other}`);
 }
 
 export function newTaskArea(workspace: Workspace, projects: readonly string[], own?: unknown, factories: readonly Factory[] = []): NewTaskArea {

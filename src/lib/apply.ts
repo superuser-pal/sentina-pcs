@@ -20,6 +20,7 @@ import { loadSchemas } from "./schemas.ts";
 import { forgottenInputs, lineageOf, restrictedSources } from "./eligibility.ts";
 import { citedPassages, linkRefs, proposalWithheld, proposedText } from "./passages.ts";
 import { citesPassage, contextFor, requireSuppressions, withheldSupport } from "./suppressions.ts";
+import { refusedArea } from "./task-areas.ts";
 import { formatDate, normalizeTimestamp } from "./time.ts";
 import { generateItemId } from "./ids.ts";
 import type { Workspace } from "./workspace.ts";
@@ -170,6 +171,8 @@ interface Outcome {
   action?: string;
   write?: PageWrite;
 }
+
+export const AREA_ARCHIVED = "AREA_ARCHIVED";
 
 class ItemFailure extends Error {
   readonly reason: string;
@@ -806,6 +809,8 @@ function rejectFromNotion(workspace: Workspace, p: Record<string, unknown>, toda
 export function applyKind(workspace: Workspace, p: Record<string, unknown>, proposalPath: string, V: unknown, D: string, today: string, exclude: Array<{ field: string; value: unknown }> = [], correctedBy?: string, sourceExcluded = false): string | null {
   const kind = String(p.kind);
   if (kind === "new_item") {
+    const { type, frontmatter } = p.note as NoteInput;
+    if (refusedArea(workspace, type, frontmatter.area) !== undefined) throw new ItemFailure(AREA_ARCHIVED, staysEnglish(`${String(frontmatter.area)} is archived, so nothing new goes there: ask the user for another Area and send it as a fix on area, or a no`));
     if (typeof p.fingerprint === "string" && p.fingerprint.startsWith("theme:") && record(p.decision).decided_by === "tick") {
       const staged = stageNewItem(workspace, p.note as NoteInput, proposalPath, new Date(`${today}T00:00:00Z`), "draft");
       const evidence = list(p.evidence).map(String);

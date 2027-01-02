@@ -1538,8 +1538,10 @@ It is placed at that moment, as an ingest already does (§4, §6.5). When the br
 **An archived Area is no place for something new** (CC-822, #951 item 21), as it isn't for what exists (§20.2): also when a project gives it, and when the user names it.
 - **A task, a meeting, a Document or a capture** isn't written with it. In a session the agent asks first where a to-do or a plan goes. What an ingest takes in is asked with §20.3's question before the publish. An ingest's task is made with no Area and named under Check, and the next catch-up asks.
 - **A new project or goal** needs an Area: the agent asks for another before it writes the note.
-- **With nobody there** it is written with no Area, and waits for the question.
-- **The program holds it:** `note new` refuses the Area (cli/note-new.md §5.5), and no new task or capture's row is sent one (cli/sync-tasks.md, cli/sync-render.md). What already had that Area keeps it.
+- **With nobody there** it is written with no Area, and waits for the question. So does the weekly review when it proposes a Document: it leaves the Area out.
+- **An Area archived after the user was shown the proposal:** what they said yes to isn't changed without them. Their yes, or their tick, writes nothing and isn't lost: the proposal stays pending with the reason, and the agent asks for another Area, in that session or the next one. Their answer is the decision. A no is a no.
+- **Text the user added** to a Document in Notion is never refused for this: it is taken in whole, with no Area, and its place is asked like any other (cli/sync-added-text.md).
+- **The program holds it:** `note new` and `proposal new` refuse the Area (cli/note-new.md §5.5, cli/proposal.md §5.6), `apply` keeps the proposal pending (cli/apply.md §5.7), and no new task or capture's row is sent one (cli/sync-tasks.md, cli/sync-render.md). What already had that Area keeps it.
 
 ### 20.2 What the user adds
 Nothing is blocked. The next catch-up looks at every open row with no Area: tasks, projects, goals, meetings, Documents and captures already taken in. A person, an organisation, a report and a capture not taken in yet are left out (0193 §1).

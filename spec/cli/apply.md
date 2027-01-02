@@ -76,6 +76,7 @@ Other item failures (proposal unchanged):
 - `EDIT_NOT_ALLOWED`: `edit` on a kind that forbids it (schema §11.1); `review_notes` is one of them (use `fix`);
 - `FIX_UNKNOWN`: a `fixes` entry that names no item of the proposal;
 - `UNKNOWN_ID`: proposal or target missing;
+- `AREA_ARCHIVED` (0.26.0, CC-822): the note of an approved or fixed `new_item` has an Area that was archived after the proposal was written (capture-and-review.md §20.1). The proposal stays pending; `fix` with `{ "field": "area", "value": "<another area's id>" }` answers it, or `reject`. `cleanup ticks` gives it as `waiting` or `ask`, not as a failure;
 - `INVALID_RESULT`: the result would fail schema or lint, e.g. an edited value of the wrong shape;
 - `INPUT_INVALID`, `EXCLUDE_UNKNOWN`: an `exclude` that doesn't fit the proposal (above).
 - `STILL_RESTRICTED`: a cleanup `remove` whose text still rests on excluded content (above).

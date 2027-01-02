@@ -17,6 +17,7 @@ import type { Context } from "./eligibility.ts";
 import { passageProblems, proposedText } from "./passages.ts";
 import { countedTitle, shownProposal, type ShownProposal } from "./proposal-read.ts";
 import { contextFor, publishableNote, publishedTitle, requireSuppressions, withheldSupport } from "./suppressions.ts";
+import { refusedArea } from "./task-areas.ts";
 import { formatDate } from "./time.ts";
 import { hashOf } from "./weekly-state.ts";
 import type { Workspace } from "./workspace.ts";
@@ -800,6 +801,8 @@ function checkNewItem(workspace: Workspace, note: NoteInput, pointer: string, to
   const before = workspace.checkpoint();
   try {
     const staged = stageNewItem(workspace, note, pointer, new Date(`${today}T00:00:00Z`));
+    const message = refusedArea(workspace, note.type, note.frontmatter.area);
+    if (message !== undefined) assertNoProblems([{ pointer: `${pointer}/frontmatter/area`, message }]);
     assertStagedValid(workspace, staged.pointers, pointer);
   } finally {
     workspace.restore(before);

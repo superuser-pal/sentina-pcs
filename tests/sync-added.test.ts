@@ -315,6 +315,32 @@ test("a run cut at any write leaves the text and its mark, or neither", async (c
   assert.ok(cuts > 2, `${cuts} cuts`);
 });
 
+test("text added to a Document whose Area is archived is taken in whole, with no Area, and its place is asked (#951 item 21)", async (context) => {
+  for (const archived of [false, true]) {
+    const lib = await library(context);
+    await lib.make(1, "Kiln notes", "whole");
+    const projects = [(await lib.world.note({ type: "project", title: "Second kiln", frontmatter: { summary: "s", area: lib.area } })).id];
+    await lib.save(1, (attributes) => { attributes.projects = projects; });
+    if (archived) {
+      const workspace = await lib.open();
+      const area = workspace.get(lib.area)!;
+      const doc = workspace.edit(area);
+      doc.attributes.lifecycle = "archived";
+      workspace.save(area.path, doc);
+      await workspace.commit();
+    }
+    lib.world.commit("ready");
+    lib.type(1, "Mine first.", null, minute(10));
+    const before = await lib.read(1);
+    const done = await lib.answer(minute(15), { take: ["a"] });
+    const source = (await lib.open()).notes.find((note) => note.type === "source" && note.body.includes("Mine first."))!;
+    assert.deepEqual([source.attributes.area, source.attributes.projects], [archived ? undefined : lib.area, projects], JSON.stringify(done));
+    assert.equal(gitBodyOf((await lib.open()).get(ID(1))!), BODY);
+    assert.match(before, new RegExp(`area: ${lib.area}`));
+    assert.match(await lib.read(1), new RegExp(`area: ${lib.area}`), "what already has the Area keeps it");
+  }
+});
+
 test("a source made of added text whose parts were never asked is named until it is taken in (#951 item 55)", async (context) => {
   const lib = await library(context);
   await lib.make(1, "Atlas brief", "promoted");

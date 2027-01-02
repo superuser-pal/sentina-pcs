@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 
 import { schemaProblems } from "../lib/assistant-dismissals.ts";
 import { AGREED_PATH, parseAgreed, requireAgreed, type AgreedNotes } from "../lib/agreed.ts";
-import { applyAll } from "../lib/apply.ts";
+import { applyAll, AREA_ARCHIVED } from "../lib/apply.ts";
 import type { Command } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { assertNoProblems, isRecord, readJsonInput } from "../lib/input.ts";
@@ -308,6 +308,7 @@ export const cleanupTicksCommand: Command = {
       const outcome = applied.decisions[0]!;
       if (outcome.result === "applied" || outcome.result === "awaiting_notion") results.push({ ...base, result: "applied" });
       else if (outcome.result === "closed") results.push({ ...base, result: "stale", ...(outcome.reason === undefined ? {} : { reason: outcome.reason }) });
+      else if (outcome.reason === AREA_ARCHIVED) results.push({ ...base, result: attended ? "ask" : "waiting", reason: AREA_ARCHIVED });
       else results.push({ ...base, result: "failed", reason: outcome.reason ?? outcome.result.toUpperCase() });
     }
     const holding = results.some((result) => result.result === "waiting" || result.result === "ask");

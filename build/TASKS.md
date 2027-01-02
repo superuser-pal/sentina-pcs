@@ -1199,10 +1199,11 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 ### CC-822 · The findings due before the first candidate · `done` (#1001)
 **Release:** 0.26.0
 **Changelog:** Nothing new goes into an archived Area by itself: your agent asks you for another one first.
-**Output:** #951. Item 21, as the coordinator settled it: an archived Area is no place for something new (`spec/capture-and-review.md` §20.1, `spec/cli/note-new.md`, `sync-tasks.md`, `sync-render.md`). Item 73: `brain status` and `brain config get` say how to get from a database's id to its rows (`spec/cli/status.md`, `config.md`). No field is stored. The other items marked for before the first candidate were closed by earlier rows; the PR names each with its proof, and what is left with its reason.
+**Output:** #951. Item 21, as the coordinator settled it: an archived Area is no place for something new (`spec/capture-and-review.md` §20.1, `spec/cli/note-new.md`, `proposal.md`, `apply.md`, `cleanup.md`, `sync-added-text.md`, `sync-tasks.md`, `sync-render.md`). Item 73: `brain status` and `brain config get` say how to get from a database's id to its rows (`spec/cli/status.md`, `config.md`). No field is stored. The other items marked for before the first candidate were closed by earlier rows; the PR names each with its proof, and what is left with its reason.
 **Live-only:** in a short session that loads no skill, the agent reads Tasks through its data source (`r-where-mixed`). An agent that reads `brain.json` itself doesn't see the new sentence.
 **Acceptance:**
 - [ ] No new task, meeting, Document, capture, project or goal is written with an archived Area, whoever names it, and what already has one keeps it.
+- [ ] A yes or a tick on a proposed Document whose Area was archived since writes nothing and isn't lost: it waits, and another Area answers it. Text the user added to a Document there is taken in whole.
 - [ ] Areas archived and taken back, projects moved and tasks made in any order give the same, and a planted fault is caught.
 - [ ] `brain status` and a `config get` that gives a database's id name the calls that reach its rows; `brain.json` and its ids stay as they are.
 - [ ] Each item of #951 marked for before the first candidate is closed with its proof, or named as left with its reason.
