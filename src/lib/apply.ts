@@ -20,6 +20,7 @@ import { loadSchemas } from "./schemas.ts";
 import { forgottenInputs, lineageOf, restrictedSources } from "./eligibility.ts";
 import { citedPassages, linkRefs, proposalWithheld, proposedText } from "./passages.ts";
 import { citesPassage, contextFor, requireSuppressions, withheldSupport } from "./suppressions.ts";
+import { refusedArea } from "./task-areas.ts";
 import { formatDate, normalizeTimestamp } from "./time.ts";
 import { generateItemId } from "./ids.ts";
 import type { Workspace } from "./workspace.ts";
@@ -171,6 +172,8 @@ interface Outcome {
   write?: PageWrite;
 }
 
+export const AREA_ARCHIVED = "AREA_ARCHIVED";
+
 class ItemFailure extends Error {
   readonly reason: string;
 
@@ -306,6 +309,7 @@ function applyDecision(workspace: Workspace, input: DecisionInput, today: string
   if (p.kind === "notion_correction" && decision.action === "approve" && emptiedText(p.field, p.after)) throw new ItemFailure("CANT_STAY_EMPTY", cantStayEmpty(workspace, proposal));
 
   p.decision = decision;
+  fixed.q.decision = decision;
   p.status = decision.action === "approve" ? "approved" : decision.action === "reject" ? "rejected" : "edited";
   p.updated = today;
   if (recordOnly) {
@@ -806,6 +810,8 @@ function rejectFromNotion(workspace: Workspace, p: Record<string, unknown>, toda
 export function applyKind(workspace: Workspace, p: Record<string, unknown>, proposalPath: string, V: unknown, D: string, today: string, exclude: Array<{ field: string; value: unknown }> = [], correctedBy?: string, sourceExcluded = false): string | null {
   const kind = String(p.kind);
   if (kind === "new_item") {
+    const { type, frontmatter } = p.note as NoteInput;
+    if (refusedArea(workspace, type, frontmatter.area) !== undefined) throw new ItemFailure(AREA_ARCHIVED, staysEnglish(`${String(frontmatter.area)} is archived, so nothing new goes there: ask the user for another Area and send it as a fix on area, or a no`));
     if (typeof p.fingerprint === "string" && p.fingerprint.startsWith("theme:") && record(p.decision).decided_by === "tick") {
       const staged = stageNewItem(workspace, p.note as NoteInput, proposalPath, new Date(`${today}T00:00:00Z`), "draft");
       const evidence = list(p.evidence).map(String);
@@ -952,6 +958,8 @@ function applySplit(workspace: Workspace, p: Record<string, unknown>, today: str
   const drafts = list(p.split_into).map((entry) => record(entry));
   const taken = drafts.find((entry) => workspace.get(String(entry.id)) !== undefined);
   if (taken !== undefined) return staysEnglish(`${String(taken.id)} is in use`);
+  const unplaced = drafts.find((entry) => refusedArea(workspace, String(entry.type), record(entry.frontmatter).area) !== undefined);
+  if (unplaced !== undefined) return staysEnglish(`${String(record(unplaced.frontmatter).area)}, the Area of ${String(unplaced.id)}, is archived: ask the user for another Area and propose the split again`);
   const start = workspace.checkpoint();
   const items = drafts.map((entry) => ({ id: String(entry.id), type: String(entry.type), title: String(entry.title), file_date: String(entry.file_date), frontmatter: record(entry.frontmatter), body: String(entry.body) }));
   const staged = stageNotes(workspace, items, (index) => `/split_into/${index}`, { now: new Date(`${today}T00:00:00Z`), lifecycle: "draft" });

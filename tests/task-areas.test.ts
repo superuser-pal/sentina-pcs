@@ -404,3 +404,69 @@ test("sync tasks refuses a factory on any other form, with Factories off or unma
   await withFactories(dir, false);
   assert.deepEqual(await refused(["--direct"]), INVALID);
 });
+
+const ARCHIVED = (place: number, title: string) => ({ code: "TASK_AREA_NOT_SET", message: `Item ${place} "${title}": its Area is archived, so no Area is set (cli §5.14.5)` });
+async function setArchived(dir: string, id: string, archived: boolean): Promise<void> {
+  const path = { [CLIENTS]: "areas/clients.md", [TRAINING]: "areas/training.md" }[id]!;
+  await edit(dir, path, (attributes) => { attributes.notion_fields = { as_of: "2026-11-01T09:00:00Z", archived }; });
+}
+
+test("a new task never goes to an archived Area, from a meeting, a question, a chat, a Factory or a weekly Action, and each says so (#951 item 21)", async (context) => {
+  const dir = await setUp(context);
+  await withFactories(dir);
+  await setArchived(dir, CLIENTS, true);
+  await edit(dir, MEETING_PATH, (attributes) => { attributes.area = CLIENTS; attributes.projects = []; });
+  const meeting = await tasks(dir, ["--meeting", MEETING], [{ title: "From the meeting" }, { title: "Shop", projects: [SHOP] }, { title: "Course", projects: [COURSE] }]);
+  assert.deepEqual([meeting.areas, meeting.warnings], [[undefined, undefined, relation(TRAINING_PAGE)], [ARCHIVED(1, "From the meeting"), ARCHIVED(2, "Shop")]]);
+  const direct = await tasks(dir, ["--direct"], [{ title: "Named", area: CLIENTS }, { title: "Shop", projects: [SHOP] }, { title: "Elsewhere", projects: [SHOP], area: TRAINING }, { title: "Limits", factory: "fac-7k2m9q4x" }]);
+  assert.deepEqual([direct.areas, direct.warnings], [[undefined, undefined, relation(TRAINING_PAGE), undefined], [ARCHIVED(1, "Named"), ARCHIVED(2, "Shop"), ARCHIVED(4, "Limits")]]);
+  const question = parseFrontmatter(await readFile(join(dir, QUESTION_PATH), "utf8")).attributes;
+  await edit(dir, QUESTION_PATH, (attributes) => { attributes.area = CLIENTS; attributes.projects = [SHOP]; });
+  assert.deepEqual((await tasks(dir, ["--question", String(question.id)], [{}])).areas, [undefined]);
+  const proposed = await ok(dir, ["proposal", "new"], { proposals: [{ kind: "new_task", title: "Add a step", target: SHOP, task_title: "A step", why: "No next step.", source: "agent:weekly-review/2026-W50" }] });
+  const applied = await ok(dir, ["apply"], { decisions: [{ proposal: proposed.data.created[0].id, action: "approve", decided_at: NOW, decided_by: "chat" }] });
+  assert.deepEqual(applied.data.notion_writes[0].properties, { Name: { type: "title", value: "A step" }, Project: relation(SHOP_PAGE) });
+});
+
+interface NewRow { title: string; area: string | undefined; expected: string | undefined }
+type PutArea = (sent: string | undefined, projectArea: string) => string | undefined;
+const AS_SENT: PutArea = (sent) => sent;
+const AREA_PAGES: Readonly<Record<string, string>> = { [CLIENTS]: CLIENTS_PAGE, [TRAINING]: TRAINING_PAGE };
+
+async function newRows(dir: string, seed: number, put: PutArea): Promise<NewRow[]> {
+  let state = seed;
+  const roll = (most: number) => { state = (state * 48_271) % 2_147_483_647; return state % most; };
+  const archived = new Set<string>();
+  const areaOf: Record<string, string> = { [WEBSITE]: CLIENTS, [SHOP]: CLIENTS, [COURSE]: TRAINING };
+  const rows: NewRow[] = [];
+  for (let step = 0; step < 14; step += 1) {
+    const area = [CLIENTS, TRAINING][roll(2)]!;
+    const project = [WEBSITE, SHOP, COURSE][roll(3)]!;
+    const what = roll(5);
+    if (what === 0) { if (!archived.delete(area)) archived.add(area); await setArchived(dir, area, archived.has(area)); continue; }
+    if (what === 1) { areaOf[project] = area; await edit(dir, `projects/${{ [WEBSITE]: "acme-website", [SHOP]: "shop", [COURSE]: "course" }[project]}/project.md`, (attributes) => { attributes.area = area; }); continue; }
+    const named = what === 2;
+    const place = named ? area : areaOf[project]!;
+    const title = `Task ${step}`;
+    const { areas: [sent], warnings } = await tasks(dir, ["--direct"], [{ title, ...(named ? { area } : { projects: [project] }) }]);
+    assert.deepEqual(warnings, archived.has(place) ? [ARCHIVED(1, title)] : []);
+    rows.push({ title, area: put(sent?.value[0], AREA_PAGES[place]!), expected: archived.has(place) ? undefined : AREA_PAGES[place] });
+  }
+  return rows;
+}
+const misplaced = (rows: readonly NewRow[]): string[] => rows.filter(({ area, expected }) => area !== expected).map(({ title }) => title);
+
+test("Areas archived and taken back, projects moved and tasks made in any order: no new row is in an archived Area, and each other has its own", async (context) => {
+  let without = 0;
+  for (const seed of [11, 22, 33, 44]) {
+    const rows = await newRows(await setUp(context), seed, AS_SENT);
+    assert.deepEqual(misplaced(rows), [], `seed ${seed}`);
+    without += rows.filter(({ expected }) => expected === undefined).length;
+  }
+  assert.ok(without > 0, "some were made in an archived Area");
+});
+
+test("a planted fault is caught: an agent that fills in the project's Area the program left out", async (context) => {
+  const found = await Promise.all([11, 22, 33, 44].map(async (seed) => misplaced(await newRows(await setUp(context), seed, (sent, area) => sent ?? area))));
+  assert.ok(found.flat().length > 0);
+});

@@ -253,6 +253,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-819 | What you type in a Factory's Overview stays | [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md) §6, `spec/connected-workflows.md` §9.1, `spec/cli/factory.md`, `spec/skills-delivery.md` §8.4, `src/commands/{factory,factory-overview,sync-brief}.ts`, `src/lib/factory-overview.ts`, `brain/{brain-tasks,brain-catch-up}/`, tests | after CC-818 and CC-801; before the first candidate |
 | CC-820 | Migration 0036, corrected by its first live run | `notion/migrations/0036-*.md` and its README, `spec/cli/migration.md` §5.53, `spec/capture-and-review.md` §9.4, `spec/setup.md` §6.2.5, `brain/brain-connect-notion/`, tests | after CC-819; before the first candidate |
 | CC-821 | The reviews' small findings, before the first candidate | `scripts/{brain-copy/sandbox,macos-tests,common}.mjs`, `src/lib/{taken-edits,table-read}.ts`, `src/text/table.ts`, `brain/brain-query/`, `spec/skills-delivery.md` §9.15, `spec/cli/{upgrade,database,schedule}.md`, `notion/migrations/0036-*.md`, tests | after CC-820; before the first candidate |
+| CC-822 | The findings due before the first candidate (#951, items 21 and 73) | `src/lib/{task-areas,sync,notion-change,database-ids}.ts`, `src/commands/{note,config,status,workflow}.ts`, `brain/{brain-ingest,brain-tasks}/references/`, `spec/capture-and-review.md` §20.1, `spec/cli/` | beside CC-787, which has the rules block and `write-path.md`; before CC-793 |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -1196,6 +1197,18 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A failure of the generated tests is reported as it was seen, also when it doesn't come back, and its search for the shortest sequence doesn't play what came after it.
 - [ ] Two applies at once pass when the second gives up on the lock, and its run again writes nothing twice.
 - [ ] A request that names a place reads at most 385 words more than 0.25.0's `brain-query`, and §9.15 says why.
+
+### CC-822 · The findings due before the first candidate · `done` (#1001)
+**Release:** 0.26.0
+**Changelog:** Nothing new goes into an archived Area by itself: your agent asks you for another one first.
+**Output:** #951. Item 21, as the coordinator settled it: an archived Area is no place for something new (`spec/capture-and-review.md` §20.1, `spec/cli/note-new.md`, `proposal.md`, `apply.md`, `cleanup.md`, `sync-added-text.md`, `sync-tasks.md`, `sync-render.md`). Item 73: `brain status` and `brain config get` say how to get from a database's id to its rows (`spec/cli/status.md`, `config.md`). No field is stored. The other items marked for before the first candidate were closed by earlier rows; the PR names each with its proof, and what is left with its reason.
+**Live-only:** in a short session that loads no skill, the agent reads Tasks through its data source (`r-where-mixed`). An agent that reads `brain.json` itself doesn't see the new sentence.
+**Acceptance:**
+- [ ] No new task, meeting, Document, capture, project or goal is written with an archived Area, whoever names it, and what already has one keeps it.
+- [ ] A yes or a tick on a proposed Document whose Area was archived since writes nothing and isn't lost: it waits, and another Area answers it, and a Document that was only ticked is still a draft with its review. Text the user added to a Document there is taken in whole.
+- [ ] Areas archived and taken back, projects moved and tasks made in any order give the same, and a planted fault is caught.
+- [ ] `brain status` and a `config get` that gives a database's id name the calls that reach its rows; `brain.json` and its ids stay as they are.
+- [ ] Each item of #951 marked for before the first candidate is closed with its proof, or named as left with its reason.
 
 ## 0.26.x — The clean-up
 

@@ -83,7 +83,9 @@ test("config validates changes, status reports Notion configuration, and id new 
   assert.equal(set.code, 0, set.stdout);
   assert.equal(set.json.data.previous, "");
   const get = await brain(["config", "get", "notion.databases.projects", "--brain", target, "--json"], root);
-  assert.deepEqual(get.json.data, { path: "notion.databases.projects", value: "2c4e6a80-1b3d-4f50-9a7c-8e6d4b2a0f13" });
+  const { how_to_read, ...got } = get.json.data;
+  assert.deepEqual(got, { path: "notion.databases.projects", value: "2c4e6a80-1b3d-4f50-9a7c-8e6d4b2a0f13" });
+  assert.match(how_to_read, /data source/);
 
   const schemaVersion = await brain(["config", "set", "schema_version", "1", "--brain", target, "--json"], root);
   assert.equal(schemaVersion.code, 4);

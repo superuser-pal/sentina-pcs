@@ -200,6 +200,26 @@ test("BEFORE_MISMATCH, NO_CHANGE, DUPLICATE_PENDING, STALE_PROPOSAL and fix hold
   await lintClean(dir);
 });
 
+test("a capture's row published with no Area isn't sent an archived one; one that had it keeps it (#951 item 21)", async (context) => {
+  const brainDir = await ingested(context);
+  const { dir } = brainDir;
+  const config = JSON.parse(await readFile(join(dir, "brain.json"), "utf8"));
+  config.notion.databases.inbox = "a1000000-0000-4000-8000-00000000000e";
+  await writeFile(join(dir, "brain.json"), `${JSON.stringify(config, null, 2)}\n`);
+  const file = (await run(dir, ["index"])).json.data.notes.find((note: any) => note.notion === "1a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d").path;
+  const archive = async (on: boolean) => writeFile(join(dir, file), (await readFile(join(dir, file), "utf8")).replace(/^lifecycle: .*$/m, `lifecycle: ${on ? "archived" : "reviewed"}`));
+  const render = async () => (await run(dir, ["sync", "render", "--ids", brainDir.source.id])).json.data.items[0];
+  const area = (value: string[]) => ({ type: "relation", value, mode: "if_empty" });
+  await archive(true);
+  assert.deepEqual((await render()).properties.Area, area([]));
+  await archive(false);
+  const first = await render();
+  assert.deepEqual(first.properties.Area, area(["1a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d"]));
+  await run(dir, ["sync", "record"], { records: [{ id: brainDir.source.id, notion: "7e6d5c4b-3a29-4180-9f7e-6d5c4b3a2918", synced_at: NOW, published: first.published }] });
+  await archive(true);
+  assert.equal((await render())?.properties.Area, undefined, "archived later, the row keeps it and nothing is sent");
+});
+
 test("a source moved by set_field sends its Inbox row's new Area once, without if_empty; a source never moved keeps if_empty (CC-271)", async (context) => {
   const brainDir = await ingested(context);
   const { dir } = brainDir;

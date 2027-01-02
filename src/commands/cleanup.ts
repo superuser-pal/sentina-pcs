@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 
 import { schemaProblems } from "../lib/assistant-dismissals.ts";
 import { AGREED_PATH, parseAgreed, requireAgreed, type AgreedNotes } from "../lib/agreed.ts";
-import { applyAll } from "../lib/apply.ts";
+import { applyAll, AREA_ARCHIVED } from "../lib/apply.ts";
 import type { Command } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { assertNoProblems, isRecord, readJsonInput } from "../lib/input.ts";
@@ -200,9 +200,9 @@ const labelOrder = (label: string): [number, number] => ["A", "C", "U"].indexOf(
 
 export const cleanupTicksCommand: Command = {
   name: "cleanup ticks",
-  usage: "brain cleanup ticks --input <file|-> [--attended [--not-yet <label>[,<label>…]]] [--now <ts>] [--json]",
+  usage: "brain cleanup ticks --input <file|-> [--attended [--not-yet <label>[,<label>…]] [--area <label>=<area id>[,<label>=<area id>…]]] [--now <ts>] [--json]",
   summary: "Apply the ticks of a Ready Weekly row: ticked items after a stale check, undos, unticked ones declined when nothing else waits.",
-  options: { input: "string", attended: "boolean", "not-yet": "string" },
+  options: { input: "string", attended: "boolean", "not-yet": "string", area: "string" },
   maxPositionals: 0,
   needsBrain: true,
   async run({ args, brain, now }) {
@@ -210,6 +210,8 @@ export const cleanupTicksCommand: Command = {
     const attended = args.options.attended === true;
     const notYet = typeof args.options["not-yet"] === "string" ? new Set(args.options["not-yet"].split(",").map((label) => label.trim())) : new Set<string>();
     if (args.options["not-yet"] !== undefined && !attended) throw new BrainError("USAGE", "--not-yet records an answer of yours: it takes --attended");
+    const areas = new Map((typeof args.options.area === "string" ? args.options.area.split(",") : []).map((entry) => { const [label = "", area = ""] = entry.split("=").map((part) => part.trim()); return [label, area] as const; }));
+    if (args.options.area !== undefined && !attended) throw new BrainError("USAGE", "--area records an answer of yours: it takes --attended");
     const input = await readJsonInput(args.options.input as string | undefined, "cleanup ticks");
     const validate = loadSchemas().weekly("ticksInput");
     if (!validate(input)) assertNoProblems(schemaProblems(validate.errors));
@@ -236,10 +238,17 @@ export const cleanupTicksCommand: Command = {
     const undoLog: LogEntry[] = [];
     const held: HeldFact[] = [];
     const sorted = [...items].sort((a, b) => { const [x, y] = [labelOrder(a.label), labelOrder(b.label)]; return x[0] - y[0] || x[1] - y[1]; });
-    const decide = (id: string, action: "approve" | "reject", note?: string) => applyAll(workspace, { decisions: [{ proposal: id, action, decided_at: decidedAt, decided_by: "tick", ...(note === undefined ? {} : { note }) }] }, { now, recordOnly: false });
+    const decide = (id: string, action: "approve" | "reject" | "fix", note?: string, fixes?: Array<Record<string, unknown>>) => applyAll(workspace, { decisions: [{ proposal: id, action, decided_at: decidedAt, decided_by: "tick", ...(note === undefined ? {} : { note }), ...(fixes === undefined ? {} : { fixes }) }] }, { now, recordOnly: false });
     const expectations = { ...entry!.expectations };
     const notAsked = [...notYet].filter((label) => expectations[label] === undefined || !items.some((item) => item.label === label && (item.ticked || item.note !== "")));
     if (notAsked.length > 0) assertNoProblems([{ pointer: "/items", message: `--not-yet: ${notAsked.join(", ")} is not a due expectation you ticked or wrote a note on` }]);
+    const notPlaced = [...areas].filter(([label, area]) => {
+      const slot = row[label];
+      const { kind, note } = (slot === undefined ? undefined : workspace.get(slot.proposal)?.attributes) ?? {};
+      const placed = kind === "new_item" && isRecord(note) && isRecord(note.frontmatter) && note.frontmatter.area !== undefined;
+      return !placed || workspace.get(area)?.type !== "area" || !items.some((item) => item.label === label && item.ticked && item.note === "");
+    });
+    if (notPlaced.length > 0) assertNoProblems([{ pointer: "/items", message: `--area: ${notPlaced.map(([label, area]) => `${label}=${area}`).join(", ")} is not a ticked new note with an Area, and the id of another Area` }]);
     for (const item of sorted) {
       const expected = expectations[item.label];
       if (expected !== undefined) {
@@ -303,11 +312,13 @@ export const cleanupTicksCommand: Command = {
         results.push({ ...base, result: attended ? "ask" : "waiting", reason: waits.reason, ...(attended ? { question: waits.question } : {}) });
         continue;
       }
-      const applied = decide(proposal.id, "approve");
+      const area = areas.get(item.label);
+      const applied = area === undefined ? decide(proposal.id, "approve") : decide(proposal.id, "fix", String(workspace.get(area)?.attributes.title), [{ field: "area", value: area }]);
       writes.push(...applied.notion_writes);
       const outcome = applied.decisions[0]!;
       if (outcome.result === "applied" || outcome.result === "awaiting_notion") results.push({ ...base, result: "applied" });
       else if (outcome.result === "closed") results.push({ ...base, result: "stale", ...(outcome.reason === undefined ? {} : { reason: outcome.reason }) });
+      else if (outcome.reason === AREA_ARCHIVED) results.push({ ...base, result: attended ? "ask" : "waiting", reason: AREA_ARCHIVED });
       else results.push({ ...base, result: "failed", reason: outcome.reason ?? outcome.result.toUpperCase() });
     }
     const holding = results.some((result) => result.result === "waiting" || result.result === "ask");

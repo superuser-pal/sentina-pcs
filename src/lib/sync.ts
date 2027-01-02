@@ -37,7 +37,7 @@ import { isPdfSource, pdfDocumentMarkdown } from "./pdf-document.ts";
 import { areaReadPath, readMarkdown } from "./area-read.ts";
 import { FROM_THE_BRAIN_MARKER } from "./from-the-brain.ts";
 import { planTaskDocument, type TaskDocumentRequest } from "./task-documents.ts";
-import { byPage, newTaskArea, planTaskArea, type PlannedCreate, type TaskArea, type TaskAreaUnset } from "./task-areas.ts";
+import { areaInUse, byPage, newTaskArea, planTaskArea, type NewTaskArea, type PlannedCreate, type TaskArea, type TaskAreaUnset } from "./task-areas.ts";
 import { ROW, weekLines, wordsOf } from "./week-lines.ts";
 import { ACTION_LINE, changeText, CLEAN_UP_HEADING, notionNames, notionValueWords, writtenIn } from "./weekly-record.ts";
 import { readState, type ExpectationSlot, type RowSlot } from "./weekly-state.ts";
@@ -1321,7 +1321,10 @@ function sourceRelationIds(note: Note, name: string, workspace: Workspace): stri
 function inboxAreas(note: Note, workspace: Workspace, produced: Note[]): string[] {
   if (sourceMoved(note, workspace) && typeof note.attributes.area === "string") return [note.attributes.area];
   const projects = [...new Set(produced.flatMap((candidate) => Array.isArray(candidate.attributes.projects) ? candidate.attributes.projects.filter((id): id is string => typeof id === "string") : []))];
-  return [...new Set([...produced.map((candidate) => candidate.attributes.area).filter((id): id is string => typeof id === "string"), ...projects.flatMap((id) => { const area = workspace.get(id)?.attributes.area; return typeof area === "string" ? [area] : []; })])];
+  const published = isRecord(note.attributes.notion_published) ? note.attributes.notion_published.Area : undefined;
+  const hasOne = Array.isArray(published) && published.length > 0;
+  const areas = [...new Set([...produced.map((candidate) => candidate.attributes.area).filter((id): id is string => typeof id === "string"), ...projects.flatMap((id) => { const area = workspace.get(id)?.attributes.area; return typeof area === "string" ? [area] : []; })])];
+  return hasOne ? areas : areas.filter((id) => areaInUse(workspace, id).area !== undefined);
 }
 function sourceMoved(note: Note, workspace: Workspace): boolean {
   if (note.type !== "source") return false;
@@ -1686,9 +1689,12 @@ function digestBody(note: Note): string {
 
 interface TaskPayloads { items: Array<Record<string, unknown>>; warnings: Array<{ code: string; message: string }> }
 
-function putArea(workspace: Workspace, put: (key: string, type: string, value: unknown) => void, config: { properties: Record<string, string> }, found: { area?: string; differ: boolean }, warnings: TaskPayloads["warnings"], index: number, title: string, pending: Array<Record<string, unknown>>): void {
+function putArea(workspace: Workspace, put: (key: string, type: string, value: unknown) => void, config: { properties: Record<string, string> }, found: NewTaskArea, warnings: TaskPayloads["warnings"], index: number, title: string, pending: Array<Record<string, unknown>>): void {
   if (typeof config.properties.area !== "string" || config.properties.area === "") return;
-  if (found.differ) warnings.push({ code: "TASK_AREA_NOT_SET", message: staysEnglish(`Item ${index + 1} "${title}": its Projects are in different Areas, so no Area is set (cli §5.14.5)`) });
+  if (found.unset !== undefined) {
+    const why = found.unset === "ARCHIVED_AREA" ? staysEnglish("its Area is archived") : staysEnglish("its Projects are in different Areas");
+    warnings.push({ code: "TASK_AREA_NOT_SET", message: staysEnglish(`Item ${index + 1} "${title}": ${why}, so no Area is set (cli §5.14.5)`) });
+  }
   if (found.area === undefined) return;
   const pages = publishedPages([found.area], workspace);
   if (pages.length > 0) put("area", "relation", pages);
@@ -1844,7 +1850,7 @@ function renderDirectTasks(workspace: Workspace, items: unknown[]): TaskPayloads
       put("project", "relation", publishedPages(projects, workspace));
     }
     if (factory !== undefined) { if (typeof factory.notion === "string") put("factory", "relation", [factory.notion]); else pending_relations.push({ property: config.properties.factory, ids: [factory.id] }); }
-    putArea(workspace, put, config, area !== undefined ? { area, differ: false } : newTaskArea(workspace, projects, undefined, factory === undefined ? [] : [factory]), warnings, index, item.title, pending_relations);
+    putArea(workspace, put, config, area !== undefined ? areaInUse(workspace, area) : newTaskArea(workspace, projects, undefined, factory === undefined ? [] : [factory]), warnings, index, item.title, pending_relations);
     return { database_id: config.database, properties, pending_relations };
   });
   return { items: tasks, warnings };

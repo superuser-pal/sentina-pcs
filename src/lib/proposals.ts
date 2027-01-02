@@ -17,6 +17,7 @@ import type { Context } from "./eligibility.ts";
 import { passageProblems, proposedText } from "./passages.ts";
 import { countedTitle, shownProposal, type ShownProposal } from "./proposal-read.ts";
 import { contextFor, publishableNote, publishedTitle, requireSuppressions, withheldSupport } from "./suppressions.ts";
+import { refusedArea } from "./task-areas.ts";
 import { formatDate } from "./time.ts";
 import { hashOf } from "./weekly-state.ts";
 import type { Workspace } from "./workspace.ts";
@@ -758,6 +759,7 @@ function resolveSplit(workspace: Workspace, target: Note, fields: Record<string,
     .flatMap((note) => (Array.isArray(note.attributes.split_into) ? note.attributes.split_into : []).filter(isRecord).map((entry) => String(entry.id)));
   const clash = items.findIndex((entry) => taken.includes(String(entry.id)));
   if (clash !== -1) throw new BrainError("ID_IN_USE", `${pointer}/split_into/${clash}/id ${String(items[clash]!.id)} is in another pending split`, [{ pointer: `${pointer}/split_into/${clash}/id`, message: "is in another pending split" }]);
+  assertNoProblems(items.flatMap((entry, index) => archivedArea(workspace, entry, `${pointer}/split_into/${index}`)));
   const start = workspace.checkpoint();
   try {
     const staged = stageNotes(workspace, items, (index) => `${pointer}/split_into/${index}`, { now: new Date(`${today}T00:00:00Z`), lifecycle: "draft" });
@@ -796,10 +798,16 @@ function listField(note: Note, field: string): unknown[] {
   return Array.isArray(note.attributes[field]) ? note.attributes[field] : [];
 }
 
+function archivedArea(workspace: Workspace, { type, frontmatter }: NoteInput, pointer: string): InputProblem[] {
+  const message = refusedArea(workspace, type, frontmatter.area);
+  return message === undefined ? [] : [{ pointer: `${pointer}/frontmatter/area`, message }];
+}
+
 function checkNewItem(workspace: Workspace, note: NoteInput, pointer: string, today: string): void {
   const before = workspace.checkpoint();
   try {
     const staged = stageNewItem(workspace, note, pointer, new Date(`${today}T00:00:00Z`));
+    assertNoProblems(archivedArea(workspace, note, pointer));
     assertStagedValid(workspace, staged.pointers, pointer);
   } finally {
     workspace.restore(before);
