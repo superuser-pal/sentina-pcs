@@ -25,6 +25,7 @@ import { cleanupAuto, findTidyItems, type TidyItem } from "../lib/tidy.ts";
 import { followsTask, openQuestion } from "../lib/weekly-additions.ts";
 import { localDate, readState, serializeState, STATE_PATH } from "../lib/weekly-state.ts";
 import { Workspace } from "../lib/workspace.ts";
+import { areaInUse } from "../lib/task-areas.ts";
 import { findingsTexts } from "../text/findings.ts";
 import { staysEnglish } from "../text/language.ts";
 
@@ -244,11 +245,12 @@ export const cleanupTicksCommand: Command = {
     if (notAsked.length > 0) assertNoProblems([{ pointer: "/items", message: `--not-yet: ${notAsked.join(", ")} is not a due expectation you ticked or wrote a note on` }]);
     const notPlaced = [...areas].filter(([label, area]) => {
       const slot = row[label];
-      const { kind, note } = (slot === undefined ? undefined : workspace.get(slot.proposal)?.attributes) ?? {};
-      const placed = kind === "new_item" && isRecord(note) && isRecord(note.frontmatter) && note.frontmatter.area !== undefined;
+      const { kind, note, status } = (slot === undefined ? undefined : workspace.get(slot.proposal)?.attributes) ?? {};
+      const place = kind === "new_item" && isRecord(note) && isRecord(note.frontmatter) ? note.frontmatter.area : undefined;
+      const placed = place !== undefined && (status !== "pending" || areaInUse(workspace, String(place)).unset === "ARCHIVED_AREA");
       return !placed || workspace.get(area)?.type !== "area" || !items.some((item) => item.label === label && item.ticked && item.note === "");
     });
-    if (notPlaced.length > 0) assertNoProblems([{ pointer: "/items", message: `--area: ${notPlaced.map(([label, area]) => `${label}=${area}`).join(", ")} is not a ticked new note with an Area, and the id of another Area` }]);
+    if (notPlaced.length > 0) assertNoProblems([{ pointer: "/items", message: `--area: ${notPlaced.map(([label, area]) => `${label}=${area}`).join(", ")} is not a ticked new note whose Area is archived, and the id of another Area` }]);
     for (const item of sorted) {
       const expected = expectations[item.label];
       if (expected !== undefined) {
