@@ -80,6 +80,7 @@ test("switching to the state it has changes nothing, and a database switch is li
   const before = await readFile(join(target, "brain.json"), "utf8");
   assert.deepEqual((await brain(["switch", "off", "slack", "--brain", target, "--json"], root)).json.data, { name: "slack", label: "Slack", state: "off", changed: false });
   assert.equal(await readFile(join(target, "brain.json"), "utf8"), before);
+  await register(target, entry("clients"));
   await brain(["switch", "on", "database:clients", "--brain", target, "--json"], root);
   assert.equal((await brain(["switch", "on", "database:clients", "--brain", target, "--json"], root)).json.data.changed, false);
   const list = await brain(["switch", "--brain", target, "--json"], root);
@@ -88,7 +89,7 @@ test("switching to the state it has changes nothing, and a database switch is li
 
 test("an unknown switch is a usage error, and a bad brain.json value is refused by its schema", async (context) => {
   const { root, target } = await freshBrain(context);
-  for (const args of [["switch", "on", "outlook"], ["switch", "on", "database:Clients"], ["switch", "check", "database:"], ["switch", "check", "tasks"], ["switch", "check"]]) {
+  for (const args of [["switch", "on", "outlook"], ["switch", "check", "database:"], ["switch", "check", "tasks"], ["switch", "check"]]) {
     const run = await brain([...args, "--brain", target, "--json"], root);
     assert.equal(run.code, 2, `${args.join(" ")}: ${run.stdout}`);
     assert.equal(run.json.error.code, "USAGE");
@@ -177,8 +178,29 @@ test("a name that no database has is said to be none, with those that are connec
   assert.deepEqual(details.connected, ["clients", "books"]);
   assert.match(message, /Connected: clients, books\.$/);
   assert.doesNotMatch(message, /switched off/);
-  await brain(["switch", "on", "database:suppliers", "--brain", target, "--json"], root);
+  const path = join(target, "brain.json");
+  const before = await readFile(path, "utf8");
+  for (const word of ["on", "off"]) assert.equal((await brain(["switch", word, "database:suppliers", "--brain", target, "--json"], root)).json.error.code, "DATABASE_NOT_FOUND", word);
+  assert.equal(await readFile(path, "utf8"), before);
+  const config = JSON.parse(before);
+  config.databases = [entry("clients")];
+  config.settings = { ...config.settings, switches: { "database:suppliers": "on" } };
+  await writeFile(path, `${JSON.stringify(config, null, 2)}\n`);
   assert.equal((await check()).json.error.code, "DATABASE_NOT_FOUND", "a switch left on opens nothing");
+  assert.deepEqual((await brain(["switch", "off", "database:suppliers", "--brain", target, "--json"], root)).json.data, { name: "database:suppliers", label: "the connected database suppliers", state: "off", changed: true });
+});
+
+test("on, off and check take a connected database by its name or its title, and always switch that one (#951 item 81)", async (context) => {
+  const { root, target } = await freshBrain(context);
+  await register(target, entry("crm", { title: "Key Clients" }), entry("key-clients-old", { title: "Archive" }));
+  const run = async (word: string, given: string) => (await brain(["switch", word, given, "--brain", target, "--json"], root)).json;
+  for (const given of ["database:crm", "database:CRM", "database:Key Clients", "database:key-clients"]) {
+    assert.deepEqual((await run("on", given)).data, { name: "database:crm", label: "the connected database crm", state: "on", changed: true }, given);
+    assert.equal((await run("check", given)).data.state, "on");
+    assert.deepEqual((await run("off", given)).data, { name: "database:crm", label: "the connected database crm", state: "off", changed: true }, given);
+    assert.equal((await run("check", "database:crm")).error.code, "SWITCH_OFF", given);
+  }
+  assert.deepEqual(JSON.parse(await readFile(join(target, "brain.json"), "utf8")).settings.switches, { "database:crm": "off" });
 });
 
 test("requireSwitch is the same check in code", () => {

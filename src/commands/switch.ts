@@ -2,7 +2,7 @@ import type { Command } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { atomicWriteFile } from "../lib/fs-safe.ts";
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
-import { isSwitchName, listSwitches, requireSwitch, switchLabel, switchState, switchToCheck, unknownSwitch, withoutASwitch, withSwitch, type SwitchState } from "../lib/switches.ts";
+import { isSwitchName, listSwitches, requireSwitch, switchLabel, switchNamed, switchState, unknownSwitch, withoutASwitch, withSwitch, type SwitchState } from "../lib/switches.ts";
 import { switchTexts } from "../text/access.ts";
 import { staysEnglish } from "../text/language.ts";
 
@@ -32,7 +32,7 @@ function setCommand(state: SwitchState): Command {
       const config = brain!.config;
       const none = withoutASwitch(config, given);
       if (none !== undefined) return { data: { ...none, changed: false }, human: `${none.says}\n` };
-      const name = known(given);
+      const name = known(switchNamed(config, given, state));
       const label = switchLabel(name);
       if (switchState(config, name) === state) {
         return { data: { name, label, state, changed: false }, human: switchTexts().already(label, state) };
@@ -57,7 +57,7 @@ const checkCommand: Command = {
     const given = nameGiven(args.positionals, "check");
     const none = withoutASwitch(brain!.config, given);
     if (none !== undefined) return { data: { ...none }, human: `${none.says}\n` };
-    const name = known(switchToCheck(brain!.config, given));
+    const name = known(switchNamed(brain!.config, given));
     requireSwitch(brain!.config, name);
     return { data: { name, label: switchLabel(name), state: "on" }, human: switchTexts().isOn(switchLabel(name)) };
   },
