@@ -1203,7 +1203,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 **Live-only:** in a short session that loads no skill, the agent reads Tasks through its data source (`r-where-mixed`). An agent that reads `brain.json` itself doesn't see the new sentence.
 **Acceptance:**
 - [ ] No new task, meeting, Document, capture, project or goal is written with an archived Area, whoever names it, and what already has one keeps it.
-- [ ] A yes or a tick on a proposed Document whose Area was archived since writes nothing and isn't lost: it waits, and another Area answers it. Text the user added to a Document there is taken in whole.
+- [ ] A yes or a tick on a proposed Document whose Area was archived since writes nothing and isn't lost: it waits, and another Area answers it, and a Document that was only ticked is still a draft with its review. Text the user added to a Document there is taken in whole.
 - [ ] Areas archived and taken back, projects moved and tasks made in any order give the same, and a planted fault is caught.
 - [ ] `brain status` and a `config get` that gives a database's id name the calls that reach its rows; `brain.json` and its ids stay as they are.
 - [ ] Each item of #951 marked for before the first candidate is closed with its proof, or named as left with its reason.

@@ -309,6 +309,7 @@ function applyDecision(workspace: Workspace, input: DecisionInput, today: string
   if (p.kind === "notion_correction" && decision.action === "approve" && emptiedText(p.field, p.after)) throw new ItemFailure("CANT_STAY_EMPTY", cantStayEmpty(workspace, proposal));
 
   p.decision = decision;
+  fixed.q.decision = decision;
   p.status = decision.action === "approve" ? "approved" : decision.action === "reject" ? "rejected" : "edited";
   p.updated = today;
   if (recordOnly) {
@@ -957,6 +958,8 @@ function applySplit(workspace: Workspace, p: Record<string, unknown>, today: str
   const drafts = list(p.split_into).map((entry) => record(entry));
   const taken = drafts.find((entry) => workspace.get(String(entry.id)) !== undefined);
   if (taken !== undefined) return staysEnglish(`${String(taken.id)} is in use`);
+  const unplaced = drafts.find((entry) => refusedArea(workspace, String(entry.type), record(entry.frontmatter).area) !== undefined);
+  if (unplaced !== undefined) return staysEnglish(`${String(record(unplaced.frontmatter).area)}, the Area of ${String(unplaced.id)}, is archived: ask the user for another Area and propose the split again`);
   const start = workspace.checkpoint();
   const items = drafts.map((entry) => ({ id: String(entry.id), type: String(entry.type), title: String(entry.title), file_date: String(entry.file_date), frontmatter: record(entry.frontmatter), body: String(entry.body) }));
   const staged = stageNotes(workspace, items, (index) => `/split_into/${index}`, { now: new Date(`${today}T00:00:00Z`), lifecycle: "draft" });

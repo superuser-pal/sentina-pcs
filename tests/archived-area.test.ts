@@ -55,6 +55,7 @@ async function pathOf(root: string, id: string): Promise<string> {
   for (const name of await proposalFiles(root)) if ((await readText(root, `_proposals/${name}`)).includes(`id: ${id}\n`)) return `_proposals/${name}`;
   throw new Error(`no proposal ${id}`);
 }
+const proposalsOf = async (root: string): Promise<Json[]> => Promise.all((await proposalFiles(root)).map(async (name) => parseFrontmatter(await readText(root, `_proposals/${name}`)).attributes as Json));
 const statusOf = async (root: string, id: string): Promise<unknown> => parseFrontmatter(await readText(root, await pathOf(root, id))).attributes.status;
 async function notes(root: string): Promise<Array<[string, string]>> {
   const paths = (await readdir(root, { recursive: true })).filter((path) => path.endsWith(".md") && !path.startsWith("_") && !path.startsWith("log"));
@@ -129,8 +130,9 @@ test("a tick on a Document whose Area was archived since is neither lost nor a f
   const labels = Object.keys(state.weeks[WEEK].row);
   const others = labels.filter((label) => label !== LABEL);
   assert.ok(others.length > 0);
+  const readRow = async (...extra: string[]) => command(root, ["cleanup", "ticks", "--input", await given(root, { week: WEEK, page: PAGE, read_at: READ, items: labels.map((label) => ({ label, ticked: label === LABEL, note: "" })) }), ...extra]);
   const ticks = async (...extra: string[]) => {
-    const run = await command(root, ["cleanup", "ticks", "--input", await given(root, { week: WEEK, page: PAGE, read_at: READ, items: labels.map((label) => ({ label, ticked: label === LABEL, note: "" })) }), ...extra]);
+    const run = await readRow(...extra);
     assert.equal(run.code, 0, run.stdout);
     return { done: run.json.data.done, by: Object.fromEntries(run.json.data.results.map((entry: Json) => [entry.label, entry])) as Record<string, Json> };
   };
@@ -140,8 +142,39 @@ test("a tick on a Document whose Area was archived since is neither lost nor a f
     assert.deepEqual([run.done, ...others.map((label) => run.by[label]!.result)], [false, ...others.map(() => "open")]);
     assert.deepEqual([await statusOf(root, id), await written(root)], ["pending", []]);
   }
-  assert.equal((await decide(root, id, { action: "fix", note: "Home", fixes: [{ field: "area", value: OPEN }] })).code, 0);
-  const last = await ticks("--attended");
-  assert.deepEqual([last.done, last.by[LABEL]!.result, ...others.map((label) => last.by[label]!.result)], [true, "already", ...others.map(() => "declined")]);
-  assert.deepEqual((await written(root)).map(({ area: place }) => place), [OPEN]);
+  const before = await tree(root);
+  for (const [extra, code] of [
+    [["--area", `${LABEL}=${OPEN}`], "USAGE"], [["--attended", "--area", `${others[0]}=${OPEN}`], "INPUT_INVALID"],
+    [["--attended", "--area", `${LABEL}=${LENA}`], "INPUT_INVALID"], [["--attended", "--area", LABEL], "INPUT_INVALID"],
+  ] as const) assert.equal((await readRow(...extra)).json.error?.code, code, extra.join(" "));
+  assert.deepEqual(await tree(root), before);
+  assert.equal((await ticks("--attended", "--area", `${LABEL}=${CLOSING}`)).by[LABEL]!.reason, "AREA_ARCHIVED");
+  const last = await ticks("--attended", "--area", `${LABEL}=${OPEN}`);
+  assert.deepEqual([last.done, last.by[LABEL]!.result, ...others.map((label) => last.by[label]!.result)], [true, "applied", ...others.map(() => "declined")]);
+  const [glazing, ...more] = await written(root);
+  assert.deepEqual([glazing!.area, glazing!.lifecycle, more], [OPEN, "draft", []], "only the Area was answered, so the text still waits for its review");
+  const reviews = (await proposalsOf(root)).filter(({ kind }) => kind === "review_notes");
+  assert.deepEqual(reviews.map(({ status, notes: about, fingerprint }) => [status, about, fingerprint]), [["pending", [glazing!.id], "theme:glazing-checklist"]]);
+  const { status, decision } = (await proposalsOf(root)).find((entry) => entry.id === id)!;
+  assert.deepEqual([status, decision.action, decision.decided_by, decision.decided_at], ["applied", "fix", "tick", READ]);
+  assert.deepEqual((await command(root, ["lint"])).json.data.issues.filter((issue: Json) => issue.severity === "error" && !issue.path.includes(SYNC)), []);
+  assert.equal((await ticks("--attended", "--area", `${LABEL}=${OPEN}`)).by[LABEL]!.result, "already");
+});
+
+test("a split's draft is held to the same rule: refused when proposed, and closed as stale when its Area was archived since", async (context) => {
+  const root = await made(context);
+  const split = (place: string): Json => ({
+    kind: "split_note", title: "Split Lena Hart", target: LENA, hub_body: "Potter.", why: "Two subjects.", source: "agent:brain-reflect/20261109T080000Z", passages: [SYNC],
+    split_into: [{ id: "ref-6w2m8k4q", ...document(place) }],
+  });
+  const id = await proposed(root, split(CLOSING));
+  await archive(root);
+  const before = await written(root);
+  const [outcome] = (await decide(root, id, { action: "approve" })).json.data.decisions;
+  assert.deepEqual([outcome.result, outcome.reason, await written(root)], ["closed", "STALE_PROPOSAL", before]);
+  assert.match(outcome.message, /is archived/);
+  const refused = await propose(root, split(CLOSING));
+  assert.equal(refused.json.error?.code, "INPUT_INVALID", refused.stdout);
+  assert.equal(refused.json.error.details[0].pointer, "/proposals/0/split_into/0/frontmatter/area");
+  await proposed(root, split(OPEN));
 });

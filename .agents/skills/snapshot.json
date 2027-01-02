@@ -113,8 +113,8 @@
         },
         {
           "path": "references/weekly-ticks.md",
-          "sha256": "0186395704c233a7963e1013bfa97d4830ea03689162d727d8e018ef71a57c74",
-          "bytes": 14084
+          "sha256": "d1133d1a9cde5476defc1eefeb55ec86b017ec9c86aed8fbd6fc376b8dfabfed",
+          "bytes": 14279
         }
       ]
     },
@@ -424,8 +424,8 @@
         },
         {
           "path": "references/upkeep.md",
-          "sha256": "eea46e7e13a07627ed59938c3c05f171970b30e30a42c32b6a94f8e0f3ded6f4",
-          "bytes": 4173
+          "sha256": "97c3ab957c2724dc2d97da3b33f324bbae7c5a868b3708c417319db865635c70",
+          "bytes": 4230
         }
       ]
     },
