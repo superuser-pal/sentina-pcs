@@ -6,7 +6,7 @@
 
 Sentina PCS is a personal context system: one trusted memory you own, which every agent and tool you use reads from ([0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md)). It is for one person's work and life: CEOs, project managers and other knowledge workers, each with their own brain.
 
-**The product manages their context, wherever they use it.** They work in Claude Code, Codex and the Claude and ChatGPT apps, and some connect an agent framework of their own.
+**The product manages their context, wherever they use it.** They work in Claude Code, Codex and the Claude and ChatGPT apps, and some connect an agent framework of their own. Once U-76 accepts [0204](../decisions/0204-0-27-0-after-0-26-0-with-grok-and-the-improvements.md) and [0205](../decisions/0205-grok-build-operates-a-brain-and-grok-bot-uses-notion.md), they also work in Grok Build, and Grok Bot uses the brain through Notion.
 
 This repository holds the `brain` command, contracts, templates, Notion design and 12 operational skills. The separate `sentina-pcs-skills` repository retains releases through 0.25.0.
 
@@ -255,7 +255,7 @@ After the first month there is no fixed horizon. The next set is pulled from the
 | 2 | **Shape my space** | One change at a time to your own space, with what it affects, your yes and an undo ([0167](../decisions/0167-your-own-changes-to-your-notion-space-and-a-list-before-you-share.md) §5). Its scope review first asks whether beta users need it. A new Space on request comes earlier, in 0.25.0 ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §1) |
 | Not placed yet | **A Factory that picks its own structure** | From what it is for: a routine, an automation or a project (0188 §4) |
 | 3 | **Later, if a need shows** (in no order) | Connectors to other databases; Select by a mention; the apps' own schedules; runs started from Notion; one brain on two computers; bookmarks and session artifacts; old chats from an export file; research dossiers; facts as separate records; typed relations; a search index |
-| On 2027-05-27 | **0116's exclusions reviewed** | Teams and hosting; a second interface; Hermes and other agent platforms |
+| On 2027-05-27 | **0116's exclusions reviewed** | Teams and hosting; a second interface; Hermes and other agent platforms. Once U-76 accepts [0205](../decisions/0205-grok-build-operates-a-brain-and-grok-bot-uses-notion.md), Grok Build and Grok Bot are in 0.27.0; this review still covers Hermes and the other platforms |
 | The author's call | **The complete edition** | Outside this repository ([0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) §10) |
 
 **Parked after the gateway review.** Revisit shorter passages or following one permitted link only for measured cost or missed evidence. Consider temporary app access and local read history at the trust and privacy review only for a concrete need. Wait for recurring user problems before combining preferences or broadening contradiction detection. Reopen more complex retry or version protocols only on a demonstrated failure. The score cutoff experiment is closed for lack of meaningful savings.

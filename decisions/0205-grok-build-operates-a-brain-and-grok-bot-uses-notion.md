@@ -8,6 +8,8 @@
 
 ## Context
 
+The author asked on 2027-01-02 to make a brain compatible with Grok and Grok Bot, and to add that to the scope of the work after 0.26.0.
+
 A brain already has `AGENTS.md`, `CLAUDE.md` and `.agents/skills/`. Grok Build reads those files in a trusted folder, so an attended session in the brain folder can already follow the rules and the skills. The product does not set Grok up, schedule it, or promise it. Setup, the schedule, the guides and the Notion texts name Claude Code and Codex.
 
 Grok Bot is a different product: a teammate with a persistent computer in the cloud, its own memory, Notion and other connectors, and routines. The brain lives on the user's computer as a local Git folder. Bot's computer is in the cloud. Files that exist only on the user's Mac or Windows machine are not on Bot's computer. 0.26.0 already has a guide any AI can read in Notion, and a text to paste in Claude or ChatGPT.
@@ -19,7 +21,7 @@ Grok Bot is a different product: a teammate with a persistent computer in the cl
 3. **The schedule** gains `settings.schedule.agent` value `grok`. A scheduled run is `grok -p` in the brain folder, with the folder trusted, a signed-in Grok, and a permission mode that does not wait for a person. Grok's command line, as installed on 2027-01-02, documents no `--max-budget-usd`. A Grok schedule uses the same warning Codex already has: there is no spend ceiling on the run; the weekly review stops at its own time and judgment budget. The spec task rechecks the installed CLI before the code is written.
 4. **Sign-in** is `grok login`, device auth, or an API key. Credentials stay in Grok's own files, never in the brain. A scheduled run that finds no sign-in fails in the same way a Claude Code or Codex run does, with a sentence that names Grok.
 5. **Grok Bot is a Notion app**, like the Claude and ChatGPT apps. It reads Guide for any AI, answers from what is in Notion, and writes only in Notion. What it adds lands in the Inbox and waits for a catch-up. It is not an operator: it does not run `brain`, does not hold the canonical Markdown, and is not offered as the agent of a schedule.
-6. **The same text** a user pastes for Claude or ChatGPT is offered for Grok Bot, with Grok Bot's own steps to connect Notion. Spanish follows the English in the same PR.
+6. **Grok Bot gets the same guide text** a user gives Claude or ChatGPT, in the place Grok Bot's docs name for lasting instructions or rules. CC-830 records those steps from the docs, with the date read. If the docs name no such place, CC-830 records the steps they do name, and the text still points at Guide for any AI. Spanish follows the English in the same PR.
 7. **0.26.0 is unchanged.** This support ships in 0.27.0, after the author accepts this decision.
 
 ## Consequences
@@ -31,6 +33,7 @@ Grok Bot is a different product: a teammate with a persistent computer in the cl
 
 ## Evidence
 
+- The author's answers of 2027-01-02: make a brain compatible with Grok and Grok Bot; add that to the scope and start what can proceed while 0.26.0 is in progress.
 - Grok Build user guide, read on 2027-01-02: project rules, skills, headless mode, authentication, MCP servers, permissions and safety. Folder trust is required before project rules and skills load. Headless runs use `grok -p`. Credentials stay in Grok's own files.
 - Installed CLI on 2027-01-02: `grok 2.0.31`. `grok --help` lists `-p`, `--always-approve`, `--permission-mode` (`dontAsk` among the modes), `--sandbox`, `--model` and `login`. It lists no `--max-budget-usd`. `grok --trust --version` succeeds. `grok login --help` lists `--device-auth`. `grok mcp add --help` lists `--transport http`.
 - `src/lib/schedule.ts`: `AGENTS = ["claude", "codex"]`. `spec/cli/schedule.md` §5.21: Codex has no spend ceiling.
