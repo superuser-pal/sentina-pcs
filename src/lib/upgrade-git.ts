@@ -11,6 +11,7 @@ import { NOTE_FOLDERS } from "./notes.ts";
 import { PRODUCT_FILES } from "./skills.ts";
 import { gitUnreadable, insideRepository } from "./unreadable.ts";
 import { waitForIndex } from "./workflow-store.ts";
+import { staysEnglish } from "../text/language.ts";
 import { gitTexts } from "../text/upgrade.ts";
 
 export type UncommittedState = "staged" | "unstaged" | "partly_staged" | "untracked";
@@ -273,7 +274,7 @@ export async function withThisProgramAsBrain<T>(work: (folder: string) => Promis
   const folder = await mkdtemp(join(tmpdir(), "brain-program-"));
   const quoted = (path: string): string => `'${path.replaceAll("\\", "/").replaceAll("'", "'\\''")}'`;
   try {
-    await writeFile(join(folder, "brain"), `#!/bin/sh\nexec ${quoted(process.execPath)} ${FROM_SOURCE ? "--experimental-strip-types --no-warnings " : ""}${quoted(PROGRAM)} "$@"\n`, { mode: 0o755 });
+    await writeFile(join(folder, "brain"), staysEnglish(`#!/bin/sh\nexec ${quoted(process.execPath)} ${FROM_SOURCE ? "--experimental-strip-types --no-warnings " : ""}${quoted(PROGRAM)} "$@"\n`), { mode: 0o755 });
     return await work(folder);
   } finally {
     await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
