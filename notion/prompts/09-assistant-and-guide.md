@@ -46,4 +46,4 @@ Ask your agent: "publish the user guide to the How it works page". With your yes
 - [ ] It holds six pages, one per skill: Today, Prep, Write minutes, Test my plan, Questions for someone, Research. Each has the whole text block in Description and an empty body, but Write minutes, which has its short line in Description and the minutes prompt of minutes-format.md in its body.
 - [ ] In a space with Spanish names, "Skills" on "Sistema" holds the six of es/brain-assistant.md: Hoy, Preparar reunión, Escribir notas, Poner a prueba mi plan, Preguntas para alguien, Investigar.
 - [ ] `node scripts/skills-pages-check.mjs <pages.json>` says "6 same" for either language: it compares the pages with the set most of their names belong to.
-- [ ] "How it works" holds what guide-pages.md says.
+- [ ] "How it works" holds what guide-pages.md says, and no file name in it became a link.

@@ -32,12 +32,13 @@ async function world(context: TestContext) {
     assert.equal(result.json.ok, true, result.stdout);
     return result.json.data;
   };
-  for (const name of ["gmail", "drive", "slack", "teams", "calendar", "database:clients", "database:sheet"]) await ok(run("switch", "on", name));
+  for (const name of ["gmail", "drive", "slack", "teams", "calendar"]) await ok(run("switch", "on", name));
   const place = ["--title", "Clients", "--area", AREA, "--purpose", "Our clients", "--write", "no"];
   await ok(run("database", "add", "clients", "--app", "notion", "--id", "4d5e6f70-8192-4a3b-9c4d-5e6f708192a3", ...place));
   await ok(given({ map: { title: { name: "Name", id: "title" }, tag: { name: "For the brain", id: "t" } } }, "database", "connect", "clients", "--mode", "source"));
   await ok(run("database", "add", "sheet", "--app", "sheets", "--id", SHEET, "--sheet", "Clients", ...place));
   await ok(given({ map: { title: { name: "Name" }, tag: { name: "For the brain" } } }, "database", "connect", "sheet", "--mode", "source"));
+  for (const name of ["database:clients", "database:sheet"]) await ok(run("switch", "on", name));
   const notes = (...items: unknown[]) => given({ notes: items }, "note", "new");
   return {
     dir, run, given, ok, notes,

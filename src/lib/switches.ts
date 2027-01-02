@@ -105,12 +105,13 @@ export function withoutASwitch(config: Record<string, unknown>, name: string): N
   return { name: `${DATABASE_PREFIX}${own.key}`, label: shown, state: "no_switch", says: switchTexts().ownHasNone(shown) };
 }
 
-export function switchToCheck(config: Record<string, unknown>, name: string): string {
+export function switchNamed(config: Record<string, unknown>, name: string, wanted?: SwitchState): string {
   const given = databaseGiven(name);
   if (given === undefined) return name;
   const connected = connectedAs(config, given);
-  if (connected === undefined) throw noDatabase(config, given);
-  return `${DATABASE_PREFIX}${connected}`;
+  if (connected !== undefined) return `${DATABASE_PREFIX}${connected}`;
+  if (wanted === "off" && Object.hasOwn(storedSwitches(config), name)) return name;
+  throw noDatabase(config, given);
 }
 
 function noDatabase(config: Record<string, unknown>, name: string): BrainError {

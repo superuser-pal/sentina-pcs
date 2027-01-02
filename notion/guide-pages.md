@@ -115,3 +115,5 @@ The guides are in `brain/brain-howto/references/` of this repository, and in `.a
 **To change the answer, change the column "It holds",** and nothing else: every text that fills these two pages sends here. Its values:
 - **the whole guide:** its text, where a link that isn't an address on the web becomes plain text;
 - **a link:** one line, "The guide is on the web, always the latest:", and the guide's address under `https://github.com/superuser-pal/sentina-pcs/blob/main/brain/brain-howto/references/`. In Spanish: «La guía está en la web, siempre la última:». The page stays, so what links it still works. A page with anything of yours stays whole.
+
+**After writing either, in any language, look for file names.** Notion can turn `AGENTS.md` and the like into web links. Put each back as plain text or inline code ([the agent notes](migrations/README.md#notes-for-the-agent-every-migration)).

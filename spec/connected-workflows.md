@@ -1025,7 +1025,7 @@ On synthetic data:
 
 ### 16.2 When it is written
 
-- **A clear request is the yes** (0133 §4). "Add a task to add a health check" is written at once and confirmed in one line naming where: `Added to Tasks: Add a health check · Factory harbor-api · Harbor booking platform`. Several in one message: one numbered list, one yes (assistant.md §14.2). The agent asks first only when the place is unclear (this folder's work or another, two candidate Projects) or the request reads two ways.
+- **A clear request is the yes** (0133 §4). "Add a task to add a health check" is written at once and confirmed in one line naming where: `Added to Tasks: Add a health check · Factory harbor-api · Harbor booking platform`. Several in one message: one numbered list, one yes (assistant.md §14.2). The agent asks first only when the place is unclear (this folder's work or another, two candidate Projects) or the request reads two ways. "Save this for later" with nothing more said is saved at once, as in the brain (assistant.md §14.1): something to do by its row of §16.1, anything else, or what isn't clear, in the Inbox as New.
 - **What becomes settled waits for the close.** A to-do, a commitment or anything for the brain that the session settles without being asked for is not offered when it comes up (unlike 0133 §5 in the brain). It joins the one question at the close: a Factory's (§15.4 step 2), a connected run's end, or the end of the work in a standard folder, each with where it would go. An item is offered once; a no is not repeated.
 - **Notion unreachable:** nothing is written; the report names each item under Needs you, and the user says it again in a later session.
 - **Never unattended.** A run with nobody there writes none of this.

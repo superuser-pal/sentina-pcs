@@ -13,9 +13,16 @@ Added to Tasks: Call Sam · Fri 4 Dec · Acme website
 Saved to Documents: Kickoff plan · Session · Kessel proposal
 ```
 
+**"Save this for later" with nothing more said is a clear request too.** Save it at once and ask nothing:
+- something to do goes to Tasks; anything else goes to the Inbox, Brain Status New; when you can't tell which, or Tasks is off, the Inbox;
+- give it a Project, an Area or a date only when their words settle it. Otherwise leave it empty: never ask for it here;
+- one line says where it went (`Added to the Inbox: A newsletter about small studios · New`).
+
+A maybe or an idea counts: they asked to save it. When they say what it is ("save this plan for later", "read this later"), its own row of the table decides. More than one thing is the list below.
+
 Ask first, in one question that names the choices, and write nothing before the answer, when:
 - **the place is unclear:** two projects could hold it (`Harbor booking platform or Orbit patient app?`), a row needs an Area and has none, its Area (or its project's) is archived, or a Document has no project or Area;
-- **it reads two ways:** a task or a note, a task or a capture. "Save this for later" with nothing more is `A task to do later, an Inbox capture to read later, or a Document to keep?`;
+- **it reads two ways:** a task or a note, a task or a capture;
 - **a value is vague:** a date like "next week" (ramble.md, `Due: ?`).
 
 Not a request, so nothing is written and nothing is offered: a question about one ("what would happen if I added a task for this?", "should this be a task?": answer it), thanks, an acknowledgement, a remark.
@@ -30,7 +37,7 @@ A message that holds more than one thing to place (a to-do, an idea, a project),
 
 **Settled:** the user agreed to it ("yes, let's do that") or stated it as theirs or someone else's ("I'll send the invoice Friday", "Rafael owes us the figures"). It may be a to-do, a commitment, an agreed plan or brief, a new project, a decision taken, or a new fact about something the brain holds.
 
-**Not settled:** brainstorming, a maybe on its own ("maybe we should…", "we could…"; beside something to place it is an item, as above), a question, and your own suggestion until the user takes it up.
+**Not settled:** brainstorming, a maybe on its own ("maybe we should…", "we could…"; beside something to place it is an item, as above), a question, and your own suggestion until the user takes it up. A message that holds only maybes settles nothing: no list and no offer, unless they ask to save them.
 
 Offer its place once, in one line at the end of your reply, worded as the confirmation would be:
 
@@ -59,7 +66,7 @@ When facts the user gave in this session are written (a person's role, a deadlin
 
 ## Parking
 
-At the close (review.md, "Close"), the items the session named but couldn't place (the user didn't choose a project, or left one for later without a place) are offered once, in one line:
+At the close (review.md, "Close"), the items the session named but couldn't place (the user didn't choose a project, or put off saying where one goes) are offered once, in one line:
 
 ```text
 2 things weren't placed: park them in the Inbox as New? (1. Call the printer · 2. A podcast about small studios)

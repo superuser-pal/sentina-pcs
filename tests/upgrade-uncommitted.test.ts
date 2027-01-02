@@ -322,6 +322,16 @@ test("a commit Git refuses undoes the upgrade's writes and keeps the user's stag
   assert.equal(await git(target, ["diff", "--cached", "--binary", "--", "knowledge/references/staged.md", "notes.txt"]) !== "", true);
 });
 
+test("a hook that stops the upgrade's commit after a warning is told with its whole reason (CC-794)", async (context) => {
+  const { home, target } = await gitBrain(context);
+  const hook = join(target, ".git/hooks/pre-commit");
+  await writeFile(hook, "#!/bin/sh\necho 'warning: a setting is old' >&2\necho 'This folder takes no commits today.' >&2\nexit 1\n");
+  await chmod(hook, 0o755);
+  const stopped = await run(home, target);
+  assert.equal(stopped.json.error.code, "UPGRADE_NOT_COMMITTED", stopped.stdout);
+  for (const line of ["warning: a setting is old", "This folder takes no commits today."]) assert.ok(stopped.json.error.message.includes(line), stopped.json.error.message);
+});
+
 test("upgrade in a brain inside a larger repository: work outside the brain is never related, and a refused commit restores the index", async (context) => {
   const home = await mkdtemp(join(tmpdir(), "brain-uncommitted-outer-"));
   context.after(() => rm(home, { recursive: true, force: true }));

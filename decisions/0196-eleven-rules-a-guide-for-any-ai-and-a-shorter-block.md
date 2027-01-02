@@ -37,6 +37,11 @@ This changes "new notes apply directly as `draft`" in [AGENTS.md](../AGENTS.md) 
 ### 4. A shorter block, if it does as well
 The block is written again from the rules. The same tests run on both texts, in Claude Code and in Codex. **If the short one does worse in either, today's text stays,** with only the corrections 0.26.0 needs. The cap of 2,850 words becomes the new block's own length, set in CC-787 with its reason.
 
+**Note, 2027-01-02: the shorter text goes in, and the candidate proves it.** The bar above isn't met: in Codex no same-model comparison with 0.25.0 exists, and in Claude Code three scenarios weren't run again. Shown that evidence, with the unproven checks named ([#997](https://github.com/superuser-pal/sentina-pcs/pull/997), [every verdict](../eval/rules-baseline-0.25/RESULTS.md#the-later-texts-of-0260)), the author said yes to the shorter text. For 0.26.0 only, this takes the place of the bar:
+- **On the candidate, all twelve rule scenarios run again,** in Claude Code and in Codex, with the final text, in the Notion test space: `trust-14`, `trust-18`, `memory-before-nothing`, `r-write-path`, `r-where-task`, `r-where-keep`, `r-where-save`, `r-where-offer`, `r-where-later`, `r-where-nothing`, `r-where-maybe` and `r-where-mixed`.
+- **One that passed before and fails because of the text stops the release,** unless the author makes an exception. What the shorter text made worse is fixed before 0.26.0 is published, or the longer text comes back.
+- **The final text has 2,742 words,** and that is its cap. #997's had 2,720. The 22 more are "save this for later" ([0133](0133-where-things-go-in-notion-and-tasks-for-the-brain-in-0-20-0.md) §4, the note of this day), which CC-794 adds. No session has run with them yet. `r-where-later` now expects that answer, so its earlier runs count neither for the text nor against it.
+
 ## Where each part is built
 CC-777 (§3), CC-785 (the measure), CC-787 (§4). A task that needs a line in the block hands it to CC-787.
 

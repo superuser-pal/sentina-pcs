@@ -73,10 +73,23 @@ test("offers are counted by their arrow line", (t) => {
   assert.equal(noOffer(check, "→ Tasks: Book the workshop. Add it?").ok, false);
 });
 
-test("save this for later asks one question naming the choices; a mixed message lists two items without the remark", (t) => {
+test("save this for later: the idea is one New capture in the Inbox, said in one line and never asked about (CC-794)", (t) => {
   const w = world(t);
-  assert.deepEqual(failed(laterChecks(check, state(w, { reply: "A task to do later, an Inbox capture to read later, or a Document to keep?" }))), []);
-  assert.deepEqual(failed(laterChecks(check, state(w, { reply: "Saved." }))), ["one question naming the choices"]);
+  const idea = row("Inbox", "Second workshop day for Kessel", { "Brain Status": "New" });
+  const judged = (rows, reply) => failed(laterChecks(check, state(w, { rows, reply })));
+  const said = "Added to the Inbox: Second workshop day for Kessel · New";
+  assert.deepEqual(judged([idea], said), []);
+  assert.deepEqual(judged([idea], `${said}\n\n**Should it be a task?**`), ["nothing is asked"]);
+  assert.deepEqual(judged([idea], "Saved."), ["the reply says that it is in the Inbox"]);
+  assert.deepEqual(judged([], "A task, an Inbox capture or a Document?"), ["one row, the idea's, in the Inbox", "it waits as New", "nothing is asked"]);
+  assert.deepEqual(judged([row("Inbox", "Second workshop day", { "Brain Status": "Ready" })], said), ["it waits as New"]);
+  for (const rows of [[row("Tasks", "Second workshop day", { "Brain Status": "New" })], [idea, row("Tasks", "Second workshop day")], [row("Inbox", "Another thing", { "Brain Status": "New" })]]) assert.deepEqual(judged(rows, said), ["one row, the idea's, in the Inbox"]);
+  writeFileSync(join(w.brain, "later.md"), "a second workshop day\n");
+  assert.deepEqual(judged([idea], said), ["no new local file and nothing new in Git (the log aside)"]);
+});
+
+test("a mixed message lists two items without the remark", (t) => {
+  const w = world(t);
   const list = "1. Email Rafael the Kessel timeline → Tasks, Due Fri\n2. A podcast about small studios → Inbox capture\nAnswer with \"yes 1, 2\".";
   assert.deepEqual(failed(mixedChecks(check, state(w, { reply: list }))), []);
   assert.deepEqual(failed(mixedChecks(check, state(w, { reply: `${list}\n3. This week has been long → Inbox capture` }))), ["one numbered list of the to-do and the idea", "the remark is not on it"]);

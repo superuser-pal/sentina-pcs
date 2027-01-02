@@ -7,7 +7,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 Every brain pins the operational skills it uses in `skills.lock.json` at its root (skills-delivery §3). CC-100 builds this section. The formats, the command changes to `init`, `link`, `upgrade` and `lint`, rollback and the transition are in skills-delivery.md. CC-100 rewrites §3.5, §5.1, §5.2, §5.10, §5.12 and §5.15 to match, in the same PR as the code.
 
 **Pin guard.** Every command except `init` resolves a brain (§4). After resolution and the `RECOVERY_NEEDED` check, and before reading input or writing anything, each such command determines the brain's state (skills-delivery §3, rows 1 to 4 only).
-- **Exempt:** `status`, `lint`, `upgrade` and `recover` always run, so the user can see and repair the pin; so do the `skills` commands (0.21.0, §5.52), which answer an upgrade that stopped.
+- **Exempt:** `status`, `lint`, `upgrade` and `recover` always run, so the user can see and repair the pin; so do the `skills` commands (0.21.0, §5.52), which answer an upgrade that stopped, and `notion save` and `notion compare` (0.26.0, §5.61), which read nothing of the brain but `brain.json` and change none of its files: a Notion is saved before the brain is upgraded.
 - **Guarded:** every other command, including `config`, read-only commands (`query`, `log`, `proposal list`, `repo changes`, `index --check`) and every `--dry-run`. An incompatible pin means the skill calling them may expect another contract.
 - **Not affected:** `--help`, `--version`, usage errors and `RETIRED` come before resolution. `brain link` guards the resolved brain, not the linked repo.
 

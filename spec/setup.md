@@ -1053,6 +1053,6 @@ Skills and Spaces have rows in every copy of the template. They aren't on Brain 
 
 **How it is written:** plain words, no command, no word of the brain's program, and short enough to be read before it is pasted: under 600 words in each language. Names of the app's and Notion's buttons are the ones their own pages use.
 
-**What the README says beside it:** that it is an instruction and not a lock, that nobody has tried it in the apps until the people's trials have (CC-763, CC-794), and what to do when an app can't. Installing comes later, uses the same copy of the template, and takes in what is there after one list and one yes. That needs the Notion token (§17), so the README names the key.
+**What the README says beside it:** that it is an instruction and not a lock, that nobody has tried it in the apps until the two people who start from nothing have, on 0.26.0's candidate (CC-738), and what to do when an app can't. Installing comes later, uses the same copy of the template, and takes in what is there after one list and one yes. That needs the Notion token (§17), so the README names the key.
 
 **Each version has its own template link** (0197 §5): the text's is the one of [notion/TEMPLATE.md](../notion/TEMPLATE.md) in that language, and changes with it. The test compares them.

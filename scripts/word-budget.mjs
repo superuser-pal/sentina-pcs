@@ -8,7 +8,7 @@ export const BASELINE = "scripts/word-budget-baseline.json";
 const RULES = "templates/brain/AGENTS.md";
 const SKILLS = ".agents/skills";
 const BLOCK = /<!-- ultimate-brain:rules:start\b[^>]*-->[\s\S]*?<!-- ultimate-brain:rules:end -->/;
-export const BLOCK_CAP = 2720;
+export const BLOCK_CAP = 2742;
 const RAISE = "run `node scripts/word-budget.mjs update` and name the reason in the PR (decision 0139 §2)";
 
 const USAGE = `Usage: node scripts/word-budget.mjs <command>

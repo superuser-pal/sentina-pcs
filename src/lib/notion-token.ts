@@ -62,7 +62,7 @@ function unreachable(): BrainError {
   return new BrainError("NOTION_UNREACHABLE", notionTokenTexts().unreachable);
 }
 
-export async function notionCall(root: string, access: Extract<NotionAccess, { path: "program" }>, method: string, path: string, body?: unknown, now: Date = new Date()): Promise<NotionAnswer> {
+export async function notionCall(root: string | null, access: Extract<NotionAccess, { path: "program" }>, method: string, path: string, body?: unknown, now: Date = new Date()): Promise<NotionAnswer> {
   let answer: NotionAnswer;
   try {
     answer = await notionRequest(access.base, access.token, method, path, body);
@@ -71,7 +71,7 @@ export async function notionCall(root: string, access: Extract<NotionAccess, { p
     throw error;
   }
   if (answer.status === 401) {
-    await recordRefusal(root, now, 401);
+    if (root !== null) await recordRefusal(root, now, 401);
     throw new BrainError("NOTION_TOKEN_REFUSED", notionTokenTexts().refusedNow(saysFor("refused")));
   }
   return answer;

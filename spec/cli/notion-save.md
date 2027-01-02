@@ -11,6 +11,11 @@ brain notion compare --input <saved file> [--json]
 
 `save` reads your Notion space whole and writes it in one JSON file on this computer. `compare` reads the space again and says what differs from that file. **Both only read Notion.** Neither writes in the brain, and neither restores anything (§5.61.5). The file holds the texts and fields of your whole space, readable by anyone who opens it.
 
+**They change no file of the brain** (CC-794), its `.git` included:
+- **They run in a brain of another version.** The skills pin (§5.28) doesn't stop them: the first thing to do before an upgrade is to save your Notion, and a brain still on 0.25.0 pins skills that 0.26.0 refuses. They read `brain.json` alone.
+- **They finish nothing.** Another command that was cut while it took something in is finished by the next command that isn't one of these two.
+- **A refused token isn't noted.** With a `401` they stop with `NOTION_TOKEN_REFUSED`, as every command does, and don't write the refusal record of §5.57.4. The next command that uses the token meets the refusal and notes it.
+
 **Before Notion is called:**
 1. `--output` is refused with `OUTSIDE_ROOT` when its folder, links followed, is a folder with a `brain.json` or is under one: this brain or any other. So the file never reaches a brain's backup.
 2. It must be an absolute path to a file that isn't there, in a folder that is (`USAGE`).

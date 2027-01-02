@@ -11,7 +11,7 @@ import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { agentsFor, ENVIRONMENT, renderResults, resultsName, runsFor, verdictOf } from "../eval/e2e/lib/verdict.mjs";
 import { builtBeforeReset, NOT_THE_PACKAGES, refusedFiles, shippedFiles } from "../eval/e2e/lib/package-files.mjs";
 import { bothSessions } from "../eval/e2e/lib/session.mjs";
-import { prepScheduled, scheduledPrompt } from "../eval/e2e/lib/scheduled.mjs";
+import { prepScheduled, SCHEDULED_MODEL, scheduledPrompt } from "../eval/e2e/lib/scheduled.mjs";
 import { dayAhead } from "../eval/e2e/lib/where-things-go.mjs";
 import { parseArgs as rehearsalArgs, rehearse, rehearseSession, timeTold } from "../eval/e2e/rehearse.mjs";
 import { agentRun, assembleResults, buildReferenceWorld, caseRun, chosenScenarios, contextOf, notionLane, parseArgs, prepareSession, runOutcome, sessionTimes } from "../eval/e2e/run.mjs";
@@ -383,6 +383,21 @@ test("the list's sessions and the nine of the rules block stand in a brain whose
     assert.deepEqual([finished, loading], [true, { held: false, why: null }], id);
   }
   assert.equal((await setupOf("r-setup-map-told")).finished, false);
+
+  const pinned = async (folder, claude) => {
+    const dir = join(out, "prepared", folder);
+    const w = copyWorld(out, dir);
+    await prepareSession({ s: byId("r-scheduled-catch-up"), w, out, dir, folder: join(dir, "connectors"), ctx, records, guard: null, newGuard: () => null, conditions: claude && { keepOut: [], withoutApps: false, models: { claude, codex: null } } });
+    return JSON.parse(readFileSync(join(w.brain, "brain.json"), "utf8")).settings.schedule.model;
+  };
+  assert.equal(await pinned("scheduled-named", "claude-made-up-1"), "claude-made-up-1", "--claude-model reaches the schedule of a scheduled session (#951 item 76)");
+  assert.equal(await pinned("scheduled-default", null), SCHEDULED_MODEL);
+});
+
+test("every live test's command of docs/releasing.md names the model (#951 item 74)", () => {
+  const commands = [...readFileSync(join(ROOT, "docs", "releasing.md"), "utf8").replaceAll("\r\n", "\n").matchAll(/run\.mjs --plan core(?:[^\n]*[\\`]\n)*[^\n]*/g)].map(([command]) => command);
+  assert.equal(commands.length, 5);
+  for (const command of commands) assert.match(command, /--claude-model claude-sonnet-5-6 --claude-config/);
 });
 
 function packageWithOtherFiles(t) {

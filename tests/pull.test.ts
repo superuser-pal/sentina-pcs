@@ -156,7 +156,8 @@ test("pull plan and record refuse, in order: an unknown rule, a switch off, no r
     refused(await w.given("not read", "pull", word, "gmail"), "SWITCH_OFF");
   }
   await w.ok(w.run("switch", "on", "gmail"));
-  await w.ok(w.run("switch", "on", "database:clients"));
+  const config = await w.json("brain.json");
+  await writeFile(join(w.dir, "brain.json"), JSON.stringify({ ...config, settings: { ...config.settings, switches: { ...config.settings.switches, "database:clients": "on" } } }));
   for (const word of ["plan", "record"]) {
     refused(await w.given({ items: [] }, "pull", word, "gmail"), "RULE_NOT_FOUND");
     const missing = await w.given({ items: [] }, "pull", word, "database:clients");

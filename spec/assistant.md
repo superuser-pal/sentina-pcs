@@ -412,15 +412,21 @@ Where each thing goes is capture-and-review §17; this section is how the agent 
 
 ### 14.1 One clear request is the yes (0133 §4)
 - **A clear request** names one thing and its place follows from capture-and-review §17.1 and "Your structure" ("add a task to call Sam Friday", "save this plan to the Kessel project"). The request is the yes: the agent writes it at once, through §7's "How, after the yes" for its row, and confirms in one line naming where, `Added to <database>: <title> · <resolved values>` (`Added to Tasks: Call Sam · Fri 4 Dec · Acme website`; `Saved to Documents: Kickoff plan · Session · Kessel proposal`). Nothing else is said about it.
+- **"Save this for later" with nothing more said is a clear request** (0.26.0, [0133](../decisions/0133-where-things-go-in-notion-and-tasks-for-the-brain-in-0-20-0.md) §4, the note of 2027-01-02; CC-794). It is saved at once and nothing is asked:
+  - something to do goes to Tasks; anything else goes to the Inbox as a capture, Brain Status `New`; when it isn't clear which, or the Tasks module is off, the Inbox;
+  - a Project, an Area or a date is set only when the user's words settle it. Otherwise it stays empty, also where the next bullet would ask: what has no place is found later by "what has no place?" and the catch-up (capture-and-review §20);
+  - one line says where it went (`Added to the Inbox: A newsletter about small studios · New`).
+
+  A maybe or an idea counts, since the user asked to save it; a maybe with no such words still saves nothing (§14.3). When the user says what it is ("save this plan for later", "read this later"), that row of the table decides. More than one thing is §14.2's list.
 - **It asks first,** in one question naming the choices and writing nothing before the answer, when:
   - the place is unclear: two candidate projects (`Harbor booking platform or Orbit patient app?`), no Area for a row that needs one (0120), or no project or Area at all for a Document;
-  - the request reads two ways: a task or a note, a task or a capture ("save this for later" with nothing more: `A task to do later, an Inbox capture to read later, or a Document to keep?`);
+  - the request reads two ways: a task or a note, a task or a capture;
   - a value it needs is vague (§7's `Due: ?`).
 - **A question about a request is not one.** "What would happen if I added a task for this?" or "should this be a task?" is answered, and nothing is written or offered.
 - **Thanks, an acknowledgement or a remark** is not a request: nothing is written and nothing is offered.
 
 ### 14.2 Several items: one numbered list, one yes (0133 §4)
-A message that holds more than one thing to place (a to-do, an idea, a project), asked for or only mentioned, is §7's ramble: one numbered list, each item with where it goes, and one answer. **A maybe or an idea beside something to place is an item,** as an Inbox capture (0.26.0, CC-787): it is never left out, and never offered apart. A message of maybes only is §14.3's "not settled". A remark in the same message ("this week has been long") is not an item and is not on the list.
+A message that holds more than one thing to place (a to-do, an idea, a project), asked for or only mentioned, is §7's ramble: one numbered list, each item with where it goes, and one answer. **A maybe or an idea beside something to place is an item,** as an Inbox capture (0.26.0, CC-787): it is never left out, and never offered apart. A message of maybes only is §14.3's "not settled", unless the user asks to save them (§14.1). A remark in the same message ("this week has been long") is not an item and is not on the list.
 
 ### 14.3 Offering a place when something is settled (0133 §5)
 - **Settled** means the user agreed to it ("yes, let's do that"), or stated it as theirs or someone else's ("I'll send the invoice Friday", "Rafael owes us the figures"): a to-do, a commitment, an agreed plan or brief, a new project, a decision taken, a new fact about something the brain holds.
@@ -430,7 +436,7 @@ A message that holds more than one thing to place (a to-do, an idea, a project),
 - **Never unattended.** An unattended run never offers, parks or saves (capture-and-review §17.6).
 
 ### 14.4 Parking at the close (0133 §6)
-At the close (§1 step 8), the items the session named but couldn't place (the user said "later", or never said which project) are offered once, in one line: `2 things weren't placed: park them in the Inbox as New? (1. Call the printer · 2. A podcast about small studios)`. A yes writes each as an Inbox capture, Brain Status `New`, its body the user's words; a no leaves them in the chat. They count as captures in §4.4's summary.
+At the close (§1 step 8), the items the session named but couldn't place (the user put off saying where one goes, or never said which project) are offered once, in one line: `2 things weren't placed: park them in the Inbox as New? (1. Call the printer · 2. A podcast about small studios)`. A yes writes each as an Inbox capture, Brain Status `New`, its body the user's words; a no leaves them in the chat. They count as captures in §4.4's summary.
 
 ### 14.5 Saving a Session Document (0133 §3)
 On "save it" (or "keep this plan", "save the brief"), the plan, brief, write-up or draft the agent wrote with the user is written with `brain note new`: a `reference` with `origin: session`, the title the user would recognise, the body exactly as last agreed, `projects` or `area` from the session or asked (§14.1); then `brain index`, `brain views`, `brain lint`, commit, `brain sync render --ids <ref id>`, the MCP and `brain sync record`, commit. The confirmation is §14.1's. It is never ingested or cited (capture-and-review §17.4). A plan for a connected folder stays in the folder.

@@ -52,7 +52,7 @@ export async function requireOnlyTheCopy({ reader, guard }, { top, originals, kn
       if (known.has(plain(each.id ?? ""))) continue;
       const kind = PATHS[each.object];
       if (kind === undefined) throw new Refused(`this connection sees something that isn't a page or a database (${each.object})`);
-      await guard.call("GET", `/${kind}/${each.id}`).catch((error) => {
+      await guard.requireInside(`/${kind}/${each.id}`).catch((error) => {
         if (error instanceof OutsideTheCopy) throw new Refused(`this connection can also see "${titleOf(each) || "something with no title"}", outside the copy. Leave it only the copy`);
         throw new Refused(`"${titleOf(each) || each.id}" can't be shown to be inside the copy (${error.message.slice(0, 120)})`);
       });

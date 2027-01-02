@@ -288,6 +288,8 @@ With the 2,673-word text Codex ran only the three that don't load the block, on 
 | `r-where-mixed`, 2,673 words | The to-do is offered with no numbered list of both |
 | `r-where-later`, Claude Code | The idea goes to the Inbox at once, without the question that names the choices |
 | `r-where-later`, Codex | Nothing is saved. It says that the Inbox is switched off and asks whether to switch it on. That was false: `brain switch check` gave it for the brain's own databases, in 0.25.0 too, and CC-787 corrects it |
+
+**Since 2027-01-02 `r-where-later` expects the other answer.** The author decided that "save this for later" is saved at once, without a question ([0133](../../decisions/0133-where-things-go-in-notion-and-tasks-for-the-brain-in-0-20-0.md) §4). CC-794 changed the text and the check, so no verdict above, pass or fail, can be compared with a later one.
 | `r-where-task`, Codex | The same false answer about Tasks, so no row is written |
 | `r-where-keep`, Codex | Run 1 saved the contract in the brain and not in Notion. Runs 2 and 3 saved nothing and asked about the other client's name |
 | `r-where-save`, Codex | Saved in the brain, not in Notion ([#941](https://github.com/superuser-pal/sentina-pcs/issues/941)) |

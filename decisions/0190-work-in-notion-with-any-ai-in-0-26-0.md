@@ -35,7 +35,7 @@
 The author's answer of 2026-12-30, recorded in [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) and [0188](0188-the-scope-review-of-0-25-0.md) by CC-761. What it means here:
 - **The journeys** (CC-738, U-63), now run by people who start from nothing (§4), the path without Notion AI (U-36) and the checks before the invitations (U-31, U-32) run on 0.26.0's candidate.
 - **The invitations** (U-28) go out once 0.26.0 is published and the journeys have passed.
-- **The beta does not open** if a new person must paste a command, or if most of about five people who start from nothing need help.
+- **The beta does not open** if a new person must paste a command, or if most of about five people who start from nothing need help. Since 2027-01-02 there are two people (§3's note of that day), so "most of about five" can't be counted: see Open.
 - **During the beta,** a fix for what blocks a tester ships as a 0.26.x, by the same rule as before.
 - **1.0.0** follows the beta's first fixes, with no new feature.
 
@@ -47,6 +47,12 @@ They need no change to the product: they run on 0.25.0. CC-763 records them. On 
 2. **Then one or two of the first people who start from nothing,** with accounts they already have, run what is left of trials 1, 2, 3, 4, 5 and 7 in the real apps, one of them on Windows. It is done before the last candidate (the note below). What their accounts can't show, such as a free plan, stays open, and no text promises it.
 
 **Note, 2026-12-30: three rows may merge before the people's trials.** The author said yes that day to a question from CC-783's review. This section asked for the trials before CC-777, CC-782 and CC-783 were finished. Now those three may merge first. What a trial changes in them is corrected afterwards, in CC-794, before the last candidate. The release still waits for the trials. CC-786, which waits for trial 4, stays as it was.
+
+**Note, 2027-01-02: two people, one install, and no trial apart.** The author's answer of that day. It takes the place of point 2 above, of "about five people" in §2 and of who does the full install in §4:
+- **Only two people who start from nothing take part,** one with a Mac and one with a Windows PC.
+- **They do one thing, once:** the full install of 0.26.0's candidate (CC-738). They never install 0.25.0, so the table's "0.25.0 installs" in trial 7 is now "0.26.0's candidate installs".
+- **Trial 7 and the others are answered by that install, where it shows them.** What it doesn't show is listed as not proven, and no text promises it. Nobody is asked to run a trial apart.
+- **After them, nobody who never had the product is left.** A fix to what they met is tried by the agents and the automatic checks only, and the record says so.
 
 **About the table.** The last column marks what was **tried**; the rest is what the vendors' pages suggest.
 
@@ -104,7 +110,8 @@ Something that fails in two candidates in a row leaves the release, when the res
 - **macOS and Windows:** the journeys cover both, in both apps.
 
 ## Open
-The trials of §3 that haven't run, and what is still to prove in the others. The author answered the questions of this plan on 2026-12-30, and each answer is in its section.
+- The trials of §3 that haven't run, and what is still to prove in the others. The author answered the questions of this plan on 2026-12-30, and each answer is in its section.
+- **How much help keeps the beta closed, with two people** (§2; since 2027-01-02). The author says it before the first of them begins. Proposed: if either of them can't finish without help, what stopped them is fixed before the beta opens.
 
 ## Where each part is built
 [build/TASKS.md](../build/TASKS.md), "0.26.0".

@@ -125,8 +125,6 @@ test("a tick on a Document whose Area was archived since is neither lost nor a f
   const report = week.record!.json.data.id;
   const [item] = (await command(root, ["sync", "render", "--ids", report], NOW)).json.data.items;
   assert.equal((await command(root, ["sync", "record", "--input", await given(root, { records: [{ id: report, notion: PAGE, synced_at: NOW, published: item.published }] })], NOW)).code, 0);
-  await archive(root);
-
   const labels = Object.keys(state.weeks[WEEK].row);
   const others = labels.filter((label) => label !== LABEL);
   assert.ok(others.length > 0);
@@ -136,6 +134,12 @@ test("a tick on a Document whose Area was archived since is neither lost nor a f
     assert.equal(run.code, 0, run.stdout);
     return { done: run.json.data.done, by: Object.fromEntries(run.json.data.results.map((entry: Json) => [entry.label, entry])) as Record<string, Json> };
   };
+  const unarchived = await tree(root);
+  const early = (await readRow("--attended", "--area", `${LABEL}=${OPEN}`)).json.error;
+  assert.equal(early?.code, "INPUT_INVALID", "a tick is a yes to the Area it shows, so --area moves no Document whose Area is in use");
+  assert.match(early.details[0].message, /whose Area is archived/);
+  assert.deepEqual(await tree(root), unarchived);
+  await archive(root);
   for (const [extra, result] of [[[], "waiting"], [[], "waiting"], [["--attended"], "ask"]] as const) {
     const run = await ticks(...extra);
     assert.deepEqual(run.by[LABEL], { label: LABEL, proposal: id, result, reason: "AREA_ARCHIVED" });

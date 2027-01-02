@@ -9,7 +9,7 @@ How this file fits: [cli.md](cli.md) §5.28 holds the CLI rules every command fo
 **Choices this contract makes that the user may veto** (each is the simplest reading of 0059; none contradicts it):
 1. The brain records its pin in a new product-owned file, `skills.lock.json`, not in `brain.json`, so the pin changes only through `brain upgrade` and `brain.json` stays the user's. (§3)
 2. The brain's committed skill copies are the pinned snapshot. `brain link` copies `brain-query` from the brain, not from the CLI package, so a linked repo gets the brain's version. (§6.2)
-3. A pin that excludes the running CLI stops every brain command except `status`, `lint`, `upgrade` and `recover`. Drifted bytes in a skill file are a lint error, not a stop. (cli.md §5.28)
+3. A pin that excludes the running CLI stops every brain command except `status`, `lint`, `upgrade`, `recover` and the others that cli.md §5.28 names. Drifted bytes in a skill file are a lint error, not a stop. (cli.md §5.28)
 4. Competing copies are reported and never deleted: an error inside the brain, a warning in the user's global skill folders. (§5)
 5. The CLI never installs general skills. They float globally and are never pinned. (§4)
 6. The assessed revision and the classified changes live in the one open integration issue, in a machine-readable block, so the daily check writes no commits. (§11; retired by CC-668 and CC-671)

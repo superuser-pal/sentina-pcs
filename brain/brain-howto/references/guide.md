@@ -448,6 +448,8 @@ Answer with "yes 1, 2b", a change ("1: due Friday"), "skip 4 because …", or "p
 
 **Tell it what's on your mind.** Say several things at once ("the Acme quote is done, I should call Lucía about the contract by the 13th, and maybe a blog series on onboarding") and it lists where each goes: a change to an existing task or project, a new task in Tasks (with its project and due date), a new project from your template, or an Inbox capture for the next catch-up. Nothing lands until you say "yes to all", or yes to the ones you want; "later 17" keeps that one as a New capture.
 
+**"Save this for later".** Say only that about one thing, and it is saved at once, with no question: something to do goes to Tasks, and anything else, or what your agent can't tell, goes to the Inbox as **New**. One line says where it went. Set a New capture to **Ready** when you want your brain to take it in.
+
 If Notion can't be reached, it reviews the brain alone, says so on the report's second line, and offers no change to a Notion field until next time.
 
 ---
